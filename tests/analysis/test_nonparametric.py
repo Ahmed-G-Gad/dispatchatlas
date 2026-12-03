@@ -22,6 +22,7 @@ import numpy as np
 import pytest
 from numpy.typing import NDArray
 
+from dispatchatlas.analysis.stats import nonparametric
 from dispatchatlas.analysis.stats.distributions import normal_sf
 from dispatchatlas.analysis.stats.nonparametric import (
     WILCOXON_EXACT_LIMIT,
@@ -1582,3 +1583,54 @@ def test_many_zeros_leave_the_exact_distribution_of_the_rest_in_reach():
 def test_an_unknown_zero_method_is_refused(zero_method):
     with pytest.raises(ConfigError, match="zero_method"):
         wilcoxon_signed_rank([0.0, 1.0, 2.0], zero_method=zero_method)
+
+
+# --------------------------------------------------------------- the exact null at any size
+
+
+def _integer_p(ranks: Sequence[float], positive: float, alternative: str) -> float:
+    """The exact p-value from the integer counts, at any size (slow, for checks)."""
+    counts = nonparametric._sign_assignment_counts(ranks)
+    total = 1 << len(ranks)
+    if alternative == "two-sided":
+        statistic = min(positive, sum(ranks) - positive)
+        return min(1.0, 2.0 * sum(counts[: math.floor(2.0 * statistic + 1e-9) + 1]) / total)
+    observed = round(2.0 * positive)
+    tail = counts[observed:] if alternative == "greater" else counts[: observed + 1]
+    return sum(tail) / total
+
+
+@pytest.mark.parametrize("ranks", [(1, 2, 3, 4, 5, 6, 7), (1.5, 1.5, 3, 4.5, 4.5, 6), (4, 5, 6, 7)])
+@pytest.mark.parametrize("alternative", ["two-sided", "greater", "less"])
+def test_the_floating_null_equals_the_integer_counts(ranks, alternative):
+    total = sum(ranks)
+    for doubled in range(round(2 * total) + 1):
+        positive = doubled / 2.0
+        statistic = min(positive, total - positive)
+        floating = nonparametric._wilcoxon_exact_float(statistic, positive, ranks, alternative)
+        assert floating == pytest.approx(_integer_p(ranks, positive, alternative), rel=1e-12)
+
+
+@pytest.mark.parametrize("alternative", ["two-sided", "greater", "less"])
+def test_exact_reaches_past_the_limit_without_the_normal_approximation(alternative):
+    rng = random.Random(5)
+    values = [rng.gauss(0.3, 1.0) for _ in range(WILCOXON_EXACT_LIMIT + 30)]
+    exact = wilcoxon_signed_rank(values, alternative=alternative, exact=True)
+    assert exact.method == "exact"
+    ranks = tuple(range(1, len(values) + 1))
+    order = sorted(range(len(values)), key=lambda i: abs(values[i]))
+    positive = float(sum(r for r, i in zip(ranks, order, strict=True) if values[i] > 0))
+    assert exact.p_value == pytest.approx(_integer_p(ranks, positive, alternative), rel=1e-10)
+    # the default keeps the normal approximation above the limit, as before
+    assert wilcoxon_signed_rank(values, alternative=alternative).method == "normal"
+
+
+def test_exact_with_pratt_zeros_past_the_limit_is_conditional_and_bounded():
+    rng = random.Random(6)
+    values = [round(rng.gauss(0.2, 1.0), 1) for _ in range(120)] + [0.0] * 7
+    result = wilcoxon_signed_rank(values, alternative="greater", zero_method="pratt", exact=True)
+    assert result.method == "exact-conditional"
+    assert result.zeros == values.count(0.0)
+    assert 0.0 < result.p_value <= 1.0
+    normal = wilcoxon_signed_rank(values, alternative="greater", zero_method="pratt")
+    assert result.p_value == pytest.approx(normal.p_value, abs=0.01)  # close at this size

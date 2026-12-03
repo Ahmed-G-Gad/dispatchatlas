@@ -100,6 +100,7 @@ def signed_rank_interval(
     confidence: float = 0.90,
     *,
     zero_method: ZeroMethod = "pratt",
+    exact: bool = False,
 ) -> SignedRankInterval:
     """Return the Hodges-Lehmann shift and the interval that inverts two signed-rank tests.
 
@@ -159,7 +160,8 @@ def signed_rank_interval(
     null given the ranks depends on the shift, and the coverage is conditional on the ranks in
     those two gaps; it is 0 when tied differences leave no shift that both tests retain. Above
     :data:`~dispatchatlas.analysis.stats.nonparametric.WILCOXON_EXACT_LIMIT` non-zero pairs the
-    p-values are the normal approximation's. When even the most extreme sample cannot give a
+    p-values are the normal approximation's, unless ``exact`` asks for the exact null at any
+    size. When even the most extreme sample cannot give a
     p-value below ``alpha``, the test never rejects, that side of the interval is unbounded
     (``-inf`` or ``inf``), and nothing is lost there.
 
@@ -168,6 +170,8 @@ def signed_rank_interval(
         confidence: The confidence level, strictly between 0 and 1. The ``(1 - 2 alpha)``
             interval of two one-sided tests at level ``alpha`` has confidence ``1 - 2 alpha``.
         zero_method: ``"pratt"`` or ``"wilcox"``, as in
+            :func:`~dispatchatlas.analysis.stats.nonparametric.wilcoxon_signed_rank`.
+        exact: Use the exact null at any number of pairs, as in
             :func:`~dispatchatlas.analysis.stats.nonparametric.wilcoxon_signed_rank`.
 
     Returns:
@@ -183,7 +187,9 @@ def signed_rank_interval(
     if not values:
         raise ConfigError("the signed-rank interval needs at least one difference")
     walsh = _walsh_averages(values)
-    inversion = _Inversion(values, list(dict.fromkeys(walsh)), (1.0 - level) / 2.0, method)
+    inversion = _Inversion(
+        values, list(dict.fromkeys(walsh)), (1.0 - level) / 2.0, method, exact=exact
+    )
     first = inversion.first_retained()
     last = inversion.last_retained()
     low, attained_low = inversion.lower_bound(first)
@@ -214,6 +220,7 @@ class _Inversion:
         "alpha",
         "cache",
         "candidates",
+        "exact",
         "margin",
         "ordered",
         "regular",
@@ -223,13 +230,20 @@ class _Inversion:
     )
 
     def __init__(
-        self, values: list[float], candidates: list[float], alpha: float, zero_method: ZeroMethod
+        self,
+        values: list[float],
+        candidates: list[float],
+        alpha: float,
+        zero_method: ZeroMethod,
+        *,
+        exact: bool = False,
     ) -> None:
         self.values = values
         self.ordered = sorted(values)
         self.candidates = candidates
         self.alpha = alpha
         self.zero_method = zero_method
+        self.exact = exact
         self.cache: dict[tuple[int, Alternative], float] = {}
         # Far enough beyond the extreme differences for each shifted one to keep its sign.
         self.margin = 1.0 + candidates[-1] - candidates[0]
@@ -320,7 +334,7 @@ class _Inversion:
             delta = self._shift(state)
             shifted = [value - delta for value in self.values]
             result = wilcoxon_signed_rank(
-                shifted, alternative=alternative, zero_method=self.zero_method
+                shifted, alternative=alternative, zero_method=self.zero_method, exact=self.exact
             )
             self.cache[key] = result.p_value
         return self.cache[key]

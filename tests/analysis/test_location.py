@@ -774,3 +774,35 @@ def test_extreme_confidence_levels_are_accepted(confidence):
     result = signed_rank_interval([0.3, -0.1, 0.8, 0.5, 0.2, 0.9, -0.2, 0.6], confidence)
     assert result.confidence == confidence
     assert result.coverage >= 0.0
+
+
+def test_the_exact_interval_past_the_limit_inverts_exact_tests():
+    rng = random.Random(9)
+    values = [rng.gauss(1.0, 2.0) for _ in range(120)]
+    result = signed_rank_interval(values, confidence=0.967, exact=True)
+    alpha = (1.0 - 0.967) / 2.0
+    walsh = sorted((a + b) / 2.0 for i, a in enumerate(values) for b in values[i:])
+    assert result.low in walsh
+    assert result.high in walsh
+    assert result.low < result.shift < result.high
+    assert result.coverage >= 0.967
+
+    # the bounds are retained by exact tests, and the next Walsh averages outside are not
+    def p(shift: float, alternative: str) -> float:
+        shifted = [v - shift for v in values]
+        return wilcoxon_signed_rank(shifted, alternative=alternative, exact=True).p_value
+
+    # just inside each bound (the gap above low, below high) the exact test retains the shift,
+    # and just outside it rejects
+    i, j = walsh.index(result.low), walsh.index(result.high)
+    assert p((walsh[i] + walsh[i + 1]) / 2.0, "greater") >= alpha
+    assert p((walsh[i - 1] + walsh[i]) / 2.0, "greater") < alpha
+    assert p((walsh[j - 1] + walsh[j]) / 2.0, "less") >= alpha
+    assert p((walsh[j] + walsh[j + 1]) / 2.0, "less") < alpha
+    # at most 50 pairs, exact changes nothing
+    assert signed_rank_interval(values[:40], 0.95, exact=True) == signed_rank_interval(
+        values[:40], 0.95
+    )
+    tost = tost_signed_rank(values, 3.0, exact=True)
+    assert tost.p_lower == p(-3.0, "greater")
+    assert tost.p_upper == p(3.0, "less")

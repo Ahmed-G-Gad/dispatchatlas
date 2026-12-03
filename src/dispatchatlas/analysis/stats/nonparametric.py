@@ -28,6 +28,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+import numpy as np
+
 from dispatchatlas.analysis.stats.distributions import chi2_sf, f_sf, normal_sf
 from dispatchatlas.analysis.stats.ranks import (
     TIE_TOLERANCE,
@@ -233,8 +235,14 @@ def wilcoxon_signed_rank(
     *,
     alternative: Alternative = "two-sided",
     zero_method: ZeroMethod = "wilcox",
+    exact: bool = False,
 ) -> WilcoxonResult:
     """Return the Wilcoxon signed-rank test of paired differences.
+
+    With ``exact`` the exact (or, with ties or Pratt's zeros, the exact conditional) null is
+    used at any number of pairs: above :data:`WILCOXON_EXACT_LIMIT` it is the same recursion
+    over sign assignments, carried in probabilities in floating point rather than in integer
+    counts, so no normal approximation is taken.
 
     Differences within :data:`TIE_TOLERANCE` of zero are zeros, which
     ``zero_method`` treats as Wilcoxon (1945) or Pratt (1959) does. Both
@@ -282,6 +290,7 @@ def wilcoxon_signed_rank(
         alternative: ``"two-sided"``, ``"greater"``, or ``"less"``.
         zero_method: ``"wilcox"`` drops the zeros before ranking, and
             ``"pratt"`` ranks them and drops their ranks from the sums.
+        exact: Use the exact null above :data:`WILCOXON_EXACT_LIMIT` non-zero pairs too.
 
     Returns:
         The test, whose ``method`` names how the p-value was obtained and
@@ -312,14 +321,17 @@ def wilcoxon_signed_rank(
     two_sided = alternative == "two-sided"
     statistic = min(positive, negative) if two_sided else positive
     count = len(nonzero)
-    if count <= WILCOXON_EXACT_LIMIT:
+    if count <= WILCOXON_EXACT_LIMIT or exact:
         untied = lift == 0 and len(set(ranks)) == count
         method: TestMethod = "exact" if untied else "exact-conditional"
-        p_value = (
-            _wilcoxon_exact(statistic, ranks)
-            if two_sided
-            else _wilcoxon_exact_tail(positive, ranks, alternative)
-        )
+        if count <= WILCOXON_EXACT_LIMIT:
+            p_value = (
+                _wilcoxon_exact(statistic, ranks)
+                if two_sided
+                else _wilcoxon_exact_tail(positive, ranks, alternative)
+            )
+        else:
+            p_value = _wilcoxon_exact_float(statistic, positive, ranks, alternative)
         return WilcoxonResult(statistic, p_value, count, zeros, method, alternative, zero_method)
     if lift:
         mean = math.fsum(ranks) / 2.0
@@ -377,6 +389,39 @@ def _sign_assignment_counts(ranks: Sequence[float]) -> list[int]:
         for total in range(len(counts) - 1, rank - 1, -1):
             counts[total] += counts[total - rank]
     return counts
+
+
+def _sign_assignment_probabilities(ranks: Sequence[float]) -> np.ndarray:
+    """Return the null probability of each doubled positive rank sum, in floating point.
+
+    The recursion of :func:`_sign_assignment_counts`, each rank's sign a fair coin, carried in
+    probabilities so that it is fast and stays in range for hundreds of pairs.
+    """
+    doubled = [round(2.0 * rank) for rank in ranks]
+    probabilities = np.zeros(sum(doubled) + 1)
+    probabilities[0] = 1.0
+    for rank in doubled:
+        moved = np.zeros_like(probabilities)
+        moved[rank:] = probabilities[: len(probabilities) - rank]
+        probabilities = 0.5 * (probabilities + moved)
+    return probabilities
+
+
+def _wilcoxon_exact_float(
+    statistic: float, positive: float, ranks: Sequence[float], alternative: Alternative
+) -> float:
+    """Return the exact p-value from :func:`_sign_assignment_probabilities`.
+
+    Two-sided: twice the lower tail at ``min(W+, W-)``; one-sided as
+    :func:`_wilcoxon_exact_tail`.
+    """
+    probabilities = _sign_assignment_probabilities(ranks)
+    if alternative == "two-sided":
+        lower = float(probabilities[: math.floor(2.0 * statistic + 1e-9) + 1].sum())
+        return min(1.0, 2.0 * lower)
+    observed = round(2.0 * positive)
+    tail = probabilities[observed:] if alternative == "greater" else probabilities[: observed + 1]
+    return min(1.0, float(tail.sum()))
 
 
 def _wilcoxon_exact(statistic: float, ranks: Sequence[float]) -> float:

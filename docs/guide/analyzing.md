@@ -230,7 +230,11 @@ The pairwise table says under *Null distribution*, the column `method` of its
 CSV form, how each p-value was obtained:
 `exact`, `exact-conditional` for the exact value under ties, `normal` for the
 normal approximation above 50 pairs, and `degenerate` when no difference is
-other than zero. The manifest of a bundle also states, for each protocol,
+other than zero. `wilcoxon_signed_rank`, `signed_rank_interval` and
+`tost_signed_rank` take `exact=True` to keep the exact null above 50 pairs
+too: the same recursion over sign assignments, carried in floating-point
+probabilities instead of integer counts, for a study that declares no normal
+approximation. The manifest of a bundle also states, for each protocol,
 the smallest standardized effect the paired tests detect at the configured
 power (Campelo and Takahashi 2019).
 

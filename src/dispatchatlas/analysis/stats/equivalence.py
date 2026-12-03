@@ -183,7 +183,11 @@ def tost_paired_t(
 
 
 def tost_signed_rank(
-    differences: Iterable[float], margin: float, *, zero_method: ZeroMethod = "pratt"
+    differences: Iterable[float],
+    margin: float,
+    *,
+    zero_method: ZeroMethod = "pratt",
+    exact: bool = False,
 ) -> TostSignedRankResult:
     """Return the two one-sided signed-rank tests of equivalence within a margin.
 
@@ -210,6 +214,8 @@ def tost_signed_rank(
             the differences.
         zero_method: ``"pratt"`` or ``"wilcox"``, as in
             :func:`~dispatchatlas.analysis.stats.nonparametric.wilcoxon_signed_rank`.
+        exact: Use the exact null at any number of pairs, as in
+            :func:`~dispatchatlas.analysis.stats.nonparametric.wilcoxon_signed_rank`.
 
     Returns:
         Both one-sided p-values and their maximum.
@@ -223,10 +229,16 @@ def tost_signed_rank(
     if not values:
         raise ConfigError("the signed-rank equivalence test needs at least one difference")
     lower = wilcoxon_signed_rank(
-        [value + bound for value in values], alternative="greater", zero_method=zero_method
+        [value + bound for value in values],
+        alternative="greater",
+        zero_method=zero_method,
+        exact=exact,
     )
     upper = wilcoxon_signed_rank(
-        [value - bound for value in values], alternative="less", zero_method=zero_method
+        [value - bound for value in values],
+        alternative="less",
+        zero_method=zero_method,
+        exact=exact,
     )
     return TostSignedRankResult(
         p_lower=lower.p_value,
