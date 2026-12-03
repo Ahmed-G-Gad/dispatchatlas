@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `PlanningContext.decode(plan)` builds a plan as `evaluate` does, at the
+  same cost, and returns the plan as built: the serial scheme's placement
+  order and the node each negative mode took, for a planner that holds the
+  builder's choices as named nodes.
+- `run_online(..., start="plan")`, the static start: the first pass is
+  computed before any answer and adopted at its decision time whatever its
+  charge, which is recorded; `config["start"]` records the start of every run.
+- `PlanningContext.evaluate` records an evaluation that improves the pass's
+  best in `context.anytime`, as its documentation says; before, only the
+  builder pass's value was recorded, so anytime curves held one point.
+
 - A scheduling data model: tasks with alternative modes, renewable resources
   of any capacity, dependencies with time lags and network transfers, release
   times, due dates, hard deadlines, sequence-dependent setups, and permutation

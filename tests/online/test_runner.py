@@ -344,3 +344,99 @@ def test_warm_restart_runs_under_any_one_bound(budget, evaluations):
     planner = WarmRestart("tabu-search", evaluations=evaluations)
     result = run_online(TwoNodes(), fork_trace(), planner, clock=SLOW, budget=budget)
     assert result.summary["unfinished_tasks"] == 0
+
+
+def test_a_plan_first_start_adopts_the_first_pass_before_any_answer():
+    # Pass 0 costs 6 placements, 6 seconds, but is adopted at 0 whatever its
+    # charge: a starts on n1 at 0, not at 2 after an answer, then b on n1 at 2,
+    # lost when n1 fails at 3. Answers start no task before the plan.
+    result = run_online(TwoNodes(), fork_trace(), OnlineEft(), clock=SLOW, start="plan")
+    assert _attempts(result)[:2] == [("a", 0, 0.0, 2.0, "finished"), ("b", 0, 2.0, 3.0, "lost")]
+    first = result.passes[0]
+    assert (first["began"], first["ended"], first["outcome"]) == (0.0, 0.0, "adopted")
+    assert (first["placements"], first["charged"]) == (6, 6.0)
+    assert all(row[0] != "a" for row in result.answers)
+    assert result.config["start"] == "plan"
+    assert check_run(online_problem(TwoNodes(), fork_trace()), fork_trace(), result) == ()
+    default = run_online(TwoNodes(), fork_trace(), OnlineEft(), clock=SLOW)
+    assert default.config["start"] == "answers"
+    assert _attempts(default)[0] == ("a", 0, 2.0, 3.0, "lost")
+
+
+def test_a_plan_first_start_that_overruns_leaves_the_start_to_the_answers():
+    result = run_online(
+        TwoNodes(),
+        fork_trace(),
+        OnlineEft(),
+        clock=SLOW,
+        budget=Budget(placements=2),
+        start="plan",
+    )
+    assert result.passes[0]["outcome"] == "overtaken"
+    assert _attempts(result)[0] == ("a", 0, 2.0, 3.0, "lost")
+    with pytest.raises(ModelError, match="start must be"):
+        run_online(TwoNodes(), fork_trace(), OnlineEft(), clock=SLOW, start="first")  # type: ignore[arg-type]
+
+
+def test_decode_returns_the_nodes_the_builder_chose_and_records_anytime():
+    seen: list[Any] = []
+
+    class Decoding:
+        name = "decoding"
+
+        def describe(self) -> dict[str, Any]:
+            return {"planner": self.name}
+
+        def plan(self, context: PlanningContext) -> Plan | None:
+            seed, estimate = context.seed_plan()
+            open_plan = Plan(seed.order, (-1,) * len(seed.order))
+            built, built_estimate = context.decode(open_plan)
+            seen.append(
+                (
+                    context.index,
+                    context.seed_cost,
+                    context.placements,
+                    seed,
+                    estimate.value,
+                    built,
+                    built_estimate.value,
+                    context.estimate_free(built).value,
+                    list(context.anytime),
+                )
+            )
+            return built
+
+    run_online(TwoNodes(), fork_trace(), Decoding(), clock=FREE)
+    for _, cost, placements, seed, value, built, built_value, again, anytime in seen:
+        # the builder in the seed's order with every node open is the builder pass
+        assert placements == 2 * cost
+        assert built == seed
+        assert all(m >= 0 for m in built.modes)
+        assert built_value == value == again
+        assert anytime == [(cost, value)]  # the decode equalled the seed: no new best
+
+
+def test_an_evaluation_that_improves_the_pass_enters_its_anytime_record():
+    # At 0 the builder pass puts a, b, c on n1: the fork finishes at 6. With b on
+    # n2 [2, 5) and c on n1 [2, 3) it finishes at 5, the pass's new best.
+    curves: list[list[tuple[int, float]]] = []
+
+    class Improving:
+        name = "improving"
+
+        def describe(self) -> dict[str, Any]:
+            return {"planner": self.name}
+
+        def plan(self, context: PlanningContext) -> Plan | None:
+            seed, _ = context.seed_plan()
+            if context.index > 0:
+                return seed
+            assert seed.order == (0, 1, 2)
+            assert seed.modes == (0, 0, 0)
+            better = Plan(seed.order, (0, 1, 0))
+            assert context.evaluate(better).value == 5.0
+            curves.append(list(context.anytime))
+            return better
+
+    run_online(TwoNodes(), fork_trace(), Improving(), clock=FREE)
+    assert curves == [[(6, 6.0), (9, 5.0)]]

@@ -424,9 +424,30 @@ class PlanningContext:
             ModelError: If the plan is not an order of :attr:`tasks` with
                 allowed modes.
         """
+        return self.decode(plan)[1]
+
+    def decode(self, plan: Plan) -> tuple[Plan, Estimate]:
+        """Build ``plan`` as :meth:`evaluate` does; return the plan as built, and its estimate.
+
+        The plan as built lists the tasks in the order the serial scheme placed
+        them, each with the mode it took: a negative entry of ``plan`` becomes
+        the allowed mode that finished the task earliest. A planner that lets
+        the builder choose nodes reads them here, to hold them as named modes.
+        Costs :meth:`cost` placements, as :meth:`evaluate` does.
+
+        Raises:
+            BudgetExhausted: If the budget cannot pay :meth:`cost`.
+            ModelError: If the plan is not an order of :attr:`tasks` with
+                allowed modes.
+        """
         self.check(plan)
         self.charge(self.cost(plan))
-        return self.estimate_free(plan)
+        builder = self._base.copy()
+        placed = place_in_order(
+            self._model, builder, plan.order, plan.modes, self.allowed, self.now
+        )
+        built = Plan(tuple(t for t, _ in placed), tuple(m for _, m in placed))
+        return built, self._estimate(builder)
 
     def estimate_free(self, plan: Plan) -> Estimate:
         """Evaluate ``plan`` without charging it. The runner's own bookkeeping uses this."""

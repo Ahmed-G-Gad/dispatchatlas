@@ -57,6 +57,15 @@ time is charged in simulated time (see
    then the scheduler acts. A task finishing at a failure's instant has
    finished; one due to start then on the failing node does not start.
 
+**Starts.** By default a run starts like any other decision point: the
+ready tasks are answered while the first pass runs. With ``start="plan"``
+the first pass is computed before any answer and its plan is adopted at its
+decision time whatever its charge, which is recorded; a pass that overruns
+or declines adopts nothing, and the run goes on by the rules above. This is
+the static start: one workflow at time zero, planned first, so a static
+planner's schedule is its own and not a hybrid with the dispatcher's
+answers.
+
 **Forecasts.** At each decision point, before and after its events, and at
 each adoption, the runner records a forecast, uncharged: the schedule the
 run would execute if nothing else happened and no pass were adopted, built
@@ -81,7 +90,7 @@ import math
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 import dispatchatlas
 from dispatchatlas.core.errors import ModelError, SerializationError
@@ -111,12 +120,22 @@ from dispatchatlas.online.state import Attempt, AttemptOutcome, SystemState, Tas
 from dispatchatlas.solvers.priorities import upward_ranks
 from dispatchatlas.solvers.scheduling import Builder
 
-__all__ = ["RESULT_FORMAT", "OnlineResult", "PlatformLike", "online_problem", "run_online"]
+__all__ = [
+    "RESULT_FORMAT",
+    "OnlineResult",
+    "PlatformLike",
+    "Start",
+    "online_problem",
+    "run_online",
+]
 
 RESULT_FORMAT = "dispatchatlas.online-run"
 """Value of the ``format`` field of a run record."""
 
 _VERSION = 1
+
+type Start = Literal["answers", "plan"]
+"""How a run starts: answers first (the loop's rule 2), or the first pass's plan first."""
 _TOLERANCE = TIME_TOLERANCE
 
 
@@ -139,7 +158,8 @@ class OnlineResult:
     """Every raw record of one online run, in JSON-ready form.
 
     Attributes:
-        config: Planner, clock, budget, tolerance, priority, and library version.
+        config: Planner, clock, budget, tolerance, priority, start, and library
+            version.
         seed: Root seed of the run; pass ``k`` draws from
             ``derive_seed(seed, "online-pass", k)``.
         trace: SHA-256 digest of the trace.
@@ -287,6 +307,7 @@ def run_online(
     seed: int = 0,
     tolerance: float = 0.05,
     priority: Callable[[Problem], Sequence[float]] = upward_ranks,
+    start: Start = "answers",
 ) -> OnlineResult:
     """Run ``planner`` over ``trace`` on ``platform`` and return every record.
 
@@ -302,12 +323,17 @@ def run_online(
         tolerance: Relative tolerance of the recovery measure.
         priority: Value per task of the run's problem; higher first among
             tasks due at one instant. Defaults to HEFT's upward rank.
+        start: ``"answers"`` (the default) answers ready tasks while the first
+            pass runs; ``"plan"`` adopts the first pass's plan at its decision
+            time, before any answer, whatever its charge (see **Starts**).
 
     Returns:
         The run's records.
     """
     if not (math.isfinite(tolerance) and tolerance >= 0.0):
         raise ModelError(f"tolerance must be a non-negative number, got {tolerance!r}")
+    if start not in ("answers", "plan"):
+        raise ModelError(f"start must be 'answers' or 'plan', got {start!r}")
     problem = online_problem(platform, trace)
     simulation = _Simulation(
         problem,
@@ -317,6 +343,7 @@ def run_online(
         budget or Budget(),
         seed,
         priority,
+        start,
     )
     result = simulation.run(tolerance)
     result.recovery.extend(recovery(result, tolerance))
@@ -351,8 +378,10 @@ class _Simulation:
         budget: Budget,
         seed: int,
         priority: Callable[[Problem], Sequence[float]],
+        start: Start = "answers",
     ) -> None:
         self.problem = problem
+        self.start = start
         self.trace = trace
         self.planner = planner
         self.clock = clock
@@ -753,8 +782,19 @@ class _Simulation:
             "anytime": [[p, v] for p, v in context.anytime],
         }
         self.rows_passes.append(row)
-        self.pass_ = _Pass(index, self.now, charged, plan, outcome, row)
         self.thread_last = self.now
+        if (
+            self.start == "plan"
+            and index == 0
+            and outcome is PassOutcome.ADOPTED
+            and plan is not None
+        ):
+            # the static start: adopted now, before any answer, whatever its charge
+            row["ended"] = self.now
+            row["outcome"] = outcome.value
+            self._adopt(plan)
+            return
+        self.pass_ = _Pass(index, self.now, charged, plan, outcome, row)
 
     def _adopt(self, plan: Plan) -> None:
         model = self.model
@@ -857,6 +897,7 @@ class _Simulation:
             "budget": self.budget.to_dict(),
             "tolerance": tolerance,
             "priority": self.priority_name,
+            "start": self.start,
             "library": dispatchatlas.__version__,
         }
         return OnlineResult(

@@ -110,10 +110,20 @@ A planner has a `name`, a `describe()` for the records, and a
 for each (a negative mode lets the builder choose the earliest-finishing
 one), or `None` to leave the tasks to the dispatcher. The `PlanningContext`
 gives the state, the allowed modes, the plan in force before the event, a
-seeded random generator, and three ways to spend placements: `seed_plan()`
-(the greedy plan), `evaluate(plan)`, and `charge(n)` for work done outside,
-such as a static solver's. A `BudgetExhausted` exception refuses what the
-budget cannot pay; `context.remaining` tells what is left.
+seeded random generator, and four ways to spend placements: `seed_plan()`
+(the greedy plan), `evaluate(plan)`, `decode(plan)`, which also returns the
+plan as the builder built it (its placement order, and the node each negative
+mode took), and `charge(n)` for work done outside, such as a static solver's.
+A `BudgetExhausted` exception refuses what the budget cannot pay;
+`context.remaining` tells what is left. `context.anytime` lists the
+placements and the value of every evaluation that improved the pass's best.
+
+A run starts answers first by default. `run_online(..., start="plan")`
+instead computes the first pass before any answer and adopts its plan at its
+decision time whatever its charge, which is recorded: the static start, so
+that a planner's schedule of one workflow at time zero is its own and not a
+hybrid with the dispatcher's answers. A first pass that overruns or declines
+leaves the start to the answers.
 
 The `PlanningClock` turns placements into time. `counted` charges a pass
 `placements / rate` seconds, so runs reproduce exactly on any machine and in
