@@ -148,12 +148,13 @@ curve, every answer, every attempt with its outcome, every workflow's
 response time, the forecasts at each decision point, the recovery after each
 event, and a summary. The summary's `charged` is the sum of the charges of
 the passes and answers, counting the unelapsed part of an overtaken pass.
-A pass that exceeds its budget is charged the budget's seconds and keeps its
-measured `wall` beside that charge; its row's `over_budget` stays true when a
-later event relabels it `overtaken`, and the summary's `over_budget` counts
-those passes, while `overrun` counts the outcomes. `write_records` and `RecordWriter` write one
-gzip-compressed JSON-lines file per job, a header line then one line per run,
-atomically; `read_records` refuses a torn line.
+A pass that exceeds its budget is charged the budget's seconds, or its own
+charge under a budget without a seconds bound, and keeps its measured `wall`
+beside that charge; its row's `over_budget` stays true when a later event
+relabels it `overtaken`, and the summary's `over_budget` counts those
+passes, while `overrun` counts the outcomes. `write_records` and
+`RecordWriter` write one gzip-compressed JSON-lines file per job, a header
+line then one line per run, atomically; `read_records` refuses a torn line.
 
 Recovery is measured on the forecasts: for each event, the cohort of
 workflows open just before it, the time until the cohort's mean planned

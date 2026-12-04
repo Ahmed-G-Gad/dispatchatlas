@@ -45,9 +45,10 @@ time is charged in simulated time (see
    at the event.
 5. *Overrun.* A pass that exceeds its budget (see
    :class:`~dispatchatlas.online.planning.Budget`) loses its window: it
-   adopts nothing and its charge is recorded as the budget's seconds; answers
-   continue as they do for every pass, so the charge does not delay them, and
-   the dispatcher decides until the next event.
+   adopts nothing and its charge is recorded as the budget's seconds (under a
+   budget without seconds, its counted or measured charge); answers continue
+   as they do for every pass, so the charge does not delay them, and the
+   dispatcher decides until the next event.
 6. *Failures.* A failure ends every attempt running on the node, at the
    failure time; the attempt is lost and its task is ready again, to restart
    from scratch. The node takes no task until its repair. Finished work is
@@ -168,12 +169,14 @@ class OnlineResult:
         passes: One mapping per pass: ``index``, ``began``, ``ended``,
             ``outcome``, ``tasks`` (how many it planned), ``placements``,
             ``charged`` and ``wall`` seconds, ``over_budget`` (whether it
-            exceeded the budget, so that its charge is the budget's seconds;
-            kept when a later event relabels the pass ``overtaken``, so an
-            overrun is never lost to its window's fate), ``estimate_before`` (the forecast
-            when it began), ``estimate_after`` (its plan's estimate at that
-            time, uncharged), and ``anytime``, the ``[placements, value]``
-            points at which its best estimate improved.
+            exceeded the budget, so that its charge is the budget's seconds,
+            or its counted or measured charge under a budget without
+            seconds; kept when a later event relabels the pass
+            ``overtaken``, so an overrun is never lost to its window's
+            fate), ``estimate_before`` (the forecast when it began),
+            ``estimate_after`` (its plan's estimate at that time,
+            uncharged), and ``anytime``, the ``[placements, value]`` points
+            at which its best estimate improved.
         answers: ``[task, due, began, done, mode, start, placements]`` of every
             answer.
         attempts: ``[task, mode, start, end, outcome]`` of every attempt, in

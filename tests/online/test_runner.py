@@ -254,6 +254,16 @@ def test_a_pass_that_exceeds_its_budget_loses_its_window():
     assert [p["over_budget"] for p in result.passes] == [True, True, False]
     assert result.summary["over_budget"] == 2
     assert result.summary["overrun"] == 1
+    # A seconds budget: the counted clock stops each pass at the 2 placements
+    # its 2 seconds buy, the charge is the budget's seconds, and pass 0 keeps
+    # its verdict when the failure overtakes it.
+    seconds = run_online(
+        TwoNodes(), fork_trace(), OnlineEft(), clock=SLOW, budget=Budget(seconds=2.0)
+    )
+    rows = [(p["outcome"], p["charged"], p["over_budget"]) for p in seconds.passes]
+    assert rows == [("overtaken", 2.0, True), ("overrun", 2.0, True), ("adopted", 2.0, False)]
+    assert seconds.summary["over_budget"] == 2
+    assert seconds.summary["overrun"] == 1
     measured = run_online(
         TwoNodes(),
         fork_trace(),
@@ -262,11 +272,15 @@ def test_a_pass_that_exceeds_its_budget_loses_its_window():
         budget=Budget(seconds=0.0),
     )
     assert {p["outcome"] for p in measured.passes} <= {"overrun", "adopted"}
+    # A zero-second budget overruns every pass that measures any time at all.
+    assert any(row["over_budget"] for row in measured.passes)
+    assert measured.summary["over_budget"] == sum(row["over_budget"] for row in measured.passes)
     for row in measured.passes:
-        assert row["over_budget"] == (row["outcome"] == "overrun")
+        assert row["over_budget"] is (row["outcome"] == "overrun")
         if row["over_budget"]:
+            # Charged the budget's seconds, its measured wall kept beside them.
             assert row["charged"] == 0.0
-            assert row["wall"] >= 0.0
+            assert row["wall"] > row["charged"]
     assert check_run(online_problem(TwoNodes(), fork_trace()), fork_trace(), measured) == ()
 
 
