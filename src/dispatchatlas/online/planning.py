@@ -78,7 +78,8 @@ class PassOutcome(StrEnum):
 
     - ``adopted``: its plan took effect when its charged time had elapsed.
     - ``overtaken``: an event came first; it adopted nothing.
-    - ``overrun``: it exceeded its budget; it adopted nothing.
+    - ``overrun``: it exceeded its budget; it adopted nothing. A pass row's
+      ``over_budget`` keeps this verdict when an event later overtakes the pass.
     - ``declined``: the planner returned no plan.
     """
 

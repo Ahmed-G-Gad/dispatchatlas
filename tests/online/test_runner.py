@@ -250,6 +250,10 @@ def test_a_pass_that_exceeds_its_budget_loses_its_window():
     # to 6, and adopts nothing. Pass 2 needs 2 and is adopted.
     outcomes = [(p["outcome"], p["charged"], p["ended"]) for p in result.passes]
     assert outcomes == [("overtaken", 2.0, 3.0), ("overrun", 2.0, 6.0), ("adopted", 2.0, 12.0)]
+    # Pass 0 exceeded its budget too: the overtaking keeps that verdict beside its outcome.
+    assert [p["over_budget"] for p in result.passes] == [True, True, False]
+    assert result.summary["over_budget"] == 2
+    assert result.summary["overrun"] == 1
     measured = run_online(
         TwoNodes(),
         fork_trace(),
@@ -258,6 +262,11 @@ def test_a_pass_that_exceeds_its_budget_loses_its_window():
         budget=Budget(seconds=0.0),
     )
     assert {p["outcome"] for p in measured.passes} <= {"overrun", "adopted"}
+    for row in measured.passes:
+        assert row["over_budget"] == (row["outcome"] == "overrun")
+        if row["over_budget"]:
+            assert row["charged"] == 0.0
+            assert row["wall"] >= 0.0
     assert check_run(online_problem(TwoNodes(), fork_trace()), fork_trace(), measured) == ()
 
 

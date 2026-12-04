@@ -147,7 +147,11 @@ its placements, charge, outcome, estimate before and after, and its anytime
 curve, every answer, every attempt with its outcome, every workflow's
 response time, the forecasts at each decision point, the recovery after each
 event, and a summary. The summary's `charged` is the sum of the charges of
-the passes and answers, counting the unelapsed part of an overtaken pass. `write_records` and `RecordWriter` write one
+the passes and answers, counting the unelapsed part of an overtaken pass.
+A pass that exceeds its budget is charged the budget's seconds and keeps its
+measured `wall` beside that charge; its row's `over_budget` stays true when a
+later event relabels it `overtaken`, and the summary's `over_budget` counts
+those passes, while `overrun` counts the outcomes. `write_records` and `RecordWriter` write one
 gzip-compressed JSON-lines file per job, a header line then one line per run,
 atomically; `read_records` refuses a torn line.
 

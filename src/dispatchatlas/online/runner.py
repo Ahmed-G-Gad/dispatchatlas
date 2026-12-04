@@ -167,7 +167,10 @@ class OnlineResult:
         events: ``[time, kind, subject]`` of every event.
         passes: One mapping per pass: ``index``, ``began``, ``ended``,
             ``outcome``, ``tasks`` (how many it planned), ``placements``,
-            ``charged`` and ``wall`` seconds, ``estimate_before`` (the forecast
+            ``charged`` and ``wall`` seconds, ``over_budget`` (whether it
+            exceeded the budget, so that its charge is the budget's seconds;
+            kept when a later event relabels the pass ``overtaken``, so an
+            overrun is never lost to its window's fate), ``estimate_before`` (the forecast
             when it began), ``estimate_after`` (its plan's estimate at that
             time, uncharged), and ``anytime``, the ``[placements, value]``
             points at which its best estimate improved.
@@ -777,6 +780,7 @@ class _Simulation:
             "placements": context.placements,
             "charged": charged,
             "wall": wall,
+            "over_budget": outcome is PassOutcome.OVERRUN,
             "estimate_before": before,
             "estimate_after": after,
             "anytime": [[p, v] for p, v in context.anytime],
@@ -884,6 +888,7 @@ class _Simulation:
             "lost_work": sum(a.end - a.start for a in lost),
             "passes": len(self.rows_passes),
             **{o.value: outcomes.count(o.value) for o in PassOutcome},
+            "over_budget": sum(bool(row["over_budget"]) for row in self.rows_passes),
             "answers": len(self.rows_answers),
             "pass_placements": pass_placements,
             "answer_placements": self.answer_placements,

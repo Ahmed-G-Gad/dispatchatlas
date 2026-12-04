@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Every pass row of an online run records `over_budget`, whether the pass
+  exceeded its budget (its charge is then the budget's seconds, its measured
+  `wall` beside it), and the summary counts them in `over_budget`. Before, an
+  overrun that a later event overtook was relabelled `overtaken` and its
+  overrun was lost: on a small Poisson case, four of five.
 - `exact=True` on `wilcoxon_signed_rank`, `signed_rank_interval` and
   `tost_signed_rank` keeps the exact (or exact conditional) null above
   `WILCOXON_EXACT_LIMIT` non-zero pairs, computed in floating-point
