@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `tost_signed_rank` keeps the exact (or exact conditional) null above
   `WILCOXON_EXACT_LIMIT` pairs, computed in floating-point probabilities; up
   to the limit, and by default, results are unchanged.
+- The docstrings, the method register and the analysis guide now state the
+  `exact=True` rule, and count `WILCOXON_EXACT_LIMIT` in non-zero pairs.
 - `PlanningContext.decode(plan)` builds a plan as `evaluate` does, at the
   same cost, and returns the plan as built: the serial scheme's placement
   order and the node each negative mode took, for a planner that holds the

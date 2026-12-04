@@ -14,7 +14,9 @@ the ranks, and the Mann-Whitney test without ties. Larger samples, and tied
 Mann-Whitney samples, use the normal approximation with the tie-corrected
 variance and a continuity correction of 0.5, whose tail comes from
 :func:`~dispatchatlas.analysis.stats.distributions.normal_sf` so that very
-small p-values keep their precision. Rank ties follow
+small p-values keep their precision. With ``exact=True`` the signed-rank test
+keeps its exact null at any number of non-zero pairs, in floating point above
+:data:`WILCOXON_EXACT_LIMIT`. Rank ties follow
 :data:`~dispatchatlas.analysis.stats.ranks.TIE_TOLERANCE`, and so do the
 variance corrections: :func:`tie_sum` counts the groups that the midranks
 share.
@@ -90,7 +92,11 @@ their number, and then drops the zeros' ranks from the sums (Pratt 1959).
 """
 
 WILCOXON_EXACT_LIMIT = 50
-"""Largest number of non-zero pairs for which the exact Wilcoxon null is used.
+"""Largest number of non-zero pairs for which the exact Wilcoxon null is used by default.
+
+Up to the limit the exact null is computed from integer counts. Above it the
+normal approximation is used, unless ``exact=True`` asks for the exact null,
+which is then carried in probabilities in floating point.
 
 The subset-sum recursion costs about ``n * n (n + 1)`` additions, 130 thousand
 at the limit, and the counts of sign assignments stay below ``2^53``, so their
@@ -239,11 +245,6 @@ def wilcoxon_signed_rank(
 ) -> WilcoxonResult:
     """Return the Wilcoxon signed-rank test of paired differences.
 
-    With ``exact`` the exact (or, with ties or Pratt's zeros, the exact conditional) null is
-    used at any number of pairs: above :data:`WILCOXON_EXACT_LIMIT` it is the same recursion
-    over sign assignments, carried in probabilities in floating point rather than in integer
-    counts, so no normal approximation is taken.
-
     Differences within :data:`TIE_TOLERANCE` of zero are zeros, which
     ``zero_method`` treats as Wilcoxon (1945) or Pratt (1959) does. Both
     midrank the magnitudes of the non-zero differences. Wilcoxon's treatment
@@ -275,13 +276,18 @@ def wilcoxon_signed_rank(
     the total of the ranks, so Pratt's treatment, which lifts every rank by the
     number of zeros, lengthens it in proportion.
 
-    Above the limit the normal approximation uses the mean ``sum(r) / 2`` and
-    the variance ``sum(r^2) / 4`` of the signed-rank sum under that null, for
-    the ranks ``r`` of the non-zero differences, and a continuity correction
-    of 0.5 towards the null (Wilcoxon 1945). Without zeros that Pratt's
-    treatment ranks, they are ``n(n+1)/4`` and
-    ``n(n+1)(2n+1)/24 - sum(t^3 - t)/48`` over the tie groups. Infinite
-    differences are allowed and rank above every finite one.
+    With ``exact`` the exact (or, with ties or Pratt's zeros, the exact
+    conditional) null is used above the limit too: the same recursion over
+    sign assignments, carried in probabilities in floating point rather than
+    in integer counts, so no normal approximation is taken.
+
+    Above the limit, unless ``exact`` is set, the normal approximation uses
+    the mean ``sum(r) / 2`` and the variance ``sum(r^2) / 4`` of the
+    signed-rank sum under that null, for the ranks ``r`` of the non-zero
+    differences, and a continuity correction of 0.5 towards the null
+    (Wilcoxon 1945). Without zeros that Pratt's treatment ranks, they are
+    ``n(n+1)/4`` and ``n(n+1)(2n+1)/24 - sum(t^3 - t)/48`` over the tie
+    groups. Infinite differences are allowed and rank above every finite one.
 
     Args:
         differences: One difference per matched pair. Orient them so that a

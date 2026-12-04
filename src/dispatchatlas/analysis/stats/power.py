@@ -13,10 +13,11 @@ effect is the paired Cohen's d_z, and counts how often the two-sided test
 rejects at ``alpha``. It uses the exact null distribution up to
 :data:`~dispatchatlas.analysis.stats.nonparametric.WILCOXON_EXACT_LIMIT`
 pairs and the continuity-corrected normal approximation above, as
-:func:`~dispatchatlas.analysis.stats.nonparametric.wilcoxon_signed_rank` does.
-The draws come from ``numpy.random.default_rng(seed)``, so results are
-reproducible, and every effect is evaluated on the same draws, which keeps
-the simulated power monotone enough to search.
+:func:`~dispatchatlas.analysis.stats.nonparametric.wilcoxon_signed_rank` does
+by default (not with ``exact=True``). The draws come from
+``numpy.random.default_rng(seed)``, so results are reproducible, and every
+effect is evaluated on the same draws, which keeps the simulated power
+monotone enough to search.
 
 With ``n`` pairs, the smallest two-sided exact p-value is ``2 / 2^n``, so
 below :func:`attainable_floor` no data can reach significance at ``alpha``,

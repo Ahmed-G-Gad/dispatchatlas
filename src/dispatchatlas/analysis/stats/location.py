@@ -16,7 +16,10 @@ endpoints of the interval that inverts the tests are Walsh averages as well.
   equivalence when the interval of the same level lies inside the margin.
 
 Both functions hold every Walsh average in memory, so they take memory and time in proportion to
-``n^2``.
+``n^2``. With ``exact=True`` above
+:data:`~dispatchatlas.analysis.stats.nonparametric.WILCOXON_EXACT_LIMIT` non-zero pairs,
+:func:`signed_rank_interval` also takes time in proportion to ``n^3`` at each evaluation of the
+test.
 """
 
 from __future__ import annotations
@@ -161,9 +164,9 @@ def signed_rank_interval(
     those two gaps; it is 0 when tied differences leave no shift that both tests retain. Above
     :data:`~dispatchatlas.analysis.stats.nonparametric.WILCOXON_EXACT_LIMIT` non-zero pairs the
     p-values are the normal approximation's, unless ``exact`` asks for the exact null at any
-    size. When even the most extreme sample cannot give a
-    p-value below ``alpha``, the test never rejects, that side of the interval is unbounded
-    (``-inf`` or ``inf``), and nothing is lost there.
+    size. When even the most extreme sample cannot give a p-value below ``alpha``, the test never
+    rejects, that side of the interval is unbounded (``-inf`` or ``inf``), and nothing is lost
+    there.
 
     Args:
         differences: One finite difference per matched pair, at least one.
