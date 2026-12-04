@@ -174,7 +174,7 @@ def signed_rank_interval(
             interval of two one-sided tests at level ``alpha`` has confidence ``1 - 2 alpha``.
         zero_method: ``"pratt"`` or ``"wilcox"``, as in
             :func:`~dispatchatlas.analysis.stats.nonparametric.wilcoxon_signed_rank`.
-        exact: Use the exact null at any number of pairs, as in
+        exact: Use the exact null at any number of non-zero pairs, as in
             :func:`~dispatchatlas.analysis.stats.nonparametric.wilcoxon_signed_rank`.
 
     Returns:

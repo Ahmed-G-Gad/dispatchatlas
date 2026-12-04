@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `exact=True` on `wilcoxon_signed_rank`, `signed_rank_interval` and
   `tost_signed_rank` keeps the exact (or exact conditional) null above
-  `WILCOXON_EXACT_LIMIT` pairs, computed in floating-point probabilities; up
+  `WILCOXON_EXACT_LIMIT` non-zero pairs, computed in floating-point
+  probabilities; up
   to the limit, and by default, results are unchanged.
 - The docstrings, the method register and the analysis guide now state the
   `exact=True` rule, and count `WILCOXON_EXACT_LIMIT` in non-zero pairs.
