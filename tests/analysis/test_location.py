@@ -788,7 +788,7 @@ def test_the_exact_interval_past_the_limit_inverts_exact_tests():
     assert result.coverage >= 0.967
 
     # the bounds are retained by exact tests, and the next Walsh averages outside are not
-    def p(shift: float, alternative: str) -> float:
+    def p(shift: float, alternative: Alternative) -> float:
         shifted = [v - shift for v in values]
         return wilcoxon_signed_rank(shifted, alternative=alternative, exact=True).p_value
 
