@@ -161,8 +161,10 @@ def test_max_failures_stops_the_run_at_once_and_ends_every_child(tmp_path: Path)
     assert report.stopped == "max-failures"
     assert report.failures == 1
     assert report.rows_written < 20
-    if marker.exists():
-        assert gone(int(marker.read_text(encoding="ascii")))
+    # The run may end the sleeper after it creates the marker and before it writes its
+    # process id, so an empty marker names no process to wait for.
+    if marker.exists() and (written := marker.read_text(encoding="ascii").strip()):
+        assert gone(int(written))
     assert json.loads(rows.with_name("rows.report.json").read_text())["stopped"] == "max-failures"
 
 
