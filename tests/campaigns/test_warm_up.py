@@ -50,7 +50,7 @@ REGISTRY = registry()
 ROOT = Path(__file__).resolve().parents[2]
 ONE_PROBLEM = (FamilySource("flow-shop", (1,), {"jobs": 3, "machines": 2}),)
 
-_SWEEP = """
+_FIRST_SOLVES = """
 import json
 import sys
 
@@ -177,7 +177,7 @@ def test_the_solvers_with_a_backend_import_it_when_warmed_up(solver_id: str, pac
 def test_no_built_in_solver_imports_a_module_during_its_first_solve() -> None:
     # A fresh interpreter: in this one, earlier tests have imported everything.
     done = subprocess.run(
-        [sys.executable, "-c", _SWEEP],
+        [sys.executable, "-c", _FIRST_SOLVES],
         cwd=ROOT,
         capture_output=True,
         text=True,

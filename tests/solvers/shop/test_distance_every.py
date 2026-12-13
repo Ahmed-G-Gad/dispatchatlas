@@ -39,7 +39,7 @@ IDS = [name for name, *_ in FAMILIES]
 SAMPLED = frozenset({"measured_moves", "phenotype_distance_mean", "phenotype_distance_median"})
 """The extras that depend on ``distance_every``."""
 
-# The untimed extras of each family and arm on ta01, at seed 7 and 64 evaluations, with the
+# The untimed extras of each family and variant on ta01, at seed 7 and 64 evaluations, with the
 # options above and the active builder, when the observer measures the distance of every move.
 DEFAULT_EXTRAS: dict[str, dict[str, Scalar]] = {
     "annealing/keys": {
@@ -180,23 +180,23 @@ def _observer(run: ShopRun[Any]) -> TrajectoryObserver:
 # ------------------------------------------------------------------ the default
 
 
-@pytest.mark.parametrize("arm", REPRESENTATIONS)
+@pytest.mark.parametrize("variant", REPRESENTATIONS)
 @pytest.mark.parametrize(("name", "make", "options", "moves"), FAMILIES, ids=IDS)
 def test_the_default_distance_every_reproduces_the_recorded_extras(
-    name: str, make: type[Any], options: dict[str, Any], moves: int, arm: str
+    name: str, make: type[Any], options: dict[str, Any], moves: int, variant: str
 ) -> None:
     problem = ta01().problem
-    default = make(arm, "active", **options)
+    default = make(variant, "active", **options)
     assert default.distance_every == 1
     extras = untimed(_solve(problem, default).extras)
-    recorded = DEFAULT_EXTRAS[f"{name}/{arm}"]
+    recorded = DEFAULT_EXTRAS[f"{name}/{variant}"]
     assert extras.keys() == recorded.keys()
     for key, value in recorded.items():
         expected = pytest.approx(value, rel=1e-12) if isinstance(value, float) else value
         assert extras[key] == expected, key
     assert extras["observed_moves"] == extras["measured_moves"] == moves
     # Naming the default changes nothing.
-    named = make(arm, "active", distance_every=1, **options)
+    named = make(variant, "active", distance_every=1, **options)
     assert named == default
     assert untimed(_solve(problem, named).extras) == extras
 
@@ -204,20 +204,20 @@ def test_the_default_distance_every_reproduces_the_recorded_extras(
 # ------------------------------------------------------------------ the sampling
 
 
-@pytest.mark.parametrize("arm", REPRESENTATIONS)
+@pytest.mark.parametrize("variant", REPRESENTATIONS)
 @pytest.mark.parametrize(("name", "make", "options", "moves"), FAMILIES, ids=IDS)
 def test_distance_every_measures_one_move_in_ten_and_changes_nothing_else(
     name: str,
     make: type[Any],
     options: dict[str, Any],
     moves: int,
-    arm: str,
+    variant: str,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     problem = ta01().problem
     recording = Recording(monkeypatch)
-    every = _solve(problem, make(arm, "active", **options))
-    tenth = _solve(problem, make(arm, "active", distance_every=10, **options))
+    every = _solve(problem, make(variant, "active", **options))
+    tenth = _solve(problem, make(variant, "active", distance_every=10, **options))
     run_every, run_tenth = recording.finished
     seen_every, seen_tenth = recording.runs()
 
@@ -253,50 +253,52 @@ def test_distance_every_measures_one_move_in_ten_and_changes_nothing_else(
         assert "phenotype_distance_median" not in tenth.extras
 
 
-# ------------------------------------------------------------------ both arms
+# ------------------------------------------------------------------ both variants
 
 
 @pytest.mark.parametrize(("name", "make", "options", "moves"), FAMILIES, ids=IDS)
-def test_both_arms_of_a_family_take_distance_every_alike(
+def test_both_variants_of_a_family_take_distance_every_alike(
     name: str, make: type[Any], options: dict[str, Any], moves: int
 ) -> None:
     problem = ta01().problem
-    arms = [make(arm, "active", distance_every=10, **options) for arm in REPRESENTATIONS]
-    assert [arm.distance_every for arm in arms] == [10, 10]
-    keys, sequence = (_solve(problem, arm) for arm in arms)
-    # The arms make as many moves, so they measure as many.
+    variants = [
+        make(variant, "active", distance_every=10, **options) for variant in REPRESENTATIONS
+    ]
+    assert [variant.distance_every for variant in variants] == [10, 10]
+    keys, sequence = (_solve(problem, variant) for variant in variants)
+    # The variants make as many moves, so they measure as many.
     assert keys.extras["observed_moves"] == sequence.extras["observed_moves"] == moves
     assert keys.extras["measured_moves"] == sequence.extras["measured_moves"] == (moves + 9) // 10
     assert keys.evaluations == sequence.evaluations == EVALUATIONS
 
 
 @pytest.mark.parametrize("value", [0, -1, 1.5, 10.0, True, "10", None])
-@pytest.mark.parametrize("arm", REPRESENTATIONS)
+@pytest.mark.parametrize("variant", REPRESENTATIONS)
 @pytest.mark.parametrize(("name", "make", "options", "moves"), FAMILIES, ids=IDS)
 def test_every_family_refuses_a_bad_distance_every_when_it_is_created(
     name: str,
     make: type[Any],
     options: dict[str, Any],
     moves: int,
-    arm: str,
+    variant: str,
     value: Any,
 ) -> None:
     with pytest.raises(ValueError, match="distance_every must be an integer of at least 1"):
-        make(arm, "active", distance_every=value, **options)
+        make(variant, "active", distance_every=value, **options)
 
 
 @pytest.mark.parametrize("value", [1, 2, 10, 10**9])
-@pytest.mark.parametrize("arm", REPRESENTATIONS)
+@pytest.mark.parametrize("variant", REPRESENTATIONS)
 @pytest.mark.parametrize(("name", "make", "options", "moves"), FAMILIES, ids=IDS)
 def test_every_family_accepts_a_positive_integer_distance_every(
     name: str,
     make: type[Any],
     options: dict[str, Any],
     moves: int,
-    arm: str,
+    variant: str,
     value: int,
 ) -> None:
-    assert make(arm, "active", distance_every=value, **options).distance_every == value
+    assert make(variant, "active", distance_every=value, **options).distance_every == value
 
 
 # ------------------------------------------------------------------ the registry
@@ -310,8 +312,8 @@ def test_the_registry_lists_distance_every_with_its_default_and_refuses_a_bad_va
     registry.register(make)
     solver_id = make.info.id
     assert registry.info(solver_id).parameters["distance_every"] == 1
-    for arm in REPRESENTATIONS:
-        created = registry.create(solver_id, representation=arm, distance_every=10)
-        assert created == make(arm, distance_every=10)
+    for variant in REPRESENTATIONS:
+        created = registry.create(solver_id, representation=variant, distance_every=10)
+        assert created == make(variant, distance_every=10)
     with pytest.raises(ConfigError, match="distance_every"):
         registry.create(solver_id, distance_every=0)

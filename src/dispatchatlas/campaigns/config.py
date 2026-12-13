@@ -363,7 +363,7 @@ class CatalogSource:
     """Every instance of a built-in catalog, see :func:`~dispatchatlas.benchmarks.build_catalog`.
 
     Attributes:
-        catalog: Catalog name, for example ``"smoke"``.
+        catalog: Catalog name, for example ``"trial"``.
         seed: Root seed the catalog derives its instance seeds from.
     """
 

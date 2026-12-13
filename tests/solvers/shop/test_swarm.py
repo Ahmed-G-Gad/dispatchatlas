@@ -47,7 +47,7 @@ PROBLEMS = [pytest.param(_ta01, id="ta01"), pytest.param(small_job_shop, id="3x3
 SMALL = [pytest.param(small_job_shop, id="3x3"), pytest.param(_random_shop, id="4x3")]
 
 
-def _arms(builder: BuilderName = "active", **parameters: Any) -> list[ShopParticleSwarm]:
+def _variants(builder: BuilderName = "active", **parameters: Any) -> list[ShopParticleSwarm]:
     """Return the solver on random keys and on job sequences, alike in every other parameter."""
     return [
         ShopParticleSwarm(representation, builder, **parameters)
@@ -263,7 +263,7 @@ def _replay_keys(
 @pytest.mark.parametrize("topology", TOPOLOGIES)
 @pytest.mark.parametrize("builder", PAIRED_BUILDERS)
 @pytest.mark.parametrize("make", PROBLEMS)
-def test_both_swarm_arms_start_from_the_same_swarm(
+def test_both_swarm_variants_start_from_the_same_swarm(
     make: Callable[[], Problem], builder: BuilderName, topology: Topology, spy: Spy
 ) -> None:
     problem = make()
@@ -271,7 +271,7 @@ def test_both_swarm_arms_start_from_the_same_swarm(
     size = 8
     keys, sequence = (
         solver.solve(problem, StopCriteria(max_evaluations=40), seed=7)
-        for solver in _arms(builder, swarm_size=size, topology=topology)
+        for solver in _variants(builder, swarm_size=size, topology=topology)
     )
     keys_run, sequence_run = spy.runs()
     # The first schedule, which is the first particle's, and the whole swarm are equal.
@@ -755,7 +755,7 @@ def test_every_swarm_run_ends_at_its_evaluation_limit(evaluations: int, spy: Spy
     size = 8
     for builder in PAIRED_BUILDERS:
         for topology in TOPOLOGIES:
-            for solver in _arms(builder, swarm_size=size, topology=topology):
+            for solver in _variants(builder, swarm_size=size, topology=topology):
                 result = solver.solve(
                     small_job_shop(), StopCriteria(max_evaluations=evaluations), seed=9
                 )
@@ -820,7 +820,7 @@ def test_the_swarm_with_the_default_parameters_passes_the_contract() -> None:
 def test_the_swarm_replays_from_its_seed() -> None:
     problem = _ta01()
     stop = StopCriteria(max_evaluations=150)
-    for solver in _arms("semi-active", swarm_size=10, topology="ring"):
+    for solver in _variants("semi-active", swarm_size=10, topology="ring"):
         first, second, other = (solver.solve(problem, stop, seed=s) for s in (13, 13, 14))
         assert _serialised(problem, first) == _serialised(problem, second)
         assert [(p.evaluations, p.iteration, p.value) for p in first.trace] == [
@@ -849,7 +849,7 @@ def test_the_swarm_evaluates_the_single_sequence_of_one_job_and_stops(
     shop = JobShop.from_problem(problem)
     size = 5
     for builder in BUILDERS:
-        for solver in _arms(builder, swarm_size=size):
+        for solver in _variants(builder, swarm_size=size):
             result = solver.solve(problem, StopCriteria(max_evaluations=30), seed=3)
             assert result.evaluations == 1
             assert result.stop_reason is StopReason.COMPLETED
@@ -902,7 +902,7 @@ def test_the_swarm_refuses_bad_parameters(parameters: dict[str, Any], message: s
         ShopParticleSwarm(**parameters)
 
 
-def test_the_parameters_of_both_arms_are_checked_whichever_arm_runs() -> None:
+def test_the_parameters_of_both_variants_are_checked_whichever_variant_runs() -> None:
     with pytest.raises(ValueError, match="move_probability"):
         ShopParticleSwarm("keys", move_probability=2.0)
     with pytest.raises(ValueError, match="exceed 4"):

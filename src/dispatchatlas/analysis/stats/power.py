@@ -7,7 +7,7 @@ it (Campelo and Takahashi 2019): which standardized effect can ``n`` pairs
 detect, and how many pairs does an effect need?
 
 Both are answered for the test this package applies, not for an asymptotic
-stand-in: :func:`wilcoxon_power` simulates paired differences drawn from a
+approximation: :func:`wilcoxon_power` simulates paired differences drawn from a
 normal distribution with mean ``effect`` and standard deviation 1, so the
 effect is the paired Cohen's d_z, and counts how often the two-sided test
 rejects at ``alpha``. It uses the exact null distribution up to

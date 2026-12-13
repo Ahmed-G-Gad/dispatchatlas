@@ -120,7 +120,7 @@ def test_run_ids_follow_the_problem_content(tmp_path: Path) -> None:
 
 
 def test_every_source_kind_loads(tmp_path: Path) -> None:
-    materialize(build_catalog("smoke")[:2], tmp_path / "set")
+    materialize(build_catalog("trial")[:2], tmp_path / "set")
     save_problem(chain_problem(), tmp_path / "chain.json")
     campaign = replace(
         tiny_campaign(
@@ -128,7 +128,7 @@ def test_every_source_kind_loads(tmp_path: Path) -> None:
             instances=(
                 FamilySource("job-shop", (5,), {"jobs": 2, "machines": 2}),
                 SuiteSource("taillard-flow-shop", ("ta001",)),
-                CatalogSource("smoke", 0),
+                CatalogSource("trial", 0),
                 DirectorySource(Path("set")),
                 FileSource(Path("chain.json")),
             ),
@@ -139,7 +139,7 @@ def test_every_source_kind_loads(tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match=r"problem id 'flow-shop-0' occurs more than once"):
         plan(campaign, registry=REGISTRY)
     campaign = replace(
-        campaign, instances=tuple(s for s in campaign.instances if s != CatalogSource("smoke", 0))
+        campaign, instances=tuple(s for s in campaign.instances if s != CatalogSource("trial", 0))
     )
     result = plan(campaign, registry=REGISTRY)
     sources = [problem.source for problem in result.problems]

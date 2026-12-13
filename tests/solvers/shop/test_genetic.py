@@ -67,7 +67,7 @@ def _ta01() -> Problem:
 PROBLEMS = [pytest.param(_ta01, id="ta01"), pytest.param(small_job_shop, id="3x3")]
 
 
-def _arms(builder: BuilderName = "active", **parameters: Any) -> list[ShopSteadyStateGa]:
+def _variants(builder: BuilderName = "active", **parameters: Any) -> list[ShopSteadyStateGa]:
     """Return the solver on random keys and on job sequences, alike in every other parameter."""
     return [
         ShopSteadyStateGa(representation, builder, **parameters)
@@ -93,7 +93,7 @@ def _steps(evaluations: int, population: int = POPULATION) -> int:
 
 
 def _member(label: str, value: float, violation: float = 0.0) -> Evaluated[str]:
-    """Return a stand-in for an evaluated member: a label for its genotype, and its score."""
+    """Return a placeholder for an evaluated member: a label for its genotype, and its score."""
     return Evaluated(
         label, np.empty(0, dtype=np.intp), Score(violation, value), Decoded((), (), (), ())
     )
@@ -197,13 +197,13 @@ def test_the_fitter_winner_is_the_first_parent_and_equal_ones_come_by_slot() -> 
 
 @pytest.mark.parametrize("builder", PAIRED_BUILDERS)
 @pytest.mark.parametrize("make", PROBLEMS)
-def test_both_arms_start_from_the_same_population(
+def test_both_variants_start_from_the_same_population(
     make: Callable[[], Problem], builder: BuilderName, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     problem = make()
     shop = JobShop.from_problem(problem)
     recording = Recording(monkeypatch)
-    for solver in _arms(builder, population_size=POPULATION):
+    for solver in _variants(builder, population_size=POPULATION):
         solver.solve(problem, StopCriteria(max_evaluations=40), seed=7)
     keys_run, sequence_run = recording.runs()
     # The population is the first draws of the operator stream, decoded, in either representation.
@@ -224,7 +224,7 @@ def test_both_arms_start_from_the_same_population(
 
 
 @pytest.mark.parametrize("seed", [0, 1, 2, 3, 4])
-def test_both_arms_evaluate_the_same_schedule_first(
+def test_both_variants_evaluate_the_same_schedule_first(
     seed: int, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     recording = Recording(monkeypatch)
@@ -238,7 +238,7 @@ def test_both_arms_evaluate_the_same_schedule_first(
         )
         keys, sequence = (
             solver.solve(shop.problem, StopCriteria(max_evaluations=30), seed=seed)
-            for solver in _arms(builder, population_size=POPULATION)
+            for solver in _variants(builder, population_size=POPULATION)
         )
         keys_run, sequence_run = recording.runs()[-2:]
         assert keys_run[0].digest == sequence_run[0].digest == schedule_digest(first)
@@ -253,7 +253,7 @@ def test_without_crossover_or_mutation_the_operator_stream_is_drawn_for_the_popu
     # The tournaments, the replacement and the observer draw nothing from the operator stream.
     recording = Recording(monkeypatch)
     shop = JobShop.from_problem(small_job_shop())
-    for solver in _arms(
+    for solver in _variants(
         "semi-active", population_size=POPULATION, crossover_rate=0.0, mutation_rate=0.0
     ):
         solver.solve(shop.problem, StopCriteria(max_evaluations=50), seed=6)
@@ -275,7 +275,7 @@ def test_every_genetic_run_ends_at_its_evaluation_limit(evaluations: int) -> Non
         for key_move, sequence_move in MATCHED:
             results = [
                 solver.solve(small_job_shop(), StopCriteria(max_evaluations=evaluations), seed=9)
-                for solver in _arms(
+                for solver in _variants(
                     builder,
                     population_size=POPULATION,
                     key_move=key_move,
@@ -293,7 +293,7 @@ def test_every_genetic_run_ends_at_its_evaluation_limit(evaluations: int) -> Non
 
 
 def test_the_genetic_algorithm_runs_under_an_iteration_or_a_time_limit_alone() -> None:
-    for solver in _arms("active", population_size=POPULATION):
+    for solver in _variants("active", population_size=POPULATION):
         by_iterations = solver.solve(small_job_shop(), StopCriteria(max_iterations=6), seed=2)
         assert by_iterations.stop_reason is StopReason.ITERATION_LIMIT
         # The initial population is not an iteration: each of the six iterations breeds a child.
@@ -322,7 +322,7 @@ def test_the_control_stream_is_drawn_in_step_whatever_the_outcomes(
 ) -> None:
     recording = Recording(monkeypatch)
     for builder in PAIRED_BUILDERS:
-        for solver in _arms(
+        for solver in _variants(
             builder,
             population_size=POPULATION,
             tournament_size=contests,
@@ -544,7 +544,7 @@ def test_every_child_is_bred_from_the_parents_the_control_stream_names(
     evaluations = 90
     total = Replay()
     for seed in (3, 4):
-        for solver in _arms(
+        for solver in _variants(
             builder,
             population_size=POPULATION,
             tournament_size=contests,
@@ -575,7 +575,7 @@ def test_every_child_on_ta01_is_bred_from_the_parents_the_control_stream_names(
     contests: int, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     breeding = Breeding(monkeypatch)
-    for solver in _arms(
+    for solver in _variants(
         "semi-active",
         population_size=10,
         tournament_size=contests,
@@ -593,7 +593,7 @@ def test_a_run_that_ends_in_the_population_replays_without_children(
 ) -> None:
     breeding = Breeding(monkeypatch)
     for evaluations in (POPULATION, POPULATION + 1):
-        for solver in _arms("active", population_size=POPULATION):
+        for solver in _variants("active", population_size=POPULATION):
             result = solver.solve(
                 small_job_shop(), StopCriteria(max_evaluations=evaluations), seed=2
             )
@@ -606,7 +606,7 @@ def test_a_child_takes_everything_from_the_first_parent_or_from_the_second_at_th
     inheritance: float, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     breeding = Breeding(monkeypatch)
-    for solver in _arms(
+    for solver in _variants(
         "semi-active",
         population_size=POPULATION,
         crossover_rate=1.0,
@@ -626,7 +626,7 @@ def test_a_child_takes_everything_from_the_first_parent_or_from_the_second_at_th
 
 @pytest.mark.parametrize("sequence_crossover", ["ppx", "jox"])
 @pytest.mark.parametrize(("key_move", "sequence_move"), MATCHED)
-def test_a_mutation_is_one_move_of_the_arms_tuned_kind(
+def test_a_mutation_is_one_move_of_the_variant_tuned_kind(
     key_move: KeyMove,
     sequence_move: SequenceMove,
     sequence_crossover: SequenceCrossover,
@@ -634,7 +634,7 @@ def test_a_mutation_is_one_move_of_the_arms_tuned_kind(
 ) -> None:
     breeding = Breeding(monkeypatch)
     evaluations = 60
-    for solver in _arms(
+    for solver in _variants(
         "semi-active",
         population_size=POPULATION,
         crossover_rate=0.0,
@@ -685,7 +685,7 @@ def _is_insert(before: Any, after: Any) -> bool:
 def test_the_genetic_algorithm_replays_from_its_seed() -> None:
     problem = _ta01()
     stop = StopCriteria(max_evaluations=150)
-    for solver in _arms("semi-active", population_size=10):
+    for solver in _variants("semi-active", population_size=10):
         first, second, other = (solver.solve(problem, stop, seed=s) for s in (13, 13, 14))
         assert _serialised(problem, first) == _serialised(problem, second)
         assert [(p.evaluations, p.iteration, p.value) for p in first.trace] == [
@@ -762,7 +762,7 @@ def test_the_genetic_algorithm_evaluates_the_single_sequence_of_one_job_and_stop
     recording = Recording(monkeypatch)
     for builder in BUILDERS:
         # Every draw would call for a move, which a job sequence of one job has none of.
-        for solver in _arms(
+        for solver in _variants(
             builder, population_size=POPULATION, crossover_rate=1.0, mutation_rate=1.0
         ):
             result = solver.solve(problem, StopCriteria(max_evaluations=30), seed=3)
@@ -778,7 +778,7 @@ def test_the_genetic_algorithm_finishes_every_run_it_ends_in_the_population(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     recording = Recording(monkeypatch)
-    for solver in _arms("active", population_size=POPULATION):
+    for solver in _variants("active", population_size=POPULATION):
         result = solver.solve(small_job_shop(), StopCriteria(max_evaluations=3), seed=1)
         assert result.evaluations == 3
         assert result.extras["first_schedule_digest"]
@@ -786,14 +786,14 @@ def test_the_genetic_algorithm_finishes_every_run_it_ends_in_the_population(
 
 
 def test_a_population_may_be_smaller_than_a_tournament() -> None:
-    for solver in _arms("semi-active", population_size=2, tournament_size=7):
+    for solver in _variants("semi-active", population_size=2, tournament_size=7):
         result = solver.solve(small_job_shop(), StopCriteria(max_evaluations=40), seed=4)
         assert result.evaluations == 40
         assert result.stop_reason is StopReason.EVALUATION_LIMIT
 
 
 def test_a_run_stops_when_its_first_member_reaches_the_target() -> None:
-    for solver in _arms("active", population_size=POPULATION):
+    for solver in _variants("active", population_size=POPULATION):
         result = solver.solve(
             small_job_shop(), StopCriteria(max_evaluations=200, target=1e9), seed=1
         )
@@ -803,7 +803,7 @@ def test_a_run_stops_when_its_first_member_reaches_the_target() -> None:
 
 
 def test_a_run_stops_when_a_child_reaches_the_target() -> None:
-    for solver in _arms("semi-active", population_size=POPULATION):
+    for solver in _variants("semi-active", population_size=POPULATION):
         # A target the initial population misses by one, so that only a child can reach it.
         for seed in range(30):
             population = solver.solve(
@@ -829,7 +829,7 @@ def test_a_run_stops_when_a_child_reaches_the_target() -> None:
 
 def test_the_genetic_algorithm_refuses_a_problem_that_is_not_a_job_shop() -> None:
     problem = random_problem(2, tasks=8, max_modes=2, pools=1)
-    for solver in _arms("active"):
+    for solver in _variants("active"):
         with pytest.raises(UnsupportedProblemError):
             solver.solve(problem, StopCriteria(max_evaluations=10), seed=0)
 

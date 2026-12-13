@@ -15,7 +15,7 @@ seed = 20240601           # required: root of every run seed
 replicates = 10           # runs per stochastic solver, problem, and protocol
                           # (default 30); deterministic solvers run once
 objectives = ["makespan"]  # optional: replaces the objectives every problem
-                          # declares, primary first, here those of the smoke
+                          # declares, primary first, here those of the trial
                           # catalog's continuum problems, which declare three
 
 # ---------------------------------------------------------------- instances
@@ -36,7 +36,7 @@ instances = ["tai4x4-1", "tai4x4-2"]
                           # generated suites (Taillard's) need none
 
 [[instances]]             # every instance of a built-in catalog
-catalog = "smoke"
+catalog = "trial"
 seed = 0                  # root seed of the catalog's instance seeds (default 0)
 
 [[instances]]             # problems written by `dispatchatlas catalogs build`
@@ -69,7 +69,7 @@ parameters = { tenure = 10, candidates = 30 }
 
 [[solvers]]
 id = "min-min"            # does not model permutation problems, so the plan
-                          # excludes it from the smoke catalog's flow shops and
+                          # excludes it from the trial catalog's flow shops and
                           # records why
 
 [[solvers]]

@@ -62,29 +62,29 @@ class _Unseeded:
 
 
 def test_built_in_catalogs_are_declared():
-    assert set(catalogs()) >= {"smoke", "continuum", "workflow"}
+    assert set(catalogs()) >= {"trial", "continuum", "workflow"}
     for name, catalog in catalogs().items():
         assert catalog.name == name
         assert catalog.description.endswith(".")
         assert catalog.size == sum(entry.instances for entry in catalog.entries)
 
 
-def test_smoke_catalog_covers_every_built_in_family():
-    smoke = catalogs()["smoke"]
-    assert set(REGISTRY.ids()) <= set(smoke.families)
-    assert all(entry.instances == 2 for entry in smoke.entries)
-    _require(smoke)
+def test_trial_catalog_covers_every_built_in_family():
+    trial = catalogs()["trial"]
+    assert set(REGISTRY.ids()) <= set(trial.families)
+    assert all(entry.instances == 2 for entry in trial.entries)
+    _require(trial)
 
 
-def test_smoke_catalog_builds_tiny_distinct_instances():
-    smoke = catalogs()["smoke"]
-    _require(smoke)
-    problems = build_catalog("smoke", seed=3)
-    assert len(problems) == smoke.size
+def test_trial_catalog_builds_tiny_distinct_instances():
+    trial = catalogs()["trial"]
+    _require(trial)
+    problems = build_catalog("trial", seed=3)
+    assert len(problems) == trial.size
     assert len({problem.id for problem in problems}) == len(problems)
     assert max(problem.size for problem in problems) <= 30
-    assert problems == build_catalog("smoke", seed=3)
-    assert problems != build_catalog("smoke", seed=4)
+    assert problems == build_catalog("trial", seed=3)
+    assert problems != build_catalog("trial", seed=4)
 
 
 def test_instances_regenerate_from_their_family_parameters_and_seed():
@@ -136,7 +136,7 @@ def test_instances_do_not_depend_on_the_order_of_entries():
     assert forward == backward
 
 
-def test_continuum_catalog_is_a_size_ladder():
+def test_continuum_catalog_is_a_size_series():
     continuum = catalogs()["continuum"]
     assert set(continuum.families) == {
         "continuum-offloading",
@@ -165,7 +165,7 @@ def test_continuum_catalog_is_a_size_ladder():
         if entry.family == "continuum-offloading"
     )
     task_counts = [
-        problem.size for problem in build_catalog(Catalog("ladder", "Sizes.", offloading))
+        problem.size for problem in build_catalog(Catalog("sizes", "Sizes.", offloading))
     ]
     assert task_counts == [60, 150, 300]
 
@@ -205,7 +205,7 @@ def test_unknown_catalogs_families_and_parameters_are_refused():
 @pytest.mark.parametrize("seed", [-1, True, 1.0, "1"])
 def test_invalid_root_seeds_are_refused(seed):
     with pytest.raises(ConfigError, match="seed"):
-        build_catalog("smoke", seed=seed)
+        build_catalog("trial", seed=seed)
 
 
 @pytest.mark.parametrize(

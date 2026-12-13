@@ -54,7 +54,7 @@ def _brute_force(shop: JobShop, first: Decoded, second: Decoded) -> int:
     return total
 
 
-ARMS: list[Callable[[JobShop], Representation[Any]]] = [
+VARIANTS: list[Callable[[JobShop], Representation[Any]]] = [
     lambda shop: KeyRepresentation(shop, "perturb", 0.02),
     lambda shop: KeyRepresentation(shop, "redraw"),
     lambda shop: SequenceRepresentation(shop, "swap"),
@@ -63,14 +63,14 @@ ARMS: list[Callable[[JobShop], Representation[Any]]] = [
 
 
 @pytest.mark.parametrize("builder", BUILDERS)
-@pytest.mark.parametrize("arm", ARMS, ids=["perturb", "redraw", "swap", "mixed"])
+@pytest.mark.parametrize("variant", VARIANTS, ids=["perturb", "redraw", "swap", "mixed"])
 def test_observers_do_not_change_the_run(
-    builder: BuilderName, arm: Callable[[JobShop], Representation[Any]]
+    builder: BuilderName, variant: Callable[[JobShop], Representation[Any]]
 ) -> None:
     shop = ta01()
     outcomes = []
     for observer in (None, TrajectoryObserver(shop), TrajectoryObserver(shop, 7), Digests()):
-        run = _run(shop, arm(shop), observer, builder=builder, evaluations=120)
+        run = _run(shop, variant(shop), observer, builder=builder, evaluations=120)
         values = climb(run)
         run.finish()
         result = run.search.result()

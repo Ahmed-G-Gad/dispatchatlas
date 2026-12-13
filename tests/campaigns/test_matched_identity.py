@@ -1,12 +1,12 @@
-"""The matched job-shop families through campaign records: the arms of a pair are one run.
+"""The matched job-shop families through campaign records: the variants of a pair are one run.
 
-A campaign gives every solver of one problem and replicate the same seed, so the two arms of a
+A campaign gives every solver of one problem and replicate the same seed, so the two variants of a
 matched family, random keys and job sequences, draw the same control and operator numbers. The
 tests write a tiny campaign file, run it with the library's runner on the sequential backend, and
-compare the records that come back, as an analysis reads them. The arms of random sampling decode
-the same schedules in the same order, so their records agree in everything that is not the solver,
-a time, or a measure of the representation; the arms of simulated annealing start from the same
-first schedule.
+compare the records that come back, as an analysis reads them. The variants of random sampling
+decode the same schedules in the same order, so their records agree in everything that is not the
+solver, a time, or a measure of the representation; the variants of simulated annealing start from
+the same first schedule.
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ stop = {{ max_evaluations = {evaluations} }}
 backend = "sequential"
 """
 
-ARM = """[[solvers]]
+VARIANT = """[[solvers]]
 id = "{solver}"
 label = "{representation}-{builder}"
 parameters = {{ representation = "{representation}", builder = "{builder}" }}
@@ -57,14 +57,14 @@ type Pairs = dict[tuple[str, str, int], dict[str, RunRecord]]
 
 
 def _pairs(tmp_path: Path, solver: str, builders: tuple[str, ...]) -> Pairs:
-    """Run the campaign of ``solver``'s arms from a file and return its records in pairs."""
-    arms = "".join(
-        ARM.format(solver=solver, representation=representation, builder=builder)
+    """Run the campaign of ``solver``'s variants from a file and return its records in pairs."""
+    variants = "".join(
+        VARIANT.format(solver=solver, representation=representation, builder=builder)
         for builder in builders
         for representation in REPRESENTATIONS
     )
     file = tmp_path / "matched.toml"
-    text = CAMPAIGN.format(replicates=REPLICATES, solvers=arms, evaluations=EVALUATIONS)
+    text = CAMPAIGN.format(replicates=REPLICATES, solvers=variants, evaluations=EVALUATIONS)
     file.write_text(text, encoding="utf-8")
     summary = run(load_campaign(file), tmp_path / "results")
     planned = 2 * len(builders) * len(REPRESENTATIONS) * REPLICATES
@@ -76,7 +76,7 @@ def _pairs(tmp_path: Path, solver: str, builders: tuple[str, ...]) -> Pairs:
             parameters["representation"]
         ] = record
     assert {problem for problem, _, _ in pairs} == {"job-shop-3x3-1", "ta01"}
-    assert all(sorted(arms) == sorted(REPRESENTATIONS) for arms in pairs.values())
+    assert all(sorted(variants) == sorted(REPRESENTATIONS) for variants in pairs.values())
     assert len(pairs) == planned // len(REPRESENTATIONS)
     return dict(pairs)
 
@@ -95,10 +95,10 @@ def _ends_at_its_limit(record: RunRecord) -> None:
     assert record.outcome.extras["repairs"] == 0
 
 
-def test_random_sampling_arms_are_equal_through_campaign_records(tmp_path: Path) -> None:
+def test_random_sampling_variants_are_equal_through_campaign_records(tmp_path: Path) -> None:
     pairs = _pairs(tmp_path, "shop-random-sampling", BUILDERS)
-    for arms in pairs.values():
-        keys, sequence = arms["keys"], arms["sequence"]
+    for variants in pairs.values():
+        keys, sequence = variants["keys"], variants["sequence"]
         assert keys.seed == sequence.seed
         for record in (keys, sequence):
             _ends_at_its_limit(record)
@@ -118,22 +118,22 @@ def test_random_sampling_arms_are_equal_through_campaign_records(tmp_path: Path)
         assert keys.result_hash == sequence.result_hash
         assert keys.identity_hash != sequence.identity_hash
     # The check is not trivial: the replicates start from schedules of their own.
-    assert len({_first_digest(arms["keys"]) for arms in pairs.values()}) >= 4
+    assert len({_first_digest(variants["keys"]) for variants in pairs.values()}) >= 4
 
 
-def test_annealing_arms_start_from_one_first_schedule_through_campaign_records(
+def test_annealing_variants_start_from_one_first_schedule_through_campaign_records(
     tmp_path: Path,
 ) -> None:
     pairs = _pairs(tmp_path, "shop-simulated-annealing", ("active",))
-    for arms in pairs.values():
-        keys, sequence = arms["keys"], arms["sequence"]
+    for variants in pairs.values():
+        keys, sequence = variants["keys"], variants["sequence"]
         assert keys.seed == sequence.seed
         assert _first_digest(keys) == _first_digest(sequence)
         for record in (keys, sequence):
             _ends_at_its_limit(record)
-        # The calibration costs both arms the same evaluations, which count toward the limit.
+        # The calibration costs both variants the same evaluations, which count toward the limit.
         keys_calibration = keys.outcome.extras["calibration_evaluations"]
         assert keys_calibration == sequence.outcome.extras["calibration_evaluations"]
         assert isinstance(keys_calibration, int)
         assert keys_calibration > 0
-    assert len({_first_digest(arms["keys"]) for arms in pairs.values()}) == len(pairs)
+    assert len({_first_digest(variants["keys"]) for variants in pairs.values()}) == len(pairs)

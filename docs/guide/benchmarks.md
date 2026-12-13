@@ -321,7 +321,7 @@ or the machine, so writing the same problems twice gives identical bytes.
 
 ```bash
 dispatchatlas catalogs list
-dispatchatlas catalogs build smoke --output instances/smoke --seed 1
+dispatchatlas catalogs build trial --output instances/trial --seed 1
 ```
 
 ```python

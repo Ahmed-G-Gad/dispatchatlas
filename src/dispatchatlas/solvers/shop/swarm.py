@@ -11,7 +11,7 @@ move by the velocity update of a constriction swarm, and job sequences by the
 discrete swarm of Pan, Tasgetiren and Liang (2007), two different algorithms for two
 different spaces. Two runs of the family with one seed start from the same swarm and
 then differ in their update rules, which draw different numbers, so this pair is a
-weaker match than the other families of the package, whose arms differ in the
+weaker match than the other families of the package, whose variants differ in the
 operators of the representation only.
 """
 

@@ -39,7 +39,7 @@ def _serialised(problem: Problem, result: Any) -> str:
 
 @pytest.mark.parametrize("builder", PAIRED_BUILDERS)
 @pytest.mark.parametrize("make", PROBLEMS)
-def test_random_sampling_arms_are_byte_identical(
+def test_random_sampling_variants_are_byte_identical(
     make: Callable[[], Problem], builder: BuilderName, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     problem = make()

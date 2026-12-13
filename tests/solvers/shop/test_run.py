@@ -53,7 +53,7 @@ def _run(
     return ShopRun(search, shop, builder, representation, observer)
 
 
-def _arms(shop: JobShop) -> list[Representation[Any]]:
+def _variants(shop: JobShop) -> list[Representation[Any]]:
     return [KeyRepresentation(shop, "perturb", 0.05), SequenceRepresentation(shop, "insert")]
 
 
@@ -64,7 +64,7 @@ def test_the_streams_come_from_the_seed_alone() -> None:
     shop = _small()
     expected_control = np.random.default_rng(derive_seed(11, CONTROL_STREAM)).random(4)
     expected_operators = np.random.default_rng(derive_seed(11, OPERATOR_STREAM)).random(4)
-    for representation in _arms(shop):
+    for representation in _variants(shop):
         for builder in BUILDERS:
             run = _run(shop, representation, seed=11, builder=builder)
             assert np.array_equal(run.control.random(4), expected_control)
@@ -87,7 +87,7 @@ def test_the_run_holds_one_generator_per_stream() -> None:
 @pytest.mark.parametrize("builder", BUILDERS)
 def test_both_representations_start_from_the_same_schedule(builder: BuilderName) -> None:
     for shop in (_small(), ta01()):
-        runs = [_run(shop, arm, builder=builder, evaluations=25) for arm in _arms(shop)]
+        runs = [_run(shop, variant, builder=builder, evaluations=25) for variant in _variants(shop)]
         for run in runs:
             climb(run)
             run.finish()
@@ -105,8 +105,8 @@ def test_random_sampling_gives_the_same_schedules_in_both_representations(
     shop = ta01()
     observers = [Digests(), Digests()]
     runs = [
-        _run(shop, arm, builder=builder, evaluations=60, observer=observer)
-        for arm, observer in zip(_arms(shop), observers, strict=True)
+        _run(shop, variant, builder=builder, evaluations=60, observer=observer)
+        for variant, observer in zip(_variants(shop), observers, strict=True)
     ]
     for run in runs:
         sample(run)
@@ -151,7 +151,7 @@ def test_the_budget_is_checked_before_the_sequence_is_computed() -> None:
 @pytest.mark.parametrize("builder", BUILDERS)
 def test_each_evaluation_is_the_builders_schedule_counted_once(builder: BuilderName) -> None:
     shop = JobShop.from_problem(random_job_shop(2, jobs=5, machines=4))
-    for representation in _arms(shop):
+    for representation in _variants(shop):
         run = _run(shop, representation, builder=builder, evaluations=40)
         decoder = JobSequenceDecoder(shop, builder)
         seen: list[Evaluated[Any]] = []
@@ -206,7 +206,7 @@ def test_a_schedule_that_reaches_the_target_is_recorded_and_observed() -> None:
 
 def test_finish_writes_the_runs_measures() -> None:
     shop = ta01()
-    for representation in _arms(shop):
+    for representation in _variants(shop):
         run = _run(shop, representation, evaluations=20)
         with run.search:
             first = run.evaluate(representation.initial(run.operators))

@@ -47,7 +47,7 @@ suite = "taillard-flow-shop"
 instances = ["ta001"]
 
 [[instances]]
-catalog = "smoke"
+catalog = "trial"
 seed = 4
 
 [[instances]]
@@ -101,7 +101,7 @@ def test_reads_every_section_of_a_toml_file(tmp_path: Path) -> None:
     assert campaign.instances == (
         FamilySource("flow-shop", (1, 2), {"jobs": 3, "machines": 2}),
         SuiteSource("taillard-flow-shop", ("ta001",)),
-        CatalogSource("smoke", 4),
+        CatalogSource("trial", 4),
         DirectorySource(Path("materialized")),
         FileSource(Path("problems/one.json")),
     )

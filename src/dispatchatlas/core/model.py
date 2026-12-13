@@ -720,7 +720,7 @@ class Problem:
         return clone
 
     def summary(self) -> dict[str, Any]:
-        """Return headline counts that describe the problem's size and shape."""
+        """Return summary counts that describe the problem's size and shape."""
         return {
             "id": self.id,
             "family": self.family,

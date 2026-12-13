@@ -9,7 +9,7 @@ the entries listed before it. The instance ids are ``<entry>-<index>``.
 
 Built-in catalogs:
 
-- ``smoke``: two tiny instances of every built-in family, for fast checks.
+- ``trial``: two tiny instances of every built-in family, for fast checks.
 - ``continuum``: the continuum families on a small, medium, and large
   platform, five instances each.
 - ``workflow``: random task graphs over part of the design of Topcuoglu,
@@ -133,8 +133,8 @@ class Catalog:
         return sum(entry.instances for entry in self.entries)
 
 
-_SMOKE = Catalog(
-    name="smoke",
+_TRIAL = Catalog(
+    name="trial",
     description="Two tiny instances of every built-in family, for fast checks.",
     entries=tuple(
         CatalogEntry(family, parameters, instances=2)
@@ -162,14 +162,14 @@ _SMOKE = Catalog(
 
 def _continuum_entries() -> tuple[CatalogEntry, ...]:
     """Return every continuum family on a small, a medium, and a large platform."""
-    ladder = {
+    sizes = {
         # size: node counts, then (requests, arrival rate), (workflows, tasks), (streams, stages)
         "small": ((4, 2, 1, 1), (20, 4.0), (4, 10), (4, 3)),
         "medium": ((8, 4, 2, 1), (50, 8.0), (8, 20), (8, 4)),
         "large": ((16, 8, 4, 2), (100, 16.0), (16, 30), (16, 5)),
     }
     entries: list[CatalogEntry] = []
-    for size, (nodes, (requests, rate), (workflows, tasks), (streams, stages)) in ladder.items():
+    for size, (nodes, (requests, rate), (workflows, tasks), (streams, stages)) in sizes.items():
         counts = ("devices", "edge_nodes", "fog_nodes", "cloud_nodes")
         platform = dict(zip(counts, nodes, strict=True))
         entries.append(
@@ -223,7 +223,7 @@ _WORKFLOW = Catalog(
 )
 
 _CATALOGS: Mapping[str, Catalog] = MappingProxyType(
-    {catalog.name: catalog for catalog in (_SMOKE, _CONTINUUM, _WORKFLOW)}
+    {catalog.name: catalog for catalog in (_TRIAL, _CONTINUUM, _WORKFLOW)}
 )
 
 

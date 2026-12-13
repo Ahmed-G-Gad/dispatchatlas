@@ -35,7 +35,7 @@ SMALL = {
 }
 FAMILIES = sorted(SMALL)
 
-HEADLINES = {
+ID_PREFIXES = {
     "flow-shop": "20x5",
     "job-shop": "10x10",
     "open-shop": "5x5",
@@ -104,7 +104,7 @@ def test_the_same_seed_gives_the_same_problem(family):
 @pytest.mark.parametrize("family", FAMILIES)
 def test_default_problems_are_named_after_family_size_and_seed(family):
     problem = REGISTRY.generate(family, 7)
-    assert problem.id == f"{family}-{HEADLINES[family]}-7"
+    assert problem.id == f"{family}-{ID_PREFIXES[family]}-7"
     assert problem.family == family
 
 

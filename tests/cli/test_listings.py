@@ -182,29 +182,29 @@ def test_suites_load_reads_a_file_suite_from_its_directory(cli: Cli, tmp_path: P
 
 def test_catalogs_list_and_show(cli: Cli) -> None:
     listed = cli("catalogs", "list", "--json").json()
-    assert {item["name"] for item in listed} >= {"smoke", "continuum", "workflow"}
-    shown = cli("catalogs", "show", "smoke")
+    assert {item["name"] for item in listed} >= {"trial", "continuum", "workflow"}
+    shown = cli("catalogs", "show", "trial")
     assert shown.code == 0
     assert "jobs=4 machines=3" in shown.out
     unknown = cli("catalogs", "show", "nope")
     assert unknown.code == 1
-    assert "unknown catalog 'nope'; known: smoke" in unknown.err
+    assert "unknown catalog 'nope'; known: trial" in unknown.err
 
 
 def test_catalogs_build_writes_a_verified_directory(cli: Cli, tmp_path: Path) -> None:
-    target = tmp_path / "smoke"
-    report = cli("catalogs", "build", "smoke", "--output", target, "--seed", "5", "--json")
+    target = tmp_path / "trial"
+    report = cli("catalogs", "build", "trial", "--output", target, "--seed", "5", "--json")
     assert report.code == 0
     document = report.json()
     problems = load_directory(target)
     assert [problem.id for problem in problems] == document["problems"]
     assert len(problems) == 26
-    again = cli("catalogs", "build", "smoke", "--output", target)
+    again = cli("catalogs", "build", "trial", "--output", target)
     assert again.code == 1
     assert "hint: pass --overwrite" in again.err
-    replaced = cli("catalogs", "build", "smoke", "--output", target, "--overwrite")
+    replaced = cli("catalogs", "build", "trial", "--output", target, "--overwrite")
     assert replaced.code == 0
-    assert "wrote 26 problems of catalog smoke (seed 0)" in replaced.out
+    assert "wrote 26 problems of catalog trial (seed 0)" in replaced.out
 
 
 # --------------------------------------------------------------- references

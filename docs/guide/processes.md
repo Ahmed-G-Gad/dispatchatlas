@@ -3,8 +3,8 @@
 A campaign runs the library's solvers on a plan. Some experiments instead
 need to run *their own* functions, thousands of times, each on a processor of
 its own, with one record per run that survives a crash: a timing study of a
-custom algorithm, a measurement harness around an external tool, a sweep that
-does not fit a campaign file. `dispatchatlas.processes` provides that:
+custom algorithm, a measurement wrapper around an external tool, a parameter
+sweep that does not fit a campaign file. `dispatchatlas.processes` provides that:
 
 - `run_calls` runs a list of calls, each a function called once in a fresh
   child process, and appends the mapping each returns as one line of a rows

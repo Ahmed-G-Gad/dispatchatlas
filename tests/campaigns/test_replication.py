@@ -38,7 +38,7 @@ TINY_HASH = "ed30da70c23546a280d608d885fa3f4d3026fe693c1e4916e7b42d598f1d6524"
 EXAMPLE_HASHES = {
     "continuum-placement.toml": "02cd59aee41854069963bbd38618788aeb9dcfa4795d10efeedf19dd2fde2d22",
     "quickstart.toml": "06cb9a987c5c164ff47a30265c003abe3aa5aabb8facd9efbadb07c0e51fd4fc",
-    "reference.toml": "3279ef6b1af75f9e5b7f07c092795e760c11c21298d2d623c0d7117673d043c9",
+    "reference.toml": "20862dc3dde4fc89108025d3f8c723c29dae63414dd4906095a0b1eea212e80e",
     "taillard-flow-shop.toml": "17f27dfb2b2e0bd41a53333a46137034d5cf107371180401fb7d530e0075f8c3",
 }
 

@@ -298,11 +298,11 @@ precedence repair all the same raises `SolverError`, and every result states
 
 The control logic of a family is written once and runs unchanged on either
 representation: for annealing, the walk, the calibration of its temperatures,
-the cooling schedule, and the acceptance test. The two arms differ in the
+the cooling schedule, and the acceptance test. The two variants differ in the
 genotype and its operators only:
 
 - A random solution is one uniform number per operation, kept as the keys or
-  sorted into a job sequence, so both arms draw the same job sequence.
+  sorted into a job sequence, so both variants draw the same job sequence.
 - Every move changes the genotype. One key redrawn answers an insert
   (`key_move="redraw"` and `sequence_move="insert"`, the defaults), and two keys
   perturbed by the step `key_step` answer a swap (`"perturb"` and `"swap"`);
@@ -314,7 +314,7 @@ genotype and its operators only:
   (`sequence_crossover="ppx"`) or the job-based order crossover (`"jox"`).
 
 The particle swarm is a weaker match. A velocity has no natural form for a
-permutation, so the arms share the swarm's size, topology, memory of bests, and
+permutation, so the variants share the swarm's size, topology, memory of bests, and
 stop, while keys move by a constriction swarm and job sequences by the discrete
 swarm of Pan, Tasgetiren, and Liang (2007).
 
@@ -330,9 +330,9 @@ every step, not only for a worse move. Two runs with one seed therefore read the
 same control numbers at the same step, and the first draw of the operator
 stream is a random solution, so they start from the same schedule. Annealing
 calibrates its temperatures on random solutions, which count toward the
-evaluation limit, the same number in both arms. A run records
+evaluation limit, the same number in both variants. A run records
 `first_schedule_digest` among its extras, the digest of the first schedule it
-evaluated, so that two strings tell whether two arms started alike:
+evaluated, so that two strings tell whether two variants started alike:
 
 ```python
 from dispatchatlas.benchmarks import taillard_job_shop
@@ -349,9 +349,9 @@ assert keys.evaluations == sequence.evaluations == 300
 ```
 
 A campaign gives every solver of a problem and replicate one seed (see
-[Campaigns](campaigns.md#seeds-and-paired-comparisons)), so the arms of a
+[Campaigns](campaigns.md#seeds-and-paired-comparisons)), so the variants of a
 family, entered as two solvers of one id with a label each, are paired runs
-without another setting, and the records of the two arms state one
+without another setting, and the records of the two variants state one
 `first_schedule_digest` in the `extras` of their outcomes, for every problem and
 replicate.
 

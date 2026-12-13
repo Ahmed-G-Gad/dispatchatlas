@@ -88,7 +88,7 @@ def test_no_built_in_solver_earns_a_note_under_an_evaluation_limit() -> None:
             completed.add(info.id)
             assert result.notes == (), info.id
     assert len(completed) >= 60
-    # Where a backend is installed, the sweep covers the solvers that need it.
+    # Where a backend is installed, the check covers the solvers that need it.
     backends = {"cp-sat": "ortools", "restricted-neighbourhood-search": "ortools", "milp": "pulp"}
     for solver_id, package in backends.items():
         assert (solver_id in completed) == (find_spec(package) is not None), solver_id

@@ -412,7 +412,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   result hash covers the values of the bounds, not their times.
 - Job-shop random sampling (`shop-random-sampling`) and simulated annealing
   (`shop-simulated-annealing`), each one solver whose control logic runs
-  unchanged on random keys or job sequences, with one builder. The two arms
+  unchanged on random keys or job sequences, with one builder. The two variants
   of random sampling decode the same schedules. Annealing cools geometrically
   on the evaluation clock, between temperatures that target acceptance
   probabilities on moves of random solutions; `dispatchatlas.solvers.shop.family`
@@ -540,3 +540,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `RecordWriter` removes its temporary file when the header cannot be written.
 - `Builder.earliest` and `Builder.best` take a `not_before` time below which
   no task is placed.
+
+### Changed
+
+- The built-in catalog `smoke` is renamed `trial` (`dispatchatlas catalogs build
+  trial`, `catalog = "trial"` in a campaign file); no alias is kept, and the
+  seeds of its instances, derived under the catalog's name, change with it.
+  The documentation, docstrings and comments use plain words for what they
+  describe, for example "variants" for the compared versions of a solver.

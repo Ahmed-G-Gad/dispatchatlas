@@ -456,7 +456,7 @@ def test_penalties_go_to_the_features_of_highest_utility():
 
 def test_equal_utilities_are_penalised_together():
     problem = Problem(
-        "twins",
+        "pair",
         tasks=tuple(Task.on(name, "m", 2) for name in "ab"),
         resources=(Resource("m"),),
     )

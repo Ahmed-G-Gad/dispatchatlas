@@ -188,7 +188,7 @@ class OnlineResult:
             predicted response over arrived workflows; the finishes of the
             unfinished ones, by workflow index, ``None`` where unpredictable.
         recovery: One mapping per event, see :func:`~dispatchatlas.online.metrics.recovery`.
-        summary: Headline numbers of the run. ``end`` is the time of the
+        summary: Summary numbers of the run. ``end`` is the time of the
             last step of the loop: the latest event, task start or finish,
             answer end, or pass end the loop reached, which is not the horizon
             of the trace. ``charged`` is the sum of the ``charged`` of every

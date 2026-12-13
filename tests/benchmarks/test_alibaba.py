@@ -1023,12 +1023,12 @@ def test_platforms_that_cannot_run_the_jobs_are_refused():
     )
     with pytest.raises(ConfigError, match=message):
         iter_alibaba_batch(LINES, apart, edge_data=1.0)
-    twins = Platform((Resource("a-0", tier="a"), Resource("a-1", tier="a")), Network())
+    pair = Platform((Resource("a-0", tier="a"), Resource("a-1", tier="a")), Network())
     message = (
         "^invalid arguments for iter_alibaba_batch: edge_data needs a link between 'a' and 'a'"
     )
     with pytest.raises(ConfigError, match=message):
-        iter_alibaba_batch(LINES, twins, edge_data=1.0)
+        iter_alibaba_batch(LINES, pair, edge_data=1.0)
     # The tiers are checked first, so a tier without a node is reported and not its links.
     with pytest.raises(ConfigError, match=r"^invalid arguments .*: the platform has no node"):
         iter_alibaba_batch(LINES, apart, tiers=("a", "c"), edge_data=1.0)

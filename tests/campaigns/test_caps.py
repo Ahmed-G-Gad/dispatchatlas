@@ -487,7 +487,7 @@ def test_hard_limits_that_follow_different_caps_are_no_limitation(
     paths = [path for path in _records(directory) if read(path).solver.name == "test-slow"]
     assert len(paths) == 2
 
-    def arm(path: Path, limit: float | None, cap: float | None) -> None:
+    def set_limits(path: Path, limit: float | None, cap: float | None) -> None:
         rewrite(
             path,
             lambda held: replace(
@@ -495,13 +495,14 @@ def test_hard_limits_that_follow_different_caps_are_no_limitation(
             ),
         )
 
-    # The process backend arms 1.5 * cap + 0.5 seconds for each run, so the limits differ.
-    arm(paths[0], 1.5 * 0.15 + 0.5, 0.15)
-    arm(paths[1], 1.5 * 60.0 + 0.5, 60.0)
+    # The process backend sets a hard limit of 1.5 * cap + 0.5 seconds for each run, so the
+    # limits differ.
+    set_limits(paths[0], 1.5 * 0.15 + 0.5, 0.15)
+    set_limits(paths[1], 1.5 * 60.0 + 0.5, 60.0)
     findings = {f.code for f in check_campaign(directory, registry=REGISTRY).findings}
     assert "hard-limits-differ" not in findings
-    # Two attempts under one cap that were armed otherwise are a limitation.
-    arm(paths[0], 7.0, 60.0)
+    # Two attempts under one cap that were set otherwise are a limitation.
+    set_limits(paths[0], 7.0, 60.0)
     report = check_campaign(directory, registry=REGISTRY)
     (finding,) = report.find("hard-limits-differ")
     assert finding.protocol == "evals"

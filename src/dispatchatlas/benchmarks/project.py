@@ -232,7 +232,7 @@ class Rcpsp:
 
     def generate(self, seed: int = 0) -> Problem:
         """Return the project for ``seed``."""
-        problem_id = instance_id(self, _headline(self), seed, self._tags)
+        problem_id = instance_id(self, _id_prefix(self), seed, self._tags)
         metadata = instance_metadata(self, seed)
         rng = random.Random(seed)
         arcs = _network(rng, self)
@@ -351,7 +351,7 @@ class MultiModeRcpsp:
 
     def generate(self, seed: int = 0) -> Problem:
         """Return the multi-mode project for ``seed``."""
-        problem_id = instance_id(self, _headline(self), seed, self._tags)
+        problem_id = instance_id(self, _id_prefix(self), seed, self._tags)
         metadata = instance_metadata(self, seed)
         rng = random.Random(seed)
         arcs = _network(rng, self)
@@ -426,7 +426,7 @@ def _check_network(generator: Rcpsp | MultiModeRcpsp) -> None:
         )
 
 
-def _headline(generator: Rcpsp | MultiModeRcpsp) -> str:
+def _id_prefix(generator: Rcpsp | MultiModeRcpsp) -> str:
     """Return the size and ProGen parameters that open every problem id."""
     return (
         f"{generator.activities}x{generator.resources}"

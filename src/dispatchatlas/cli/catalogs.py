@@ -45,7 +45,7 @@ def register(commands: Commands) -> None:
         description="Generate every instance of a catalog and write it to a directory as "
         "problems/<id>.json with a manifest.json. Instance seeds derive from one root seed, "
         "so equal seeds give identical files.",
-        epilog=f"example:\n  {PROG} catalogs build smoke --output instances/smoke --seed 1",
+        epilog=f"example:\n  {PROG} catalogs build trial --output instances/trial --seed 1",
     )
     build.add_argument("catalog", metavar="NAME", help="catalog name")
     build.add_argument("--output", metavar="DIR", required=True, help="directory to write")

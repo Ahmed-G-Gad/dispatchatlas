@@ -44,7 +44,7 @@ def _ta01() -> Problem:
 PROBLEMS = [pytest.param(_ta01, id="ta01"), pytest.param(small_job_shop, id="3x3")]
 
 
-def _arms(builder: BuilderName = "active", **parameters: Any) -> list[ShopAnnealing]:
+def _variants(builder: BuilderName = "active", **parameters: Any) -> list[ShopAnnealing]:
     """Return the solver on random keys and on job sequences, alike in every other parameter."""
     return [
         ShopAnnealing(representation, builder, **parameters) for representation in REPRESENTATIONS
@@ -62,7 +62,7 @@ def _serialised(problem: Problem, result: Any) -> str:
 @pytest.mark.parametrize(("key_move", "sequence_move"), MATCHED)
 @pytest.mark.parametrize("builder", PAIRED_BUILDERS)
 @pytest.mark.parametrize("make", PROBLEMS)
-def test_both_annealing_arms_start_from_the_same_schedule(
+def test_both_annealing_variants_start_from_the_same_schedule(
     make: Callable[[], Problem],
     builder: BuilderName,
     key_move: KeyMove,
@@ -74,7 +74,7 @@ def test_both_annealing_arms_start_from_the_same_schedule(
     samples = 8
     keys, sequence = (
         solver.solve(problem, StopCriteria(max_evaluations=60), seed=7)
-        for solver in _arms(
+        for solver in _variants(
             builder,
             calibration_samples=samples,
             key_move=key_move,
@@ -101,7 +101,7 @@ def test_the_first_solution_is_the_first_draw_of_the_operator_stream() -> None:
     first = SequenceRepresentation(shop).initial(operators)
     for builder in BUILDERS:
         expected = schedule_digest(JobSequenceDecoder(shop, builder).decode(first)).hex()
-        for solver in _arms(builder, calibration_samples=3):
+        for solver in _variants(builder, calibration_samples=3):
             result = solver.solve(shop.problem, StopCriteria(max_evaluations=20), seed=12)
             assert result.extras["first_schedule_digest"] == expected
 
@@ -117,7 +117,7 @@ def test_every_annealing_run_ends_at_its_evaluation_limit(evaluations: int) -> N
         for key_move, sequence_move in MATCHED:
             results = [
                 solver.solve(small_job_shop(), StopCriteria(max_evaluations=evaluations), seed=9)
-                for solver in _arms(
+                for solver in _variants(
                     builder,
                     calibration_samples=samples,
                     key_move=key_move,
@@ -137,10 +137,10 @@ def test_every_annealing_run_ends_at_its_evaluation_limit(evaluations: int) -> N
 
 @pytest.mark.parametrize("make", PROBLEMS)
 def test_the_last_move_is_decided_at_the_final_temperature(make: Callable[[], Problem]) -> None:
-    # Twelve samples give every arm a move that changes the makespan of the 3x3 shop, so
+    # Twelve samples give every variant a move that changes the makespan of the 3x3 shop, so
     # that the temperatures are positive; one redrawn key there often leaves it as it was.
     for builder in PAIRED_BUILDERS:
-        for solver in _arms(builder, calibration_samples=12):
+        for solver in _variants(builder, calibration_samples=12):
             result = solver.solve(make(), StopCriteria(max_evaluations=120), seed=21)
             extras = result.extras
             initial, final = extras["initial_temperature"], extras["final_temperature"]
@@ -164,7 +164,7 @@ def test_the_temperatures_follow_the_calibration_heuristic(
 ) -> None:
     recording = Recording(monkeypatch)
     samples, start, end = 12, 0.4, 0.02
-    for solver in _arms(
+    for solver in _variants(
         "semi-active",
         initial_acceptance=start,
         final_acceptance=end,
@@ -192,7 +192,7 @@ def test_both_temperatures_are_zero_when_no_calibration_move_changes_the_objecti
     # Machine m1 runs both operations of job 0, for 5, while job 1 runs alone on m2 for 4,
     # so every schedule of the chain problem has a makespan of 5.
     recording = Recording(monkeypatch)
-    for solver in _arms("semi-active", calibration_samples=4):
+    for solver in _variants("semi-active", calibration_samples=4):
         result = solver.solve(chain_problem(), StopCriteria(max_evaluations=40), seed=1)
         assert {e.value for e in recording.runs()[-1]} == {5.0}
         assert result.extras["initial_temperature"] == 0.0
@@ -214,7 +214,7 @@ def test_the_metropolis_number_is_drawn_at_every_iteration(
     recording = Recording(monkeypatch)
     evaluations, samples = 90, 7
     for builder in PAIRED_BUILDERS:
-        for solver in _arms(
+        for solver in _variants(
             builder,
             initial_acceptance=acceptance,
             final_acceptance=acceptance,
@@ -353,7 +353,7 @@ def test_annealing_passes_the_contract(
 def test_annealing_replays_from_its_seed() -> None:
     problem = _ta01()
     stop = StopCriteria(max_evaluations=150)
-    for solver in _arms("semi-active", calibration_samples=6):
+    for solver in _variants("semi-active", calibration_samples=6):
         first, second = (solver.solve(problem, stop, seed=13) for _ in range(2))
         assert _serialised(problem, first) == _serialised(problem, second)
         assert [(p.evaluations, p.iteration, p.value) for p in first.trace] == [
@@ -381,7 +381,7 @@ def test_annealing_evaluates_the_single_sequence_of_one_job_and_stops(
     recording = Recording(monkeypatch)
     for builder in BUILDERS:
         for key_move, sequence_move in MATCHED:
-            for solver in _arms(builder, key_move=key_move, sequence_move=sequence_move):
+            for solver in _variants(builder, key_move=key_move, sequence_move=sequence_move):
                 result = solver.solve(problem, StopCriteria(max_evaluations=30), seed=3)
                 assert result.evaluations == 1
                 assert result.stop_reason is StopReason.COMPLETED

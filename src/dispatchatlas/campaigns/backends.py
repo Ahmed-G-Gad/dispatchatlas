@@ -936,7 +936,7 @@ class _Slot:
         worker is started for a queue that has run dry, and that worker gets
         the task when it reports that it is ready (:meth:`collect`): a
         message larger than the pipe's buffer would otherwise hold the
-        supervisor until the new interpreter reads it. The hand-over arms
+        supervisor until the new interpreter reads it. The hand-over sets
         the start-up limit, before the fresh worker exists; the hard limit
         waits for the start of the solve.
 
@@ -1011,7 +1011,7 @@ class _Slot:
         """Read what the worker sent.
 
         A report that the worker is ready sends it the task that waits for
-        it. A report that the solve begins arms the hard limit of the running
+        it. A report that the solve starts sets the hard limit of the running
         task, and a report of an incumbent is kept for its failure record. The
         records the worker logged go to the sink of the backend, and the
         digest of the source the worker started on is compared with the

@@ -50,7 +50,7 @@ def test_a_run_that_ends_late_inside_the_grace_shows_its_overrun(late_campaign: 
     for row in late:
         record = late_campaign.runs[rows.index(row)].record
         assert record is not None
-        # The kill was armed, and the run ended before it: an ordinary success.
+        # The kill was set, and the run ended before it: an ordinary success.
         assert record.provenance.hard_limit is not None
         assert record.provenance.wall_seconds < record.provenance.hard_limit
         assert row["time_limit"] == LIMIT

@@ -231,10 +231,12 @@ def test_the_descent_never_worsens_an_individual_and_leaves_its_genotype() -> No
 
 
 @pytest.mark.parametrize("builder", BUILDERS)
-def test_both_arms_apply_the_same_descent_to_their_equal_schedules(builder: BuilderName) -> None:
+def test_both_variants_apply_the_same_descent_to_their_equal_schedules(
+    builder: BuilderName,
+) -> None:
     for seed in range(4):
         for shop in (ta01(), *_cases()[1:8]):
-            runs = [_run(shop, arm, builder, seed=seed) for arm in REPRESENTATIONS]
+            runs = [_run(shop, variant, builder, seed=seed) for variant in REPRESENTATIONS]
             members = []
             for run in runs:
                 tally = _Tally()
@@ -258,13 +260,15 @@ def test_both_arms_apply_the_same_descent_to_their_equal_schedules(builder: Buil
 
 
 @pytest.mark.parametrize("builder", BUILDERS)
-def test_both_arms_run_alike_while_the_budget_ends_inside_the_initial_population(
+def test_both_variants_run_alike_while_the_budget_ends_inside_the_initial_population(
     builder: BuilderName,
 ) -> None:
     problem = ta01().problem
     stop = StopCriteria(max_evaluations=60)
-    arms = [ShopSteadyStateGa(arm, builder, 30, local_search=True) for arm in REPRESENTATIONS]
-    keys, sequence = (arm.solve(problem, stop, seed=5) for arm in arms)
+    variants = [
+        ShopSteadyStateGa(variant, builder, 30, local_search=True) for variant in REPRESENTATIONS
+    ]
+    keys, sequence = (variant.solve(problem, stop, seed=5) for variant in variants)
     # The decodes and descents of the first members use the whole budget: no child is bred.
     assert keys.iterations == sequence.iterations == 0
     assert _digest(problem, keys) == _digest(problem, sequence)
@@ -368,12 +372,12 @@ from dispatchatlas.solvers.shop.genetic import ShopSteadyStateGa
 from tests.helpers import small_job_shop
 
 late = {}
-for arm in ("keys", "sequence"):
-    solver = ShopSteadyStateGa(arm, population_size=4, local_search=True)
+for variant in ("keys", "sequence"):
+    solver = ShopSteadyStateGa(variant, population_size=4, local_search=True)
     warm_up(solver)
     before = set(sys.modules)
     solver.solve(small_job_shop(), StopCriteria(max_evaluations=60), 2)
-    late[arm] = sorted(set(sys.modules) - before)
+    late[variant] = sorted(set(sys.modules) - before)
 print(json.dumps(late))
 """
 

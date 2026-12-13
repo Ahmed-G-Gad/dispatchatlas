@@ -28,8 +28,8 @@ from tests.campaigns.solvers import registry, tiny_campaign
 SIZES = {"ta01": "15x15", "ta02": "15x15", "ta03": "15x15", "ta41": "30x20", "ta42": "30x20"}
 """The size class of each instance of the made-up study."""
 
-ARMS = ("ga-keys-active", "ga-orders-active")
-"""Two arms of one family that differ in their representation."""
+VARIANTS = ("ga-keys-active", "ga-orders-active")
+"""Two variants of one family that differ in their representation."""
 
 
 def _key(solver: str, problem: str) -> Hashable:
@@ -195,15 +195,17 @@ CANDIDATES = (
 
 
 def _planned(candidate: tuple[int, int]) -> float:
-    """The seconds of every arm on every instance, ``runs`` times, from the model."""
+    """The seconds of every variant on every instance, ``runs`` times, from the model."""
     evaluations, runs = candidate
     return runs * sum(
-        MODEL.seconds(arm, problem, evaluations) for arm in ARMS for problem in INSTANCES
+        MODEL.seconds(variant, problem, evaluations)
+        for variant in VARIANTS
+        for problem in INSTANCES
     )
 
 
 def test_the_cost_of_a_candidate_is_hand_arithmetic_from_the_model() -> None:
-    # Per evaluation, over the arms and instances: 3 * (0.1875 + 0.25) + 2 * (1 + 2).
+    # Per evaluation, over the variants and instances: 3 * (0.1875 + 0.25) + 2 * (1 + 2).
     per_evaluation = 3 * (0.1875 + 0.25) + 2 * (1.0 + 2.0)
     assert per_evaluation == 7.3125
     assert [_planned(candidate) for candidate in CANDIDATES] == [
