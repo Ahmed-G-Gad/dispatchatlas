@@ -14,6 +14,9 @@ The package is organised in layers:
 - :mod:`dispatchatlas.analysis`: statistics, tables, figures, and reports.
 - :mod:`dispatchatlas.tuning`: parameter spaces, racing, and iterated racing, which
   configure a solver's parameters on a set of instances.
+- :mod:`dispatchatlas.online`: the online loop: traces of arrivals and failures,
+  planners charged in simulated time, the runner, recovery measures, and record
+  files.
 """
 
 from importlib.metadata import PackageNotFoundError, version
