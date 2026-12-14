@@ -2,59 +2,59 @@
 
 Benchmark families, published suites, instance-file readers, catalogs, and instance features.
 
-::: dispatchatlas.benchmarks
+::: schedeval.benchmarks
     options:
       members: false
 
-::: dispatchatlas.benchmarks.registry
+::: schedeval.benchmarks.registry
 
-::: dispatchatlas.benchmarks.shop
+::: schedeval.benchmarks.shop
 
-::: dispatchatlas.benchmarks.machines
+::: schedeval.benchmarks.machines
 
-::: dispatchatlas.benchmarks.project
+::: schedeval.benchmarks.project
 
-::: dispatchatlas.benchmarks.workflow
+::: schedeval.benchmarks.workflow
 
-::: dispatchatlas.benchmarks.continuum
+::: schedeval.benchmarks.continuum
     options:
       members: false
 
-::: dispatchatlas.benchmarks.continuum.platform
+::: schedeval.benchmarks.continuum.platform
 
-::: dispatchatlas.benchmarks.continuum.applications
+::: schedeval.benchmarks.continuum.applications
 
-::: dispatchatlas.benchmarks.continuum.families
+::: schedeval.benchmarks.continuum.families
 
-::: dispatchatlas.benchmarks.taillard
+::: schedeval.benchmarks.taillard
 
-::: dispatchatlas.benchmarks.demirkol
+::: schedeval.benchmarks.demirkol
 
-::: dispatchatlas.benchmarks.suites
+::: schedeval.benchmarks.suites
 
-::: dispatchatlas.benchmarks.bounds
+::: schedeval.benchmarks.bounds
 
-::: dispatchatlas.benchmarks.compilations
+::: schedeval.benchmarks.compilations
 
-::: dispatchatlas.benchmarks.formats
+::: schedeval.benchmarks.formats
     options:
       members:
         - FORMATS
         - EXTENSIONS
         - load_instance
 
-::: dispatchatlas.benchmarks.formats.orlib
+::: schedeval.benchmarks.formats.orlib
 
-::: dispatchatlas.benchmarks.formats.fjs
+::: schedeval.benchmarks.formats.fjs
 
-::: dispatchatlas.benchmarks.formats.psplib
+::: schedeval.benchmarks.formats.psplib
 
-::: dispatchatlas.benchmarks.wfcommons
+::: schedeval.benchmarks.wfcommons
 
-::: dispatchatlas.benchmarks.pegasus
+::: schedeval.benchmarks.pegasus
 
-::: dispatchatlas.benchmarks.alibaba
+::: schedeval.benchmarks.alibaba
 
-::: dispatchatlas.benchmarks.catalog
+::: schedeval.benchmarks.catalog
 
-::: dispatchatlas.benchmarks.characterize
+::: schedeval.benchmarks.characterize

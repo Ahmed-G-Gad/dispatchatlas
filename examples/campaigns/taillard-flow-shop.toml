@@ -4,8 +4,8 @@
 # evaluated schedules, which replays exactly on any machine, and an equal
 # wall-clock time, which depends on the machine.
 #
-#   dispatchatlas campaign estimate examples/campaigns/taillard-flow-shop.toml
-#   dispatchatlas campaign run examples/campaigns/taillard-flow-shop.toml --output results
+#   schedeval campaign estimate examples/campaigns/taillard-flow-shop.toml
+#   schedeval campaign run examples/campaigns/taillard-flow-shop.toml --output results
 
 schema_version = 1
 id = "taillard-20x5"

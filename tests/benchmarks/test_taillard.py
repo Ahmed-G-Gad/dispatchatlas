@@ -20,9 +20,9 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.benchmarks import taillard
-from dispatchatlas.benchmarks.shop import job_shop_problem
-from dispatchatlas.benchmarks.taillard import (
+from schedeval.benchmarks import taillard
+from schedeval.benchmarks.shop import job_shop_problem
+from schedeval.benchmarks.taillard import (
     JOB_SHOP_ROUTE_DIGESTS,
     MODULUS,
     MULTIPLIER,
@@ -41,7 +41,7 @@ from dispatchatlas.benchmarks.taillard import (
     taillard_open_shop,
     unif,
 )
-from dispatchatlas.core import (
+from schedeval.core import (
     ConfigError,
     Dependency,
     ModelError,
@@ -50,8 +50,8 @@ from dispatchatlas.core import (
     Task,
     check_schedule,
 )
-from dispatchatlas.solvers.operators import random_order
-from dispatchatlas.solvers.scheduling import Decoder
+from schedeval.solvers.operators import random_order
+from schedeval.solvers.scheduling import Decoder
 from tests.helpers import random_problem
 
 TA001 = [

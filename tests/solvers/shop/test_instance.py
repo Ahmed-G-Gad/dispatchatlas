@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.benchmarks import taillard_flow_shop, taillard_job_shop
-from dispatchatlas.core import (
+from schedeval.benchmarks import taillard_flow_shop, taillard_job_shop
+from schedeval.core import (
     FEATURES,
     Dependency,
     Link,
@@ -20,7 +20,7 @@ from dispatchatlas.core import (
     SetupTimes,
     Task,
 )
-from dispatchatlas.solvers.shop.instance import JOB_SHOP_FEATURES, JobShop
+from schedeval.solvers.shop.instance import JOB_SHOP_FEATURES, JobShop
 from tests.helpers import chain_problem, small_job_shop
 
 

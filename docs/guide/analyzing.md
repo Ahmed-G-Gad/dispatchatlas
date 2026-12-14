@@ -7,11 +7,11 @@ bundle, and records its settings so that the bundle can be produced again
 from them.
 
 ```bash
-dispatchatlas analyze results/quickstart --output results/quickstart-analysis
+schedeval analyze results/quickstart --output results/quickstart-analysis
 ```
 
 ```python
-from dispatchatlas.analysis import AnalysisConfig, load_dataset, summarize, write_bundle
+from schedeval.analysis import AnalysisConfig, load_dataset, summarize, write_bundle
 
 dataset = load_dataset("results/quickstart")
 summary = summarize(dataset, AnalysisConfig(correction="holm"))
@@ -159,7 +159,7 @@ limit used, so the protocol did not bound the two alike. The patience of a
 protocol counts iterations, which each solver defines, and exact solvers
 ignore it. The runs are compared as they are. The `budget` counts and these
 come from one function,
-`dispatchatlas.campaigns.fairness.assess_outcomes(plan, records)`, which
+`schedeval.campaigns.fairness.assess_outcomes(plan, records)`, which
 returns them for every protocol of a campaign.
 
 ## The statistical comparison
@@ -199,7 +199,7 @@ unless the settings name another:
 
 Loading a campaign directory runs the
 [check of the directory](campaigns.md#checking-a-campaign-directory), the one
-behind `dispatchatlas campaign check`, without planning the campaign again.
+behind `schedeval campaign check`, without planning the campaign again.
 The dataset keeps the report (`Dataset.check`), a blocking finding is logged
 as a warning, and each blocking finding and limitation for the analysed
 protocol becomes a limitation whose topic is the code of the finding, such as
@@ -265,7 +265,7 @@ fix them.
 Every statistical method the analysis implements, with its sources. The
 bundle's `index.md` lists the ones an analysis used.
 
-<!-- dispatchatlas:methods -->
+<!-- schedeval:methods -->
 
 ## Settings
 
@@ -316,7 +316,7 @@ flow-shop-8x4-3 = 581.0
 ```
 
 ```bash
-dispatchatlas analyze results/quickstart --output results/rpd --config settings.toml --focal simulated-annealing
+schedeval analyze results/quickstart --output results/rpd --config settings.toml --focal simulated-annealing
 ```
 
 The bundle then also holds the deviation table and the table of the focal
@@ -349,7 +349,7 @@ objective, and settings as the tables, and keep failures in every
 denominator. The series palette stays distinguishable under the common forms
 of colour-vision deficiency, and every series also gets a marker shape.
 
-<!-- dispatchatlas:figures -->
+<!-- schedeval:figures -->
 
 `render_figures(dataset, directory)` writes every figure that applies, and
 each family's functions compute its data and draw it separately (see the
@@ -371,7 +371,7 @@ The manifest records the campaign's id, config hash, seed, replicates, the
 digest of the run ids and seeds of the analysed plan (`runs_digest`), and
 run counts by status, and, when the campaign sets them, its `seed_namespace`,
 `replicate_timed`, and the solvers' own replicate counts
-(`solver_replicates`); the full settings; the DispatchAtlas version and the
+(`solver_replicates`); the full settings; the SchedEval version and the
 environment; for each protocol, the replicates behind each score and the
 problems behind each paired test, with the effect those tests detect; and
 the SHA-256 digest of every other file. It holds no timestamp. The bundle is

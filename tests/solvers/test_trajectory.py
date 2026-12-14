@@ -5,7 +5,7 @@ from collections.abc import Sequence
 
 import pytest
 
-from dispatchatlas.core import (
+from schedeval.core import (
     ConfigError,
     Dependency,
     Mode,
@@ -15,12 +15,12 @@ from dispatchatlas.core import (
     StopReason,
     Task,
 )
-from dispatchatlas.solvers import default_registry
-from dispatchatlas.solvers.constructive import AUTO
-from dispatchatlas.solvers.evaluation import Evaluator, Score
-from dispatchatlas.solvers.search import Candidate, Search
-from dispatchatlas.solvers.trajectory import IteratedGreedy, SequenceSpace
-from dispatchatlas.solvers.trajectory.acceptance import (
+from schedeval.solvers import default_registry
+from schedeval.solvers.constructive import AUTO
+from schedeval.solvers.evaluation import Evaluator, Score
+from schedeval.solvers.search import Candidate, Search
+from schedeval.solvers.trajectory import IteratedGreedy, SequenceSpace
+from schedeval.solvers.trajectory.acceptance import (
     Improvement,
     LateAcceptance,
     Metropolis,
@@ -28,16 +28,16 @@ from dispatchatlas.solvers.trajectory.acceptance import (
     Threshold,
     WaterLevel,
 )
-from dispatchatlas.solvers.trajectory.alns import Alns, _pick, _roulette
-from dispatchatlas.solvers.trajectory.guided import Penalties, fast_descent
-from dispatchatlas.solvers.trajectory.hyper import HeuristicScores, low_level_heuristics
-from dispatchatlas.solvers.trajectory.mode_tabu import (
+from schedeval.solvers.trajectory.alns import Alns, _pick, _roulette
+from schedeval.solvers.trajectory.guided import Penalties, fast_descent
+from schedeval.solvers.trajectory.hyper import HeuristicScores, low_level_heuristics
+from schedeval.solvers.trajectory.mode_tabu import (
     ModeAssignmentTabu,
     Neighbour,
     tabu_length_bounds,
 )
-from dispatchatlas.solvers.trajectory.space import Move, move_scale, worsening
-from dispatchatlas.solvers.trajectory.tabu import TabuSearch, attributes
+from schedeval.solvers.trajectory.space import Move, move_scale, worsening
+from schedeval.solvers.trajectory.tabu import TabuSearch, attributes
 from tests.helpers import random_problem
 from tests.solvers.test_constructive import (
     flow_shop,

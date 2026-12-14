@@ -1,6 +1,6 @@
 # Benchmarks
 
-DispatchAtlas provides problems in four ways: **families** generate them from
+SchedEval provides problems in four ways: **families** generate them from
 parameters and a seed, **published suites** rebuild or read the instances of
 the literature, **file readers** load single instances, and **catalogs** write
 named sets of generated instances to disk. The
@@ -13,7 +13,7 @@ A benchmark family is a parameterised generator. Equal parameters and seed
 give the same problem, identified by an id that records both:
 
 ```python
-from dispatchatlas.benchmarks import default_registry, generate
+from schedeval.benchmarks import default_registry, generate
 
 problem = generate("flow-shop", seed=7, jobs=10, machines=5)
 print(problem.id)  # flow-shop-10x5-7
@@ -24,9 +24,9 @@ print(dict(registry.info("rcpsp").parameters))
 ```
 
 ```bash
-dispatchatlas benchmarks list
-dispatchatlas benchmarks show rcpsp
-dispatchatlas benchmarks generate rcpsp --seed 3 --set activities=30 --set resource_strength=0.3 --output rcpsp.json
+schedeval benchmarks list
+schedeval benchmarks show rcpsp
+schedeval benchmarks generate rcpsp --seed 3 --set activities=30 --set resource_strength=0.3 --output rcpsp.json
 ```
 
 The built-in families cover:
@@ -74,7 +74,7 @@ their values. The building blocks are public, so other workloads can use the
 same model:
 
 ```python
-from dispatchatlas.benchmarks.continuum import (
+from schedeval.benchmarks.continuum import (
     Application,
     NodeSpec,
     build_problem,
@@ -122,7 +122,7 @@ document takes its instance `name`. Either way the `name` is kept in the
 problem's metadata, and `problem_id` sets another id:
 
 ```python
-from dispatchatlas.benchmarks import read_wfcommons, three_tier_platform
+from schedeval.benchmarks import read_wfcommons, three_tier_platform
 
 recorded = read_wfcommons("workflow-run-001.json", three_tier_platform())
 print(recorded.id)  # workflow-run-001
@@ -144,7 +144,7 @@ or that has a document type or entity declaration, a negative runtime, or a
 negative size, is refused:
 
 ```python
-from dispatchatlas.benchmarks import read_pegasus_dax, three_tier_platform
+from schedeval.benchmarks import read_pegasus_dax, three_tier_platform
 
 montage = read_pegasus_dax("Montage_25.xml", three_tier_platform())
 print(montage.id)  # Montage_25
@@ -160,7 +160,7 @@ one problem per job:
 ```python
 from collections import Counter
 
-from dispatchatlas.benchmarks import iter_alibaba_batch, three_tier_platform
+from schedeval.benchmarks import iter_alibaba_batch, three_tier_platform
 
 skipped = Counter()
 jobs = iter_alibaba_batch(
@@ -204,12 +204,12 @@ iteration ends or the returned generator is closed. The
 
 Taillard (1993) defined his 120 flow-shop, 80 job-shop, and 60 open-shop
 instances by a portable random number generator and one or two seeds per
-instance. DispatchAtlas implements that generator and carries the published
+instance. SchedEval implements that generator and carries the published
 seed tables, so every instance is rebuilt offline and identical to the
 published data:
 
 ```python
-from dispatchatlas.benchmarks import taillard_flow_shop, taillard_job_shop, taillard_open_shop
+from schedeval.benchmarks import taillard_flow_shop, taillard_job_shop, taillard_open_shop
 
 ta001 = taillard_flow_shop("ta001")  # 20 jobs, 5 machines, permutation flow shop
 ta01 = taillard_job_shop("ta01")  # 15 jobs, 15 machines
@@ -221,8 +221,8 @@ the `exact` extra installed, CP-SAT proves the published optimum of
 `tai4x4-1`:
 
 ```python
-from dispatchatlas.benchmarks import suites
-from dispatchatlas.solvers import solve
+from schedeval.benchmarks import suites
+from schedeval.solvers import solve
 
 print(solve(ta001, "neh").value)  # 1286.0
 result = solve(tai4x4, "cp-sat", time_limit=30)
@@ -239,20 +239,20 @@ files, checks each instance against a stored route digest when it loads, and rea
 offline:
 
 ```python
-from dispatchatlas.benchmarks import demirkol_job_shop, suites
+from schedeval.benchmarks import demirkol_job_shop, suites
 
 dmu41 = demirkol_job_shop("dmu41")  # 20 jobs, 15 machines, two machine sets
 same = suites.load("demirkol-job-shop", "dmu41")
 ```
 
-`dispatchatlas.benchmarks.compilations` records two dated compilations of best known
+`schedeval.benchmarks.compilations` records two dated compilations of best known
 bounds for `ta01` to `ta80` and `dmu01` to `dmu80`, each as it stood on its date. They stay
 separate: `compilation_bounds` returns what one lists, and `best_known` returns the tighter
 upper and lower bound of the two with the compilation that lists each, and the trivial lower
 bound of the instance, the larger of the greatest machine load and the greatest job length:
 
 ```python
-from dispatchatlas.benchmarks.compilations import best_known, upper_equals_trivial_lower_bound
+from schedeval.benchmarks.compilations import best_known, upper_equals_trivial_lower_bound
 
 known = best_known("taillard-job-shop")["ta73"]
 print(known.upper, known.upper_sources, known.trivial_lower)
@@ -261,7 +261,7 @@ print(upper_equals_trivial_lower_bound("taillard-job-shop", "ta73"))
 
 ## Published suites
 
-`dispatchatlas.benchmarks.suites` describes each published instance set: its
+`schedeval.benchmarks.suites` describes each published instance set: its
 instances, where they come from, the works that define them, and any bounds
 published with them. Taillard's suites are **generated**, and Demirkol's are **bundled** with the package.
 The OR-Library job
@@ -270,16 +270,16 @@ and flow shops, Brandimarte's flexible job shops, and the PSPLIB projects are
 a directory where you downloaded them from the suite's source.
 
 ```python
-from dispatchatlas.benchmarks import suites
+from schedeval.benchmarks import suites
 
 ta002 = suites.load("taillard-flow-shop", "ta002")
 ft06 = suites.load("orlib-job-shop", "ft06", directory="downloads/orlib")
 ```
 
 ```bash
-dispatchatlas suites list
-dispatchatlas suites show psplib-j30        # instances, source, and the files to download
-dispatchatlas suites load orlib-job-shop ft06 --directory downloads/orlib --output ft06.json
+schedeval suites list
+schedeval suites show psplib-j30        # instances, source, and the files to download
+schedeval suites load orlib-job-shop ft06 --directory downloads/orlib --output ft06.json
 ```
 
 The directory is searched recursively for the file each instance needs, so
@@ -293,7 +293,7 @@ OR-Library files, usually `.txt`, need `format`, and files holding many
 instances need `instance`:
 
 ```python
-from dispatchatlas.benchmarks import load_instance
+from schedeval.benchmarks import load_instance
 
 ft06 = load_instance("jobshop1.txt", format="orlib-job-shop", instance="ft06")
 mk01 = load_instance("Mk01.fjs")
@@ -320,12 +320,12 @@ or the machine, so writing the same problems twice gives identical bytes.
 `load_directory` reads them back and checks every file against its digest.
 
 ```bash
-dispatchatlas catalogs list
-dispatchatlas catalogs build trial --output instances/trial --seed 1
+schedeval catalogs list
+schedeval catalogs build trial --output instances/trial --seed 1
 ```
 
 ```python
-from dispatchatlas.benchmarks import build_catalog, load_directory, materialize
+from schedeval.benchmarks import build_catalog, load_directory, materialize
 
 problems = build_catalog("continuum", seed=1)
 materialize(problems, "instances/continuum")
@@ -344,7 +344,7 @@ is a deterministic function of the problem alone; the
 [catalogue](../catalogue/benchmarks.md#instance-features) defines every one.
 
 ```python
-from dispatchatlas.benchmarks import features, taillard_flow_shop
+from schedeval.benchmarks import features, taillard_flow_shop
 
 values = features(taillard_flow_shop("ta001"))
 print(values["critical_path"], values["parallelism"], values["area_bound"])
@@ -354,5 +354,5 @@ print(values["critical_path"], values["parallelism"], values["area_bound"])
 
 A family is a dataclass whose fields are its parameters and whose
 `generate(seed)` method returns a problem. Other packages register families
-through the `dispatchatlas.benchmarks` entry-point group, as
+through the `schedeval.benchmarks` entry-point group, as
 [Extending](../extending.md#a-benchmark-family) shows.

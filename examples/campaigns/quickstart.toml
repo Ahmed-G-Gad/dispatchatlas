@@ -1,9 +1,9 @@
 # The campaign of the quickstart: three solvers on three generated flow shops,
 # 1000 evaluated schedules per run, five replicates of each stochastic solver.
 #
-#   dispatchatlas campaign run examples/campaigns/quickstart.toml --output results
-#   dispatchatlas analyze results/quickstart --output results/quickstart-analysis
-#   dispatchatlas campaign replay results/quickstart
+#   schedeval campaign run examples/campaigns/quickstart.toml --output results
+#   schedeval analyze results/quickstart --output results/quickstart-analysis
+#   schedeval campaign replay results/quickstart
 
 schema_version = 1
 id = "quickstart"

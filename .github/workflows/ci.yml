@@ -86,5 +86,5 @@ jobs:
         run: |
           uv venv /tmp/wheel-env
           uv pip install --python /tmp/wheel-env dist/*.whl
-          /tmp/wheel-env/bin/dispatchatlas version
+          /tmp/wheel-env/bin/schedeval version
           /tmp/wheel-env/bin/python examples/quickstart.py

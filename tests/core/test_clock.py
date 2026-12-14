@@ -6,12 +6,12 @@ import time
 
 import pytest
 
-from dispatchatlas.core.clock import clock_origin, clock_start
-from dispatchatlas.core.solver import StopCriteria, StopReason
-from dispatchatlas.solvers.continuous.core import Box, FunctionRun
-from dispatchatlas.solvers.exact.common import Clock
-from dispatchatlas.solvers.rules import RandomSearch
-from dispatchatlas.solvers.search import Exhausted, Search
+from schedeval.core.clock import clock_origin, clock_start
+from schedeval.core.solver import StopCriteria, StopReason
+from schedeval.solvers.continuous.core import Box, FunctionRun
+from schedeval.solvers.exact.common import Clock
+from schedeval.solvers.rules import RandomSearch
+from schedeval.solvers.search import Exhausted, Search
 from tests.helpers import random_problem
 
 

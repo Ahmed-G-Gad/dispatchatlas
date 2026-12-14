@@ -10,10 +10,10 @@ import numpy as np
 import pytest
 from numpy.typing import NDArray
 
-from dispatchatlas.core import Dependency, ModelError, Problem, Resource, SolverError, Task
-from dispatchatlas.solvers.shop.decoding import check_sequence, sequence_from_keys
-from dispatchatlas.solvers.shop.instance import JobShop
-from dispatchatlas.solvers.shop.representation import (
+from schedeval.core import Dependency, ModelError, Problem, Resource, SolverError, Task
+from schedeval.solvers.shop.decoding import check_sequence, sequence_from_keys
+from schedeval.solvers.shop.instance import JobShop
+from schedeval.solvers.shop.representation import (
     KEY_MOVES,
     SEQUENCE_MOVES,
     KeyMove,

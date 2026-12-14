@@ -2,40 +2,40 @@
 
 Campaign configuration and files, planning, fairness, estimation, execution, records, the result store, and replay.
 
-::: dispatchatlas.campaigns
+::: schedeval.campaigns
     options:
       members: false
 
-::: dispatchatlas.campaigns.config
+::: schedeval.campaigns.config
 
-::: dispatchatlas.campaigns.processors
+::: schedeval.campaigns.processors
 
-::: dispatchatlas.campaigns.io
+::: schedeval.campaigns.io
 
-::: dispatchatlas.campaigns.planning
+::: schedeval.campaigns.planning
 
-::: dispatchatlas.campaigns.compatibility
+::: schedeval.campaigns.compatibility
 
-::: dispatchatlas.campaigns.fairness
+::: schedeval.campaigns.fairness
 
-::: dispatchatlas.campaigns.estimation
+::: schedeval.campaigns.estimation
 
-::: dispatchatlas.campaigns.costs
+::: schedeval.campaigns.costs
 
-::: dispatchatlas.campaigns.runner
+::: schedeval.campaigns.runner
 
-::: dispatchatlas.campaigns.backends
+::: schedeval.campaigns.backends
 
-::: dispatchatlas.campaigns.execution
+::: schedeval.campaigns.execution
 
-::: dispatchatlas.campaigns.timeout
+::: schedeval.campaigns.timeout
 
-::: dispatchatlas.campaigns.records
+::: schedeval.campaigns.records
 
-::: dispatchatlas.campaigns.store
+::: schedeval.campaigns.store
 
-::: dispatchatlas.campaigns.environment
+::: schedeval.campaigns.environment
 
-::: dispatchatlas.campaigns.checking
+::: schedeval.campaigns.checking
 
-::: dispatchatlas.campaigns.replaying
+::: schedeval.campaigns.replaying

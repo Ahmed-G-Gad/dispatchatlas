@@ -2,36 +2,36 @@
 
 The bibliography of the implemented methods, the packaged data, and the modules of the command line.
 
-::: dispatchatlas.references
+::: schedeval.references
 
-::: dispatchatlas.data
+::: schedeval.data
     options:
       members: false
 
-::: dispatchatlas.cli
+::: schedeval.cli
     options:
       members:
         - build_parser
         - main
 
-::: dispatchatlas.cli.version
+::: schedeval.cli.version
 
-::: dispatchatlas.cli.solvers
+::: schedeval.cli.solvers
 
-::: dispatchatlas.cli.benchmarks
+::: schedeval.cli.benchmarks
 
-::: dispatchatlas.cli.suites
+::: schedeval.cli.suites
 
-::: dispatchatlas.cli.catalogs
+::: schedeval.cli.catalogs
 
-::: dispatchatlas.cli.solve
+::: schedeval.cli.solve
 
-::: dispatchatlas.cli.check
+::: schedeval.cli.check
 
-::: dispatchatlas.cli.campaign
+::: schedeval.cli.campaign
 
-::: dispatchatlas.cli.processes
+::: schedeval.cli.processes
 
-::: dispatchatlas.cli.analyze
+::: schedeval.cli.analyze
 
-::: dispatchatlas.cli.references
+::: schedeval.cli.references

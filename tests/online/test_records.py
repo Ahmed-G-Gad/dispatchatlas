@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from dispatchatlas.core.errors import SerializationError
-from dispatchatlas.online import (
+from schedeval.core.errors import SerializationError
+from schedeval.online import (
     RECORDS_FORMAT,
     OnlineEft,
     OnlineResult,

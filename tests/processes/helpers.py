@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from dispatchatlas.campaigns.processors import allowed_cpus
-from dispatchatlas.processes.affinity import pinning_refusal_text
-from dispatchatlas.processes.snapshots import is_running
+from schedeval.campaigns.processors import allowed_cpus
+from schedeval.processes.affinity import pinning_refusal_text
+from schedeval.processes.snapshots import is_running
 
 ROOT = Path(__file__).resolve().parents[2]
 

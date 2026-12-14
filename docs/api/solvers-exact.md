@@ -2,17 +2,17 @@
 
 Solvers that prove optimality or infeasibility, and a large neighbourhood search whose neighbourhoods are solved exactly.
 
-::: dispatchatlas.solvers.exact
+::: schedeval.solvers.exact
     options:
       members:
         - register
 
-::: dispatchatlas.solvers.exact.common
+::: schedeval.solvers.exact.common
 
-::: dispatchatlas.solvers.exact.cpsat
+::: schedeval.solvers.exact.cpsat
 
-::: dispatchatlas.solvers.exact.milp
+::: schedeval.solvers.exact.milp
 
-::: dispatchatlas.solvers.exact.enumeration
+::: schedeval.solvers.exact.enumeration
 
-::: dispatchatlas.solvers.hybrid
+::: schedeval.solvers.hybrid

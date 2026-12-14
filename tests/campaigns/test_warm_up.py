@@ -13,7 +13,7 @@ from typing import ClassVar
 
 import pytest
 
-from dispatchatlas.campaigns import (
+from schedeval.campaigns import (
     Category,
     FamilySource,
     Protocol,
@@ -22,7 +22,7 @@ from dispatchatlas.campaigns import (
     read_runs,
     run,
 )
-from dispatchatlas.campaigns.execution import (
+from schedeval.campaigns.execution import (
     Completion,
     Failure,
     Task,
@@ -30,8 +30,8 @@ from dispatchatlas.campaigns.execution import (
     warm_up,
     warm_up_task,
 )
-from dispatchatlas.campaigns.records import ErrorKind
-from dispatchatlas.core import (
+from schedeval.campaigns.records import ErrorKind
+from schedeval.core import (
     MissingDependencyError,
     Problem,
     Solver,
@@ -40,9 +40,9 @@ from dispatchatlas.core import (
     StopCriteria,
     problem_digest,
 )
-from dispatchatlas.core.clock import clock_start
-from dispatchatlas.solvers import default_registry
-from dispatchatlas.solvers.rules import RandomSearch
+from schedeval.core.clock import clock_start
+from schedeval.solvers import default_registry
+from schedeval.solvers.rules import RandomSearch
 from tests.campaigns.solvers import ColdStart, Phased, Warmed, registry, tiny_campaign
 from tests.helpers import chain_problem, random_problem
 
@@ -54,9 +54,9 @@ _FIRST_SOLVES = """
 import json
 import sys
 
-from dispatchatlas.campaigns.execution import warm_up
-from dispatchatlas.core import DispatchAtlasError, StopCriteria
-from dispatchatlas.solvers import default_registry
+from schedeval.campaigns.execution import warm_up
+from schedeval.core import SchedEvalError, StopCriteria
+from schedeval.solvers import default_registry
 from tests.helpers import chain_problem
 
 solvers = default_registry(plugins=False)
@@ -69,7 +69,7 @@ for info in solvers.infos():
     before = set(sys.modules)
     try:
         solver.solve(chain_problem(), StopCriteria(max_evaluations=30), 2)
-    except DispatchAtlasError:
+    except SchedEvalError:
         continue
     solved += 1
     new = sorted(set(sys.modules) - before)
@@ -239,7 +239,7 @@ def test_a_warm_up_that_raises_in_a_worker_fails_the_run(tmp_path: Path) -> None
     assert (summary.completed, summary.failed) == (0, 1)
     (failure,) = read_failures(summary.directory)
     assert failure.error.kind is ErrorKind.EXCEPTION
-    assert failure.error.type == "dispatchatlas.core.errors.SolverError"
+    assert failure.error.type == "schedeval.core.errors.SolverError"
     assert failure.solve_started is False
 
 

@@ -9,8 +9,8 @@ from typing import ClassVar
 
 import pytest
 
-from dispatchatlas.benchmarks import FamilyInfo, FamilyRegistry, default_registry
-from dispatchatlas.benchmarks.catalog import (
+from schedeval.benchmarks import FamilyInfo, FamilyRegistry, default_registry
+from schedeval.benchmarks.catalog import (
     MANIFEST_FORMAT,
     Catalog,
     CatalogEntry,
@@ -19,8 +19,8 @@ from dispatchatlas.benchmarks.catalog import (
     load_directory,
     materialize,
 )
-from dispatchatlas.core import ConfigError, Problem, SerializationError, derive_seed
-from dispatchatlas.core.model import Mode, Resource, Scalar, Task
+from schedeval.core import ConfigError, Problem, SerializationError, derive_seed
+from schedeval.core.model import Mode, Resource, Scalar, Task
 
 REGISTRY = default_registry(plugins=False)
 

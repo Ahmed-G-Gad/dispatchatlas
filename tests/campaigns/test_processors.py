@@ -16,7 +16,7 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.campaigns import (
+from schedeval.campaigns import (
     Campaign,
     Execution,
     FamilySource,
@@ -29,18 +29,18 @@ from dispatchatlas.campaigns import (
     read_sessions,
     run,
 )
-from dispatchatlas.campaigns import backends as backends_module
-from dispatchatlas.campaigns import config as config_module
-from dispatchatlas.campaigns import environment as environment_module
-from dispatchatlas.campaigns import processors as processors_module
-from dispatchatlas.campaigns import runner as runner_module
-from dispatchatlas.campaigns.backends import ProcessBackend, backend_for
-from dispatchatlas.campaigns.config import THREAD_VARIABLES
-from dispatchatlas.campaigns.environment import capture_environment
-from dispatchatlas.campaigns.execution import Completion, Failure
-from dispatchatlas.campaigns.fairness import assess
-from dispatchatlas.campaigns.planning import plan, prepare
-from dispatchatlas.campaigns.processors import (
+from schedeval.campaigns import backends as backends_module
+from schedeval.campaigns import config as config_module
+from schedeval.campaigns import environment as environment_module
+from schedeval.campaigns import processors as processors_module
+from schedeval.campaigns import runner as runner_module
+from schedeval.campaigns.backends import ProcessBackend, backend_for
+from schedeval.campaigns.config import THREAD_VARIABLES
+from schedeval.campaigns.environment import capture_environment
+from schedeval.campaigns.execution import Completion, Failure
+from schedeval.campaigns.fairness import assess
+from schedeval.campaigns.planning import plan, prepare
+from schedeval.campaigns.processors import (
     affinity_cpus,
     allowed_cpus,
     available_cpus,
@@ -49,10 +49,10 @@ from dispatchatlas.campaigns.processors import (
     pin_process,
     pinning_refusal,
 )
-from dispatchatlas.campaigns.records import ErrorKind, Provenance, SessionStatus, SolverEntry
-from dispatchatlas.campaigns.replaying import replay
-from dispatchatlas.campaigns.runner import overridden, tasks_for
-from dispatchatlas.core import ConfigError, SerializationError, StopCriteria
+from schedeval.campaigns.records import ErrorKind, Provenance, SessionStatus, SolverEntry
+from schedeval.campaigns.replaying import replay
+from schedeval.campaigns.runner import overridden, tasks_for
+from schedeval.core import ConfigError, SerializationError, StopCriteria
 from tests.campaigns.solvers import registry, tiny_campaign
 
 REGISTRY = registry()
@@ -65,8 +65,8 @@ needs_pinning = pytest.mark.skipif(
 
 NARROWED = """
 import json, os
-from dispatchatlas.campaigns.config import Execution
-from dispatchatlas.campaigns.processors import allowed_cpus, available_cpus, pin_process
+from schedeval.campaigns.config import Execution
+from schedeval.campaigns.processors import allowed_cpus, available_cpus, pin_process
 
 before = allowed_cpus()
 pin_process(os.getpid(), before[-1])
@@ -86,7 +86,7 @@ from typing import ClassVar
 
 import numpy
 
-from dispatchatlas.campaigns import (
+from schedeval.campaigns import (
     Campaign,
     Execution,
     FamilySource,
@@ -96,10 +96,10 @@ from dispatchatlas.campaigns import (
     read_sessions,
     run,
 )
-from dispatchatlas.campaigns.config import THREAD_VARIABLES
-from dispatchatlas.core import SolverInfo, StopCriteria
-from dispatchatlas.solvers import default_registry
-from dispatchatlas.solvers.rules import InputOrder
+from schedeval.campaigns.config import THREAD_VARIABLES
+from schedeval.core import SolverInfo, StopCriteria
+from schedeval.solvers import default_registry
+from schedeval.solvers.rules import InputOrder
 
 
 def limits():
@@ -528,7 +528,7 @@ def _warned(
 ) -> list[str]:
     prepared = prepare(campaign, registry=REGISTRY)
     caplog.clear()
-    with caplog.at_level(logging.WARNING, logger="dispatchatlas"):
+    with caplog.at_level(logging.WARNING, logger="schedeval"):
         runner_module._warn_about_timing(prepared, campaign.execution, workers, cpus)
     return [item.getMessage() for item in caplog.records]
 
@@ -718,7 +718,7 @@ def test_a_process_created_while_confined_starts_on_that_processor() -> None:
     allowed = allowed_cpus()
     assert affinity_cpus() == allowed
     cpu = allowed[-1]
-    code = "from dispatchatlas.campaigns.processors import allowed_cpus; print(allowed_cpus())"
+    code = "from schedeval.campaigns.processors import allowed_cpus; print(allowed_cpus())"
     with confined(cpu):
         assert allowed_cpus() == (cpu,)
         child = subprocess.run(
@@ -821,7 +821,7 @@ def test_the_campaign_engine_imports_without_ctypes() -> None:
     code = (
         "import sys\n"
         "sys.modules['_ctypes'] = None\n"
-        "import dispatchatlas.campaigns\n"
+        "import schedeval.campaigns\n"
         "print('ctypes' in sys.modules)"
     )
     completed = subprocess.run(

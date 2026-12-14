@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from dispatchatlas.campaigns.processors import allowed_cpus, confined
-from dispatchatlas.processes.memory import (
+from schedeval.campaigns.processors import allowed_cpus, confined
+from schedeval.processes.memory import (
     available_memory_bytes,
     peak_memory_bytes,
     total_memory_bytes,
 )
-from dispatchatlas.processes.snapshots import (
+from schedeval.processes.snapshots import (
     ProcessInfo,
     descendants,
     end_process,
@@ -97,7 +97,7 @@ def test_an_interpreter_is_told_by_its_name_or_its_executable() -> None:
     listed = [
         record(10, "python3.13", None),
         record(11, "pytest", "/srv/venv/bin/python3.13"),  # a console script on Linux
-        record(12, "dispatchatlas", "/opt/python/bin/python3.13 (deleted)"),  # replaced since
+        record(12, "schedeval", "/opt/python/bin/python3.13 (deleted)"),  # replaced since
         record(13, "pythonw.exe", r"C:\Python313\pythonw.exe"),
         record(14, "pytest.exe", r"C:\venv\Scripts\pytest.exe"),  # its child is the interpreter
         record(15, "unattended-upgr", None),  # another user's script on Linux

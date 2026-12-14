@@ -4,12 +4,12 @@ A static solver sees every task at once and has as long as its budget
 allows. An online scheduler sees each workflow only when it arrives, cannot
 move a task that has started, loses the work running on a node that fails,
 and pays for its own computation in the time it schedules.
-`dispatchatlas.online` runs that loop as a deterministic discrete-event
+`schedeval.online` runs that loop as a deterministic discrete-event
 simulation and keeps every raw record of it.
 
 ```python
-from dispatchatlas.benchmarks import generate
-from dispatchatlas.online import (
+from schedeval.benchmarks import generate
+from schedeval.online import (
     AlternatingRenewal,
     Budget,
     Exponential,
@@ -88,7 +88,7 @@ One scheduler thread does two kinds of work, both charged in simulated time:
 - an **answer** decides one ready task by the earliest-finish rule, at one
   placement per allowed mode, a mode of the task whose resources are all up.
 
-The runner's rules, each stated in `dispatchatlas.online.runner`:
+The runner's rules, each stated in `schedeval.online.runner`:
 
 1. **Freshness**: an event withdraws the plan in force, so no task starts on
    a plan that a pass began before the last event.
@@ -159,7 +159,7 @@ line then one line per run, atomically; `read_records` refuses a torn line.
 Recovery is measured on the forecasts: for each event, the cohort of
 workflows open just before it, the time until the cohort's mean planned
 response returns within a tolerance of its value just before the event, and
-the excess response integrated over that time. `dispatchatlas.online.metrics`
+the excess response integrated over that time. `schedeval.online.metrics`
 defines both precisely, including the censored case, whose recovery time runs
 to `summary["end"]`, the time of the last step of the loop and not the horizon
 of the trace; `recovery(run, tolerance)` recomputes them for any

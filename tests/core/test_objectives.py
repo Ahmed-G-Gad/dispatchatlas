@@ -6,10 +6,10 @@ import dataclasses
 
 import pytest
 
-from dispatchatlas.core import objectives as registry
-from dispatchatlas.core.errors import ModelError
-from dispatchatlas.core.model import Dependency, Link, Mode, Network, Problem, Resource, Task
-from dispatchatlas.core.objectives import (
+from schedeval.core import objectives as registry
+from schedeval.core.errors import ModelError
+from schedeval.core.model import Dependency, Link, Mode, Network, Problem, Resource, Task
+from schedeval.core.objectives import (
     TARDY_TOLERANCE,
     Objective,
     evaluate,
@@ -20,8 +20,8 @@ from dispatchatlas.core.objectives import (
     registered_objectives,
     unregister_objective,
 )
-from dispatchatlas.core.schedule import Assignment, Schedule
-from dispatchatlas.core.validation import check_schedule
+from schedeval.core.schedule import Assignment, Schedule
+from schedeval.core.validation import check_schedule
 from tests.helpers import chain_problem
 
 BUILT_IN = (
@@ -315,7 +315,7 @@ def test_unregistering_removes_plugins_and_restores_built_ins() -> None:
 
 
 def test_the_registry_module_is_not_shadowed() -> None:
-    import dispatchatlas.core.objectives as module  # noqa: PLC0415
+    import schedeval.core.objectives as module  # noqa: PLC0415
 
     assert module is registry
     assert module.registered_objectives is registered_objectives

@@ -2,31 +2,31 @@
 
 Priority rules, constructive heuristics, tree search, and trajectory metaheuristics.
 
-::: dispatchatlas.solvers.rules
+::: schedeval.solvers.rules
 
-::: dispatchatlas.solvers.constructive
+::: schedeval.solvers.constructive
 
-::: dispatchatlas.solvers.tree_search
+::: schedeval.solvers.tree_search
 
-::: dispatchatlas.solvers.trajectory
+::: schedeval.solvers.trajectory
     options:
       members:
         - register
 
-::: dispatchatlas.solvers.trajectory.space
+::: schedeval.solvers.trajectory.space
 
-::: dispatchatlas.solvers.trajectory.acceptance
+::: schedeval.solvers.trajectory.acceptance
 
-::: dispatchatlas.solvers.trajectory.tabu
+::: schedeval.solvers.trajectory.tabu
 
-::: dispatchatlas.solvers.trajectory.iterated
+::: schedeval.solvers.trajectory.iterated
 
-::: dispatchatlas.solvers.trajectory.greedy
+::: schedeval.solvers.trajectory.greedy
 
-::: dispatchatlas.solvers.trajectory.alns
+::: schedeval.solvers.trajectory.alns
 
-::: dispatchatlas.solvers.trajectory.guided
+::: schedeval.solvers.trajectory.guided
 
-::: dispatchatlas.solvers.trajectory.hyper
+::: schedeval.solvers.trajectory.hyper
 
-::: dispatchatlas.solvers.trajectory.mode_tabu
+::: schedeval.solvers.trajectory.mode_tabu

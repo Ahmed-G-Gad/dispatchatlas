@@ -11,7 +11,7 @@ import math
 
 import pytest
 
-from dispatchatlas.analysis.stats.effect_sizes import (
+from schedeval.analysis.stats.effect_sizes import (
     a12_magnitude,
     cliffs_delta,
     cliffs_delta_magnitude,
@@ -22,7 +22,7 @@ from dispatchatlas.analysis.stats.effect_sizes import (
     paired_win_share,
     vargha_delaney_a12,
 )
-from dispatchatlas.core.errors import ConfigError
+from schedeval.core.errors import ConfigError
 
 A12_SAMPLES = (
     [0.6, 1.3, -2.2, -1.6, 1.5, 0.6, 0.8, -0.3, -0.5],

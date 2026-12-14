@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from dispatchatlas.analysis.dataset import Dataset, Run, RunStatus
-from dispatchatlas.campaigns import (
+from schedeval.analysis.dataset import Dataset, Run, RunStatus
+from schedeval.campaigns import (
     Campaign,
     Execution,
     FamilySource,
@@ -26,9 +26,9 @@ from dispatchatlas.campaigns import (
     SolverSpec,
     run,
 )
-from dispatchatlas.campaigns.planning import Plan, PlannedProblem, PlannedRun
-from dispatchatlas.campaigns.records import ProblemRef, SolverEntry
-from dispatchatlas.core import Status, StopCriteria, StopReason
+from schedeval.campaigns.planning import Plan, PlannedProblem, PlannedRun
+from schedeval.campaigns.records import ProblemRef, SolverEntry
+from schedeval.core import Status, StopCriteria, StopReason
 
 type Entry = float | tuple[float, ...] | list[tuple[float, ...]] | str | None
 

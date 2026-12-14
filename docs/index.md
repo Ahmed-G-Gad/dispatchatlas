@@ -1,6 +1,6 @@
-# DispatchAtlas
+# SchedEval
 
-DispatchAtlas is a Python library for reproducible benchmarking of scheduling
+SchedEval is a Python library for reproducible benchmarking of scheduling
 algorithms. One data model covers machine scheduling, resource-constrained
 project scheduling, and the placement of tasks across an edge-fog-cloud
 continuum. Benchmark families generate problems from a seed, and published
@@ -13,9 +13,9 @@ analysis turns a campaign into tables and figures, with every p-value next to
 an effect size and a confidence interval.
 
 ```python
-from dispatchatlas.benchmarks import generate
-from dispatchatlas.core import check_schedule
-from dispatchatlas.solvers import solve
+from schedeval.benchmarks import generate
+from schedeval.core import check_schedule
+from schedeval.solvers import solve
 
 problem = generate("job-shop", seed=1, jobs=6, machines=4)
 result = solve(problem, "tabu-search", max_evaluations=2000, seed=3)

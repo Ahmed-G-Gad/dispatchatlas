@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from dispatchatlas.benchmarks.catalog import load_directory
-from dispatchatlas.benchmarks.registry import default_registry as default_families
-from dispatchatlas.core import SHAPES
-from dispatchatlas.core.serialization import load_problem, loads_problem, problem_to_dict
-from dispatchatlas.references import bibliography, to_bibtex
-from dispatchatlas.solvers import default_registry
+from schedeval.benchmarks.catalog import load_directory
+from schedeval.benchmarks.registry import default_registry as default_families
+from schedeval.core import SHAPES
+from schedeval.core.serialization import load_problem, loads_problem, problem_to_dict
+from schedeval.references import bibliography, to_bibtex
+from schedeval.solvers import default_registry
 from tests.cli.runner import Cli
 
 # ------------------------------------------------------------------ solvers
@@ -244,4 +244,4 @@ def test_an_unknown_reference_key_fails_with_a_hint(cli: Cli) -> None:
     result = cli("references", "nobody2099nothing")
     assert result.code == 1
     assert "unknown reference key 'nobody2099nothing'" in result.err
-    assert "'dispatchatlas references' lists every key" in result.err
+    assert "'schedeval references' lists every key" in result.err

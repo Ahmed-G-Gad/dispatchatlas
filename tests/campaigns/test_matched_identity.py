@@ -14,9 +14,9 @@ from __future__ import annotations
 from collections import defaultdict
 from pathlib import Path
 
-from dispatchatlas.campaigns import RunRecord, load_campaign, read_runs, run
-from dispatchatlas.campaigns.records import schedule_rows
-from dispatchatlas.core import StopReason
+from schedeval.campaigns import RunRecord, load_campaign, read_runs, run
+from schedeval.campaigns.records import schedule_rows
+from schedeval.core import StopReason
 
 EVALUATIONS = 300
 REPLICATES = 2

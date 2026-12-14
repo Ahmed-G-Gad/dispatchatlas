@@ -10,10 +10,10 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.processes import groups
-from dispatchatlas.processes.child import SCHEMA
-from dispatchatlas.processes.groups import ProcessGroup, group_name, join_group
-from dispatchatlas.processes.snapshots import end_process
+from schedeval.processes import groups
+from schedeval.processes.child import SCHEMA
+from schedeval.processes.groups import ProcessGroup, group_name, join_group
+from schedeval.processes.snapshots import end_process
 from tests.processes.helpers import ROOT, gone, posix_only, wait_for, windows_only
 
 
@@ -22,7 +22,7 @@ def _start(
 ) -> tuple[subprocess.Popen[bytes], bytes]:
     """Start a child that spawns a grandchild, through the child entry."""
     process = subprocess.Popen(
-        [sys.executable, "-m", "dispatchatlas.processes.child"],
+        [sys.executable, "-m", "schedeval.processes.child"],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
@@ -44,7 +44,7 @@ def _start(
 
 def test_group_names_carry_the_owner_and_the_slot() -> None:
     name = group_name(42, 3)
-    assert name.endswith("dispatchatlas-42-3")
+    assert name.endswith("schedeval-42-3")
     assert name.startswith("Local\\") == (sys.platform == "win32")
 
 
@@ -70,7 +70,7 @@ def test_a_child_joins_its_job_by_name_alone(tmp_path: Path) -> None:
     marker = tmp_path / "pids"
     with ProcessGroup.create(f"{group_name(os.getpid(), 0)}-t2") as group:
         process = subprocess.Popen(
-            [sys.executable, "-m", "dispatchatlas.processes.child"],
+            [sys.executable, "-m", "schedeval.processes.child"],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
@@ -100,7 +100,7 @@ def test_a_child_joins_its_job_by_name_alone(tmp_path: Path) -> None:
 def test_joining_a_job_twice_is_not_an_error() -> None:
     name = f"{group_name(os.getpid(), 0)}-t3"
     script = (
-        "from dispatchatlas.processes.groups import join_group\n"
+        "from schedeval.processes.groups import join_group\n"
         f"print(join_group({name!r}), join_group({name!r}))\n"
     )
     with ProcessGroup.create(name):
@@ -207,7 +207,7 @@ def test_a_child_whose_runner_died_during_its_start_ends_at_once() -> None:
         "parent": dead.pid,
     }
     completed = subprocess.run(
-        [sys.executable, "-m", "dispatchatlas.processes.child"],
+        [sys.executable, "-m", "schedeval.processes.child"],
         input=json.dumps(document).encode("utf-8"),
         capture_output=True,
         cwd=ROOT,

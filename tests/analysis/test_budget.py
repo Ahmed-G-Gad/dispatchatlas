@@ -7,12 +7,12 @@ from dataclasses import replace
 
 import pytest
 
-from dispatchatlas.analysis import AnalysisConfig, load_dataset, summarize
-from dispatchatlas.analysis.dataset import Dataset
-from dispatchatlas.analysis.tables import runs_table
-from dispatchatlas.campaigns import Category, Protocol, SolverSpec, run
-from dispatchatlas.campaigns.records import ErrorKind, FailureRecord, RunError
-from dispatchatlas.core import ConfigError, StopCriteria
+from schedeval.analysis import AnalysisConfig, load_dataset, summarize
+from schedeval.analysis.dataset import Dataset
+from schedeval.analysis.tables import runs_table
+from schedeval.campaigns import Category, Protocol, SolverSpec, run
+from schedeval.campaigns.records import ErrorKind, FailureRecord, RunError
+from schedeval.core import ConfigError, StopCriteria
 from tests.analysis.analysis_data import Entry, make_dataset
 from tests.campaigns.solvers import registry, tiny_campaign
 

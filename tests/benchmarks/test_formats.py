@@ -4,7 +4,7 @@ import random
 
 import pytest
 
-from dispatchatlas.benchmarks.formats import (
+from schedeval.benchmarks.formats import (
     load_instance,
     read_fjs,
     read_orlib_flow_shop,
@@ -12,10 +12,10 @@ from dispatchatlas.benchmarks.formats import (
     read_psplib,
     split_orlib,
 )
-from dispatchatlas.core import ConfigError, ModelError, SerializationError, check_schedule
-from dispatchatlas.core.model import Problem
-from dispatchatlas.solvers.operators import random_order
-from dispatchatlas.solvers.scheduling import Decoder
+from schedeval.core import ConfigError, ModelError, SerializationError, check_schedule
+from schedeval.core.model import Problem
+from schedeval.solvers.operators import random_order
+from schedeval.solvers.scheduling import Decoder
 from tests.benchmarks.fixtures import (
     FJS,
     FLOW_SHOP,

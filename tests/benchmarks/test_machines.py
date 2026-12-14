@@ -6,15 +6,15 @@ from statistics import fmean
 
 import pytest
 
-from dispatchatlas.benchmarks import default_registry
-from dispatchatlas.benchmarks.machines import (
+from schedeval.benchmarks import default_registry
+from schedeval.benchmarks.machines import (
     VALLADA_RUIZ_SETUPS,
     ParallelMachines,
     parallel_machine_problem,
 )
-from dispatchatlas.core import ConfigError, ModelError, check_schedule
-from dispatchatlas.solvers.operators import random_order
-from dispatchatlas.solvers.scheduling import Decoder
+from schedeval.core import ConfigError, ModelError, check_schedule
+from schedeval.solvers.operators import random_order
+from schedeval.solvers.scheduling import Decoder
 
 REGISTRY = default_registry(plugins=False)
 

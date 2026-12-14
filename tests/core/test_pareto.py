@@ -9,7 +9,7 @@ import random
 import numpy as np
 import pytest
 
-from dispatchatlas.core.pareto import (
+from schedeval.core.pareto import (
     crowding_distance,
     dominates,
     fast_non_dominated_sort,

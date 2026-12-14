@@ -7,9 +7,9 @@ import sys
 
 import pytest
 
-from dispatchatlas.campaigns.processors import allowed_cpus
-from dispatchatlas.processes import affinity
-from dispatchatlas.processes.affinity import (
+from schedeval.campaigns.processors import allowed_cpus
+from schedeval.processes import affinity
+from schedeval.processes.affinity import (
     confined,
     cpus_of_mask,
     current_cpus,
@@ -59,7 +59,7 @@ def test_a_process_pins_itself_and_reads_its_mask_back() -> None:
     cpu = allowed_cpus()[-1]
     script = (
         "import json\n"
-        "from dispatchatlas.processes.affinity import pin_self, current_cpus\n"
+        "from schedeval.processes.affinity import pin_self, current_cpus\n"
         f"report = pin_self({cpu})\n"
         "print(json.dumps([report.wanted, report.read, report.inherited, list(current_cpus())]))\n"
     )

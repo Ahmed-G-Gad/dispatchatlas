@@ -16,9 +16,9 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.benchmarks import compilations as module
-from dispatchatlas.benchmarks import suites
-from dispatchatlas.benchmarks.compilations import (
+from schedeval.benchmarks import compilations as module
+from schedeval.benchmarks import suites
+from schedeval.benchmarks.compilations import (
     BestKnown,
     CompiledBound,
     best_known,
@@ -27,8 +27,8 @@ from dispatchatlas.benchmarks.compilations import (
     trivial_lower_bound,
     upper_equals_trivial_lower_bound,
 )
-from dispatchatlas.benchmarks.shop import job_shop_problem, open_shop_problem
-from dispatchatlas.core import ConfigError, Dependency, ModelError, Problem, Resource, Task
+from schedeval.benchmarks.shop import job_shop_problem, open_shop_problem
+from schedeval.core import ConfigError, Dependency, ModelError, Problem, Resource, Task
 
 SCHEDULEOPT = "scheduleopt-2026-11-21"
 OPTIMIZIZER = "optimizizer-2026-11-08"
@@ -242,7 +242,7 @@ def test_the_upper_bound_equals_the_trivial_bound_for_the_expected_instances() -
 
 
 def _text(key: str) -> dict[str, Any]:
-    path = files("dispatchatlas.data").joinpath("bounds", "compilations", f"{key}.toml")
+    path = files("schedeval.data").joinpath("bounds", "compilations", f"{key}.toml")
     return tomllib.loads(path.read_text(encoding="utf-8"))
 
 

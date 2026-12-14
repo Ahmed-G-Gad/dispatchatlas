@@ -8,18 +8,18 @@ from statistics import NormalDist
 import numpy as np
 import pytest
 
-from dispatchatlas.analysis.stats.nonparametric import (
+from schedeval.analysis.stats.nonparametric import (
     WILCOXON_EXACT_LIMIT,
     wilcoxon_signed_rank,
 )
-from dispatchatlas.analysis.stats.power import (
+from schedeval.analysis.stats.power import (
     _rejection_threshold,
     attainable_floor,
     detectable_effect_size,
     required_paired_count,
     wilcoxon_power,
 )
-from dispatchatlas.core.errors import ConfigError
+from schedeval.core.errors import ConfigError
 
 REPLICATES = 4000
 

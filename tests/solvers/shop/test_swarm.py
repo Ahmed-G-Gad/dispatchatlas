@@ -11,16 +11,16 @@ import numpy as np
 import pytest
 from numpy.typing import NDArray
 
-from dispatchatlas.core import Problem, StopCriteria, StopReason, derive_seed
-from dispatchatlas.core.serialization import canonical_json, schedule_to_dict
-from dispatchatlas.solvers.evaluation import Score
-from dispatchatlas.solvers.shop.decoding import BUILDERS, BuilderName
-from dispatchatlas.solvers.shop.family import REPRESENTATIONS, RepresentationName
-from dispatchatlas.solvers.shop.instance import JobShop
-from dispatchatlas.solvers.shop.representation import SequenceMove, SequenceRepresentation, reflect
-from dispatchatlas.solvers.shop.run import CONTROL_STREAM, OPERATOR_STREAM, Evaluated, ShopRun
-from dispatchatlas.solvers.shop.sampling import ShopRandomSampling
-from dispatchatlas.solvers.shop.swarm import (
+from schedeval.core import Problem, StopCriteria, StopReason, derive_seed
+from schedeval.core.serialization import canonical_json, schedule_to_dict
+from schedeval.solvers.evaluation import Score
+from schedeval.solvers.shop.decoding import BUILDERS, BuilderName
+from schedeval.solvers.shop.family import REPRESENTATIONS, RepresentationName
+from schedeval.solvers.shop.instance import JobShop
+from schedeval.solvers.shop.representation import SequenceMove, SequenceRepresentation, reflect
+from schedeval.solvers.shop.run import CONTROL_STREAM, OPERATOR_STREAM, Evaluated, ShopRun
+from schedeval.solvers.shop.sampling import ShopRandomSampling
+from schedeval.solvers.shop.swarm import (
     TOPOLOGIES,
     ShopParticleSwarm,
     Topology,

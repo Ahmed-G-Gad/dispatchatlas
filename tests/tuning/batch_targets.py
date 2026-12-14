@@ -13,7 +13,7 @@ import os
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
-from dispatchatlas.core import (
+from schedeval.core import (
     Problem,
     Resource,
     SolveResult,
@@ -23,10 +23,10 @@ from dispatchatlas.core import (
     StopReason,
     Task,
 )
-from dispatchatlas.tuning import Configuration, Experiment
+from schedeval.tuning import Configuration, Experiment
 from tests.tuning.targets import noisy_cost
 
-FAIL_ABOVE = "DISPATCHATLAS_TEST_FAIL_ABOVE"
+FAIL_ABOVE = "SCHEDEVAL_TEST_FAIL_ABOVE"
 """The environment variable that holds the value of ``x`` above which the solver raises."""
 
 SOLVER = "tests.tuning.batch_targets:make_solver"

@@ -2,34 +2,34 @@
 
 The data model, objectives, feasibility checking, seeds, serialization, and the solver contract. The core depends on nothing outside the standard library.
 
-::: dispatchatlas
+::: schedeval
     options:
       members: false
 
-::: dispatchatlas.core
+::: schedeval.core
     options:
       members: false
 
-::: dispatchatlas.core.model
+::: schedeval.core.model
 
-::: dispatchatlas.core.objectives
+::: schedeval.core.objectives
 
-::: dispatchatlas.core.validation
+::: schedeval.core.validation
 
-::: dispatchatlas.core.schedule
+::: schedeval.core.schedule
 
-::: dispatchatlas.core.solver
+::: schedeval.core.solver
 
-::: dispatchatlas.core.clock
+::: schedeval.core.clock
 
-::: dispatchatlas.core.seeds
+::: schedeval.core.seeds
 
-::: dispatchatlas.core.serialization
+::: schedeval.core.serialization
 
-::: dispatchatlas.core.pareto
+::: schedeval.core.pareto
 
-::: dispatchatlas.core.errors
+::: schedeval.core.errors
 
-::: dispatchatlas.core.io
+::: schedeval.core.io
 
-::: dispatchatlas.core.logs
+::: schedeval.core.logs

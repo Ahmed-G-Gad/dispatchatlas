@@ -6,16 +6,16 @@ import math
 
 import pytest
 
-from dispatchatlas.analysis.config import AnalysisConfig
-from dispatchatlas.analysis.indicators import (
+from schedeval.analysis.config import AnalysisConfig
+from schedeval.analysis.indicators import (
     ensure_shared_reference_points,
     igd,
     igd_plus,
     indicator_report,
     reference_point,
 )
-from dispatchatlas.core.errors import ConfigError
-from dispatchatlas.core.pareto import hypervolume
+from schedeval.core.errors import ConfigError
+from schedeval.core.pareto import hypervolume
 from tests.analysis.analysis_data import make_dataset
 
 POOL = [(1.0, 3.0), (3.0, 1.0), (2.0, 2.0)]

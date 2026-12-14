@@ -18,8 +18,8 @@ from itertools import pairwise
 
 import pytest
 
-from dispatchatlas.analysis.stats import distributions
-from dispatchatlas.analysis.stats.distributions import (
+from schedeval.analysis.stats import distributions
+from schedeval.analysis.stats.distributions import (
     chi2_sf,
     f_sf,
     normal_cdf,
@@ -28,7 +28,7 @@ from dispatchatlas.analysis.stats.distributions import (
     t_ppf,
     t_sf,
 )
-from dispatchatlas.core.errors import ConfigError
+from schedeval.core.errors import ConfigError
 
 NORMAL_CDF = [
     (-30.0, 4.906713927147908e-198),

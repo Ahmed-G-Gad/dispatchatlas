@@ -15,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.campaigns import (
+from schedeval.campaigns import (
     Execution,
     FamilySource,
     Protocol,
@@ -25,17 +25,17 @@ from dispatchatlas.campaigns import (
     read_runs,
     run,
 )
-from dispatchatlas.campaigns import timeout as limits
-from dispatchatlas.campaigns.backends import (
+from schedeval.campaigns import timeout as limits
+from schedeval.campaigns.backends import (
     PROGRESS_INTERVAL,
     ProcessBackend,
     _Reporter,
     _Slot,
     backend_for,
 )
-from dispatchatlas.campaigns.config import STARTUP_SECONDS
-from dispatchatlas.campaigns.execution import Measurement, Task, engine_failure
-from dispatchatlas.campaigns.records import (
+from schedeval.campaigns.config import STARTUP_SECONDS
+from schedeval.campaigns.execution import Measurement, Task, engine_failure
+from schedeval.campaigns.records import (
     Category,
     ErrorKind,
     FailureRecord,
@@ -47,9 +47,9 @@ from dispatchatlas.campaigns.records import (
     SessionStatus,
     SolverEntry,
 )
-from dispatchatlas.core import ConfigError, SerializationError, SolverInfo, StopCriteria
-from dispatchatlas.solvers.rules import InputOrder
-from dispatchatlas.solvers.search import Improvement, Search, listening
+from schedeval.core import ConfigError, SerializationError, SolverInfo, StopCriteria
+from schedeval.solvers.rules import InputOrder
+from schedeval.solvers.search import Improvement, Search, listening
 from tests.campaigns.solvers import registry, tiny_campaign
 from tests.helpers import random_problem
 
@@ -76,7 +76,7 @@ AT_LIMIT_CHANGES: dict[str, Any] = {
 }
 AT_LIMIT = replace(INCUMBENT, **AT_LIMIT_CHANGES)
 LARGE = (FamilySource("flow-shop", (1,), {"jobs": 400, "machines": 10}),)
-DELAY = "DISPATCHATLAS_TEST_START_DELAY"
+DELAY = "SCHEDEVAL_TEST_START_DELAY"
 
 
 def _failure(**changes: Any) -> FailureRecord:
@@ -560,7 +560,7 @@ def test_without_a_job_object_a_kill_still_ends_the_worker(
         backend="process",
         grace=1.5,
     )
-    with caplog.at_level("WARNING", logger="dispatchatlas"):
+    with caplog.at_level("WARNING", logger="schedeval"):
         summary = run(campaign, tmp_path / "store", registry=REGISTRY)
     (failure,) = read_failures(summary.directory)
     assert failure.error.kind is ErrorKind.TIMEOUT

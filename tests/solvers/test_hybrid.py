@@ -5,18 +5,18 @@ import sys
 
 import pytest
 
-from dispatchatlas.core import (
+from schedeval.core import (
     ConfigError,
     MissingDependencyError,
     Problem,
     StopCriteria,
     StopReason,
 )
-from dispatchatlas.solvers import default_registry
-from dispatchatlas.solvers import exact as exact_package
-from dispatchatlas.solvers.evaluation import Evaluator
-from dispatchatlas.solvers.hybrid import RestrictedNeighbourhoodSearch
-from dispatchatlas.solvers.priorities import upward_ranks
+from schedeval.solvers import default_registry
+from schedeval.solvers import exact as exact_package
+from schedeval.solvers.evaluation import Evaluator
+from schedeval.solvers.hybrid import RestrictedNeighbourhoodSearch
+from schedeval.solvers.priorities import upward_ranks
 from tests.helpers import chain_problem, random_problem
 from tests.solvers.test_constructive import flow_shop, value_of, violations
 
@@ -91,7 +91,7 @@ def test_restricted_neighbourhood_parameters_are_validated(parameters):
 
 
 def test_restricted_neighbourhood_search_reports_a_missing_ortools(monkeypatch):
-    monkeypatch.delitem(sys.modules, "dispatchatlas.solvers.exact._cpsat", raising=False)
+    monkeypatch.delitem(sys.modules, "schedeval.solvers.exact._cpsat", raising=False)
     monkeypatch.delattr(exact_package, "_cpsat", raising=False)
     for name in ("ortools", "ortools.sat", "ortools.sat.python", "ortools.sat.python.cp_model"):
         monkeypatch.setitem(sys.modules, name, None)

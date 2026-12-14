@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from dispatchatlas.core import SolverInfo
-from dispatchatlas.core.model import Scalar
-from dispatchatlas.solvers.shop.instance import JOB_SHOP_FEATURES
-from dispatchatlas.solvers.shop.run import Evaluated, ShopRun
+from schedeval.core import SolverInfo
+from schedeval.core.model import Scalar
+from schedeval.solvers.shop.instance import JOB_SHOP_FEATURES
+from schedeval.solvers.shop.run import Evaluated, ShopRun
 
 INFO = SolverInfo(
     id="job-shop-run",

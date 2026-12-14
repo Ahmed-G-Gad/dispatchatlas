@@ -13,7 +13,7 @@ import math
 
 import pytest
 
-from dispatchatlas.core import (
+from schedeval.core import (
     ModelError,
     Problem,
     StopCriteria,
@@ -22,9 +22,9 @@ from dispatchatlas.core import (
     check_schedule,
     evaluate,
 )
-from dispatchatlas.core.model import FEATURES
-from dispatchatlas.references import bibliography
-from dispatchatlas.solvers import default_registry
+from schedeval.core.model import FEATURES
+from schedeval.references import bibliography
+from schedeval.solvers import default_registry
 from tests.helpers import chain_problem, random_problem, small_job_shop
 
 EXTRA_MODULES = {"exact": ("ortools", "pulp"), "gurobi": ("gurobipy",)}

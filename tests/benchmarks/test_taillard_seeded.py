@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.benchmarks import taillard
-from dispatchatlas.benchmarks.registry import FamilyRegistry
-from dispatchatlas.benchmarks.taillard import (
+from schedeval.benchmarks import taillard
+from schedeval.benchmarks.registry import FamilyRegistry
+from schedeval.benchmarks.taillard import (
     MODULUS,
     TaillardJobShopSeeded,
     check_taillard_job_shop,
@@ -20,10 +20,10 @@ from dispatchatlas.benchmarks.taillard import (
     taillard_job_shop,
     taillard_job_shop_seeded,
 )
-from dispatchatlas.core import ConfigError, check_schedule, problem_digest
-from dispatchatlas.references import bibliography
-from dispatchatlas.solvers.operators import random_order
-from dispatchatlas.solvers.scheduling import Decoder
+from schedeval.core import ConfigError, check_schedule, problem_digest
+from schedeval.references import bibliography
+from schedeval.solvers.operators import random_order
+from schedeval.solvers.scheduling import Decoder
 
 FAMILY = "taillard-job-shop-seeded"
 SIZES = [(15, 15), (20, 15), (20, 20), (30, 15), (30, 20)]

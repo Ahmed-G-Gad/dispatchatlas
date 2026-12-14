@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from dispatchatlas.benchmarks import generate
-from dispatchatlas.core import Dependency, Mode, Network, Problem, Resource, Task
-from dispatchatlas.online import (
+from schedeval.benchmarks import generate
+from schedeval.core import Dependency, Mode, Network, Problem, Resource, Task
+from schedeval.online import (
     AlternatingRenewal,
     Arrival,
     Exponential,

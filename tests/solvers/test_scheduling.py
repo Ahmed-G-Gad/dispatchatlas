@@ -2,11 +2,11 @@ import random
 
 import pytest
 
-from dispatchatlas.core import check_schedule, evaluate
-from dispatchatlas.core.model import Dependency, Mode, Problem, Resource, Task
-from dispatchatlas.solvers.evaluation import Evaluator
-from dispatchatlas.solvers.operators import random_modes, random_order
-from dispatchatlas.solvers.scheduling import Decoder, precedence_feasible
+from schedeval.core import check_schedule, evaluate
+from schedeval.core.model import Dependency, Mode, Problem, Resource, Task
+from schedeval.solvers.evaluation import Evaluator
+from schedeval.solvers.operators import random_modes, random_order
+from schedeval.solvers.scheduling import Decoder, precedence_feasible
 from tests.helpers import chain_problem, random_problem
 
 FEATURE_SETS = [

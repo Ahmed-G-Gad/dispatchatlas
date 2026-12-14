@@ -14,10 +14,10 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.core import ConfigError
-from dispatchatlas.processes import affinity, calls
-from dispatchatlas.processes.affinity import current_mask, mask_of_cpus, pinning_refusal_text
-from dispatchatlas.processes.calls import (
+from schedeval.core import ConfigError
+from schedeval.processes import affinity, calls
+from schedeval.processes.affinity import current_mask, mask_of_cpus, pinning_refusal_text
+from schedeval.processes.calls import (
     Call,
     CallError,
     CallFacts,
@@ -26,8 +26,8 @@ from dispatchatlas.processes.calls import (
     interleaved,
     run_calls,
 )
-from dispatchatlas.processes.rows import RowWriter, TornRowsError, read_rows
-from dispatchatlas.processes.snapshots import descendants, is_running, snapshot
+from schedeval.processes.rows import RowWriter, TornRowsError, read_rows
+from schedeval.processes.snapshots import descendants, is_running, snapshot
 from tests.processes.helpers import (
     ROOT,
     gone,

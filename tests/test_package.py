@@ -12,7 +12,7 @@ import tomllib
 from importlib.resources import files
 from pathlib import Path
 
-import dispatchatlas
+import schedeval
 
 ROOT = Path(__file__).resolve().parents[1]
 HEAVY = ("ortools", "pulp", "highspy", "matplotlib", "torch", "sklearn")
@@ -21,26 +21,26 @@ HEAVY = ("ortools", "pulp", "highspy", "matplotlib", "torch", "sklearn")
 def _public_modules() -> list[str]:
     names = [
         info.name
-        for info in pkgutil.walk_packages(dispatchatlas.__path__, "dispatchatlas.")
+        for info in pkgutil.walk_packages(schedeval.__path__, "schedeval.")
         if not any(part.startswith("_") for part in info.name.split("."))
     ]
-    return ["dispatchatlas", *sorted(names)]
+    return ["schedeval", *sorted(names)]
 
 
 def test_the_version_matches_the_project_metadata() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    assert dispatchatlas.__version__ == project["version"]
-    assert dispatchatlas.__version__ == importlib.metadata.version("dispatchatlas")
-    assert re.fullmatch(r"\d+\.\d+\.\d+", dispatchatlas.__version__)
-    assert dispatchatlas.__all__ == ["__version__"]
+    assert schedeval.__version__ == project["version"]
+    assert schedeval.__version__ == importlib.metadata.version("schedeval")
+    assert re.fullmatch(r"\d+\.\d+\.\d+", schedeval.__version__)
+    assert schedeval.__all__ == ["__version__"]
 
 
 def test_the_package_ships_its_type_marker() -> None:
-    assert files("dispatchatlas").joinpath("py.typed").is_file()
+    assert files("schedeval").joinpath("py.typed").is_file()
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     packages = project["tool"]["hatch"]["build"]["targets"]["wheel"]["packages"]
-    assert "src/dispatchatlas" in packages
-    assert (ROOT / "src" / "dispatchatlas" / "py.typed").is_file()
+    assert "src/schedeval" in packages
+    assert (ROOT / "src" / "schedeval" / "py.typed").is_file()
     assert "Typing :: Typed" in project["project"]["classifiers"]
 
 
@@ -67,9 +67,9 @@ def test_no_package_name_shadows_one_of_its_submodules() -> None:
                 continue
             submodule = importlib.import_module(f"{name}.{info.name}")
             assert getattr(package, info.name) is submodule, f"{name}.{info.name} is shadowed"
-    import dispatchatlas.core.objectives as module  # noqa: PLC0415
+    import schedeval.core.objectives as module  # noqa: PLC0415
 
-    assert module is importlib.import_module("dispatchatlas.core.objectives")
+    assert module is importlib.import_module("schedeval.core.objectives")
 
 
 def test_importing_the_package_loads_no_optional_dependency() -> None:
@@ -79,12 +79,12 @@ def test_importing_the_package_loads_no_optional_dependency() -> None:
             f"heavy = set({HEAVY!r})",
             "def loaded():",
             "    print(sorted({name.split('.')[0] for name in sys.modules} & heavy))",
-            "import dispatchatlas",
+            "import schedeval",
             "loaded()",
-            "import dispatchatlas.core, dispatchatlas.solvers, dispatchatlas.benchmarks",
-            "import dispatchatlas.campaigns, dispatchatlas.analysis, dispatchatlas.references",
-            "from dispatchatlas.solvers import default_registry",
-            "from dispatchatlas.benchmarks import default_registry as families",
+            "import schedeval.core, schedeval.solvers, schedeval.benchmarks",
+            "import schedeval.campaigns, schedeval.analysis, schedeval.references",
+            "from schedeval.solvers import default_registry",
+            "from schedeval.benchmarks import default_registry as families",
             "default_registry(plugins=False)",
             "families(plugins=False)",
             "loaded()",

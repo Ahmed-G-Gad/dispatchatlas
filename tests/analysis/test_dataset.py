@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from dispatchatlas.analysis.dataset import Run, load_dataset
-from dispatchatlas.campaigns import read_plan, read_runs
-from dispatchatlas.core import StopReason
-from dispatchatlas.core.errors import ConfigError, SerializationError
+from schedeval.analysis.dataset import Run, load_dataset
+from schedeval.campaigns import read_plan, read_runs
+from schedeval.core import StopReason
+from schedeval.core.errors import ConfigError, SerializationError
 from tests.analysis.analysis_data import campaign_dir, make_dataset
 
 __all__ = ["campaign_dir"]

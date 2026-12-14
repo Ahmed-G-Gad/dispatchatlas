@@ -15,8 +15,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from dispatchatlas.analysis import AnalysisConfig
-from dispatchatlas.analysis.figures import (
+from schedeval.analysis import AnalysisConfig
+from schedeval.analysis.figures import (
     CATALOG,
     GOULD_SCOTT_CAVEAT,
     PALETTE,
@@ -35,15 +35,15 @@ from dispatchatlas.analysis.figures import (
     rank_diagram,
     runtime_distribution,
 )
-from dispatchatlas.analysis.figures.axes import log_axis, numeric_axis, tick_labels
-from dispatchatlas.analysis.figures.chart import box_stats
-from dispatchatlas.analysis.figures.drawing import Figure, Text, number
-from dispatchatlas.analysis.figures.frames import aggregate, lower_median
-from dispatchatlas.analysis.figures.svg import escape
-from dispatchatlas.analysis.figures.tex import tex_escape
-from dispatchatlas.analysis.figures.theme import PALETTE_REFERENCE
-from dispatchatlas.campaigns.config import Protocol
-from dispatchatlas.campaigns.records import (
+from schedeval.analysis.figures.axes import log_axis, numeric_axis, tick_labels
+from schedeval.analysis.figures.chart import box_stats
+from schedeval.analysis.figures.drawing import Figure, Text, number
+from schedeval.analysis.figures.frames import aggregate, lower_median
+from schedeval.analysis.figures.svg import escape
+from schedeval.analysis.figures.tex import tex_escape
+from schedeval.analysis.figures.theme import PALETTE_REFERENCE
+from schedeval.campaigns.config import Protocol
+from schedeval.campaigns.records import (
     Category,
     ErrorKind,
     FailureRecord,
@@ -55,7 +55,7 @@ from dispatchatlas.campaigns.records import (
     SolverEntry,
     schedule_digest,
 )
-from dispatchatlas.core import (
+from schedeval.core import (
     ConfigError,
     Mode,
     Problem,
@@ -67,9 +67,9 @@ from dispatchatlas.core import (
     Task,
     TracePoint,
 )
-from dispatchatlas.core.objectives import Objective, register_objective, unregister_objective
-from dispatchatlas.core.schedule import Assignment
-from dispatchatlas.references import bibliography
+from schedeval.core.objectives import Objective, register_objective, unregister_objective
+from schedeval.core.schedule import Assignment
+from schedeval.references import bibliography
 
 PROTOCOL = Protocol("evals", StopCriteria(max_evaluations=100))
 PROVENANCE = Provenance(

@@ -24,7 +24,7 @@
     },
     "memory_bytes": 1,
     "packages": {
-      "dispatchatlas": "0.1.0",
+      "schedeval": "0.1.0",
       "numpy": "2.5.3"
     },
     "platform": {

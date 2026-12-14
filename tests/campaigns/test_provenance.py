@@ -19,8 +19,8 @@ from typing import Any, ClassVar
 
 import pytest
 
-from dispatchatlas.benchmarks import generate
-from dispatchatlas.campaigns import (
+from schedeval.benchmarks import generate
+from schedeval.campaigns import (
     Campaign,
     Execution,
     FamilySource,
@@ -37,13 +37,13 @@ from dispatchatlas.campaigns import (
     run,
     store,
 )
-from dispatchatlas.campaigns.estimation import estimate
-from dispatchatlas.campaigns.execution import Failure
-from dispatchatlas.campaigns.io import campaign_from_dict, campaign_to_dict
-from dispatchatlas.campaigns.planning import prepare
-from dispatchatlas.campaigns.records import ErrorKind, RunRecord, SessionRecord, SessionStatus
-from dispatchatlas.campaigns.runner import session_changes, tasks_for
-from dispatchatlas.campaigns.store import (
+from schedeval.campaigns.estimation import estimate
+from schedeval.campaigns.execution import Failure
+from schedeval.campaigns.io import campaign_from_dict, campaign_to_dict
+from schedeval.campaigns.planning import prepare
+from schedeval.campaigns.records import ErrorKind, RunRecord, SessionRecord, SessionStatus
+from schedeval.campaigns.runner import session_changes, tasks_for
+from schedeval.campaigns.store import (
     FAILURES,
     LOGS,
     RUNS,
@@ -53,17 +53,17 @@ from dispatchatlas.campaigns.store import (
     Strays,
     read_strays,
 )
-from dispatchatlas.core import ConfigError, Problem, SerializationError, SolveResult, SolverInfo
-from dispatchatlas.core.io import read_json
-from dispatchatlas.core.logs import Lowered, SessionLog, get_logger
-from dispatchatlas.core.serialization import problem_from_dict, problem_to_dict, save_problem
-from dispatchatlas.core.solver import StopCriteria
-from dispatchatlas.solvers import SolverRegistry
-from dispatchatlas.solvers.rules import InputOrder
+from schedeval.core import ConfigError, Problem, SerializationError, SolveResult, SolverInfo
+from schedeval.core.io import read_json
+from schedeval.core.logs import Lowered, SessionLog, get_logger
+from schedeval.core.serialization import problem_from_dict, problem_to_dict, save_problem
+from schedeval.core.solver import StopCriteria
+from schedeval.solvers import SolverRegistry
+from schedeval.solvers.rules import InputOrder
 from tests.campaigns.solvers import registry, tiny_campaign
 
 LINE = re.compile(
-    r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z (DEBUG|INFO|WARNING|ERROR) dispatchatlas\S*: "
+    r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z (DEBUG|INFO|WARNING|ERROR) schedeval\S*: "
 )
 
 
@@ -133,7 +133,7 @@ REGISTRY = _registry()
 @pytest.fixture
 def quiet_library() -> Iterator[logging.Logger]:
     """The library logger at the level WARNING, whatever other tests left on it."""
-    library = logging.getLogger("dispatchatlas")
+    library = logging.getLogger("schedeval")
     level = library.level
     library.setLevel(logging.WARNING)
     yield library
@@ -866,21 +866,19 @@ def test_a_session_writes_a_log_file_with_time_stamps(
     assert (
         sum("session 1: 2 of 2 runs to attempt, sequential backend" in line for line in lines) == 1
     )
-    assert (
-        sum(" WARNING dispatchatlas.tests.chatty: solving flow-shop" in line for line in lines) == 2
-    )
+    assert sum(" WARNING schedeval.tests.chatty: solving flow-shop" in line for line in lines) == 2
     assert lines[-1].endswith("session 1 finished: 2 completed, 0 failed, 0 pending")
     # A solver's records are in it from the level its logger lets through, which the
     # campaign can lower.
-    assert sum(" INFO dispatchatlas.tests.chatty: working on" in line for line in lines) == (
+    assert sum(" INFO schedeval.tests.chatty: working on" in line for line in lines) == (
         0 if level == "inherit" else 2
     )
-    assert sum(" DEBUG dispatchatlas.tests.chatty: a detail" in line for line in lines) == (
+    assert sum(" DEBUG schedeval.tests.chatty: a detail" in line for line in lines) == (
         2 if level == "debug" else 0
     )
     # The handlers of the application show what they showed before, and the level is restored.
     assert library.level == earlier
-    assert logging.getLogger("dispatchatlas.campaigns").level == logging.NOTSET
+    assert logging.getLogger("schedeval.campaigns").level == logging.NOTSET
     assert {record.levelno for record in caplog.records} == {logging.WARNING}
     assert Store(summary.directory).log_path(1) == summary.directory / LOGS / "session-1.log"
     run(campaign, tmp_path, registry=REGISTRY)
@@ -898,12 +896,12 @@ def test_the_log_file_holds_what_a_worker_logs(
         workers=1,
         log_level=level,
     )
-    with caplog.at_level(logging.INFO, logger="dispatchatlas"):
+    with caplog.at_level(logging.INFO, logger="schedeval"):
         summary = run(campaign, tmp_path, registry=REGISTRY)
     assert summary.completed == 2
     text = (summary.directory / LOGS / "session-1.log").read_text()
     found = re.findall(
-        r"^\S+Z WARNING dispatchatlas\.tests\.chatty: \[worker-1\] solving (\S+) with seed \d+$",
+        r"^\S+Z WARNING schedeval\.tests\.chatty: \[worker-1\] solving (\S+) with seed \d+$",
         text,
         flags=re.MULTILINE,
     )
@@ -911,7 +909,7 @@ def test_the_log_file_holds_what_a_worker_logs(
     # A worker starts with the default level: its records below WARNING are made, and
     # sent, only when the campaign lowers the level.
     detailed = re.findall(
-        r"^\S+Z INFO dispatchatlas\.tests\.chatty: \[worker-1\] working on (\S+)$",
+        r"^\S+Z INFO schedeval\.tests\.chatty: \[worker-1\] working on (\S+)$",
         text,
         flags=re.MULTILINE,
     )
@@ -963,20 +961,20 @@ def test_a_session_log_leaves_other_handlers_as_they_were(
     collector = _Collector()
     library.addHandler(collector)
     try:
-        with SessionLog(lowered=("dispatchatlas",)) as log:
+        with SessionLog(lowered=("schedeval",)) as log:
             get_logger("tests.early").info("kept until the file is named")
             log.open(tmp_path / "logs" / "a.log")
             get_logger("tests.late").warning("written at once")
-            log.write(1.5, logging.WARNING, "dispatchatlas.elsewhere", "from another process")
-            log.write(2.5, logging.DEBUG, "dispatchatlas.elsewhere", "too detailed")
+            log.write(1.5, logging.WARNING, "schedeval.elsewhere", "from another process")
+            log.write(2.5, logging.DEBUG, "schedeval.elsewhere", "too detailed")
         get_logger("tests.after").warning("after the block")
     finally:
         library.removeHandler(collector)
     lines = (tmp_path / "logs" / "a.log").read_text().splitlines()
     assert [line.split(" ", 1)[1] for line in lines] == [
-        "INFO dispatchatlas.tests.early: kept until the file is named",
-        "WARNING dispatchatlas.tests.late: written at once",
-        "WARNING dispatchatlas.elsewhere: from another process",
+        "INFO schedeval.tests.early: kept until the file is named",
+        "WARNING schedeval.tests.late: written at once",
+        "WARNING schedeval.elsewhere: from another process",
     ]
     assert lines[2].startswith("1970-01-01T00:00:01.500Z ")
     assert collector.messages() == ["written at once", "after the block"]
@@ -992,7 +990,7 @@ def test_a_session_log_leaves_other_handlers_as_they_were(
         assert library.level == logging.WARNING
     assert [
         line.split(" ", 2)[2] for line in (tmp_path / "logs" / "b.log").read_text().splitlines()
-    ] == ["dispatchatlas.tests.plain: made"]
+    ] == ["schedeval.tests.plain: made"]
 
 
 def test_lowered_loggers_show_no_more_and_the_loggers_of_the_application_no_less(
@@ -1002,7 +1000,7 @@ def test_lowered_loggers_show_no_more_and_the_loggers_of_the_application_no_less
     # at WARNING, and its own logger at INFO.
     root, library = logging.getLogger(), quiet_library
     application = logging.getLogger("tests_provenance_application")
-    engine = logging.getLogger("dispatchatlas.campaigns")
+    engine = logging.getLogger("schedeval.campaigns")
     verbose = get_logger("tests.verbose")
     shown, below, received = _Collector(), _Collector(), _Collector()
     levels = (root.level, application.level, engine.level, verbose.level)
@@ -1013,7 +1011,7 @@ def test_lowered_loggers_show_no_more_and_the_loggers_of_the_application_no_less
     root.addHandler(shown)
     verbose.addHandler(below)
     try:
-        lowered = Lowered(("dispatchatlas", "dispatchatlas.campaigns"), logging.INFO)
+        lowered = Lowered(("schedeval", "schedeval.campaigns"), logging.INFO)
         with lowered:
             assert (library.level, engine.level) == (logging.INFO, logging.INFO)
             library.addHandler(received)  # as the session's file: added after, so not filtered
@@ -1056,7 +1054,7 @@ def test_lowered_loggers_show_no_more_and_the_loggers_of_the_application_no_less
     ]
     # Loggers that let the level through already are left alone.
     library.setLevel(logging.DEBUG)
-    with Lowered(("dispatchatlas",), logging.INFO):
+    with Lowered(("schedeval",), logging.INFO):
         assert library.level == logging.DEBUG
     assert library.level == logging.DEBUG
 
@@ -1066,25 +1064,25 @@ def test_a_log_file_is_buffered_and_limited(tmp_path: Path, quiet_library: loggi
     with SessionLog() as log:
         log.open(path)
         for number in range(3):
-            log.write(float(number), logging.INFO, "dispatchatlas.elsewhere", f"line {number}")
+            log.write(float(number), logging.INFO, "schedeval.elsewhere", f"line {number}")
         # A burst below WARNING waits in the buffer behind its first record.
         assert path.read_text().count("\n") == 1
-        log.write(3.0, logging.WARNING, "dispatchatlas.elsewhere", "a warning")
+        log.write(3.0, logging.WARNING, "schedeval.elsewhere", "a warning")
         assert path.read_text().count("\n") == 4
-        log.write(4.0, logging.INFO, "dispatchatlas.elsewhere", "the last line")
-    assert path.read_text().splitlines()[-1].endswith("INFO dispatchatlas.elsewhere: the last line")
+        log.write(4.0, logging.INFO, "schedeval.elsewhere", "the last line")
+    assert path.read_text().splitlines()[-1].endswith("INFO schedeval.elsewhere: the last line")
     # Past the limit records are counted, and the last line states how many were left out.
     limited = tmp_path / "limited.log"
     with SessionLog(limit=300) as log:
         log.open(limited)
         for number in range(50):
-            log.write(float(number), logging.WARNING, "dispatchatlas.elsewhere", f"line {number}")
+            log.write(float(number), logging.WARNING, "schedeval.elsewhere", f"line {number}")
     lines = limited.read_text().splitlines()
     written = len(lines) - 1
     assert 1 <= written < 50
     assert sum(len(line) + 1 for line in lines[:-1]) < 300 + len(lines[-2]) + 1
     assert lines[-1].endswith(
-        f"WARNING dispatchatlas.core.logs: {50 - written} later record(s) were left out: "
+        f"WARNING schedeval.core.logs: {50 - written} later record(s) were left out: "
         "the file reached its limit of 300 characters"
     )
     assert LINE.match(lines[-1])
@@ -1159,7 +1157,7 @@ def test_the_supervisor_reads_the_log_records_of_a_worker_in_bounded_time(
     slot._connection = connection
     slot._process = SimpleNamespace(exitcode=None)  # type: ignore[assignment]
     try:
-        record = (1.5, logging.WARNING, "dispatchatlas.tests", "a warning")
+        record = (1.5, logging.WARNING, "schedeval.tests", "a warning")
         for _ in range(5):
             theirs.send(("log", ([record, record], 0)))
         theirs.send(("log", ([], 3)))
@@ -1180,7 +1178,7 @@ def test_the_supervisor_reads_the_log_records_of_a_worker_in_bounded_time(
     assert (worker, level, name) == (
         "worker-1",
         logging.WARNING,
-        "dispatchatlas.campaigns.backends",
+        "schedeval.campaigns.backends",
     )
     assert message.startswith("3 log record(s) of the worker were dropped")
     assert len(received) == 11
@@ -1239,7 +1237,7 @@ def test_a_solver_that_floods_the_log_is_killed_at_its_hard_limit(tmp_path: Path
     # the next test, whose sink is slow enough to keep some waiting.
     assert 1.0 <= failure.provenance.wall_seconds < 2.0
     text = (summary.directory / LOGS / "session-1.log").read_text()
-    assert " INFO dispatchatlas.tests.counter: [worker-1] iteration 0" in text
+    assert " INFO schedeval.tests.counter: [worker-1] iteration 0" in text
 
 
 def test_log_records_that_wait_in_the_pipe_do_not_postpone_a_kill(tmp_path: Path) -> None:
@@ -1303,11 +1301,11 @@ from typing import ClassVar
 logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s %(message)s")
 logging.getLogger("myapp").setLevel(logging.INFO)
 
-from dispatchatlas.campaigns import Campaign, Execution, FamilySource, Protocol, SolverSpec, run
-from dispatchatlas.core import SolverInfo, StopCriteria
-from dispatchatlas.core.logs import get_logger
-from dispatchatlas.solvers import default_registry
-from dispatchatlas.solvers.rules import InputOrder
+from schedeval.campaigns import Campaign, Execution, FamilySource, Protocol, SolverSpec, run
+from schedeval.core import SolverInfo, StopCriteria
+from schedeval.core.logs import get_logger
+from schedeval.solvers import default_registry
+from schedeval.solvers.rules import InputOrder
 
 
 @dataclass(frozen=True)
@@ -1369,7 +1367,7 @@ def test_standard_error_is_the_same_with_the_session_log(
     assert shown == [
         "INFO myapp APP-INFO before",
         "INFO myapp APP-INFO flow-shop-3x2-1",
-        "WARNING dispatchatlas.talker LIB-WARNING flow-shop-3x2-1",
+        "WARNING schedeval.talker LIB-WARNING flow-shop-3x2-1",
         "INFO myapp APP-INFO after",
     ]
     text = (tmp_path / "out" / "talk" / LOGS / "session-1.log").read_text()

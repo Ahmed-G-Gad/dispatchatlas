@@ -2,21 +2,21 @@
 
 The registry, the search run-time every order-based solver uses, the shared schedule builder and evaluator, the vector encodings, the variation operators, and the priority attributes.
 
-::: dispatchatlas.solvers
+::: schedeval.solvers
     options:
       members:
         - solve
 
-::: dispatchatlas.solvers.registry
+::: schedeval.solvers.registry
 
-::: dispatchatlas.solvers.search
+::: schedeval.solvers.search
 
-::: dispatchatlas.solvers.scheduling
+::: schedeval.solvers.scheduling
 
-::: dispatchatlas.solvers.evaluation
+::: schedeval.solvers.evaluation
 
-::: dispatchatlas.solvers.encoding
+::: schedeval.solvers.encoding
 
-::: dispatchatlas.solvers.operators
+::: schedeval.solvers.operators
 
-::: dispatchatlas.solvers.priorities
+::: schedeval.solvers.priorities

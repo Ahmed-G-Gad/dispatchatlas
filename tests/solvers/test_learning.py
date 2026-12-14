@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from dispatchatlas.core import (
+from schedeval.core import (
     ConfigError,
     Dependency,
     Mode,
@@ -20,27 +20,27 @@ from dispatchatlas.core import (
     UnsupportedProblemError,
     check_schedule,
 )
-from dispatchatlas.solvers import default_registry
-from dispatchatlas.solvers.evaluation import Score
-from dispatchatlas.solvers.learning.common import (
+from schedeval.solvers import default_registry
+from schedeval.solvers.evaluation import Score
+from schedeval.solvers.learning.common import (
     Improvement,
     due_dates,
     horizon,
 )
-from dispatchatlas.solvers.learning.hyper_heuristic import (
+from schedeval.solvers.learning.hyper_heuristic import (
     GpHyperHeuristic,
     characterise,
     decision_situations,
     list_order,
     pick,
 )
-from dispatchatlas.solvers.learning.policy_gradient import (
+from schedeval.solvers.learning.policy_gradient import (
     LinearPolicy,
     sample,
     softmax,
     task_features,
 )
-from dispatchatlas.solvers.learning.temporal_difference import (
+from schedeval.solvers.learning.temporal_difference import (
     RULES,
     ActionValues,
     Agent,
@@ -50,7 +50,7 @@ from dispatchatlas.solvers.learning.temporal_difference import (
     observe,
     td_target,
 )
-from dispatchatlas.solvers.learning.trees import (
+from schedeval.solvers.learning.trees import (
     FUNCTIONS,
     INITIAL_DEPTHS,
     TERMINALS,
@@ -68,8 +68,8 @@ from dispatchatlas.solvers.learning.trees import (
     terminal_columns,
     text,
 )
-from dispatchatlas.solvers.scheduling import Decoder
-from dispatchatlas.solvers.search import Search
+from schedeval.solvers.scheduling import Decoder
+from schedeval.solvers.search import Search
 from tests.helpers import random_problem
 from tests.solvers import test_contract
 
@@ -809,9 +809,9 @@ def test_replays_identically_from_a_seed(solver_id):
 def test_importing_the_library_loads_no_heavy_dependency():
     script = (
         "import sys\n"
-        "import dispatchatlas\n"
-        "import dispatchatlas.solvers.learning\n"
-        "from dispatchatlas.solvers import default_registry\n"
+        "import schedeval\n"
+        "import schedeval.solvers.learning\n"
+        "from schedeval.solvers import default_registry\n"
         "default_registry(plugins=False)\n"
         "heavy = ('torch', 'sklearn', 'ortools', 'pulp', 'matplotlib')\n"
         "print(','.join(name for name in heavy if name in sys.modules))\n"

@@ -1,6 +1,6 @@
 """The process batch: experiments run in worker processes, and a killed job resumes from its rows.
 
-Most tests replace :func:`~dispatchatlas.processes.calls.run_calls` by a function that runs the
+Most tests replace :func:`~schedeval.processes.calls.run_calls` by a function that runs the
 calls in turn in the process of the test and appends the rows as it would, and that can stop
 as a job killed by its wall time does. The tests with worker processes run a few experiments of the
 synthetic solver of ``batch_targets.py``, and one slow test tunes a small budget in two jobs of
@@ -20,11 +20,11 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.core import ConfigError, StopCriteria
-from dispatchatlas.processes.affinity import pinning_refusal_text
-from dispatchatlas.processes.calls import Call, CallReport, CallsStoppedError, run_calls
-from dispatchatlas.processes.child import locate_callable
-from dispatchatlas.processes.rows import (
+from schedeval.core import ConfigError, StopCriteria
+from schedeval.processes.affinity import pinning_refusal_text
+from schedeval.processes.calls import Call, CallReport, CallsStoppedError, run_calls
+from schedeval.processes.child import locate_callable
+from schedeval.processes.rows import (
     RowWriter,
     TornRowsError,
     canonical_key,
@@ -32,7 +32,7 @@ from dispatchatlas.processes.rows import (
     read_rows,
     repair_rows,
 )
-from dispatchatlas.tuning import (
+from schedeval.tuning import (
     Configuration,
     Experiment,
     ExperimentsFailedError,
@@ -43,8 +43,8 @@ from dispatchatlas.tuning import (
     experiment_key,
     process_run_batch,
 )
-from dispatchatlas.tuning import batch as batch_module
-from dispatchatlas.tuning.batch import run_experiment
+from schedeval.tuning import batch as batch_module
+from schedeval.tuning.batch import run_experiment
 from tests.processes.helpers import ROOT, slot_cpus
 from tests.tuning.batch_targets import FAIL_ABOVE, PROBLEM, SOLVER
 from tests.tuning.targets import BEST, SPACE, noisy_cost
@@ -297,7 +297,7 @@ def test_the_run_of_calls_gets_the_options_the_batch_was_given(
     }
     (call,) = invocation["calls"]
     assert call.key == experiment_key(BEST, 3, 11)
-    assert call.target == "dispatchatlas.tuning.batch:run_experiment"
+    assert call.target == "schedeval.tuning.batch:run_experiment"
 
 
 # ------------------------------------------------------------------ costs and rows

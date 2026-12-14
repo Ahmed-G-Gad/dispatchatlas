@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from dispatchatlas.campaigns import Protocol
-from dispatchatlas.campaigns.execution import (
+from schedeval.campaigns import Protocol
+from schedeval.campaigns.execution import (
     Completion,
     Failure,
     Task,
@@ -18,7 +18,7 @@ from dispatchatlas.campaigns.execution import (
     classify,
     describe,
 )
-from dispatchatlas.campaigns.records import (
+from schedeval.campaigns.records import (
     Category,
     ErrorKind,
     FailureRecord,
@@ -31,7 +31,7 @@ from dispatchatlas.campaigns.records import (
     schedule_digest,
     settled,
 )
-from dispatchatlas.core import (
+from schedeval.core import (
     BoundPoint,
     ConfigError,
     MissingDependencyError,
@@ -47,7 +47,7 @@ from dispatchatlas.core import (
     digest,
     problem_digest,
 )
-from dispatchatlas.solvers import default_registry
+from schedeval.solvers import default_registry
 from tests.helpers import chain_problem, small_job_shop
 
 SOLVERS = default_registry(plugins=False)
@@ -414,7 +414,7 @@ def test_attempt_turns_solver_errors_into_failures() -> None:
     assert failure.run_id == "run-1"
     assert failure.attempt == 3
     assert failure.category is Category.TERMINAL
-    assert failure.error.type == "dispatchatlas.core.errors.SolverError"
+    assert failure.error.type == "schedeval.core.errors.SolverError"
     assert "needs a time, evaluation, or iteration limit" in failure.error.message
     assert failure.error.traceback is not None
     assert "SolverError" in failure.error.traceback

@@ -12,22 +12,22 @@ from typing import Any
 import numpy as np
 import pytest
 
-from dispatchatlas.core import Problem, SolveResult, StopCriteria, StopReason
-from dispatchatlas.core.serialization import canonical_json, schedule_to_dict
-from dispatchatlas.solvers.search import Exhausted, Search
-from dispatchatlas.solvers.shop import tabu
-from dispatchatlas.solvers.shop.decoding import BUILDERS, BuilderName
-from dispatchatlas.solvers.shop.family import (
+from schedeval.core import Problem, SolveResult, StopCriteria, StopReason
+from schedeval.core.serialization import canonical_json, schedule_to_dict
+from schedeval.solvers.search import Exhausted, Search
+from schedeval.solvers.shop import tabu
+from schedeval.solvers.shop.decoding import BUILDERS, BuilderName
+from schedeval.solvers.shop.family import (
     REPRESENTATIONS,
     RepresentationName,
     make_representation,
 )
-from dispatchatlas.solvers.shop.genetic import ShopSteadyStateGa, _improve, _Tally
-from dispatchatlas.solvers.shop.graph import heads_tails, machine_orders
-from dispatchatlas.solvers.shop.instance import JobShop
-from dispatchatlas.solvers.shop.observers import TrajectoryObserver
-from dispatchatlas.solvers.shop.run import Evaluated, ShopRun
-from dispatchatlas.solvers.shop.tabu import critical_block_descent
+from schedeval.solvers.shop.genetic import ShopSteadyStateGa, _improve, _Tally
+from schedeval.solvers.shop.graph import heads_tails, machine_orders
+from schedeval.solvers.shop.instance import JobShop
+from schedeval.solvers.shop.observers import TrajectoryObserver
+from schedeval.solvers.shop.run import Evaluated, ShopRun
+from schedeval.solvers.shop.tabu import critical_block_descent
 from tests.helpers import small_job_shop
 from tests.solvers.shop.contract import check_contract
 from tests.solvers.shop.families import one_job, untimed
@@ -366,9 +366,9 @@ _FRESH = """
 import json
 import sys
 
-from dispatchatlas.campaigns.execution import warm_up
-from dispatchatlas.core import StopCriteria
-from dispatchatlas.solvers.shop.genetic import ShopSteadyStateGa
+from schedeval.campaigns.execution import warm_up
+from schedeval.core import StopCriteria
+from schedeval.solvers.shop.genetic import ShopSteadyStateGa
 from tests.helpers import small_job_shop
 
 late = {}

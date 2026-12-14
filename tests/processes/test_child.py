@@ -8,10 +8,10 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.campaigns.processors import allowed_cpus, confined
-from dispatchatlas.processes import affinity
-from dispatchatlas.processes.affinity import mask_of_cpus
-from dispatchatlas.processes.child import (
+from schedeval.campaigns.processors import allowed_cpus, confined
+from schedeval.processes import affinity
+from schedeval.processes.affinity import mask_of_cpus
+from schedeval.processes.child import (
     SCHEMA,
     clean_message,
     describe_error,
@@ -38,7 +38,7 @@ def _document(target: str, **extra: Any) -> dict[str, Any]:
 def _child(document: dict[str, Any] | str) -> subprocess.CompletedProcess[str]:
     payload = document if isinstance(document, str) else json.dumps(document)
     return subprocess.run(
-        [sys.executable, "-m", "dispatchatlas.processes.child"],
+        [sys.executable, "-m", "schedeval.processes.child"],
         input=payload,
         cwd=ROOT,
         capture_output=True,
@@ -136,9 +136,9 @@ def test_a_child_created_on_its_processor_pins_itself_there() -> None:
 def test_the_child_entry_loads_neither_campaigns_nor_numpy() -> None:
     script = (
         "import sys, runpy\n"
-        "import dispatchatlas.processes.child\n"
+        "import schedeval.processes.child\n"
         "print(sorted(name for name in sys.modules if name.startswith(('numpy', "
-        "'dispatchatlas.campaigns', 'dispatchatlas.core', 'dispatchatlas.solvers'))))\n"
+        "'schedeval.campaigns', 'schedeval.core', 'schedeval.solvers'))))\n"
     )
     completed = subprocess.run(
         [sys.executable, "-c", script], cwd=ROOT, capture_output=True, text=True, check=True

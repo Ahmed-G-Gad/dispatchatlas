@@ -3,8 +3,8 @@
 # The analysis bundle of this campaign holds the hypervolume, IGD, and IGD+
 # table and one Pareto-front figure per problem.
 #
-#   dispatchatlas campaign run examples/campaigns/continuum-placement.toml --output results
-#   dispatchatlas analyze results/continuum-placement --output results/continuum-analysis
+#   schedeval campaign run examples/campaigns/continuum-placement.toml --output results
+#   schedeval analyze results/continuum-placement --output results/continuum-analysis
 
 schema_version = 1
 id = "continuum-placement"

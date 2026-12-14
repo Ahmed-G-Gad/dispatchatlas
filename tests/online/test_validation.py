@@ -6,8 +6,8 @@ import math
 from dataclasses import replace
 from typing import Any
 
-from dispatchatlas.core import Problem
-from dispatchatlas.online import (
+from schedeval.core import Problem
+from schedeval.online import (
     OnlineEft,
     OnlineResult,
     PlanningClock,

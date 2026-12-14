@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from dispatchatlas.core import (
+from schedeval.core import (
     ModelError,
     Problem,
     Resource,
@@ -28,10 +28,10 @@ from dispatchatlas.core import (
     schedule_from_dict,
     schedule_to_dict,
 )
-from dispatchatlas.solvers import scheduling
-from dispatchatlas.solvers.evaluation import Evaluator, Score
-from dispatchatlas.solvers.search import Search
-from dispatchatlas.solvers.shop.decoding import (
+from schedeval.solvers import scheduling
+from schedeval.solvers.evaluation import Evaluator, Score
+from schedeval.solvers.search import Search
+from schedeval.solvers.shop.decoding import (
     BUILDERS,
     BuilderName,
     JobSequenceDecoder,
@@ -40,7 +40,7 @@ from dispatchatlas.solvers.shop.decoding import (
     semi_active,
     sequence_from_keys,
 )
-from dispatchatlas.solvers.shop.instance import JOB_SHOP_FEATURES, JobShop
+from schedeval.solvers.shop.instance import JOB_SHOP_FEATURES, JobShop
 from tests.helpers import small_job_shop
 from tests.solvers.shop.instances import (
     idle_while_ready,

@@ -1,10 +1,10 @@
-# DispatchAtlas
+# SchedEval
 
-[![CI](https://github.com/ahmed-g-gad/dispatchatlas/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmed-g-gad/dispatchatlas/actions/workflows/ci.yml)
-[![Documentation](https://github.com/ahmed-g-gad/dispatchatlas/actions/workflows/docs.yml/badge.svg)](https://dispatchatlas.ahmedgad.com)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/ahmed-g-gad/dispatchatlas/blob/main/LICENSE.txt)
+[![CI](https://github.com/ahmed-g-gad/schedeval/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmed-g-gad/schedeval/actions/workflows/ci.yml)
+[![Documentation](https://github.com/ahmed-g-gad/schedeval/actions/workflows/docs.yml/badge.svg)](https://schedeval.ahmedgad.com)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/ahmed-g-gad/schedeval/blob/main/LICENSE.txt)
 
-DispatchAtlas is a Python library for reproducible benchmarking of scheduling
+SchedEval is a Python library for reproducible benchmarking of scheduling
 algorithms. One data model covers machine scheduling, resource-constrained
 project scheduling, and the placement of tasks across an edge-fog-cloud
 continuum. Benchmark families generate problems from a seed, and published
@@ -16,21 +16,21 @@ after an interruption, and replay runs to check that they reproduce. The
 analysis turns a campaign into tables and figures, with every p-value next to
 an effect size and a confidence interval.
 
-Documentation: <https://dispatchatlas.ahmedgad.com>
+Documentation: <https://schedeval.ahmedgad.com>
 
 ## Installation
 
-DispatchAtlas needs Python 3.12 or newer. Its only required dependency is
+SchedEval needs Python 3.12 or newer. Its only required dependency is
 NumPy. It installs from this repository with [uv](https://docs.astral.sh/uv/):
 
 ```bash
 # add it to a uv project, alone or with the exact solvers' backends
-uv add "dispatchatlas @ git+https://github.com/ahmed-g-gad/dispatchatlas"
-uv add "dispatchatlas[exact] @ git+https://github.com/ahmed-g-gad/dispatchatlas"
+uv add "schedeval @ git+https://github.com/ahmed-g-gad/schedeval"
+uv add "schedeval[exact] @ git+https://github.com/ahmed-g-gad/schedeval"
 
 # install only the command line, or run it without installing it
-uv tool install git+https://github.com/ahmed-g-gad/dispatchatlas
-uvx --from git+https://github.com/ahmed-g-gad/dispatchatlas dispatchatlas --help
+uv tool install git+https://github.com/ahmed-g-gad/schedeval
+uvx --from git+https://github.com/ahmed-g-gad/schedeval schedeval --help
 ```
 
 Optional extras add solver backends:
@@ -47,8 +47,8 @@ To work on the library itself, clone the repository and let uv create the
 environment:
 
 ```bash
-git clone https://github.com/ahmed-g-gad/dispatchatlas.git
-cd dispatchatlas
+git clone https://github.com/ahmed-g-gad/schedeval.git
+cd schedeval
 uv sync
 uv run pytest
 ```
@@ -59,9 +59,9 @@ Generate a job shop, solve it with tabu search under a budget of 2000
 evaluated schedules, and check the schedule against every constraint:
 
 ```python
-from dispatchatlas.benchmarks import generate
-from dispatchatlas.core import check_schedule
-from dispatchatlas.solvers import solve
+from schedeval.benchmarks import generate
+from schedeval.core import check_schedule
+from schedeval.solvers import solve
 
 problem = generate("job-shop", seed=1, jobs=6, machines=4)
 result = solve(problem, "tabu-search", max_evaluations=2000, seed=3)
@@ -77,7 +77,7 @@ feasible 361.0 2000 evaluation-limit
 
 `check_schedule` returns the violated constraints, none here. Equal inputs and
 seed give the same schedule. The
-[examples](https://github.com/ahmed-g-gad/dispatchatlas/tree/main/examples)
+[examples](https://github.com/ahmed-g-gad/schedeval/tree/main/examples)
 compare solvers against a proven optimum, run and analyse a campaign, and
 place requests on a continuum under two objectives.
 
@@ -87,17 +87,17 @@ The same problem from the shell, then a small campaign from the repository's
 examples: run it, analyse it, and replay it.
 
 ```bash
-dispatchatlas benchmarks generate job-shop --seed 1 --set jobs=6 --set machines=4 --output results/js.json
-dispatchatlas solve results/js.json --solver tabu-search --max-evaluations 2000 --seed 3 --output results/tabu.json
-dispatchatlas check results/js.json results/tabu.json
+schedeval benchmarks generate job-shop --seed 1 --set jobs=6 --set machines=4 --output results/js.json
+schedeval solve results/js.json --solver tabu-search --max-evaluations 2000 --seed 3 --output results/tabu.json
+schedeval check results/js.json results/tabu.json
 
-dispatchatlas campaign run examples/campaigns/quickstart.toml --output results
-dispatchatlas analyze results/quickstart --output results/quickstart-analysis
-dispatchatlas campaign replay results/quickstart
+schedeval campaign run examples/campaigns/quickstart.toml --output results
+schedeval analyze results/quickstart --output results/quickstart-analysis
+schedeval campaign replay results/quickstart
 ```
 
-`dispatchatlas solvers list`, `dispatchatlas benchmarks list`, and
-`dispatchatlas suites list` show what is available, and every command
+`schedeval solvers list`, `schedeval benchmarks list`, and
+`schedeval suites list` show what is available, and every command
 explains its options with `--help`.
 
 ## Features
@@ -162,21 +162,21 @@ explains its options with `--help`.
 
 ## Citing
 
-If you use DispatchAtlas in your research, please cite the version you used.
-The citation metadata is in [CITATION.cff](https://github.com/ahmed-g-gad/dispatchatlas/blob/main/CITATION.cff); GitHub renders it as
+If you use SchedEval in your research, please cite the version you used.
+The citation metadata is in [CITATION.cff](https://github.com/ahmed-g-gad/schedeval/blob/main/CITATION.cff); GitHub renders it as
 APA and BibTeX under "Cite this repository", and the
-[Citing page](https://dispatchatlas.ahmedgad.com/citing/) of the documentation
+[Citing page](https://schedeval.ahmedgad.com/citing/) of the documentation
 gives a BibTeX entry. Please also cite the methods you compare: the command
-`dispatchatlas references --solver tabu-search --format bibtex` prints the
+`schedeval references --solver tabu-search --format bibtex` prints the
 sources of a solver, and works the same for benchmark families and suites.
 
 ## Contributing
 
-Contributions are welcome: see [CONTRIBUTING.md](https://github.com/ahmed-g-gad/dispatchatlas/blob/main/CONTRIBUTING.md) for the
-development setup and conventions, and [CODE_OF_CONDUCT.md](https://github.com/ahmed-g-gad/dispatchatlas/blob/main/CODE_OF_CONDUCT.md)
+Contributions are welcome: see [CONTRIBUTING.md](https://github.com/ahmed-g-gad/schedeval/blob/main/CONTRIBUTING.md) for the
+development setup and conventions, and [CODE_OF_CONDUCT.md](https://github.com/ahmed-g-gad/schedeval/blob/main/CODE_OF_CONDUCT.md)
 for the community standards. Report security issues as described in
-[SECURITY.md](https://github.com/ahmed-g-gad/dispatchatlas/blob/main/SECURITY.md).
+[SECURITY.md](https://github.com/ahmed-g-gad/schedeval/blob/main/SECURITY.md).
 
 ## License
 
-DispatchAtlas is released under the [MIT License](https://github.com/ahmed-g-gad/dispatchatlas/blob/main/LICENSE.txt).
+SchedEval is released under the [MIT License](https://github.com/ahmed-g-gad/schedeval/blob/main/LICENSE.txt).

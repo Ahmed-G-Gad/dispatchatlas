@@ -5,7 +5,7 @@ print them: Peng, Lü and Cheng (2015, Table 8, p. 160, column UB(LB)) and Gonç
 (2014, Table A7, pp. 243-244, columns UB and LB), each with the upper bound the source reports
 as newly found (printed in bold) where it has one. The data file must agree with it value by
 value, and its reference values must follow the rule of
-:mod:`dispatchatlas.benchmarks.bounds` from the printed values alone.
+:mod:`schedeval.benchmarks.bounds` from the printed values alone.
 """
 
 from __future__ import annotations
@@ -17,12 +17,12 @@ from typing import Any, NamedTuple
 
 import pytest
 
-from dispatchatlas.analysis import AnalysisConfig
-from dispatchatlas.benchmarks import bounds, suites
-from dispatchatlas.benchmarks.bounds import load_bounds, reference_values
-from dispatchatlas.benchmarks.suites import Bound, BoundSource
-from dispatchatlas.core import ConfigError
-from dispatchatlas.references import bibliography
+from schedeval.analysis import AnalysisConfig
+from schedeval.benchmarks import bounds, suites
+from schedeval.benchmarks.bounds import load_bounds, reference_values
+from schedeval.benchmarks.suites import Bound, BoundSource
+from schedeval.core import ConfigError
+from schedeval.references import bibliography
 
 SUITE = "taillard-job-shop"
 INSTANCES = suites.suite(SUITE).instances
@@ -258,9 +258,7 @@ def test_a_bound_without_sources_is_what_it_was() -> None:
 def test_the_range_is_stated_in_the_docstring_and_in_the_data_file() -> None:
     assert bounds.__doc__ is not None
     assert "ta51 to ta80 are not included" in " ".join(bounds.__doc__.split())
-    text = (
-        files("dispatchatlas.data").joinpath("bounds", f"{SUITE}.toml").read_text(encoding="utf-8")
-    )
+    text = files("schedeval.data").joinpath("bounds", f"{SUITE}.toml").read_text(encoding="utf-8")
     header = text[: text.index("\n[")]
     assert "ta51 to ta80 are not included" in " ".join(header.replace("#", " ").split())
 

@@ -1,34 +1,34 @@
 # Getting started
 
-This page installs DispatchAtlas, solves a first problem from Python and from
+This page installs SchedEval, solves a first problem from Python and from
 the command line, and runs, analyses, and replays a first campaign.
 
 ## Installation
 
-DispatchAtlas needs Python 3.12 or newer. Its only required dependency is
+SchedEval needs Python 3.12 or newer. Its only required dependency is
 NumPy. It installs from its repository with [uv](https://docs.astral.sh/uv/).
 
 === "In a project"
 
     ```bash
-    uv add "dispatchatlas @ git+https://github.com/ahmed-g-gad/dispatchatlas"
-    uv add "dispatchatlas[exact] @ git+https://github.com/ahmed-g-gad/dispatchatlas"   # with the exact solvers' backends
+    uv add "schedeval @ git+https://github.com/ahmed-g-gad/schedeval"
+    uv add "schedeval[exact] @ git+https://github.com/ahmed-g-gad/schedeval"   # with the exact solvers' backends
     ```
 
 === "The command line"
 
     ```bash
-    uv tool install git+https://github.com/ahmed-g-gad/dispatchatlas
-    uvx --from git+https://github.com/ahmed-g-gad/dispatchatlas dispatchatlas --help   # without installing it
+    uv tool install git+https://github.com/ahmed-g-gad/schedeval
+    uvx --from git+https://github.com/ahmed-g-gad/schedeval schedeval --help   # without installing it
     ```
 
 === "From source"
 
     ```bash
-    git clone https://github.com/ahmed-g-gad/dispatchatlas.git
-    cd dispatchatlas
+    git clone https://github.com/ahmed-g-gad/schedeval.git
+    cd schedeval
     uv sync                              # .venv with the package and the development tools
-    uv run dispatchatlas --help
+    uv run schedeval --help
     ```
 
 The optional extras add solver backends:
@@ -41,7 +41,7 @@ The optional extras add solver backends:
 | `gurobi` | gurobipy | the `gurobi` backend of `milp`, with `exact`; needs a Gurobi licence beyond small models |
 | `all` | `exact`, `highs`, `scip` | every open-source backend |
 
-`dispatchatlas version` shows what is installed: the versions of the package,
+`schedeval version` shows what is installed: the versions of the package,
 Python, and NumPy, each optional backend with the extra that provides it, and
 the installed plugins.
 
@@ -51,9 +51,9 @@ A benchmark family generates a problem from a seed. Equal parameters and seed
 give the same problem:
 
 ```python
-from dispatchatlas.benchmarks import generate
-from dispatchatlas.core import check_schedule
-from dispatchatlas.solvers import solve
+from schedeval.benchmarks import generate
+from schedeval.core import check_schedule
+from schedeval.solvers import solve
 
 problem = generate("job-shop", seed=1, jobs=6, machines=4)
 print(problem.summary())
@@ -89,7 +89,7 @@ same call again gives the same schedule.
 Problems, schedules, and results are stored as JSON documents:
 
 ```python
-from dispatchatlas.core import load_problem, save_problem, save_result
+from schedeval.core import load_problem, save_problem, save_result
 
 save_problem(problem, "js.json")
 save_result(result, "tabu.json")
@@ -99,9 +99,9 @@ assert load_problem("js.json") == problem
 ## The same from the command line
 
 ```bash
-dispatchatlas benchmarks generate job-shop --seed 1 --set jobs=6 --set machines=4 --output results/js.json
-dispatchatlas solve results/js.json --solver tabu-search --max-evaluations 2000 --seed 3 --output results/tabu.json
-dispatchatlas check results/js.json results/tabu.json
+schedeval benchmarks generate job-shop --seed 1 --set jobs=6 --set machines=4 --output results/js.json
+schedeval solve results/js.json --solver tabu-search --max-evaluations 2000 --seed 3 --output results/tabu.json
+schedeval check results/js.json results/tabu.json
 ```
 
 ```text
@@ -123,8 +123,8 @@ verdict     feasible
 values      makespan 361
 ```
 
-Only the reported time differs between machines. `dispatchatlas solvers
-list`, `dispatchatlas benchmarks list`, and `dispatchatlas suites list` show
+Only the reported time differs between machines. `schedeval solvers
+list`, `schedeval benchmarks list`, and `schedeval suites list` show
 what is available, and `--help` explains every command.
 
 ## A first campaign
@@ -142,8 +142,8 @@ run five replicates each, with the same five seeds per problem. Count the runs
 first, then run them:
 
 ```bash
-dispatchatlas campaign estimate examples/campaigns/quickstart.toml
-dispatchatlas campaign run examples/campaigns/quickstart.toml --output results
+schedeval campaign estimate examples/campaigns/quickstart.toml
+schedeval campaign run examples/campaigns/quickstart.toml --output results
 ```
 
 ```text
@@ -166,7 +166,7 @@ command again resumes the campaign: completed runs are kept and only missing
 ones run. Analyse the records:
 
 ```bash
-dispatchatlas analyze results/quickstart --output results/quickstart-analysis
+schedeval analyze results/quickstart --output results/quickstart-analysis
 ```
 
 The bundle holds an `index.md` that lists every table and figure, the
@@ -185,7 +185,7 @@ Three problems are too few for any pairwise test to reach significance, and
 that the runs reproduce:
 
 ```bash
-dispatchatlas campaign replay results/quickstart
+schedeval campaign replay results/quickstart
 ```
 
 ```text
@@ -200,8 +200,8 @@ the main module again in every worker, so a script that runs a campaign keeps
 its work under `if __name__ == "__main__":`.
 
 ```python
-from dispatchatlas.analysis import load_dataset, summarize, write_bundle
-from dispatchatlas.campaigns import load_campaign, replay, run
+from schedeval.analysis import load_dataset, summarize, write_bundle
+from schedeval.campaigns import load_campaign, replay, run
 
 
 def main() -> None:
@@ -230,7 +230,7 @@ True
 - The [user guide](guide/model.md) explains the data model, benchmarks,
   solvers, campaigns, and analysis in depth.
 - The examples in the repository's
-  [`examples/`](https://github.com/ahmed-g-gad/dispatchatlas/tree/main/examples)
+  [`examples/`](https://github.com/ahmed-g-gad/schedeval/tree/main/examples)
   directory compare solvers against a proven optimum, run and analyse a
   campaign from Python, and place requests on a continuum under two
   objectives.

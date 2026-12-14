@@ -2,28 +2,28 @@
 
 Analysis datasets and settings, the statistical comparison of solvers, deviations and quality indicators, the method catalog, tables, the manifest, and the bundle.
 
-::: dispatchatlas.analysis
+::: schedeval.analysis
     options:
       members: false
 
-::: dispatchatlas.analysis.dataset
+::: schedeval.analysis.dataset
 
-::: dispatchatlas.analysis.config
+::: schedeval.analysis.config
 
-::: dispatchatlas.analysis.summary
+::: schedeval.analysis.summary
 
-::: dispatchatlas.analysis.comparison
+::: schedeval.analysis.comparison
 
-::: dispatchatlas.analysis.results
+::: schedeval.analysis.results
 
-::: dispatchatlas.analysis.deviation
+::: schedeval.analysis.deviation
 
-::: dispatchatlas.analysis.indicators
+::: schedeval.analysis.indicators
 
-::: dispatchatlas.analysis.methods
+::: schedeval.analysis.methods
 
-::: dispatchatlas.analysis.tables
+::: schedeval.analysis.tables
 
-::: dispatchatlas.analysis.manifest
+::: schedeval.analysis.manifest
 
-::: dispatchatlas.analysis.bundle
+::: schedeval.analysis.bundle

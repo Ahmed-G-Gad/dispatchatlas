@@ -8,17 +8,17 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.core import ConfigError, Problem, Solver, SolveResult, StopCriteria
-from dispatchatlas.core.model import Scalar
-from dispatchatlas.core.serialization import canonical_json, schedule_to_dict
-from dispatchatlas.solvers import SolverRegistry
-from dispatchatlas.solvers.shop.annealing import ShopAnnealing
-from dispatchatlas.solvers.shop.family import REPRESENTATIONS
-from dispatchatlas.solvers.shop.genetic import ShopSteadyStateGa
-from dispatchatlas.solvers.shop.observers import TrajectoryObserver
-from dispatchatlas.solvers.shop.run import ShopRun
-from dispatchatlas.solvers.shop.sampling import ShopRandomSampling
-from dispatchatlas.solvers.shop.swarm import ShopParticleSwarm
+from schedeval.core import ConfigError, Problem, Solver, SolveResult, StopCriteria
+from schedeval.core.model import Scalar
+from schedeval.core.serialization import canonical_json, schedule_to_dict
+from schedeval.solvers import SolverRegistry
+from schedeval.solvers.shop.annealing import ShopAnnealing
+from schedeval.solvers.shop.family import REPRESENTATIONS
+from schedeval.solvers.shop.genetic import ShopSteadyStateGa
+from schedeval.solvers.shop.observers import TrajectoryObserver
+from schedeval.solvers.shop.run import ShopRun
+from schedeval.solvers.shop.sampling import ShopRandomSampling
+from schedeval.solvers.shop.swarm import ShopParticleSwarm
 from tests.solvers.shop.families import Evaluation, Recording, untimed
 from tests.solvers.shop.instances import ta01
 

@@ -7,7 +7,7 @@ import random
 
 import pytest
 
-from dispatchatlas.core.seeds import MAX_SEED, SEED_DOMAIN, derive_seed
+from schedeval.core.seeds import MAX_SEED, SEED_DOMAIN, derive_seed
 
 GOLDEN = [
     ((0, "x", 0), 7195940993135537051, 0.41268117423491835),

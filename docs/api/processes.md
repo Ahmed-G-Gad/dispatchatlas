@@ -2,24 +2,24 @@
 
 Pinned child processes and the tools around them: the runner of calls, the child side of a call, the rows file, processor sets, process groups, process snapshots, memory, detached launch, and watching a run. The [guide](../guide/processes.md) explains how they fit together.
 
-::: dispatchatlas.processes
+::: schedeval.processes
     options:
       members: false
 
-::: dispatchatlas.processes.calls
+::: schedeval.processes.calls
 
-::: dispatchatlas.processes.child
+::: schedeval.processes.child
 
-::: dispatchatlas.processes.rows
+::: schedeval.processes.rows
 
-::: dispatchatlas.processes.affinity
+::: schedeval.processes.affinity
 
-::: dispatchatlas.processes.groups
+::: schedeval.processes.groups
 
-::: dispatchatlas.processes.snapshots
+::: schedeval.processes.snapshots
 
-::: dispatchatlas.processes.memory
+::: schedeval.processes.memory
 
-::: dispatchatlas.processes.launching
+::: schedeval.processes.launching
 
-::: dispatchatlas.processes.watching
+::: schedeval.processes.watching

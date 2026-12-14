@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.campaigns import (
+from schedeval.campaigns import (
     Campaign,
     Plan,
     Protocol,
@@ -21,10 +21,10 @@ from dispatchatlas.campaigns import (
     loads_campaign,
     plan,
 )
-from dispatchatlas.campaigns.fairness import assess, conditional_notes, notes
-from dispatchatlas.campaigns.planning import PlannedRun, run_seed
-from dispatchatlas.campaigns.records import SolverEntry
-from dispatchatlas.core import ConfigError, StopCriteria
+from schedeval.campaigns.fairness import assess, conditional_notes, notes
+from schedeval.campaigns.planning import PlannedRun, run_seed
+from schedeval.campaigns.records import SolverEntry
+from schedeval.core import ConfigError, StopCriteria
 from tests.campaigns.solvers import registry, tiny_campaign
 
 REGISTRY = registry()

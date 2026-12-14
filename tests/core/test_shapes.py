@@ -10,10 +10,10 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas import core
-from dispatchatlas.core._frozen import FrozenMap
-from dispatchatlas.core.errors import ModelError
-from dispatchatlas.core.model import (
+from schedeval import core
+from schedeval.core._frozen import FrozenMap
+from schedeval.core.errors import ModelError
+from schedeval.core.model import (
     FEATURES,
     SHAPES,
     Dependency,
@@ -25,7 +25,7 @@ from dispatchatlas.core.model import (
     SetupTimes,
     Task,
 )
-from dispatchatlas.core.solver import SolverInfo
+from schedeval.core.solver import SolverInfo
 from tests.helpers import chain_problem, random_problem, small_job_shop
 
 JOB_SHOP = frozenset({"job-shop"})

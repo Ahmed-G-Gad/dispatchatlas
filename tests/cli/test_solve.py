@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from dispatchatlas.benchmarks import generate
-from dispatchatlas.cli import solve
-from dispatchatlas.core import Problem, Schedule, SolveResult, StopCriteria
-from dispatchatlas.core.serialization import (
+from schedeval.benchmarks import generate
+from schedeval.cli import solve
+from schedeval.core import Problem, Schedule, SolveResult, StopCriteria
+from schedeval.core.serialization import (
     dumps_problem,
     load_result,
     problem_digest,
@@ -20,9 +20,9 @@ from dispatchatlas.core.serialization import (
     save_schedule,
     schedule_from_dict,
 )
-from dispatchatlas.core.validation import check_schedule
-from dispatchatlas.solvers import default_registry
-from dispatchatlas.solvers.rules import InputOrder
+from schedeval.core.validation import check_schedule
+from schedeval.solvers import default_registry
+from schedeval.solvers.rules import InputOrder
 from tests.cli.runner import Cli
 from tests.helpers import chain_problem
 
@@ -98,7 +98,7 @@ def test_solve_reads_instance_files_by_extension_or_format(cli: Cli, tmp_path: P
 @pytest.mark.parametrize(
     ("arguments", "message", "hint"),
     [
-        (("--solver", "nope"), "unknown solver 'nope'", "hint: see 'dispatchatlas solve --help'"),
+        (("--solver", "nope"), "unknown solver 'nope'", "hint: see 'schedeval solve --help'"),
         (
             ("--solver", "tabu-search", "--set", "tenure=0", "--max-evaluations", "5"),
             "invalid parameters for solver 'tabu-search': tenure must be at least 1",
@@ -124,7 +124,7 @@ def test_solve_errors_name_the_cause_and_a_remedy(
 def test_an_iterative_solver_without_a_limit_is_a_usage_error(cli: Cli, problem_file: Path) -> None:
     result = cli("solve", problem_file, "--solver", "tabu-search", "--target", "10")
     assert result.code == 2
-    assert "usage: dispatchatlas solve" in result.err
+    assert "usage: schedeval solve" in result.err
     assert (
         "tabu-search is iterative: give --time-limit, --max-evaluations, or --max-iterations"
         in result.err
@@ -136,15 +136,15 @@ def test_solve_refuses_a_problem_the_solver_does_not_model(cli: Cli, tmp_path: P
     result = cli("solve", permutation, "--solver", "min-min")
     assert result.code == 1
     assert "does not model features ['permutation']" in result.err
-    assert "'dispatchatlas solvers show ID' lists the problem features" in result.err
+    assert "'schedeval solvers show ID' lists the problem features" in result.err
 
 
 def test_solve_reports_a_missing_problem_file(cli: Cli, tmp_path: Path) -> None:
     result = cli("solve", tmp_path / "absent.json", "--solver", "heft")
     assert result.code == 1
     assert result.err == (
-        f"dispatchatlas: error: {tmp_path / 'absent.json'} does not exist\n"
-        "dispatchatlas: hint: check the path\n"
+        f"schedeval: error: {tmp_path / 'absent.json'} does not exist\n"
+        "schedeval: hint: check the path\n"
     )
 
 

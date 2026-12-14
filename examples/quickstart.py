@@ -3,7 +3,7 @@
 The job shop is drawn from the ``job-shop`` benchmark family with a fixed seed,
 so it is the same problem on every machine. Each solver gets the same
 evaluation budget where it needs one, and every returned schedule is checked
-against every constraint of the problem by :func:`dispatchatlas.core.check_schedule`,
+against every constraint of the problem by :func:`schedeval.core.check_schedule`,
 which is independent of the schedule builder the solvers share.
 
 Run it from the repository root::
@@ -13,9 +13,9 @@ Run it from the repository root::
 
 from __future__ import annotations
 
-from dispatchatlas.benchmarks import generate
-from dispatchatlas.core import check_schedule
-from dispatchatlas.solvers import solve
+from schedeval.benchmarks import generate
+from schedeval.core import check_schedule
+from schedeval.solvers import solve
 
 SOLVERS = ("heft", "tabu-search", "simulated-annealing")
 """A list-scheduling heuristic and two local searches."""

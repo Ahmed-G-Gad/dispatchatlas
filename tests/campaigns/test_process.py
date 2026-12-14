@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from dispatchatlas.campaigns import (
+from schedeval.campaigns import (
     Category,
     FamilySource,
     Protocol,
@@ -17,8 +17,8 @@ from dispatchatlas.campaigns import (
     read_runs,
     run,
 )
-from dispatchatlas.campaigns.records import ErrorKind
-from dispatchatlas.core import StopCriteria
+from schedeval.campaigns.records import ErrorKind
+from schedeval.core import StopCriteria
 from tests.campaigns.solvers import registry, tiny_campaign
 
 REGISTRY = registry()

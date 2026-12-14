@@ -13,7 +13,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from dispatchatlas.core import (
+from schedeval.core import (
     Dependency,
     ModelError,
     Problem,
@@ -24,18 +24,18 @@ from dispatchatlas.core import (
     Task,
     derive_seed,
 )
-from dispatchatlas.core.serialization import canonical_json, schedule_to_dict
-from dispatchatlas.solvers.scheduling import Decoded
-from dispatchatlas.solvers.search import Candidate, Exhausted, Search
-from dispatchatlas.solvers.shop.decoding import JobSequenceDecoder
-from dispatchatlas.solvers.shop.family import make_representation
-from dispatchatlas.solvers.shop.graph import critical_blocks, heads_tails, machine_orders
-from dispatchatlas.solvers.shop.instance import JobShop
-from dispatchatlas.solvers.shop.observers import TrajectoryObserver
-from dispatchatlas.solvers.shop.representation import SequenceRepresentation
-from dispatchatlas.solvers.shop.run import CONTROL_STREAM, OPERATOR_STREAM, ShopRun
-from dispatchatlas.solvers.shop.sampling import ShopRandomSampling
-from dispatchatlas.solvers.shop.tabu import (
+from schedeval.core.serialization import canonical_json, schedule_to_dict
+from schedeval.solvers.scheduling import Decoded
+from schedeval.solvers.search import Candidate, Exhausted, Search
+from schedeval.solvers.shop.decoding import JobSequenceDecoder
+from schedeval.solvers.shop.family import make_representation
+from schedeval.solvers.shop.graph import critical_blocks, heads_tails, machine_orders
+from schedeval.solvers.shop.instance import JobShop
+from schedeval.solvers.shop.observers import TrajectoryObserver
+from schedeval.solvers.shop.representation import SequenceRepresentation
+from schedeval.solvers.shop.run import CONTROL_STREAM, OPERATOR_STREAM, ShopRun
+from schedeval.solvers.shop.sampling import ShopRandomSampling
+from schedeval.solvers.shop.tabu import (
     NEIGHBOURHOODS,
     NeighbourhoodName,
     ShopTabuSearch,
@@ -700,9 +700,9 @@ _FRESH = """
 import json
 import sys
 
-from dispatchatlas.campaigns.execution import warm_up
-from dispatchatlas.core import StopCriteria
-from dispatchatlas.solvers.shop.tabu import ShopTabuSearch
+from schedeval.campaigns.execution import warm_up
+from schedeval.core import StopCriteria
+from schedeval.solvers.shop.tabu import ShopTabuSearch
 from tests.helpers import chain_problem
 
 late = {}

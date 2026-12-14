@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from dispatchatlas.campaigns import read_runs
-from dispatchatlas.cli._common import affinity
+from schedeval.campaigns import read_runs
+from schedeval.cli._common import affinity
 from tests.campaigns.damage import rewrite
 from tests.cli.runner import Cli, campaign_file
 
@@ -58,7 +58,7 @@ def test_from_a_generated_problem_to_a_verified_analysis_bundle(cli: Cli, tmp_pa
     assert ran.code == 0
     summary = ran.json()
     assert (summary["planned"], summary["completed"], summary["failed"]) == (15, 15, 0)
-    assert "dispatchatlas: info: campaign tiny, session 1" in ran.err
+    assert "schedeval: info: campaign tiny, session 1" in ran.err
     directory = output / "tiny"
     assert summary["directory"] == str(directory)
     assert len(read_runs(directory)) == 15
@@ -121,7 +121,7 @@ def test_validate_explains_an_invalid_campaign_file(cli: Cli, tmp_path: Path) ->
     result = cli("campaign", "validate", config)
     assert result.code == 1
     assert "the campaign has unknown key(s) 'replicate'" in result.err
-    assert "hint: see 'dispatchatlas campaign validate --help'" in result.err
+    assert "hint: see 'schedeval campaign validate --help'" in result.err
     missing = cli("campaign", "validate", tmp_path / "absent.toml")
     assert missing.code == 1
     assert "absent.toml does not exist" in missing.err
@@ -274,7 +274,7 @@ def test_analyze_errors_point_to_the_fix(cli: Cli, tmp_path: Path) -> None:
     not_campaign = cli("analyze", tmp_path, "--output", tmp_path / "bundle")
     assert not_campaign.code == 1
     assert "is not a campaign directory: it has no plan.json" in not_campaign.err
-    assert "hint: pass the directory that 'dispatchatlas campaign run' reported" in not_campaign.err
+    assert "hint: pass the directory that 'schedeval campaign run' reported" in not_campaign.err
     config = campaign_file(tmp_path)
     assert cli("campaign", "run", config, "--output", tmp_path / "runs").code == 0
     directory = tmp_path / "runs" / "tiny"
@@ -466,7 +466,7 @@ def test_check_reports_findings_and_exits_1_when_one_is_blocking(cli: Cli, tmp_p
     )
     assert "            - random-search on flow-shop-4x3-1: 1 of 2 runs" in blocked.out
     assert "limitation  cells-partial (protocol evals): " in blocked.out
-    assert "dispatchatlas: error: 1 blocking finding in " in blocked.err
+    assert "schedeval: error: 1 blocking finding in " in blocked.err
     as_json = cli("campaign", "check", directory, "--json")
     assert as_json.code == 1
     assert as_json.json()["ok"] is False

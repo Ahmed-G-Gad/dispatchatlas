@@ -10,9 +10,9 @@ from collections.abc import Iterator
 
 import pytest
 
-from dispatchatlas import __version__
-from dispatchatlas.cli import build_parser, solvers, version
-from dispatchatlas.cli._common import parse_value
+from schedeval import __version__
+from schedeval.cli import build_parser, solvers, version
+from schedeval.cli._common import parse_value
 from tests.cli.runner import Cli
 
 COMMANDS = (
@@ -65,41 +65,41 @@ def test_the_command_tree_is_the_documented_one() -> None:
 def test_every_command_answers_help(cli: Cli, command: tuple[str, ...]) -> None:
     result = cli(*command, "--help")
     assert result.code == 0
-    assert result.out.startswith(f"usage: dispatchatlas {' '.join(command)}")
+    assert result.out.startswith(f"usage: schedeval {' '.join(command)}")
     assert "--json" in result.out
     assert "--debug" in result.out
 
 
 def test_version_flag(cli: Cli) -> None:
     result = cli("--version")
-    assert (result.code, result.out) == (0, f"dispatchatlas {__version__}\n")
+    assert (result.code, result.out) == (0, f"schedeval {__version__}\n")
 
 
-def test_python_m_dispatchatlas_runs_the_command_line() -> None:
+def test_python_m_schedeval_runs_the_command_line() -> None:
     completed = subprocess.run(
-        [sys.executable, "-m", "dispatchatlas", "--version"],
+        [sys.executable, "-m", "schedeval", "--version"],
         capture_output=True,
         text=True,
         check=False,
         timeout=60,
     )
     assert completed.returncode == 0, completed.stderr
-    assert completed.stdout == f"dispatchatlas {__version__}\n"
+    assert completed.stdout == f"schedeval {__version__}\n"
 
 
 def test_version_command_reports_python_and_backends(cli: Cli) -> None:
     report = cli("version", "--json").json()
-    assert report["dispatchatlas"] == __version__
+    assert report["schedeval"] == __version__
     assert report["python"]["version"] == ".".join(map(str, sys.version_info[:3]))
     assert {item["package"] for item in report["dependencies"]} >= {"numpy"}
     optional = {item["package"]: item for item in report["optional"]}
     assert optional["ortools"]["extra"] == "exact"
     assert all(item["extra"] != "all" for item in report["optional"])
-    assert set(report["plugins"]) == {"dispatchatlas.solvers", "dispatchatlas.benchmarks"}
+    assert set(report["plugins"]) == {"schedeval.solvers", "schedeval.benchmarks"}
     text = cli("version")
     assert text.code == 0
-    assert f"dispatchatlas      {__version__}" in text.out
     rows = [line.split() for line in text.out.splitlines() if line.strip()]
+    assert ["schedeval", __version__] in rows
     assert ["OPTIONAL", "VERSION", "EXTRA"] in rows
     assert any(row[0] == "ortools" and row[-1] == "exact" for row in rows)
 
@@ -124,7 +124,7 @@ def test_version_command_reports_python_and_backends(cli: Cli) -> None:
 def test_usage_errors_exit_with_2(cli: Cli, arguments: tuple[str, ...], message: str) -> None:
     result = cli(*arguments)
     assert result.code == 2
-    assert "usage: dispatchatlas" in result.err
+    assert "usage: schedeval" in result.err
     assert message in result.err
     assert result.out == ""
 
@@ -140,10 +140,9 @@ def test_an_error_is_one_line_with_a_hint(cli: Cli) -> None:
     assert result.code == 1
     lines = result.err.splitlines()
     assert lines[0] == (
-        "dispatchatlas: error: unknown solver 'no-such-solver'; "
-        "run 'dispatchatlas solvers list' to see ids"
+        "schedeval: error: unknown solver 'no-such-solver'; run 'schedeval solvers list' to see ids"
     )
-    assert lines[1].startswith("dispatchatlas: hint: ")
+    assert lines[1].startswith("schedeval: hint: ")
     assert len(lines) == 2
     assert "Traceback" not in result.err
 
@@ -156,7 +155,7 @@ def test_debug_shows_the_traceback_before_or_after_the_command(cli: Cli, positio
     assert result.code == 1
     assert "Traceback (most recent call last)" in result.err
     assert "ConfigError" in result.err
-    assert "dispatchatlas: error: unknown solver" in result.err
+    assert "schedeval: error: unknown solver" in result.err
 
 
 def test_an_unexpected_exception_is_reported_with_a_debug_hint(
@@ -168,7 +167,7 @@ def test_an_unexpected_exception_is_reported_with_a_debug_hint(
     monkeypatch.setattr(solvers, "default_registry", broken)
     result = cli("solvers", "list")
     assert result.code == 1
-    assert "dispatchatlas: error: the registry exploded" in result.err
+    assert "schedeval: error: the registry exploded" in result.err
     assert "rerun with --debug" in result.err
 
 
@@ -179,18 +178,18 @@ def test_an_interrupt_exits_with_130(cli: Cli, monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(solvers, "default_registry", interrupted)
     result = cli("solvers", "list")
     assert result.code == 130
-    assert result.err == "dispatchatlas: interrupted\n"
+    assert result.err == "schedeval: interrupted\n"
 
 
 def test_logs_go_to_stderr_and_quiet_hides_information(
     cli: Cli, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    logger = logging.getLogger("dispatchatlas")
+    logger = logging.getLogger("schedeval")
     handlers, level = list(logger.handlers), logger.level
 
     def noisy(arguments: argparse.Namespace) -> int:
-        logging.getLogger("dispatchatlas.campaigns").info("progress line")
-        logging.getLogger("dispatchatlas.campaigns").warning("warning line")
+        logging.getLogger("schedeval.campaigns").info("progress line")
+        logging.getLogger("schedeval.campaigns").warning("warning line")
         sys.stdout.write("result line\n")
         return 0
 
@@ -198,8 +197,8 @@ def test_logs_go_to_stderr_and_quiet_hides_information(
     shown = cli("version")
     hidden = cli("--quiet", "version")
     assert shown.out == hidden.out == "result line\n"
-    assert shown.err == "dispatchatlas: info: progress line\ndispatchatlas: warning: warning line\n"
-    assert hidden.err == "dispatchatlas: warning: warning line\n"
+    assert shown.err == "schedeval: info: progress line\nschedeval: warning: warning line\n"
+    assert hidden.err == "schedeval: warning: warning line\n"
     assert (list(logger.handlers), logger.level) == (handlers, level)
 
 

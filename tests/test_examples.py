@@ -11,11 +11,11 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.benchmarks import generate
-from dispatchatlas.cli import main
-from dispatchatlas.core import ConfigError, StopCriteria, StopReason, check_schedule
-from dispatchatlas.solvers import PLUGIN_GROUP, SolverRegistry, default_registry
-from dispatchatlas.solvers import registry as solver_registry
+from schedeval.benchmarks import generate
+from schedeval.cli import main
+from schedeval.core import ConfigError, StopCriteria, StopReason, check_schedule
+from schedeval.solvers import PLUGIN_GROUP, SolverRegistry, default_registry
+from schedeval.solvers import registry as solver_registry
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples"
@@ -72,16 +72,14 @@ def test_the_campaign_file_validates(config: Path, capsys: pytest.CaptureFixture
 
 def test_the_plugin_declares_its_entry_point() -> None:
     project = tomllib.loads((PLUGIN / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    assert project["entry-points"][PLUGIN_GROUP] == {
-        "example": "dispatchatlas_example_plugin:register"
-    }
+    assert project["entry-points"][PLUGIN_GROUP] == {"example": "schedeval_example_plugin:register"}
 
 
 @pytest.fixture
 def plugin_registry(monkeypatch: pytest.MonkeyPatch) -> SolverRegistry:
     """The default solver registry, with the example plugin found as if installed."""
     monkeypatch.syspath_prepend(str(PLUGIN / "src"))
-    entry = EntryPoint("example", "dispatchatlas_example_plugin:register", PLUGIN_GROUP)
+    entry = EntryPoint("example", "schedeval_example_plugin:register", PLUGIN_GROUP)
 
     def entry_points(*, group: str) -> list[EntryPoint]:
         return [entry] if group == PLUGIN_GROUP else []

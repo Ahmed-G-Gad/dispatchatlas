@@ -12,7 +12,7 @@ from typing import ClassVar
 
 import pytest
 
-from dispatchatlas.benchmarks._common import (
+from schedeval.benchmarks._common import (
     READ_WITHOUT_DUE_DATES,
     ceil_tolerant,
     check_bool,
@@ -37,11 +37,11 @@ from dispatchatlas.benchmarks._common import (
     numbered_ids,
     round_half_up,
 )
-from dispatchatlas.benchmarks.continuum import NodeSpec, three_tier_platform
-from dispatchatlas.benchmarks.continuum.platform import Platform
-from dispatchatlas.benchmarks.registry import FamilyInfo
-from dispatchatlas.campaigns.config import check_name
-from dispatchatlas.core import ModelError, Network, Resource
+from schedeval.benchmarks.continuum import NodeSpec, three_tier_platform
+from schedeval.benchmarks.continuum.platform import Platform
+from schedeval.benchmarks.registry import FamilyInfo
+from schedeval.campaigns.config import check_name
+from schedeval.core import ModelError, Network, Resource
 
 
 @dataclass(frozen=True)

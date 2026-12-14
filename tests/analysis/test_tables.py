@@ -8,10 +8,10 @@ import math
 
 import pytest
 
-from dispatchatlas.analysis.config import AnalysisConfig
-from dispatchatlas.analysis.results import Summary
-from dispatchatlas.analysis.summary import summarize
-from dispatchatlas.analysis.tables import (
+from schedeval.analysis.config import AnalysisConfig
+from schedeval.analysis.results import Summary
+from schedeval.analysis.summary import summarize
+from schedeval.analysis.tables import (
     Column,
     Table,
     cells_table,
@@ -24,7 +24,7 @@ from dispatchatlas.analysis.tables import (
     to_latex,
     to_markdown,
 )
-from dispatchatlas.core.errors import ConfigError
+from schedeval.core.errors import ConfigError
 from tests.analysis.analysis_data import Entry, make_dataset
 
 CELLS: dict[str, dict[str, list[Entry]]] = {

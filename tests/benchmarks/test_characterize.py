@@ -6,9 +6,9 @@ import math
 
 import pytest
 
-from dispatchatlas.benchmarks import default_registry
-from dispatchatlas.benchmarks.characterize import DEFINITIONS, earliest_finish_times, features
-from dispatchatlas.core import Dependency, Link, Mode, Network, Problem, Resource, Task
+from schedeval.benchmarks import default_registry
+from schedeval.benchmarks.characterize import DEFINITIONS, earliest_finish_times, features
+from schedeval.core import Dependency, Link, Mode, Network, Problem, Resource, Task
 
 REGISTRY = default_registry(plugins=False)
 

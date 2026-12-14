@@ -7,8 +7,8 @@ from statistics import fmean
 
 import pytest
 
-from dispatchatlas.benchmarks import default_registry
-from dispatchatlas.benchmarks.shop import (
+from schedeval.benchmarks import default_registry
+from schedeval.benchmarks.shop import (
     FlexibleJobShop,
     FlowShop,
     HybridFlowShop,
@@ -20,8 +20,8 @@ from dispatchatlas.benchmarks.shop import (
     job_shop_problem,
     open_shop_problem,
 )
-from dispatchatlas.core import ConfigError, ModelError
-from dispatchatlas.core.model import Problem
+from schedeval.core import ConfigError, ModelError
+from schedeval.core.model import Problem
 
 REGISTRY = default_registry(plugins=False)
 

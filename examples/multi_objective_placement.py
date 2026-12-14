@@ -10,7 +10,7 @@ Three multi-objective evolutionary algorithms approximate the Pareto front of
 ``mean_response_time`` and ``energy`` with the same budget and seed, and HEFT,
 a single-objective list heuristic, adds one point for reference. The fronts
 are compared by the hypervolume they dominate, computed exactly by
-:func:`dispatchatlas.core.pareto.hypervolume` against one reference point
+:func:`schedeval.core.pareto.hypervolume` against one reference point
 shared by every solver: the nadir of the union of all fronts, pushed out by
 10 % of its range. The script finally shows where the extreme solutions place
 the compute tasks.
@@ -25,10 +25,10 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Sequence
 
-from dispatchatlas.benchmarks import generate
-from dispatchatlas.core import Problem, Schedule, non_dominated
-from dispatchatlas.core.pareto import hypervolume
-from dispatchatlas.solvers import solve
+from schedeval.benchmarks import generate
+from schedeval.core import Problem, Schedule, non_dominated
+from schedeval.core.pareto import hypervolume
+from schedeval.solvers import solve
 
 OBJECTIVES = ("mean_response_time", "energy")
 SOLVERS = ("nsga-ii", "sms-emoa", "moea-d")

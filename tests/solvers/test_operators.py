@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.core.model import Dependency, Mode, Problem, Resource, Task
-from dispatchatlas.solvers.operators import (
+from schedeval.core.model import Dependency, Mode, Problem, Resource, Task
+from schedeval.solvers.operators import (
     insert,
     mutate_modes,
     order_crossover,

@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.core.model import (
+from schedeval.core.model import (
     Dependency,
     Link,
     Mode,
@@ -19,16 +19,16 @@ from dispatchatlas.core.model import (
     SetupTimes,
     Task,
 )
-from dispatchatlas.core.schedule import Assignment, Schedule
-from dispatchatlas.core.validation import (
+from schedeval.core.schedule import Assignment, Schedule
+from schedeval.core.validation import (
     DEFAULT_TOLERANCE,
     Violation,
     check_schedule,
     deadline_excess,
     is_feasible,
 )
-from dispatchatlas.solvers.operators import random_modes, random_order
-from dispatchatlas.solvers.scheduling import Decoder
+from schedeval.solvers.operators import random_modes, random_order
+from schedeval.solvers.scheduling import Decoder
 from tests.helpers import chain_problem, random_problem
 
 

@@ -10,8 +10,8 @@ import os
 import sys
 from pathlib import Path
 
-from dispatchatlas.processes.affinity import pinning_refusal_text
-from dispatchatlas.processes.calls import Call, run_calls
+from schedeval.processes.affinity import pinning_refusal_text
+from schedeval.processes.calls import Call, run_calls
 from tests.processes.helpers import ROOT, slot_cpus
 
 

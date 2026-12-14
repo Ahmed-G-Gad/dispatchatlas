@@ -8,7 +8,7 @@ from types import MappingProxyType
 
 import pytest
 
-from dispatchatlas.core._frozen import FrozenMap
+from schedeval.core._frozen import FrozenMap
 
 
 def test_a_frozen_map_is_a_read_only_copy() -> None:

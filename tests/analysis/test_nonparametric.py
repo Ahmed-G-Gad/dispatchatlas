@@ -22,9 +22,9 @@ import numpy as np
 import pytest
 from numpy.typing import NDArray
 
-from dispatchatlas.analysis.stats import nonparametric
-from dispatchatlas.analysis.stats.distributions import normal_sf
-from dispatchatlas.analysis.stats.nonparametric import (
+from schedeval.analysis.stats import nonparametric
+from schedeval.analysis.stats.distributions import normal_sf
+from schedeval.analysis.stats.nonparametric import (
     WILCOXON_EXACT_LIMIT,
     Alternative,
     WilcoxonResult,
@@ -39,8 +39,8 @@ from dispatchatlas.analysis.stats.nonparametric import (
     tie_sum,
     wilcoxon_signed_rank,
 )
-from dispatchatlas.analysis.stats.ranks import SENSES, midranks, oriented_ranks
-from dispatchatlas.core.errors import ConfigError
+from schedeval.analysis.stats.ranks import SENSES, midranks, oriented_ranks
+from schedeval.core.errors import ConfigError
 from tests.analysis.paired_differences import congruential
 
 WILCOXON_EXACT = [

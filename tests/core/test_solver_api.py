@@ -11,15 +11,15 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.benchmarks import FamilyInfo
-from dispatchatlas.benchmarks import default_registry as family_registry
-from dispatchatlas.core import BoundPoint as ExportedBoundPoint
-from dispatchatlas.core._frozen import FrozenMap
-from dispatchatlas.core.errors import ModelError
-from dispatchatlas.core.model import FEATURES, Problem
-from dispatchatlas.core.schedule import Assignment, Schedule
-from dispatchatlas.core.serialization import digest, schedule_to_dict
-from dispatchatlas.core.solver import (
+from schedeval.benchmarks import FamilyInfo
+from schedeval.benchmarks import default_registry as family_registry
+from schedeval.core import BoundPoint as ExportedBoundPoint
+from schedeval.core._frozen import FrozenMap
+from schedeval.core.errors import ModelError
+from schedeval.core.model import FEATURES, Problem
+from schedeval.core.schedule import Assignment, Schedule
+from schedeval.core.serialization import digest, schedule_to_dict
+from schedeval.core.solver import (
     SCHEDULES,
     SOLVER_FAMILIES,
     BoundPoint,
@@ -32,9 +32,9 @@ from dispatchatlas.core.solver import (
     StopReason,
     TracePoint,
 )
-from dispatchatlas.solvers import default_registry as solver_registry
-from dispatchatlas.solvers import solve
-from dispatchatlas.solvers.rules import InputOrder
+from schedeval.solvers import default_registry as solver_registry
+from schedeval.solvers import solve
+from schedeval.solvers.rules import InputOrder
 from tests.helpers import chain_problem, random_problem
 
 # ------------------------------------------------------------ stop criteria

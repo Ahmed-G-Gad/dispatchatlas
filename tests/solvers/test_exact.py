@@ -32,7 +32,7 @@ from typing import Any, cast
 
 import pytest
 
-from dispatchatlas.core import (
+from schedeval.core import (
     BoundPoint,
     ConfigError,
     Dependency,
@@ -55,15 +55,15 @@ from dispatchatlas.core import (
     check_schedule,
     evaluate,
 )
-from dispatchatlas.solvers import exact as exact_package
-from dispatchatlas.solvers.evaluation import Evaluator
-from dispatchatlas.solvers.exact import CpSat, Enumeration, TimeIndexedMilp, register
-from dispatchatlas.solvers.exact import milp as milp_module
-from dispatchatlas.solvers.exact.common import Clock, decimal_scale, exact_result, serial_horizon
-from dispatchatlas.solvers.registry import SolverRegistry
+from schedeval.solvers import exact as exact_package
+from schedeval.solvers.evaluation import Evaluator
+from schedeval.solvers.exact import CpSat, Enumeration, TimeIndexedMilp, register
+from schedeval.solvers.exact import milp as milp_module
+from schedeval.solvers.exact.common import Clock, decimal_scale, exact_result, serial_horizon
+from schedeval.solvers.registry import SolverRegistry
 from tests.helpers import chain_problem, random_problem
 
-OBJECTIVE_REGISTRY = importlib.import_module("dispatchatlas.core.objectives")._REGISTRY
+OBJECTIVE_REGISTRY = importlib.import_module("schedeval.core.objectives")._REGISTRY
 
 HAS_ORTOOLS = importlib.util.find_spec("ortools") is not None
 HAS_PULP = importlib.util.find_spec("pulp") is not None
@@ -736,7 +736,7 @@ def test_cpsat_records_backend_facts():
 @pytest.mark.exact
 @requires_ortools
 def test_cpsat_log_goes_to_the_library_logger(caplog):
-    with caplog.at_level(logging.INFO, logger="dispatchatlas"):
+    with caplog.at_level(logging.INFO, logger="schedeval"):
         CpSat(log=True).solve(chain_problem(), GENEROUS)
     assert any("CP-SAT" in record.getMessage() for record in caplog.records)
 
@@ -762,7 +762,7 @@ def test_cpsat_parameters_are_validated():
 
 
 def test_cpsat_reports_a_missing_ortools(monkeypatch):
-    monkeypatch.delitem(sys.modules, "dispatchatlas.solvers.exact._cpsat", raising=False)
+    monkeypatch.delitem(sys.modules, "schedeval.solvers.exact._cpsat", raising=False)
     monkeypatch.delattr(exact_package, "_cpsat", raising=False)
     for name in ("ortools", "ortools.sat", "ortools.sat.python", "ortools.sat.python.cp_model"):
         monkeypatch.setitem(sys.modules, name, None)
@@ -845,7 +845,7 @@ def test_cpsat_bounds_over_time_never_fall_and_end_at_the_bound(problem):
 @requires_ortools
 def test_cpsat_falls_back_to_the_bound_of_each_solution_without_a_bound_callback(monkeypatch):
     monkeypatch.setattr(
-        "dispatchatlas.solvers.exact._cpsat._report_bounds", lambda solver, monitor: False
+        "schedeval.solvers.exact._cpsat._report_bounds", lambda solver, monitor: False
     )
     result = CpSat().solve(random_job_shop(2, 6, 6), GENEROUS)
     assert result.status is Status.OPTIMAL
@@ -858,7 +858,7 @@ def test_cpsat_falls_back_to_the_bound_of_each_solution_without_a_bound_callback
 @pytest.mark.exact
 @requires_ortools
 def test_cpsat_sets_a_bound_callback_only_on_a_solver_that_has_one():
-    from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 - needs the ortools package
+    from schedeval.solvers.exact import _cpsat  # noqa: PLC0415 - needs the ortools package
 
     monitor = _cpsat._Monitor(_cpsat.ModelObjective(0, 0, 1), COMPLETE, Clock(None))
 
@@ -879,7 +879,7 @@ def test_cpsat_sets_a_bound_callback_only_on_a_solver_that_has_one():
 @pytest.mark.exact
 @requires_ortools
 def test_the_cpsat_monitor_records_only_the_finite_bounds_that_rise():
-    from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 - needs the ortools package
+    from schedeval.solvers.exact import _cpsat  # noqa: PLC0415 - needs the ortools package
 
     monitor = _cpsat._Monitor(_cpsat.ModelObjective(0, 5, 10), COMPLETE, Clock(None))
     for bound in (-math.inf, math.nan, 10.0, 10.0, 8.0, 15.0, math.inf):
@@ -894,7 +894,7 @@ def test_the_cpsat_monitor_records_only_the_finite_bounds_that_rise():
 @pytest.mark.exact
 @requires_ortools
 def test_the_cpsat_monitor_keeps_its_bounds_in_order_under_concurrent_callbacks():
-    from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 - needs the ortools package
+    from schedeval.solvers.exact import _cpsat  # noqa: PLC0415 - needs the ortools package
 
     monitor = _cpsat._Monitor(_cpsat.ModelObjective(0, 0, 1), COMPLETE, Clock(None))
     bounds = [float(bound) for bound in range(1, 2001)]
@@ -923,7 +923,7 @@ def test_the_cpsat_monitor_keeps_its_bounds_in_order_under_concurrent_callbacks(
 @pytest.mark.exact
 @requires_ortools
 def test_the_bounds_of_a_run_end_at_the_bound_it_proved():
-    from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 - needs the ortools package
+    from schedeval.solvers.exact import _cpsat  # noqa: PLC0415 - needs the ortools package
 
     rising = (BoundPoint(0.1, 3.0), BoundPoint(0.2, 4.0))
     # The last callback already reported the proven bound.

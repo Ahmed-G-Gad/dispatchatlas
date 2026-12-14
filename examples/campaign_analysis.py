@@ -28,14 +28,14 @@ import argparse
 import tempfile
 from pathlib import Path
 
-from dispatchatlas.analysis import (
+from schedeval.analysis import (
     AnalysisConfig,
     compare_to_baselines,
     load_dataset,
     summarize,
     write_bundle,
 )
-from dispatchatlas.campaigns import (
+from schedeval.campaigns import (
     Campaign,
     Execution,
     FamilySource,
@@ -45,7 +45,7 @@ from dispatchatlas.campaigns import (
     replay,
     run,
 )
-from dispatchatlas.core import StopCriteria
+from schedeval.core import StopCriteria
 
 CAMPAIGN = Campaign(
     id="flow-shop-example",

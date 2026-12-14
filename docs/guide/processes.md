@@ -4,7 +4,7 @@ A campaign runs the library's solvers on a plan. Some experiments instead
 need to run *their own* functions, thousands of times, each on a processor of
 its own, with one record per run that survives a crash: a timing study of a
 custom algorithm, a measurement wrapper around an external tool, a parameter
-sweep that does not fit a campaign file. `dispatchatlas.processes` provides that:
+sweep that does not fit a campaign file. `schedeval.processes` provides that:
 
 - `run_calls` runs a list of calls, each a function called once in a fresh
   child process, and appends the mapping each returns as one line of a rows
@@ -24,7 +24,7 @@ work is your function and the row is yours to define.
 ## Calls, keys, and the rows file
 
 ```python
-from dispatchatlas.processes import Call, run_calls
+from schedeval.processes import Call, run_calls
 
 calls = [
     Call(
@@ -58,7 +58,7 @@ call and followed by `flush` and `fsync`. A crash therefore loses at most the
 row being written, and leaves at most a torn last line. Before it starts
 anything, `run_calls` reads the file back (`done_keys`) and skips every call
 whose key has a row. A torn last line is refused (`TornRowsError`, with the
-line number and byte offset); `dispatchatlas processes rows-repair FILE`
+line number and byte offset); `schedeval processes rows-repair FILE`
 (`repair_rows`) moves the bytes after the last line feed to
 `FILE.torn-<UTC time>.bin` and truncates the file there. A malformed line that
 is not last means another writer touched the file, and is left for you to
@@ -217,8 +217,8 @@ shuffles within each class, for example to start the longest calls first.
 A run of days should not depend on the shell that started it:
 
 ```bash
-dispatchatlas processes launch --log results/driver.log --cwd . -- python driver.py
-dispatchatlas processes watch --pid <printed pid> --rows results/rows.jsonl --cpus 4-7 --status results/status.log
+schedeval processes launch --log results/driver.log --cwd . -- python driver.py
+schedeval processes watch --pid <printed pid> --rows results/rows.jsonl --cpus 4-7 --status results/status.log
 ```
 
 `launch_detached` starts the command with no window and no standard input,
@@ -242,14 +242,14 @@ their ids), the rows file's line count and size, and the available memory.
 The interpreters in an unbroken line above the watched process and above the
 watcher itself, such as a Windows launcher, are not counted as other
 interpreters. It never starts, restarts, or ends anything.
-`dispatchatlas processes list` shows processes with parent, mask, and start
+`schedeval processes list` shows processes with parent, mask, and start
 time (`--children-of PID`, `--interpreters-on CPUS`), and
-`dispatchatlas processes end PID` ends a process on request.
+`schedeval processes end PID` ends a process on request.
 
 A process is a Python interpreter when its name or the file name of its
 executable is an interpreter's, such as `python`, `python3`, `python3.13`,
 or `pythonw`, with or without `.exe`. On Linux, a script run through its
-`#!` line, such as the console script `pytest` or `dispatchatlas`, is named
+`#!` line, such as the console script `pytest` or `schedeval`, is named
 after the script, and its executable, the interpreter, tells. Linux shows
 the executable of another user's process only to a privileged caller such as
 root; to any other caller, such a script of another user is not counted.
@@ -286,8 +286,8 @@ Their results go into `stamp`, so every row carries them.
 import sys
 from pathlib import Path
 
-from dispatchatlas.campaigns.environment import git_state
-from dispatchatlas.processes import Call, CallsStoppedError, interleaved, run_calls
+from schedeval.campaigns.environment import git_state
+from schedeval.processes import Call, CallsStoppedError, interleaved, run_calls
 
 calls = [
     Call(
@@ -317,10 +317,10 @@ except CallsStoppedError as stop:
 print(report.rows_written, "rows")
 ```
 
-The entry points `python -m dispatchatlas.processes.child`,
-`python -m dispatchatlas.processes.launching`, and
-`python -m dispatchatlas.processes.watching` work without the command line.
+The entry points `python -m schedeval.processes.child`,
+`python -m schedeval.processes.launching`, and
+`python -m schedeval.processes.watching` work without the command line.
 
 ## Command line
 
-See [`dispatchatlas processes`](../cli.md#processes) for every option.
+See [`schedeval processes`](../cli.md#processes) for every option.

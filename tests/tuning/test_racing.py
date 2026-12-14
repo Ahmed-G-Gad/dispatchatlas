@@ -12,10 +12,10 @@ from collections.abc import Callable, Sequence
 
 import pytest
 
-from dispatchatlas.analysis.stats.distributions import t_sf
-from dispatchatlas.analysis.stats.nonparametric import friedman_test
-from dispatchatlas.core.errors import ConfigError
-from dispatchatlas.tuning import (
+from schedeval.analysis.stats.distributions import t_sf
+from schedeval.analysis.stats.nonparametric import friedman_test
+from schedeval.core.errors import ConfigError
+from schedeval.tuning import (
     Block,
     Entry,
     Experiment,

@@ -11,14 +11,14 @@ from types import ModuleType
 
 import pytest
 
-from dispatchatlas import __version__
-from dispatchatlas.analysis.bundle import write_bundle
-from dispatchatlas.analysis.config import AnalysisConfig
-from dispatchatlas.analysis.dataset import Dataset
-from dispatchatlas.analysis.manifest import build_manifest, sha256
-from dispatchatlas.campaigns import Protocol
-from dispatchatlas.core import StopCriteria
-from dispatchatlas.core.errors import ConfigError, MissingDependencyError, SerializationError
+from schedeval import __version__
+from schedeval.analysis.bundle import write_bundle
+from schedeval.analysis.config import AnalysisConfig
+from schedeval.analysis.dataset import Dataset
+from schedeval.analysis.manifest import build_manifest, sha256
+from schedeval.campaigns import Protocol
+from schedeval.core import StopCriteria
+from schedeval.core.errors import ConfigError, MissingDependencyError, SerializationError
 from tests.analysis.analysis_data import campaign_dir, make_dataset, run_tiny_campaign
 
 __all__ = ["campaign_dir"]
@@ -84,8 +84,8 @@ def test_the_manifest_records_digests_config_and_design(campaign_dir: Path, tmp_
     for name, digest in manifest["files"].items():
         assert digest == sha256(files[name])
         assert sha256(target / name) == digest
-    assert manifest["artifact"] == "dispatchatlas.analysis-bundle"
-    assert manifest["package"] == {"name": "dispatchatlas", "version": __version__}
+    assert manifest["artifact"] == "schedeval.analysis-bundle"
+    assert manifest["package"] == {"name": "schedeval", "version": __version__}
     assert manifest["config"] == json.loads(json.dumps(config.to_dict()))
     assert manifest["campaign"]["runs"]["succeeded"] == 56
     assert manifest["figures"]["rendered"] is False
@@ -104,7 +104,7 @@ def test_the_manifest_records_digests_config_and_design(campaign_dir: Path, tmp_
 def test_figures_are_skipped_and_recorded_when_unavailable(
     campaign_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setitem(sys.modules, "dispatchatlas.analysis.figures", None)
+    monkeypatch.setitem(sys.modules, "schedeval.analysis.figures", None)
     target = write_bundle(campaign_dir, tmp_path / "bundle", AnalysisConfig(resamples=100))
     manifest = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["figures"]["rendered"] is False
@@ -155,7 +155,7 @@ def test_every_protocol_and_the_deviation_table_are_written(tmp_path: Path) -> N
 
 
 def _stub_figures(render: Callable[..., list[Path]]) -> ModuleType:
-    module = ModuleType("dispatchatlas.analysis.figures")
+    module = ModuleType("schedeval.analysis.figures")
     module.render_figures = render  # type: ignore[attr-defined]
     return module
 
@@ -178,7 +178,7 @@ def test_rendered_figures_are_hashed_and_listed(
         figure.write_text(f"<svg>{len(dataset.runs)}</svg>\n", encoding="utf-8")
         return [figure]
 
-    monkeypatch.setitem(sys.modules, "dispatchatlas.analysis.figures", _stub_figures(render))
+    monkeypatch.setitem(sys.modules, "schedeval.analysis.figures", _stub_figures(render))
     target = write_bundle(campaign_dir, tmp_path / "bundle", AnalysisConfig(resamples=100))
     assert calls == [({"evals"}, target / "figures" / "evals", ("svg", "tex"), "evals")]
     manifest = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
@@ -205,7 +205,7 @@ def test_figures_outside_the_bundle_or_without_their_dependency(
         outside.write_text("<svg/>", encoding="utf-8")
         return [outside]
 
-    monkeypatch.setitem(sys.modules, "dispatchatlas.analysis.figures", _stub_figures(escape))
+    monkeypatch.setitem(sys.modules, "schedeval.analysis.figures", _stub_figures(escape))
     with pytest.raises(SerializationError, match="outside the bundle"):
         write_bundle(campaign_dir, tmp_path / "one", AnalysisConfig(resamples=100))
 
@@ -217,7 +217,7 @@ def test_figures_outside_the_bundle_or_without_their_dependency(
     ) -> list[Path]:
         raise MissingDependencyError("matplotlib", "plot", "Figures")
 
-    monkeypatch.setitem(sys.modules, "dispatchatlas.analysis.figures", _stub_figures(missing))
+    monkeypatch.setitem(sys.modules, "schedeval.analysis.figures", _stub_figures(missing))
     target = write_bundle(campaign_dir, tmp_path / "two", AnalysisConfig(resamples=100))
     manifest = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["figures"]["rendered"] is False
@@ -242,7 +242,7 @@ def test_formats_choose_the_figure_files_in_one_order(
             path.write_text(f"{path.suffix}\n", encoding="utf-8")
         return paths
 
-    monkeypatch.setitem(sys.modules, "dispatchatlas.analysis.figures", _stub_figures(render))
+    monkeypatch.setitem(sys.modules, "schedeval.analysis.figures", _stub_figures(render))
     config = AnalysisConfig(resamples=100)
     only_tex = write_bundle(campaign_dir, tmp_path / "tex", config, formats=["tex"])
     manifest = json.loads((only_tex / "manifest.json").read_text(encoding="utf-8"))

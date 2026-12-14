@@ -10,13 +10,13 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.campaigns import Campaign, FamilySource, SolverSpec, read_runs, run
-from dispatchatlas.campaigns import runner as runner_module
-from dispatchatlas.campaigns.backends import SequentialBackend
-from dispatchatlas.campaigns.planning import prepare
-from dispatchatlas.campaigns.runner import RunSummary, _Deadline, tasks_for
-from dispatchatlas.campaigns.store import LOGS
-from dispatchatlas.core import ConfigError
+from schedeval.campaigns import Campaign, FamilySource, SolverSpec, read_runs, run
+from schedeval.campaigns import runner as runner_module
+from schedeval.campaigns.backends import SequentialBackend
+from schedeval.campaigns.planning import prepare
+from schedeval.campaigns.runner import RunSummary, _Deadline, tasks_for
+from schedeval.campaigns.store import LOGS
+from schedeval.core import ConfigError
 from tests.campaigns.solvers import registry, tiny_campaign
 
 FIRST, SECOND = "flow-shop-3x2-1", "flow-shop-3x2-2"

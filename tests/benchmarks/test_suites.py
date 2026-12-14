@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import pytest
 
-from dispatchatlas.benchmarks import suites
-from dispatchatlas.benchmarks.taillard import open_shop_instances
-from dispatchatlas.core import ConfigError
-from dispatchatlas.references import bibliography
+from schedeval.benchmarks import suites
+from schedeval.benchmarks.taillard import open_shop_instances
+from schedeval.core import ConfigError
+from schedeval.references import bibliography
 from tests.benchmarks.fixtures import FJS, FLOW_SHOP, FT06_ROUTE_0, ORLIB_JOB_SHOPS, PSPLIB_SM
 
 EXPECTED = {
