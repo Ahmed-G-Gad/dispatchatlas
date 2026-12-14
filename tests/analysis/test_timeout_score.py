@@ -313,7 +313,8 @@ def test_a_run_that_searched_past_its_time_limit_is_scored_by_what_it_held_at_th
         instances=(FamilySource("flow-shop", (1,), {"jobs": 3, "machines": 2}),),
         replicates=1,
         backend="process",
-        grace=0.3,
+        # The kill comes at the limit plus the grace, well after the improvement at 0.35 s.
+        grace=1.0,
     )
     summary = run(campaign, tmp_path, registry=registry())
     assert (summary.completed, summary.failed) == (1, 1)

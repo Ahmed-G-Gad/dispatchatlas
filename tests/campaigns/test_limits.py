@@ -386,7 +386,8 @@ def test_a_killed_run_keeps_apart_the_incumbent_it_held_at_its_time_limit(tmp_pa
         instances=ONE_PROBLEM,
         replicates=1,
         backend="process",
-        grace=0.3,
+        # The kill comes at the limit plus the grace, well after the improvement at 0.35 s.
+        grace=1.0,
     )
     summary = run(campaign, tmp_path, registry=REGISTRY)
     (failure,) = read_failures(summary.directory)
