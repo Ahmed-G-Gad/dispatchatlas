@@ -13,8 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   exceeded its budget (its charge is then the budget's seconds, or its own
   charge under a budget without seconds, its measured `wall` beside it), and
   the summary counts them in `over_budget`. An overrun that a later event
-  overtakes is still relabelled `overtaken`; its `over_budget` now keeps the
-  verdict, which was lost before.
+  overtakes is still relabelled `overtaken`, and its `over_budget` keeps the
+  verdict.
 - `exact=True` on `wilcoxon_signed_rank`, `signed_rank_interval` and
   `tost_signed_rank` keeps the exact (or exact conditional) null above
   `WILCOXON_EXACT_LIMIT` non-zero pairs, computed in floating-point
@@ -30,8 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   computed before any answer and adopted at its decision time whatever its
   charge, which is recorded; `config["start"]` records the start of every run.
 - `PlanningContext.evaluate` records an evaluation that improves the pass's
-  best in `context.anytime`, as its documentation says; before, only the
-  builder pass's value was recorded, so anytime curves held one point.
+  best in `context.anytime`, as its documentation says, so an anytime curve
+  holds every improvement of the pass.
 
 - A scheduling data model: tasks with alternative modes, renewable resources
   of any capacity, dependencies with time lags and network transfers, release
@@ -46,7 +46,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   DAX files; a streaming reader for the batch jobs of the Alibaba 2018 cluster
   trace, which decodes each job's task graph and reports every job it skips
   with a reason; instance catalogs with SHA-256 manifests; and descriptive
-  instance features.
+  instance features, among them the built-in catalog `trial` (`dispatchatlas
+  catalogs build trial`, `catalog = "trial"` in a campaign file), whose
+  instances' seeds derive from the catalog's name.
 - Three of the readers map a workload onto a continuum platform:
   `read_wfcommons` for WfFormat 1.4, 1.5, and 1.6 instances,
   `read_pegasus_dax` for Pegasus DAX files, and `iter_alibaba_batch` for the
@@ -501,7 +503,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   continuum as the exact baseline: node choice as modes, node capacities above one
   as cumulative resources, communication delays that depend on the pair of chosen
   nodes and are zero when co-located, releases, and the mean response time of several
-  workflows. Its result's `extras` now also hold `transfer_pairs`,
+  workflows. Its result's `extras` hold `transfer_pairs`,
   `unlocated_transfers`, `model_variables`, and `model_constraints`. The model is
   unchanged, and the default stays one worker.
 - An `online` package that runs an online scheduling loop as a deterministic
@@ -534,17 +536,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   give equal digests, whether given as `0` or `0.0`. `LogNormal` refuses a
   `mu + sigma**2 / 2` of 709 or more, whose mean overflows. `WarmRestart`
   raises `ConfigError` when nothing bounds its search (`evaluations`, a
-  placement cap, or in `measured` mode seconds), where it used to return the
-  greedy plan without running its solver. The recovery matches forecasts to
+  placement cap, or in `measured` mode seconds). The recovery matches forecasts to
   events within the 1e-9 tolerance the runner batches them by, and
   `RecordWriter` removes its temporary file when the header cannot be written.
 - `Builder.earliest` and `Builder.best` take a `not_before` time below which
   no task is placed.
-
-### Changed
-
-- The built-in catalog `smoke` is renamed `trial` (`dispatchatlas catalogs build
-  trial`, `catalog = "trial"` in a campaign file); no alias is kept, and the
-  seeds of its instances, derived under the catalog's name, change with it.
-  The documentation, docstrings and comments use plain words for what they
-  describe, for example "variants" for the compared versions of a solver.
