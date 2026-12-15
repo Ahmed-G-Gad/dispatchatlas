@@ -14,12 +14,12 @@ from typing import Any
 
 import pytest
 
-from schedeval.benchmarks import default_registry
-from schedeval.core import ConfigError, check_schedule, problem_digest
-from schedeval.core.serialization import problem_from_dict, problem_to_dict
-from schedeval.references import bibliography
-from schedeval.solvers.operators import random_modes, random_order
-from schedeval.solvers.scheduling import Decoder
+from dispatchatlas.benchmarks import default_registry
+from dispatchatlas.core import ConfigError, check_schedule, problem_digest
+from dispatchatlas.core.serialization import problem_from_dict, problem_to_dict
+from dispatchatlas.references import bibliography
+from dispatchatlas.solvers.operators import random_modes, random_order
+from dispatchatlas.solvers.scheduling import Decoder
 
 REGISTRY = default_registry(plugins=False)
 

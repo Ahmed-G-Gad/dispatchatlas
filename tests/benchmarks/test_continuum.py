@@ -11,9 +11,9 @@ from typing import Any
 
 import pytest
 
-from schedeval.benchmarks import default_registry
-from schedeval.benchmarks.characterize import earliest_finish_times
-from schedeval.benchmarks.continuum import (
+from dispatchatlas.benchmarks import default_registry
+from dispatchatlas.benchmarks.characterize import earliest_finish_times
+from dispatchatlas.benchmarks.continuum import (
     DEFAULT_LINKS,
     DEFAULT_NODES,
     TIERS,
@@ -25,7 +25,7 @@ from schedeval.benchmarks.continuum import (
     response_bound,
     three_tier_platform,
 )
-from schedeval.core import (
+from dispatchatlas.core import (
     ConfigError,
     Dependency,
     Link,
@@ -40,10 +40,10 @@ from schedeval.core import (
     problem_from_dict,
     problem_to_dict,
 )
-from schedeval.references import bibliography
-from schedeval.solvers import default_registry as solver_registry
-from schedeval.solvers.evaluation import Evaluator
-from schedeval.solvers.scheduling import Decoder
+from dispatchatlas.references import bibliography
+from dispatchatlas.solvers import default_registry as solver_registry
+from dispatchatlas.solvers.evaluation import Evaluator
+from dispatchatlas.solvers.scheduling import Decoder
 
 REGISTRY = default_registry(plugins=False)
 FAMILIES = ("continuum-offloading", "continuum-workflow", "continuum-pipeline")

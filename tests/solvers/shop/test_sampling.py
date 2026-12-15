@@ -8,14 +8,14 @@ from typing import Any
 import numpy as np
 import pytest
 
-from schedeval.core import Problem, StopCriteria, StopReason, derive_seed
-from schedeval.core.serialization import canonical_json, schedule_to_dict
-from schedeval.solvers.shop.decoding import BUILDERS, BuilderName, JobSequenceDecoder
-from schedeval.solvers.shop.family import REPRESENTATIONS, RepresentationName
-from schedeval.solvers.shop.instance import JobShop
-from schedeval.solvers.shop.representation import SequenceRepresentation
-from schedeval.solvers.shop.run import CONTROL_STREAM, OPERATOR_STREAM, schedule_digest
-from schedeval.solvers.shop.sampling import ShopRandomSampling
+from dispatchatlas.core import Problem, StopCriteria, StopReason, derive_seed
+from dispatchatlas.core.serialization import canonical_json, schedule_to_dict
+from dispatchatlas.solvers.shop.decoding import BUILDERS, BuilderName, JobSequenceDecoder
+from dispatchatlas.solvers.shop.family import REPRESENTATIONS, RepresentationName
+from dispatchatlas.solvers.shop.instance import JobShop
+from dispatchatlas.solvers.shop.representation import SequenceRepresentation
+from dispatchatlas.solvers.shop.run import CONTROL_STREAM, OPERATOR_STREAM, schedule_digest
+from dispatchatlas.solvers.shop.sampling import ShopRandomSampling
 from tests.helpers import chain_problem, small_job_shop
 from tests.solvers.shop.contract import check_contract
 from tests.solvers.shop.families import PAIRED_BUILDERS, Recording, one_job, untimed

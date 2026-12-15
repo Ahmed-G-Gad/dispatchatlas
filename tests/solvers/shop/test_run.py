@@ -11,17 +11,17 @@ import numpy as np
 import pytest
 from numpy.typing import NDArray
 
-from schedeval.core import SolverError, StopCriteria, StopReason, derive_seed
-from schedeval.solvers.search import Search
-from schedeval.solvers.shop.decoding import BUILDERS, BuilderName, JobSequenceDecoder
-from schedeval.solvers.shop.instance import JobShop
-from schedeval.solvers.shop.observers import TrajectoryObserver
-from schedeval.solvers.shop.representation import (
+from dispatchatlas.core import SolverError, StopCriteria, StopReason, derive_seed
+from dispatchatlas.solvers.search import Search
+from dispatchatlas.solvers.shop.decoding import BUILDERS, BuilderName, JobSequenceDecoder
+from dispatchatlas.solvers.shop.instance import JobShop
+from dispatchatlas.solvers.shop.observers import TrajectoryObserver
+from dispatchatlas.solvers.shop.representation import (
     KeyRepresentation,
     Representation,
     SequenceRepresentation,
 )
-from schedeval.solvers.shop.run import (
+from dispatchatlas.solvers.shop.run import (
     CONTROL_STREAM,
     OPERATOR_STREAM,
     Evaluated,

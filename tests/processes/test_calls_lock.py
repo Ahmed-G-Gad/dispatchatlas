@@ -16,10 +16,10 @@ from typing import Any
 
 import pytest
 
-from schedeval.core import ConfigError
-from schedeval.processes.affinity import pinning_refusal_text
-from schedeval.processes.calls import Call, _alive, _held, _Lock, _try_lock, run_calls
-from schedeval.processes.rows import read_rows
+from dispatchatlas.core import ConfigError
+from dispatchatlas.processes.affinity import pinning_refusal_text
+from dispatchatlas.processes.calls import Call, _alive, _held, _Lock, _try_lock, run_calls
+from dispatchatlas.processes.rows import read_rows
 from tests.processes.helpers import ROOT, slot_cpus
 
 if sys.platform == "win32":
@@ -54,7 +54,7 @@ else:
 
     fcntl.flock = refuse
 
-from schedeval.processes.calls import _held
+from dispatchatlas.processes.calls import _held
 
 signal = Path(sys.argv[3])
 with _held(Path(sys.argv[1]), Path(sys.argv[2])):

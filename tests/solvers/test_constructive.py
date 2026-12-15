@@ -4,7 +4,7 @@ from collections.abc import Sequence
 
 import pytest
 
-from schedeval.core import (
+from dispatchatlas.core import (
     Dependency,
     Mode,
     Problem,
@@ -17,8 +17,8 @@ from schedeval.core import (
     Violation,
     check_schedule,
 )
-from schedeval.solvers import default_registry
-from schedeval.solvers.constructive import (
+from dispatchatlas.solvers import default_registry
+from dispatchatlas.solvers.constructive import (
     AUTO,
     BeamSearch,
     Items,
@@ -31,9 +31,9 @@ from schedeval.solvers.constructive import (
     score_sequence,
     task_blame,
 )
-from schedeval.solvers.evaluation import Evaluator, Score
-from schedeval.solvers.search import Exhausted, Search
-from schedeval.solvers.tree_search import MonteCarloTreeSearch, RankReward
+from dispatchatlas.solvers.evaluation import Evaluator, Score
+from dispatchatlas.solvers.search import Exhausted, Search
+from dispatchatlas.solvers.tree_search import MonteCarloTreeSearch, RankReward
 from tests.helpers import random_problem
 
 REGISTRY = default_registry(plugins=False)

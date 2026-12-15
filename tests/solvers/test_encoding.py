@@ -7,15 +7,15 @@ from typing import Literal
 
 import pytest
 
-from schedeval.core.model import Mode, Problem, Resource, Task
-from schedeval.solvers.encoding import (
+from dispatchatlas.core.model import Mode, Problem, Resource, Task
+from dispatchatlas.solvers.encoding import (
     VectorEncoding,
     keys_from_order,
     largest_value_order,
     modes_from_keys,
     random_key_order,
 )
-from schedeval.solvers.operators import random_modes, random_order
+from dispatchatlas.solvers.operators import random_modes, random_order
 from tests.helpers import chain_problem, random_problem
 
 RULES: tuple[Literal["random-key", "largest-value"], ...] = ("random-key", "largest-value")

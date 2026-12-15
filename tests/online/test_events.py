@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from schedeval.core import Dependency, Problem, Resource, Task
-from schedeval.core.errors import ModelError, SerializationError
-from schedeval.online import (
+from dispatchatlas.core import Dependency, Problem, Resource, Task
+from dispatchatlas.core.errors import ModelError, SerializationError
+from dispatchatlas.online import (
     AlternatingRenewal,
     Arrival,
     Exponential,

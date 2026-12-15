@@ -33,4 +33,4 @@ flexible job shops with its manifest.
 ## Plugin
 
 `plugin/` is an installable package that adds the solver `insertion-descent` through the
-`schedeval.solvers` entry point. Its README shows how to install and use it.
+`dispatchatlas.solvers` entry point. Its README shows how to install and use it.

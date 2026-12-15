@@ -16,11 +16,11 @@ from typing import Any
 
 import pytest
 
-from schedeval.core import Dependency, Problem, Resource, Task
-from schedeval.core.model import Scalar
-from schedeval.solvers.scheduling import Decoded
-from schedeval.solvers.shop.decoding import BuilderName
-from schedeval.solvers.shop.run import Evaluated, ShopRun
+from dispatchatlas.core import Dependency, Problem, Resource, Task
+from dispatchatlas.core.model import Scalar
+from dispatchatlas.solvers.scheduling import Decoded
+from dispatchatlas.solvers.shop.decoding import BuilderName
+from dispatchatlas.solvers.shop.run import Evaluated, ShopRun
 
 PAIRED_BUILDERS: tuple[BuilderName, ...] = ("semi-active", "active")
 """The builders under which the families' two representations are compared."""

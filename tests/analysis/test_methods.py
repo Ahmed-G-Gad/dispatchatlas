@@ -6,9 +6,9 @@ import importlib
 
 import pytest
 
-from schedeval.analysis.methods import METHOD_FAMILIES, implemented_methods, method
-from schedeval.core.errors import ConfigError
-from schedeval.references import bibliography
+from dispatchatlas.analysis.methods import METHOD_FAMILIES, implemented_methods, method
+from dispatchatlas.core.errors import ConfigError
+from dispatchatlas.references import bibliography
 
 
 @pytest.mark.parametrize("entry", implemented_methods(), ids=lambda entry: entry.id)

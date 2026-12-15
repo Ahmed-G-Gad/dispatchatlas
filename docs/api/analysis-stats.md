@@ -2,26 +2,26 @@
 
 The statistical kernels: distributions, ranks, rank tests, equivalence tests, effect sizes, bootstrap intervals, Bayesian tests, corrections, and power.
 
-::: schedeval.analysis.stats
+::: dispatchatlas.analysis.stats
     options:
       members: false
 
-::: schedeval.analysis.stats.distributions
+::: dispatchatlas.analysis.stats.distributions
 
-::: schedeval.analysis.stats.ranks
+::: dispatchatlas.analysis.stats.ranks
 
-::: schedeval.analysis.stats.nonparametric
+::: dispatchatlas.analysis.stats.nonparametric
 
-::: schedeval.analysis.stats.equivalence
+::: dispatchatlas.analysis.stats.equivalence
 
-::: schedeval.analysis.stats.location
+::: dispatchatlas.analysis.stats.location
 
-::: schedeval.analysis.stats.effect_sizes
+::: dispatchatlas.analysis.stats.effect_sizes
 
-::: schedeval.analysis.stats.bootstrap
+::: dispatchatlas.analysis.stats.bootstrap
 
-::: schedeval.analysis.stats.bayesian
+::: dispatchatlas.analysis.stats.bayesian
 
-::: schedeval.analysis.stats.corrections
+::: dispatchatlas.analysis.stats.corrections
 
-::: schedeval.analysis.stats.power
+::: dispatchatlas.analysis.stats.power

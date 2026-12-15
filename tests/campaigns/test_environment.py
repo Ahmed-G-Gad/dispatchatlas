@@ -16,15 +16,15 @@ from typing import Any
 
 import pytest
 
-from schedeval.campaigns import capture_environment, environment, read_sessions, run
-from schedeval.campaigns.environment import (
+from dispatchatlas.campaigns import capture_environment, environment, read_sessions, run
+from dispatchatlas.campaigns.environment import (
     distribution_state,
     git_state,
     plugin_states,
     sample_load,
     source_digest,
 )
-from schedeval.core import ConfigError
+from dispatchatlas.core import ConfigError
 from tests.campaigns.solvers import registry, tiny_campaign
 
 needs_git = pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
@@ -106,7 +106,7 @@ def test_records_interpreter_platform_hardware_and_packages(tmp_path: Path) -> N
     assert cpu["model"] is None or isinstance(cpu["model"], str)
     for key in ("sockets", "cores"):
         assert cpu[key] is None or 1 <= cpu[key] <= cpu["logical"]
-    assert captured["packages"]["schedeval"]
+    assert captured["packages"]["dispatchatlas"]
     assert captured["packages"]["numpy"]
     if platform.system() == "Linux":
         assert captured["memory_bytes"] > 0
@@ -274,10 +274,10 @@ def test_an_excluded_directory_is_left_out_of_the_library_and_plugin_checkouts(
         folder.mkdir(parents=True)
         (folder / "record.json").write_text("{}")
     counted = capture_environment(tmp_path)
-    assert counted["git"]["schedeval"]["untracked"] == 1
+    assert counted["git"]["dispatchatlas"]["untracked"] == 1
     assert counted["plugins"]["plugin"]["git"]["untracked"] == 1
     left_out = capture_environment(tmp_path, exclude=results)
-    for state in (left_out["git"]["schedeval"], left_out["plugins"]["plugin"]["git"]):
+    for state in (left_out["git"]["dispatchatlas"], left_out["plugins"]["plugin"]["git"]):
         assert (state["dirty"], state["untracked"], state["digest"]) == (False, 0, None)
     assert plugin_states(exclude=results) == left_out["plugins"]
     assert distribution_state("plugin", exclude=results) == left_out["plugins"]["plugin"]
@@ -298,14 +298,14 @@ def test_a_campaign_directory_inside_the_checkouts_is_no_change_of_code(
     for session in sessions:
         states = session.environment["git"]
         checkouts = (
-            states["schedeval"],
+            states["dispatchatlas"],
             states["working_directory"],
             session.environment["plugins"]["plugin"]["git"],
         )
         assert [state["dirty"] for state in checkouts] == [False, False, False]
     # A file beside the campaign directory is a change of the code.
     (repository / "out" / "notes.txt").write_text("not a result\n")
-    with pytest.raises(ConfigError, match=r"environment\.git\.schedeval\.untracked 0 -> 1"):
+    with pytest.raises(ConfigError, match=r"environment\.git\.dispatchatlas\.untracked 0 -> 1"):
         run(campaign, repository / "out", registry=registry())
 
 
@@ -314,12 +314,12 @@ def _checkouts(
 ) -> tuple[Path, Path]:
     """Make the library source and an editable plugin git checkouts under ``tmp_path``.
 
-    The library source becomes ``library/src/schedeval`` and the plugin
+    The library source becomes ``library/src/dispatchatlas`` and the plugin
     is installed from the directory ``plugin``, which may be ``library``.
     """
     library = tmp_path / "library"
     git = _repository(library)
-    package = library / "src" / "schedeval"
+    package = library / "src" / "dispatchatlas"
     (package / "campaigns").mkdir(parents=True)
     for module in (package / "__init__.py", package / "campaigns" / "environment.py"):
         module.write_text("")
@@ -396,7 +396,7 @@ def test_an_installed_copy_of_the_library_records_the_revision_it_was_installed_
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     record = {"url": "https://example.org/d.git", "vcs_info": {"vcs": "git", "commit_id": COMMIT}}
-    _install(monkeypatch, _Distribution("schedeval", "0.1.0", record))
+    _install(monkeypatch, _Distribution("dispatchatlas", "0.1.0", record))
     # An installed copy is no git checkout: every git query is unanswered.
     monkeypatch.setattr(environment, "_git", lambda arguments, directory: None)
     captured = capture_environment(tmp_path)
@@ -408,7 +408,7 @@ def test_an_installed_copy_of_the_library_records_the_revision_it_was_installed_
         "source_digest": source_digest(),
     }
     assert captured["git"] == {}
-    assert captured["packages"] == {"schedeval": "0.1.0"}
+    assert captured["packages"] == {"dispatchatlas": "0.1.0"}
 
 
 def test_a_package_the_installed_distribution_does_not_provide_has_the_origin_path(
@@ -425,20 +425,20 @@ def test_a_package_the_installed_distribution_does_not_provide_has_the_origin_pa
     # The installed distribution is another copy: the package that runs is not its file.
     record = {"url": "https://example.org/d.git", "vcs_info": {"vcs": "git", "commit_id": COMMIT}}
     elsewhere = tmp_path / "site-packages"
-    (elsewhere / "schedeval").mkdir(parents=True)
-    _install(monkeypatch, _Distribution("schedeval", "9.9.9", record, location=elsewhere))
+    (elsewhere / "dispatchatlas").mkdir(parents=True)
+    _install(monkeypatch, _Distribution("dispatchatlas", "9.9.9", record, location=elsewhere))
     captured = capture_environment(tmp_path)
     assert captured["library"] == unknown
-    assert captured["packages"] == {"schedeval": "9.9.9"}
-    missing = _Distribution("schedeval", "9.9.9", record, location=tmp_path / "nowhere")
+    assert captured["packages"] == {"dispatchatlas": "9.9.9"}
+    missing = _Distribution("dispatchatlas", "9.9.9", record, location=tmp_path / "nowhere")
     _install(monkeypatch, missing)
     assert capture_environment(tmp_path)["library"] == unknown
     # An editable distribution provides the packages under its directory, and no other.
     other = {"url": (tmp_path / "another-checkout").as_uri(), "dir_info": {"editable": True}}
-    _install(monkeypatch, _Distribution("schedeval", "9.9.9", other, location=elsewhere))
+    _install(monkeypatch, _Distribution("dispatchatlas", "9.9.9", other, location=elsewhere))
     assert capture_environment(tmp_path)["library"] == unknown
     this = {"url": PACKAGE.parent.as_uri(), "dir_info": {"editable": True}}
-    _install(monkeypatch, _Distribution("schedeval", "0.1.0", this, location=elsewhere))
+    _install(monkeypatch, _Distribution("dispatchatlas", "0.1.0", this, location=elsewhere))
     assert capture_environment(tmp_path)["library"] == {
         "version": "0.1.0",
         "origin": "directory",
@@ -454,10 +454,10 @@ def test_a_checkout_of_the_library_records_the_revision_of_its_source(tmp_path: 
     if git_state(source) is None:
         pytest.skip("the library source is not in a git checkout")
     captured = capture_environment(tmp_path)
-    assert captured["library"]["revision"] == captured["git"]["schedeval"]["commit"]
-    assert captured["library"]["version"] == captured["packages"]["schedeval"]
+    assert captured["library"]["revision"] == captured["git"]["dispatchatlas"]["commit"]
+    assert captured["library"]["version"] == captured["packages"]["dispatchatlas"]
     assert len(captured["library"]["source_digest"]) == 64
-    assert set(captured["git"]["schedeval"]) == {"commit", "dirty", "untracked", "digest"}
+    assert set(captured["git"]["dispatchatlas"]) == {"commit", "dirty", "untracked", "digest"}
 
 
 def test_every_plugin_distribution_is_recorded(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -466,12 +466,12 @@ def test_every_plugin_distribution_is_recorded(monkeypatch: pytest.MonkeyPatch) 
         monkeypatch, _Distribution("solver-pack", "2.0", vcs), _Distribution("family-pack", "0.9")
     )
     entries = {
-        "schedeval.solvers": [
+        "dispatchatlas.solvers": [
             SimpleNamespace(dist=SimpleNamespace(name="solver-pack")),
-            SimpleNamespace(dist=SimpleNamespace(name="schedeval")),
+            SimpleNamespace(dist=SimpleNamespace(name="dispatchatlas")),
             SimpleNamespace(dist=None),
         ],
-        "schedeval.benchmarks": [SimpleNamespace(dist=SimpleNamespace(name="family-pack"))],
+        "dispatchatlas.benchmarks": [SimpleNamespace(dist=SimpleNamespace(name="family-pack"))],
     }
     monkeypatch.setattr(environment, "entry_points", lambda group: entries[group])
     assert plugin_states() == {
@@ -597,7 +597,7 @@ def test_a_tree_comparison_records_whether_newlines_were_normalized(tmp_path: Pa
 
 
 def test_an_installed_package_is_located_without_importing_it() -> None:
-    found = environment.installed_package_dir("schedeval")
+    found = environment.installed_package_dir("dispatchatlas")
     assert found is not None
     assert (found / "processes" / "calls.py").is_file()
     assert environment.installed_package_dir("no_such_package_here") is None

@@ -4,7 +4,7 @@ import random
 
 import pytest
 
-from schedeval.core import (
+from dispatchatlas.core import (
     ConfigError,
     Dependency,
     Problem,
@@ -13,10 +13,10 @@ from schedeval.core import (
     StopReason,
     Task,
 )
-from schedeval.solvers import default_registry
-from schedeval.solvers.constructive import AUTO, Items
-from schedeval.solvers.continuous import Box, minimize
-from schedeval.solvers.population import (
+from dispatchatlas.solvers import default_registry
+from dispatchatlas.solvers.constructive import AUTO, Items
+from dispatchatlas.solvers.continuous import Box, minimize
+from dispatchatlas.solvers.population import (
     AntColonyOptimization,
     Brkga,
     GeneticAlgorithm,
@@ -25,12 +25,12 @@ from schedeval.solvers.population import (
     Trails,
     Umda,
 )
-from schedeval.solvers.population._construction import construct, roulette
-from schedeval.solvers.population.colony import desirability, heuristic_rule
-from schedeval.solvers.population.genetic import recombine
-from schedeval.solvers.population.scatter import combine, distance
-from schedeval.solvers.search import Search
-from schedeval.solvers.trajectory import SequenceSpace
+from dispatchatlas.solvers.population._construction import construct, roulette
+from dispatchatlas.solvers.population.colony import desirability, heuristic_rule
+from dispatchatlas.solvers.population.genetic import recombine
+from dispatchatlas.solvers.population.scatter import combine, distance
+from dispatchatlas.solvers.search import Search
+from dispatchatlas.solvers.trajectory import SequenceSpace
 from tests.helpers import random_problem
 from tests.solvers.test_constructive import flow_shop, value_of, violations
 from tests.solvers.test_continuous import extra, sphere, weighted_tardiness

@@ -8,12 +8,12 @@ file per run, resumed after an interruption, checked as a directory before
 its results are used, and replayed to verify that its runs reproduce.
 
 ```bash
-schedeval campaign validate campaign.toml --check-compatibility
-schedeval campaign estimate campaign.toml
-schedeval campaign run campaign.toml --output results --workers auto
-schedeval campaign check results/<campaign id>
-schedeval campaign replay results/<campaign id>
-schedeval analyze results/<campaign id> --output analysis
+dispatchatlas campaign validate campaign.toml --check-compatibility
+dispatchatlas campaign estimate campaign.toml
+dispatchatlas campaign run campaign.toml --output results --workers auto
+dispatchatlas campaign check results/<campaign id>
+dispatchatlas campaign replay results/<campaign id>
+dispatchatlas analyze results/<campaign id> --output analysis
 ```
 
 ## The campaign file
@@ -96,7 +96,7 @@ time_caps = { evaluations-300 = { ta01 = 20.0 } }
 A run that stops for its cap is **censored**: it completed, and its record
 keeps its status and its outcome, but its search is shorter than the protocol
 asked for, so what it reached is a lower bound on that search. `Run.censored`
-of `schedeval.analysis` is true for a run whose record states a cap
+of `dispatchatlas.analysis` is true for a run whose record states a cap
 (`time_cap` in its provenance) and whose solver stopped for its time limit. A
 run that reaches its evaluation limit before its cap is not censored, and its
 outcome states the `evaluations` and the `stop_reason` that its protocol sets,
@@ -251,7 +251,7 @@ limit ended.
 A fair plan does not make the runs comparable by itself. Under one protocol, a
 solver that stops for lack of improvement spends less than the budget another
 uses up to its time limit, and a solver that honours no deadline spends more.
-`schedeval.campaigns.fairness.assess_outcomes(plan, records)` compares the
+`dispatchatlas.campaigns.fairness.assess_outcomes(plan, records)` compares the
 records of the completed runs with the plan, protocol by protocol: how many
 runs of each iterative solver ended for each stop reason, whether those
 reasons diverge, which solvers' runs took more wall time than the time limit
@@ -274,7 +274,7 @@ counted apart, unless a time cap of its solver gives it a time limit. With
 `--output`, runs already completed there are left out.
 
 From Python, `estimate(campaign, costs=model)` also projects the seconds the
-remaining runs take. A `CostModel`, from `schedeval.campaigns`, holds the
+remaining runs take. A `CostModel`, from `dispatchatlas.campaigns`, holds the
 mean seconds per evaluation of each group of run records, with the number of
 runs behind it, and the function that groups runs by solver name and problem
 id. A run is projected at its evaluation limit times the cost of its group, at
@@ -370,7 +370,7 @@ of one campaign.
   such as building its evaluator or its model, and the time limit covers
   that work too. A solver called directly, outside a campaign, counts from
   the instant it creates its clock, as
-  [`schedeval.core.clock`](../api/core.md) describes; a solver from a
+  [`dispatchatlas.core.clock`](../api/core.md) describes; a solver from a
   plugin that keeps a clock of its own starts it at `clock_start()` to
   follow the same origin. The provenance of an attempt states that its
   solver was timed this way (`shared_clock`).
@@ -587,8 +587,8 @@ it. A file written on another host, or one that names no owner, counts as held.
   session was allowed to use (`cpu.allowed`, null when the system does not
   tell, in which case `cpu.available` counts the machine), the value of each thread
   variable in the launching environment (`threads`, null when unset), the
-  versions of SchedEval, NumPy, and the installed backends, and what
-  identifies the code. `library` states where the SchedEval
+  versions of DispatchAtlas, NumPy, and the installed backends, and what
+  identifies the code. `library` states where the DispatchAtlas
   distribution was installed from (`origin`: `vcs`, `archive`, `directory`,
   or `index`), whether it is `editable`, its `revision`, and
   `source_digest`, a SHA-256 over the files of the package. The revision is
@@ -646,7 +646,7 @@ the millisecond, its level, and its logger:
   summary;
 - what the other loggers of the library let through, among them those of
   solvers and plugins that log through
-  `schedeval.core.logs.get_logger`: `WARNING` and higher unless the
+  `dispatchatlas.core.logs.get_logger`: `WARNING` and higher unless the
   application lowered a level. A worker process starts with the default
   level, so it sends `WARNING` and higher, each line marked with the name
   of the worker.
@@ -791,8 +791,8 @@ therefore loses at most the runs that were in progress.
 reports what qualifies them. It writes nothing and runs nothing.
 
 ```bash
-schedeval campaign check results/<campaign id>
-schedeval campaign check results/<campaign id> --replicate-floor 10 --json
+dispatchatlas campaign check results/<campaign id>
+dispatchatlas campaign check results/<campaign id> --replicate-floor 10 --json
 ```
 
 The readers of results work from `plan.json` and pass over what does not fit
@@ -898,9 +898,9 @@ unattempted, the temporary file of a record being written can show as
 it is written ends the check with the blocking finding `files-inaccessible`,
 which names the file. Check the directory again once the session has ended.
 
-<!-- schedeval:check-findings -->
+<!-- dispatchatlas:check-findings -->
 
-`schedeval analyze` and `load_dataset` run the same check, without
+`dispatchatlas analyze` and `load_dataset` run the same check, without
 planning the campaign again, and the analysis states the blocking findings
 and the limitations for the analysed protocol among its own limitations. It
 leaves out the five that it states itself, over the solvers and problems it
@@ -933,7 +933,7 @@ reproduce.
 Every command has a function behind it:
 
 ```python
-from schedeval.campaigns import (
+from dispatchatlas.campaigns import (
     check_campaign,
     estimate,
     load_campaign,

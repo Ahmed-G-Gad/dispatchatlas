@@ -16,7 +16,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, ClassVar
 
-from schedeval.campaigns import (
+from dispatchatlas.campaigns import (
     Campaign,
     Execution,
     FamilySource,
@@ -24,14 +24,14 @@ from schedeval.campaigns import (
     Protocol,
     SolverSpec,
 )
-from schedeval.campaigns.config import THREAD_VARIABLES
-from schedeval.campaigns.processors import allowed_cpus
-from schedeval.core import FEATURES, Problem, SolverError, SolveResult, SolverInfo, StopCriteria
-from schedeval.core.clock import clock_origin, clock_start
-from schedeval.core.solver import TracePoint
-from schedeval.solvers import SolverRegistry, default_registry
-from schedeval.solvers.rules import InputOrder, RandomSearch
-from schedeval.solvers.search import Search
+from dispatchatlas.campaigns.config import THREAD_VARIABLES
+from dispatchatlas.campaigns.processors import allowed_cpus
+from dispatchatlas.core import FEATURES, Problem, SolverError, SolveResult, SolverInfo, StopCriteria
+from dispatchatlas.core.clock import clock_origin, clock_start
+from dispatchatlas.core.solver import TracePoint
+from dispatchatlas.solvers import SolverRegistry, default_registry
+from dispatchatlas.solvers.rules import InputOrder, RandomSearch
+from dispatchatlas.solvers.search import Search
 
 
 def _info(solver_id: str, **options: Any) -> SolverInfo:
@@ -89,7 +89,7 @@ class Flaky:
 
 @dataclass(frozen=True)
 class Refuser:
-    """Raises a typed SchedEval error, which settles a run at once."""
+    """Raises a typed DispatchAtlas error, which settles a run at once."""
 
     info: ClassVar[SolverInfo] = _info("test-refuser", stochastic=False)
 

@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 import pytest
 
-from schedeval.core import (
+from dispatchatlas.core import (
     Problem,
     Schedule,
     SolveResult,
@@ -15,9 +15,9 @@ from schedeval.core import (
     UnsupportedProblemError,
     check_schedule,
 )
-from schedeval.references import bibliography
-from schedeval.solvers.shop.instance import JOB_SHOP_FEATURES, JobShop
-from schedeval.solvers.shop.rules import GtMostWorkRemaining, GtShortestProcessingTime
+from dispatchatlas.references import bibliography
+from dispatchatlas.solvers.shop.instance import JOB_SHOP_FEATURES, JobShop
+from dispatchatlas.solvers.shop.rules import GtMostWorkRemaining, GtShortestProcessingTime
 from tests.helpers import random_problem, small_job_shop
 from tests.solvers.shop.contract import check_contract
 from tests.solvers.shop.instances import random_job_shop, ta01

@@ -12,9 +12,9 @@ from typing import Any
 
 import pytest
 
-from schedeval.analysis import load_dataset, summarize
-from schedeval.analysis.tables import runs_table
-from schedeval.campaigns import (
+from dispatchatlas.analysis import load_dataset, summarize
+from dispatchatlas.analysis.tables import runs_table
+from dispatchatlas.campaigns import (
     Campaign,
     Protocol,
     SolverSpec,
@@ -26,7 +26,7 @@ from schedeval.campaigns import (
     replay,
     run,
 )
-from schedeval.campaigns.execution import (
+from dispatchatlas.campaigns.execution import (
     CLOCK_MARGIN_SECONDS,
     OVERRUN_MARGIN,
     Completion,
@@ -35,12 +35,12 @@ from schedeval.campaigns.execution import (
     attempt,
     observe,
 )
-from schedeval.campaigns.records import ErrorKind, ProblemRef, Provenance, RunRecord
-from schedeval.campaigns.store import run_path
-from schedeval.core import SerializationError, Solver, StopCriteria, StopReason, problem_digest
-from schedeval.core.solver import TracePoint
-from schedeval.solvers import default_registry
-from schedeval.solvers.rules import RandomSearch
+from dispatchatlas.campaigns.records import ErrorKind, ProblemRef, Provenance, RunRecord
+from dispatchatlas.campaigns.store import run_path
+from dispatchatlas.core import SerializationError, Solver, StopCriteria, StopReason, problem_digest
+from dispatchatlas.core.solver import TracePoint
+from dispatchatlas.solvers import default_registry
+from dispatchatlas.solvers.rules import RandomSearch
 from tests.campaigns.solvers import (
     Phased,
     Scripted,
@@ -223,7 +223,7 @@ def test_a_time_that_is_not_a_finite_number_fails_the_attempt(where: str, messag
     failure = attempt(task)
     assert isinstance(failure, Failure)
     assert failure.error.kind is ErrorKind.EXCEPTION
-    assert failure.error.type == "schedeval.core.errors.SolverError"
+    assert failure.error.type == "dispatchatlas.core.errors.SolverError"
     assert failure.error.message == message
     assert failure.measurement.cpu_seconds is not None
 
@@ -249,7 +249,7 @@ def test_notes_are_logged_and_stored_in_the_record(
         protocols=(Protocol("clock", StopCriteria(time_limit=0.1)),),
         replicates=1,
     )
-    with caplog.at_level(logging.WARNING, logger="schedeval"):
+    with caplog.at_level(logging.WARNING, logger="dispatchatlas"):
         summary = run(campaign, tmp_path, registry=REGISTRY)
     records = {record.solver.name: record for record in read_runs(summary.directory)[:2]}
     tardy = records["test-tardy"]

@@ -1,12 +1,12 @@
 # Citing
 
-If you use SchedEval in your research, please cite the version you used.
+If you use DispatchAtlas in your research, please cite the version you used.
 The citation metadata lives in
-[`CITATION.cff`](https://github.com/ahmed-g-gad/schedeval/blob/main/CITATION.cff),
+[`CITATION.cff`](https://github.com/ahmed-g-gad/dispatchatlas/blob/main/CITATION.cff),
 which GitHub renders as APA and BibTeX under "Cite this repository". The
 BibTeX entry below is generated from that file:
 
-<!-- schedeval:citation -->
+<!-- dispatchatlas:citation -->
 
 ## Citing the methods
 
@@ -15,8 +15,8 @@ the works it implements. When you compare methods or use a benchmark, cite
 those works too. The command line exports them as BibTeX:
 
 ```bash
-schedeval references --solver nsga-ii --solver heft --format bibtex > methods.bib
-schedeval references --suite taillard-flow-shop --format bibtex > benchmarks.bib
+dispatchatlas references --solver nsga-ii --solver heft --format bibtex > methods.bib
+dispatchatlas references --suite taillard-flow-shop --format bibtex > benchmarks.bib
 ```
 
 The analysis bundle of a campaign lists, in its `index.md`, the sources of

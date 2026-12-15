@@ -1,7 +1,7 @@
 """A griffe extension that renders the reStructuredText markup of the docstrings.
 
-The docstrings of SchedEval mark references with Sphinx roles, such as
-:class:`~schedeval.core.model.Problem` or :func:`solve`, introduce literal
+The docstrings of DispatchAtlas mark references with Sphinx roles, such as
+:class:`~dispatchatlas.core.model.Problem` or :func:`solve`, introduce literal
 blocks with ``::``, and hold one simple table. mkdocstrings reads docstrings as
 Markdown, where none of these has a meaning, so this extension rewrites them
 before rendering:
@@ -70,7 +70,7 @@ def _reference(obj: griffe.Object, match: re.Match[str]) -> str:
 def _resolve(obj: griffe.Object, target: str) -> str | None:
     """Return the full path of ``target`` as seen from ``obj``, or ``None``."""
     head, _, rest = target.partition(".")
-    if head == "schedeval":
+    if head == "dispatchatlas":
         path = target
     else:
         try:
@@ -130,7 +130,7 @@ def _language(code: list[str]) -> str:
     first = next((line for line in code if line.strip()), "")
     if first.startswith(("[", "schema_version")):
         return "toml"
-    if first.startswith("schedeval"):
+    if first.startswith("dispatchatlas"):
         return "text"
     return "python"
 

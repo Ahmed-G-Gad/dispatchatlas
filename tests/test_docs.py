@@ -13,13 +13,13 @@ from pathlib import Path
 
 import pytest
 
-import schedeval
-from schedeval.analysis.figures import CATALOG
-from schedeval.benchmarks import default_registry as default_families
-from schedeval.benchmarks import suites
-from schedeval.cli import main
-from schedeval.core import registered_objectives
-from schedeval.solvers import default_registry as default_solvers
+import dispatchatlas
+from dispatchatlas.analysis.figures import CATALOG
+from dispatchatlas.benchmarks import default_registry as default_families
+from dispatchatlas.benchmarks import suites
+from dispatchatlas.cli import main
+from dispatchatlas.core import registered_objectives
+from dispatchatlas.solvers import default_registry as default_solvers
 
 ROOT = Path(__file__).resolve().parents[1]
 README = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -74,7 +74,7 @@ def test_the_command_line_quickstart_runs(
     (script,) = _blocks(_section(README, "Quickstart on the command line"), "bash")
     commands = [shlex.split(line) for line in script.splitlines() if line.strip()]
     assert commands
-    assert all(command[0] == "schedeval" for command in commands)
+    assert all(command[0] == "dispatchatlas" for command in commands)
     campaigns = tmp_path / "examples" / "campaigns"
     campaigns.mkdir(parents=True)
     shutil.copy(ROOT / "examples" / "campaigns" / "quickstart.toml", campaigns)
@@ -85,9 +85,9 @@ def test_the_command_line_quickstart_runs(
 
 
 def test_every_public_module_is_in_the_api_reference() -> None:
-    public = {"schedeval"} | {
+    public = {"dispatchatlas"} | {
         info.name
-        for info in pkgutil.walk_packages(schedeval.__path__, "schedeval.")
+        for info in pkgutil.walk_packages(dispatchatlas.__path__, "dispatchatlas.")
         if not any(part.startswith("_") for part in info.name.split("."))
     }
     documented = set()
@@ -115,10 +115,10 @@ def test_the_publications_file_is_well_formed() -> None:
 def test_the_citation_metadata_names_this_version() -> None:
     citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
     (version,) = re.findall(r"^version: (\S+)$", citation, flags=re.M)
-    assert version == schedeval.__version__
+    assert version == dispatchatlas.__version__
     assert re.search(r"^cff-version: 1\.2\.0$", citation, flags=re.M)
 
 
 def test_the_changelog_has_an_entry_for_this_version() -> None:
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    assert re.search(rf"^## \[{re.escape(schedeval.__version__)}\] - ", changelog, re.M)
+    assert re.search(rf"^## \[{re.escape(dispatchatlas.__version__)}\] - ", changelog, re.M)

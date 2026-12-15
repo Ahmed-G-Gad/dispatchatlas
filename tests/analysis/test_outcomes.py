@@ -7,24 +7,24 @@ from typing import Any
 
 import pytest
 
-from schedeval.analysis import AnalysisConfig, summarize
-from schedeval.analysis.dataset import Dataset
-from schedeval.campaigns import Protocol
-from schedeval.campaigns.execution import (
+from dispatchatlas.analysis import AnalysisConfig, summarize
+from dispatchatlas.analysis.dataset import Dataset
+from dispatchatlas.campaigns import Protocol
+from dispatchatlas.campaigns.execution import (
     CLOCK_MARGIN_SECONDS,
     OVERRUN_MARGIN,
     observe,
     overran,
 )
-from schedeval.campaigns.fairness import (
+from dispatchatlas.campaigns.fairness import (
     Overrun,
     assess,
     assess_outcomes,
     conditional_notes,
     notes,
 )
-from schedeval.campaigns.records import RunRecord
-from schedeval.core import ConfigError, StopCriteria, StopReason
+from dispatchatlas.campaigns.records import RunRecord
+from dispatchatlas.core import ConfigError, StopCriteria, StopReason
 from tests.analysis.analysis_data import make_dataset
 
 CELLS = {

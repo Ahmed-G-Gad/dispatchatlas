@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from schedeval.core.errors import ConfigError, ModelError
-from schedeval.online import (
+from dispatchatlas.core.errors import ConfigError, ModelError
+from dispatchatlas.online import (
     Arrival,
     Budget,
     Failure,

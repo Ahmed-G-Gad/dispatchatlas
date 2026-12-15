@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from schedeval.campaigns import Cost, CostModel, Protocol, SolverSpec, estimate, run
-from schedeval.core import ConfigError, StopCriteria
+from dispatchatlas.campaigns import Cost, CostModel, Protocol, SolverSpec, estimate, run
+from dispatchatlas.core import ConfigError, StopCriteria
 from tests.campaigns.solvers import registry, tiny_campaign
 
 REGISTRY = registry()

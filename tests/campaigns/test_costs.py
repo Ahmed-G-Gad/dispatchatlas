@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from schedeval.campaigns import (
+from dispatchatlas.campaigns import (
     Cost,
     CostModel,
     Protocol,
@@ -21,8 +21,8 @@ from schedeval.campaigns import (
     read_runs,
     run,
 )
-from schedeval.campaigns.records import Outcome, ProblemRef, SolverEntry
-from schedeval.core import ConfigError, Status, StopCriteria, StopReason
+from dispatchatlas.campaigns.records import Outcome, ProblemRef, SolverEntry
+from dispatchatlas.core import ConfigError, Status, StopCriteria, StopReason
 from tests.campaigns.solvers import registry, tiny_campaign
 
 SIZES = {"ta01": "15x15", "ta02": "15x15", "ta03": "15x15", "ta41": "30x20", "ta42": "30x20"}

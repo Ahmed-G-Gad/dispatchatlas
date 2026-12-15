@@ -14,8 +14,8 @@ from collections.abc import Sequence
 import numpy as np
 import pytest
 
-from schedeval.core.errors import ConfigError
-from schedeval.tuning import (
+from dispatchatlas.core.errors import ConfigError
+from dispatchatlas.tuning import (
     Categorical,
     Entry,
     Experiment,
@@ -35,8 +35,8 @@ from schedeval.tuning import (
     parent_probabilities,
     restart_model,
 )
-from schedeval.tuning import irace as irace_module
-from schedeval.tuning.irace import _Candidate
+from dispatchatlas.tuning import irace as irace_module
+from dispatchatlas.tuning.irace import _Candidate
 from tests.tuning.targets import BEST, SPACE, Runner, noisy_cost, true_cost
 
 INSTANCES = list(range(10))

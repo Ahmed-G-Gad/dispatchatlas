@@ -46,7 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   DAX files; a streaming reader for the batch jobs of the Alibaba 2018 cluster
   trace, which decodes each job's task graph and reports every job it skips
   with a reason; instance catalogs with SHA-256 manifests; and descriptive
-  instance features, among them the built-in catalog `trial` (`schedeval
+  instance features, among them the built-in catalog `trial` (`dispatchatlas
   catalogs build trial`, `catalog = "trial"` in a campaign file), whose
   instances' seeds derive from the catalog's name.
 - Three of the readers map a workload onto a continuum platform:
@@ -110,7 +110,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   kill ends every process the solver started, on Windows through a job
   object for each worker, and a worker ends itself when its supervising
   process is gone.
-- One clock per run: `schedeval.core.clock` holds the origin of solver
+- One clock per run: `dispatchatlas.core.clock` holds the origin of solver
   clocks, and the engine sets it at the start of every attempt, so the
   elapsed time and the time limit of every solver in a campaign cover what
   the solver does before its search starts, such as building an evaluator
@@ -156,13 +156,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   settings enters the config hash only
   when it is set to other than its default, so a campaign file without them
   keeps its config hash, seeds, and run ids.
-- `schedeval.campaigns.fairness.assess_outcomes` compares the completed
+- `dispatchatlas.campaigns.fairness.assess_outcomes` compares the completed
   runs of a campaign with its plan: for each protocol, the stop reasons of
   the iterative solvers' runs, whether they diverge, the solvers whose runs
   took more wall time than the time limit allows, and the solvers of a
   conditional note whose runs the time limit ended. It counts an overrun by
   the rule of the engine's note on a run
-  (`schedeval.campaigns.execution.overran`), which the `budget`
+  (`dispatchatlas.campaigns.execution.overran`), which the `budget`
   limitation of the analysis follows too. The analysis reports divergent
   stop reasons (`stop-reasons`), the notes of the plan on the analysed
   protocol, and the conditional notes that the outcomes confirm (`plan`) as
@@ -188,7 +188,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   identified by a caller-defined key, which the rows file gives back through
   the caller's key function, so a second invocation skips the calls that have
   a row and refuses a torn last line with its line number and byte offset;
-  `repair_rows` and `schedeval processes rows-repair` move the torn bytes
+  `repair_rows` and `dispatchatlas processes rows-repair` move the torn bytes
   aside. A lock file held for the run refuses a second runner on the same
   rows file, a file holding a key twice is refused (`duplicate_keys`), and a
   resume whose stamp, worker count, or processors differ from the file's
@@ -218,7 +218,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reply on a private copy of its standard output and points standard output
   at the children's log for good, so nothing the call or a helper prints,
   before or after the reply, can take the reply's place. The child entry,
-  `python -m schedeval.processes.child`, loads neither NumPy nor the
+  `python -m dispatchatlas.processes.child`, loads neither NumPy nor the
   solvers.
 - Process tools without extra dependencies: a process snapshot with parent,
   executable, affinity mask, and start time (Toolhelp on Windows, `/proc` on
@@ -230,7 +230,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   interval whether a runner is alive, its live children, other interpreters
   on its processors, the rows file's line count, and the available memory,
   and never restarts anything; on the command line as
-  `schedeval processes launch | watch | list | end | rows-check | rows-repair`.
+  `dispatchatlas processes launch | watch | list | end | rows-check | rows-repair`.
   The campaign engine's affinity, job-object, and memory primitives are the
   same ones.
 - Provenance helpers: `git_state` can judge dirtiness within one folder of a
@@ -245,8 +245,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with bootstrap intervals, Bayesian tests, power, relative deviation, and
   multi-objective indicators; tables in Markdown, CSV, and LaTeX; figures in
   SVG and TikZ; and a byte-reproducible bundle with a manifest.
-- `schedeval campaign check DIR` and
-  `schedeval.campaigns.check_campaign` check a campaign directory before
+- `dispatchatlas campaign check DIR` and
+  `dispatchatlas.campaigns.check_campaign` check a campaign directory before
   its results are used, and write nothing. The report lists findings, each
   with a code, a severity (`blocking`, `limitation`, or `note`), a message,
   the items concerned, and the protocol when it concerns one: a campaign
@@ -280,7 +280,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   whose records lack optional fields, such as `identity_hash` or the
   `plan_digest` of a session, is checked as far as its files allow, with a
   note for each comparison that cannot be made.
-  `schedeval.campaigns.execution.observations` returns the facts of a
+  `dispatchatlas.campaigns.execution.observations` returns the facts of a
   completed attempt's time and trace with a kind each, from which the check
   derives them again for any record; `Store.holdings` returns the ledger of
   a plan with the valid records it counts; and the ledger lists the failure
@@ -305,7 +305,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `sense` in which the ranks are formed. The power analysis uses the exact
   rejection region up to the same 50 pairs.
 - A bibliography of every implemented method, exported as text or BibTeX.
-- The `schedeval` command line, documentation, and runnable examples.
+- The `dispatchatlas` command line, documentation, and runnable examples.
 - The environment of a session identifies the code and the machine further:
   where the library's distribution was installed from and at which
   revision, for a checkout and for an installed copy (`library`), a digest
@@ -343,12 +343,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `read_runs` also compare every record with what the plan states for its
   run, which needs no hash.
 - Every session writes `logs/session-<n>.log` in its campaign directory,
-  with UTC time stamps (`schedeval.core.logs.SessionLog`): the engine's
+  with UTC time stamps (`dispatchatlas.core.logs.SessionLog`): the engine's
   records from `INFO`, and what the other loggers of the library let
   through, in the calling process and in the worker processes. The
   execution key `log_level`, `"inherit"` by default, lowers the library's
   loggers to `"info"` or `"debug"` for a session
-  (`schedeval.core.logs.Lowered`). The handlers of the application
+  (`dispatchatlas.core.logs.Lowered`). The handlers of the application
   show the same lines with and without the file. A worker hands its
   records over without waiting, the file is buffered and limited in size,
   and dropped records are counted in it.
@@ -362,7 +362,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   itself, after the budget check, so a run at its evaluation limit never
   builds a schedule it cannot count, and `Decoder.repairs` counts the decodes
   that pass an order through the precedence repair. The new built-in module
-  `schedeval.solvers.shop` holds the job-shop solvers, and the
+  `dispatchatlas.solvers.shop` holds the job-shop solvers, and the
   bibliography gains their sources and those of iterated racing and of
   equivalence testing.
 - A job-shop view of the problems with the job-shop shape, which refuses every
@@ -387,7 +387,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   record states the cap, `Run.censored` reads it, and `estimate` counts the
   run as timed. A campaign without caps keeps its configuration hash, its
   documents and its records.
-- `schedeval.campaigns.costs`: `CostModel`, the mean seconds per
+- `dispatchatlas.campaigns.costs`: `CostModel`, the mean seconds per
   evaluation of each group of run records with the count of runs behind it;
   `first_fitting`, the first of a sequence of candidate configurations whose
   projected cost fits a limit, and `largest_budget`; and `estimate(costs=)`,
@@ -417,9 +417,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unchanged on random keys or job sequences, with one builder. The two variants
   of random sampling decode the same schedules. Annealing cools geometrically
   on the evaluation clock, between temperatures that target acceptance
-  probabilities on moves of random solutions; `schedeval.solvers.shop.family`
+  probabilities on moves of random solutions; `dispatchatlas.solvers.shop.family`
   names, builds and checks the representations.
-- `schedeval.tuning`: parameter spaces (`Real`, `Integer`, `Ordinal`,
+- `dispatchatlas.tuning`: parameter spaces (`Real`, `Integer`, `Ordinal`,
   `Categorical`, `ParameterSpace`); `race`, which eliminates configurations by
   the Friedman test and Conover's comparisons with the best; and
   `IteratedRacing(space, budget, seed=).tune(instances, run_batch)`, elitist
@@ -461,7 +461,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `check_demirkol_job_shop`). Each file is checked for its shape and against a
   stored route digest when it loads. A suite has the new flags `bundled` and
   `offline`, and `suites list` and `suites show` report them.
-- `schedeval.benchmarks.compilations` records two dated compilations of best
+- `dispatchatlas.benchmarks.compilations` records two dated compilations of best
   known bounds for ta01 to ta80 and dmu01 to dmu80, ScheduleOpt's `bks.json`
   (commit af68a647, 2026-11-21) and Optimizizer's tables (update of 2026-11-08),
   kept separate. `best_known` returns the tighter upper and lower bound with the

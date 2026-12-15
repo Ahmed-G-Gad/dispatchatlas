@@ -16,9 +16,9 @@ from typing import Any
 
 import pytest
 
-from schedeval.campaigns import campaign_directory, run
-from schedeval.campaigns.store import Store, _alive, _Lock, _try_lock
-from schedeval.core import ConfigError
+from dispatchatlas.campaigns import campaign_directory, run
+from dispatchatlas.campaigns.store import Store, _alive, _Lock, _try_lock
+from dispatchatlas.core import ConfigError
 from tests.campaigns.solvers import registry, tiny_campaign
 
 if sys.platform == "win32":
@@ -54,7 +54,7 @@ else:
 
     fcntl.flock = refuse
 
-from schedeval.campaigns.store import Store
+from dispatchatlas.campaigns.store import Store
 
 signal = Path(sys.argv[2])
 with Store(Path(sys.argv[1])).locked():

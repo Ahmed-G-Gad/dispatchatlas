@@ -11,10 +11,10 @@ from typing import Any
 
 import pytest
 
-from schedeval.core import model
-from schedeval.core._frozen import FrozenMap
-from schedeval.core.errors import ModelError
-from schedeval.core.model import (
+from dispatchatlas.core import model
+from dispatchatlas.core._frozen import FrozenMap
+from dispatchatlas.core.errors import ModelError
+from dispatchatlas.core.model import (
     FEATURES,
     Dependency,
     Link,
@@ -25,7 +25,7 @@ from schedeval.core.model import (
     SetupTimes,
     Task,
 )
-from schedeval.core.serialization import problem_digest, problem_to_dict
+from dispatchatlas.core.serialization import problem_digest, problem_to_dict
 from tests.helpers import chain_problem, random_problem
 
 

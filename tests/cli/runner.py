@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from schedeval.cli import main
+from dispatchatlas.cli import main
 
 
 @dataclass(frozen=True)
@@ -25,7 +25,7 @@ class Result:
 
 
 class Cli:
-    """Calls :func:`schedeval.cli.main` with the arguments given, as strings."""
+    """Calls :func:`dispatchatlas.cli.main` with the arguments given, as strings."""
 
     def __init__(self, capsys: pytest.CaptureFixture[str]) -> None:
         self._capsys = capsys

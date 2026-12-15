@@ -375,7 +375,7 @@ wheels = [
 ]
 
 [[package]]
-name = "schedeval"
+name = "dispatchatlas"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
@@ -419,7 +419,7 @@ docs = [
 
 [package.metadata]
 requires-dist = [
-    { name = "schedeval", extras = ["exact", "highs", "scip"], marker = "extra == 'all'" },
+    { name = "dispatchatlas", extras = ["exact", "highs", "scip"], marker = "extra == 'all'" },
     { name = "gurobipy", marker = "extra == 'gurobi'", specifier = ">=11" },
     { name = "highspy", marker = "extra == 'highs'", specifier = ">=1.12,<1.14" },
     { name = "numpy", specifier = ">=1.26" },

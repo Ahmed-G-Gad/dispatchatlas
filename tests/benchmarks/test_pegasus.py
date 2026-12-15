@@ -10,12 +10,12 @@ from pathlib import Path
 
 import pytest
 
-from schedeval.benchmarks import pegasus, read_pegasus_dax
-from schedeval.benchmarks.continuum import NodeSpec, three_tier_platform
-from schedeval.benchmarks.pegasus import DAX_NAMESPACE
-from schedeval.core import ConfigError, Link, SerializationError, check_schedule
-from schedeval.solvers import solve
-from schedeval.solvers.scheduling import Decoder
+from dispatchatlas.benchmarks import pegasus, read_pegasus_dax
+from dispatchatlas.benchmarks.continuum import NodeSpec, three_tier_platform
+from dispatchatlas.benchmarks.pegasus import DAX_NAMESPACE
+from dispatchatlas.core import ConfigError, Link, SerializationError, check_schedule
+from dispatchatlas.solvers import solve
+from dispatchatlas.solvers.scheduling import Decoder
 
 PLATFORM = three_tier_platform(devices=1, edge=1, fog=1, cloud=1)
 

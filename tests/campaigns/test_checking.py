@@ -17,7 +17,7 @@ from typing import Any
 
 import pytest
 
-from schedeval.campaigns import (
+from dispatchatlas.campaigns import (
     CheckReport,
     FileSource,
     Finding,
@@ -28,10 +28,10 @@ from schedeval.campaigns import (
     run,
     store,
 )
-from schedeval.campaigns.checking import CODES, SEVERITIES
-from schedeval.campaigns.execution import OBSERVATION_KINDS, observations, observe
-from schedeval.campaigns.records import Category, ErrorKind, RunRecord
-from schedeval.campaigns.store import (
+from dispatchatlas.campaigns.checking import CODES, SEVERITIES
+from dispatchatlas.campaigns.execution import OBSERVATION_KINDS, observations, observe
+from dispatchatlas.campaigns.records import Category, ErrorKind, RunRecord
+from dispatchatlas.campaigns.store import (
     CAMPAIGN_FILE,
     FAILURES,
     PLAN_FILE,
@@ -40,9 +40,9 @@ from schedeval.campaigns.store import (
     SUPERSEDED,
     failure_path,
 )
-from schedeval.core import ConfigError, StopCriteria, StopReason, save_problem
-from schedeval.core.io import read_json
-from schedeval.core.solver import TracePoint
+from dispatchatlas.core import ConfigError, StopCriteria, StopReason, save_problem
+from dispatchatlas.core.io import read_json
+from dispatchatlas.core.solver import TracePoint
 from tests.campaigns.damage import edit, fail, read, rewrite
 from tests.campaigns.solvers import registry, tiny_campaign
 from tests.helpers import random_problem

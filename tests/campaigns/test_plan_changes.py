@@ -9,7 +9,7 @@ from typing import ClassVar
 
 import pytest
 
-from schedeval.campaigns import (
+from dispatchatlas.campaigns import (
     FileSource,
     SessionRecord,
     SolverSpec,
@@ -19,12 +19,12 @@ from schedeval.campaigns import (
     read_sessions,
     run,
 )
-from schedeval.campaigns.records import PlanChange, SessionStatus
-from schedeval.campaigns.store import Store
-from schedeval.core import Problem, SolveResult, SolverInfo, StopCriteria, save_problem
-from schedeval.core.errors import SerializationError
-from schedeval.solvers import SolverRegistry, default_registry
-from schedeval.solvers.rules import InputOrder
+from dispatchatlas.campaigns.records import PlanChange, SessionStatus
+from dispatchatlas.campaigns.store import Store
+from dispatchatlas.core import Problem, SolveResult, SolverInfo, StopCriteria, save_problem
+from dispatchatlas.core.errors import SerializationError
+from dispatchatlas.solvers import SolverRegistry, default_registry
+from dispatchatlas.solvers.rules import InputOrder
 from tests.campaigns.solvers import registry, tiny_campaign
 from tests.helpers import chain_problem
 

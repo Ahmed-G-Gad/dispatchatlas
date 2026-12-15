@@ -6,11 +6,11 @@ from collections import Counter, defaultdict
 
 import pytest
 
-from schedeval.benchmarks import default_registry
-from schedeval.benchmarks.project import MultiModeRcpsp, Rcpsp, _network, project_problem
-from schedeval.core import ConfigError, ModelError, check_schedule
-from schedeval.core.model import Problem
-from schedeval.core.schedule import Assignment, Schedule
+from dispatchatlas.benchmarks import default_registry
+from dispatchatlas.benchmarks.project import MultiModeRcpsp, Rcpsp, _network, project_problem
+from dispatchatlas.core import ConfigError, ModelError, check_schedule
+from dispatchatlas.core.model import Problem
+from dispatchatlas.core.schedule import Assignment, Schedule
 
 REGISTRY = default_registry(plugins=False)
 

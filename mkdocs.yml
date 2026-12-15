@@ -1,9 +1,9 @@
-site_name: SchedEval
+site_name: DispatchAtlas
 site_description: Reproducible benchmarking of scheduling algorithms, from classic shop problems to the edge-fog-cloud continuum.
 site_author: Ahmed G. Gad
-site_url: https://schedeval.ahmedgad.com/
-repo_url: https://github.com/ahmed-g-gad/schedeval
-repo_name: ahmed-g-gad/schedeval
+site_url: https://dispatchatlas.ahmedgad.com/
+repo_url: https://github.com/ahmed-g-gad/dispatchatlas
+repo_name: ahmed-g-gad/dispatchatlas
 edit_uri: edit/main/docs/
 copyright: Copyright &copy; 2026 Ahmed G. Gad. Released under the MIT License.
 

@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from schedeval.core import (
+from dispatchatlas.core import (
     Problem,
     Solver,
     SolveResult,
@@ -36,7 +36,7 @@ def check_contract(
 
     The solver must accept the problem and return a schedule without any
     violation but a missed deadline, whose objective values equal those of
-    :func:`~schedeval.core.objectives.evaluate`. An iterative solver must
+    :func:`~dispatchatlas.core.objectives.evaluate`. An iterative solver must
     stop on the evaluation limit having made exactly that many evaluations. A
     solver that is not iterative must complete within the limit.
 

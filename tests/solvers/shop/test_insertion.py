@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from schedeval.core import (
+from dispatchatlas.core import (
     ModelError,
     Problem,
     Schedule,
@@ -19,9 +19,9 @@ from schedeval.core import (
     UnsupportedProblemError,
     check_schedule,
 )
-from schedeval.references import bibliography
-from schedeval.solvers.shop.insertion import WernerWinklerInsertion, insertion_costs
-from schedeval.solvers.shop.instance import JOB_SHOP_FEATURES, JobShop
+from dispatchatlas.references import bibliography
+from dispatchatlas.solvers.shop.insertion import WernerWinklerInsertion, insertion_costs
+from dispatchatlas.solvers.shop.instance import JOB_SHOP_FEATURES, JobShop
 from tests.helpers import random_problem, small_job_shop
 from tests.solvers.shop.contract import check_contract
 from tests.solvers.shop.instances import random_job_shop, ta01

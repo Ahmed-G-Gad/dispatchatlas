@@ -9,8 +9,8 @@ from typing import Any, ClassVar
 
 import pytest
 
-from schedeval.benchmarks import registry as family_module
-from schedeval.benchmarks.registry import (
+from dispatchatlas.benchmarks import registry as family_module
+from dispatchatlas.benchmarks.registry import (
     PLUGIN_GROUP,
     FamilyInfo,
     FamilyRegistry,
@@ -19,9 +19,9 @@ from schedeval.benchmarks.registry import (
     generate,
     load_plugins,
 )
-from schedeval.core._frozen import FrozenMap
-from schedeval.core.errors import ConfigError
-from schedeval.core.model import Problem, Resource, Task
+from dispatchatlas.core._frozen import FrozenMap
+from dispatchatlas.core.errors import ConfigError
+from dispatchatlas.core.model import Problem, Resource, Task
 
 
 @dataclass(frozen=True)
@@ -243,7 +243,7 @@ def test_a_failing_plugin_is_skipped_whole(
         _entry("c-clash", "clashing_plugin"),
     )
     registry = _registry()
-    with caplog.at_level(logging.WARNING, logger="schedeval"):
+    with caplog.at_level(logging.WARNING, logger="dispatchatlas"):
         assert load_plugins(registry) == ["d-good"]
     assert registry.ids() == ("plugin-chain", "toy-chain")
     assert registry.info("toy-chain") == _registry().info("toy-chain")

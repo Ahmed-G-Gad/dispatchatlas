@@ -13,9 +13,9 @@ from __future__ import annotations
 import itertools
 from collections.abc import Sequence
 
-from schedeval.core import Dependency, Problem, Resource, Task
-from schedeval.solvers.scheduling import Decoded
-from schedeval.solvers.shop.instance import JobShop
+from dispatchatlas.core import Dependency, Problem, Resource, Task
+from dispatchatlas.solvers.scheduling import Decoded
+from dispatchatlas.solvers.shop.instance import JobShop
 
 
 def naive_giffler_thompson(

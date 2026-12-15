@@ -6,8 +6,8 @@ import math
 
 import pytest
 
-from schedeval.core.model import Dependency, Link, Mode, Network, Problem, Resource, Task
-from schedeval.solvers.priorities import (
+from dispatchatlas.core.model import Dependency, Link, Mode, Network, Problem, Resource, Task
+from dispatchatlas.solvers.priorities import (
     effective_due_dates,
     longest_tails,
     mean_durations,

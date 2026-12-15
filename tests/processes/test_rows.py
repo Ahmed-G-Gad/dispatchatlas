@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from schedeval.processes import rows as rows_module
-from schedeval.processes.rows import (
+from dispatchatlas.processes import rows as rows_module
+from dispatchatlas.processes.rows import (
     RowWriter,
     TornRowsError,
     canonical_key,

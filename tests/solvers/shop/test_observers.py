@@ -9,19 +9,19 @@ from typing import Any
 import numpy as np
 import pytest
 
-from schedeval.core import StopCriteria
-from schedeval.solvers.scheduling import Decoded
-from schedeval.solvers.search import Search
-from schedeval.solvers.shop.decoding import BUILDERS, BuilderName, JobSequenceDecoder
-from schedeval.solvers.shop.graph import machine_orders
-from schedeval.solvers.shop.instance import JobShop
-from schedeval.solvers.shop.observers import TrajectoryObserver
-from schedeval.solvers.shop.representation import (
+from dispatchatlas.core import StopCriteria
+from dispatchatlas.solvers.scheduling import Decoded
+from dispatchatlas.solvers.search import Search
+from dispatchatlas.solvers.shop.decoding import BUILDERS, BuilderName, JobSequenceDecoder
+from dispatchatlas.solvers.shop.graph import machine_orders
+from dispatchatlas.solvers.shop.instance import JobShop
+from dispatchatlas.solvers.shop.observers import TrajectoryObserver
+from dispatchatlas.solvers.shop.representation import (
     KeyRepresentation,
     Representation,
     SequenceRepresentation,
 )
-from schedeval.solvers.shop.run import Evaluated, ShopRun
+from dispatchatlas.solvers.shop.run import Evaluated, ShopRun
 from tests.helpers import small_job_shop
 from tests.solvers.shop.instances import random_job_shop, random_sequences, ta01
 from tests.solvers.shop.runs import INFO, Digests, climb

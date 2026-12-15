@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from schedeval.campaigns import (
+from dispatchatlas.campaigns import (
     Protocol,
     SolverSpec,
     Verdict,
@@ -17,8 +17,8 @@ from schedeval.campaigns import (
     replay,
     run,
 )
-from schedeval.campaigns.store import run_path
-from schedeval.core import ConfigError, StopCriteria
+from dispatchatlas.campaigns.store import run_path
+from dispatchatlas.core import ConfigError, StopCriteria
 from tests.campaigns.solvers import registry, tiny_campaign
 
 REGISTRY = registry()

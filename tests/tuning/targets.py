@@ -12,7 +12,7 @@ import random
 import zlib
 from collections.abc import Sequence
 
-from schedeval.tuning import (
+from dispatchatlas.tuning import (
     Categorical,
     Configuration,
     Experiment,

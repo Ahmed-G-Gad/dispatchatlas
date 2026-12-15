@@ -14,8 +14,8 @@ import random
 
 import pytest
 
-from schedeval.benchmarks.continuum.families import ContinuumWorkflow
-from schedeval.core import (
+from dispatchatlas.benchmarks.continuum.families import ContinuumWorkflow
+from dispatchatlas.core import (
     Dependency,
     Link,
     Mode,
@@ -28,8 +28,8 @@ from schedeval.core import (
     UnsupportedProblemError,
     check_schedule,
 )
-from schedeval.solvers.exact import CpSat
-from schedeval.solvers.exact.common import decimal_scale, serial_horizon, time_values
+from dispatchatlas.solvers.exact import CpSat
+from dispatchatlas.solvers.exact.common import decimal_scale, serial_horizon, time_values
 from tests.solvers.test_exact import (
     GENEROUS,
     bound_of,
@@ -178,7 +178,7 @@ def test_cpsat_runs_one_worker_by_default_and_is_deterministic():
 
 @pytest.mark.parametrize("applications", [5, 10])
 def test_cpsat_builds_the_model_of_50_and_100_task_workflows(applications):
-    from schedeval.solvers.exact import _cpsat  # noqa: PLC0415 - loads OR-Tools
+    from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 - loads OR-Tools
 
     problem = large_workflows(applications).generate(1)
     assert problem.size == applications * 10

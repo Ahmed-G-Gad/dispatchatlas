@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from schedeval.analysis.config import AnalysisConfig
-from schedeval.core.errors import ConfigError
+from dispatchatlas.analysis.config import AnalysisConfig
+from dispatchatlas.core.errors import ConfigError
 
 
 def test_defaults_and_their_dictionary():

@@ -10,7 +10,7 @@ import os
 import sys
 from pathlib import Path
 
-from schedeval.campaigns import FamilySource, SolverSpec, run
+from dispatchatlas.campaigns import FamilySource, SolverSpec, run
 from tests.campaigns.solvers import registry, tiny_campaign
 
 

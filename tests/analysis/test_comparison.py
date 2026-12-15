@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from schedeval.analysis.comparison import compare_to_baselines
-from schedeval.analysis.config import AnalysisConfig
-from schedeval.analysis.dataset import load_dataset
-from schedeval.analysis.summary import summarize
-from schedeval.core.errors import ConfigError
+from dispatchatlas.analysis.comparison import compare_to_baselines
+from dispatchatlas.analysis.config import AnalysisConfig
+from dispatchatlas.analysis.dataset import load_dataset
+from dispatchatlas.analysis.summary import summarize
+from dispatchatlas.core.errors import ConfigError
 from tests.analysis.analysis_data import campaign_dir, make_dataset
 
 __all__ = ["campaign_dir"]

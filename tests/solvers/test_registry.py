@@ -10,19 +10,19 @@ from typing import ClassVar
 
 import pytest
 
-from schedeval.core.errors import ConfigError
-from schedeval.core.model import Problem
-from schedeval.core.solver import Solver, SolveResult, SolverInfo, StopCriteria, StopReason
-from schedeval.solvers import registry as solver_module
-from schedeval.solvers import solve
-from schedeval.solvers.registry import (
+from dispatchatlas.core.errors import ConfigError
+from dispatchatlas.core.model import Problem
+from dispatchatlas.core.solver import Solver, SolveResult, SolverInfo, StopCriteria, StopReason
+from dispatchatlas.solvers import registry as solver_module
+from dispatchatlas.solvers import solve
+from dispatchatlas.solvers.registry import (
     BUILT_IN_MODULES,
     PLUGIN_GROUP,
     SolverRegistry,
     default_registry,
     load_plugins,
 )
-from schedeval.solvers.search import Search
+from dispatchatlas.solvers.search import Search
 from tests.helpers import chain_problem
 
 
@@ -108,7 +108,7 @@ def test_registration_needs_metadata_and_a_free_id() -> None:
 
     with pytest.raises(ConfigError, match="no SolverInfo given"):
         registry.register(bare)
-    with pytest.raises(ConfigError, match="unknown solver 'missing'; run 'schedeval solvers"):
+    with pytest.raises(ConfigError, match="unknown solver 'missing'; run 'dispatchatlas solvers"):
         registry.info("missing")
 
 
@@ -163,7 +163,7 @@ def test_plugins_register_through_entry_points(
         ("c-good", "good_plugin"),
     )
     registry = _registry()
-    with caplog.at_level(logging.WARNING, logger="schedeval"):
+    with caplog.at_level(logging.WARNING, logger="dispatchatlas"):
         assert load_plugins(registry) == ["c-good"]
     assert registry.ids() == ("plugin-solver", "toy-solver")
     warned = [record.getMessage() for record in caplog.records]

@@ -12,8 +12,8 @@ from typing import Any
 
 import pytest
 
-from schedeval import benchmarks
-from schedeval.benchmarks.alibaba import (
+from dispatchatlas import benchmarks
+from dispatchatlas.benchmarks.alibaba import (
     COLUMNS,
     SKIP_REASONS,
     STATUSES,
@@ -21,10 +21,10 @@ from schedeval.benchmarks.alibaba import (
     iter_alibaba_batch,
     parse_alibaba_task_name,
 )
-from schedeval.benchmarks.continuum import three_tier_platform
-from schedeval.benchmarks.continuum.platform import Platform
-from schedeval.benchmarks.wfcommons import read_wfcommons
-from schedeval.core import (
+from dispatchatlas.benchmarks.continuum import three_tier_platform
+from dispatchatlas.benchmarks.continuum.platform import Platform
+from dispatchatlas.benchmarks.wfcommons import read_wfcommons
+from dispatchatlas.core import (
     ConfigError,
     Link,
     Network,
@@ -33,8 +33,8 @@ from schedeval.core import (
     SerializationError,
     check_schedule,
 )
-from schedeval.solvers import solve
-from schedeval.solvers.scheduling import Decoder
+from dispatchatlas.solvers import solve
+from dispatchatlas.solvers.scheduling import Decoder
 
 PLATFORM = three_tier_platform(devices=1, edge=1, fog=1, cloud=1)
 

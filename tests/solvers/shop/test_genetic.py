@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from schedeval.core import (
+from dispatchatlas.core import (
     Problem,
     SolveResult,
     StopCriteria,
@@ -18,18 +18,18 @@ from schedeval.core import (
     UnsupportedProblemError,
     derive_seed,
 )
-from schedeval.core.errors import ConfigError
-from schedeval.core.serialization import canonical_json, schedule_to_dict
-from schedeval.core.solver import SOLVER_FAMILIES
-from schedeval.references import bibliography
-from schedeval.solvers.evaluation import Score
-from schedeval.solvers.registry import SolverRegistry
-from schedeval.solvers.scheduling import Decoded
-from schedeval.solvers.shop.decoding import BUILDERS, BuilderName, JobSequenceDecoder
-from schedeval.solvers.shop.family import REPRESENTATIONS
-from schedeval.solvers.shop.genetic import ShopSteadyStateGa, _Population
-from schedeval.solvers.shop.instance import JOB_SHOP_FEATURES, JobShop
-from schedeval.solvers.shop.representation import (
+from dispatchatlas.core.errors import ConfigError
+from dispatchatlas.core.serialization import canonical_json, schedule_to_dict
+from dispatchatlas.core.solver import SOLVER_FAMILIES
+from dispatchatlas.references import bibliography
+from dispatchatlas.solvers.evaluation import Score
+from dispatchatlas.solvers.registry import SolverRegistry
+from dispatchatlas.solvers.scheduling import Decoded
+from dispatchatlas.solvers.shop.decoding import BUILDERS, BuilderName, JobSequenceDecoder
+from dispatchatlas.solvers.shop.family import REPRESENTATIONS
+from dispatchatlas.solvers.shop.genetic import ShopSteadyStateGa, _Population
+from dispatchatlas.solvers.shop.instance import JOB_SHOP_FEATURES, JobShop
+from dispatchatlas.solvers.shop.representation import (
     KeyMove,
     KeyRepresentation,
     Representation,
@@ -37,14 +37,14 @@ from schedeval.solvers.shop.representation import (
     SequenceMove,
     SequenceRepresentation,
 )
-from schedeval.solvers.shop.run import (
+from dispatchatlas.solvers.shop.run import (
     CONTROL_STREAM,
     OPERATOR_STREAM,
     Evaluated,
     ShopRun,
     schedule_digest,
 )
-from schedeval.solvers.shop.sampling import ShopRandomSampling
+from dispatchatlas.solvers.shop.sampling import ShopRandomSampling
 from tests.helpers import chain_problem, random_problem, small_job_shop
 from tests.solvers.shop.contract import check_contract
 from tests.solvers.shop.families import PAIRED_BUILDERS, Recording, one_job, untimed

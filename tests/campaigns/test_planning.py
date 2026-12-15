@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from schedeval.benchmarks import build_catalog, materialize
-from schedeval.campaigns import (
+from dispatchatlas.benchmarks import build_catalog, materialize
+from dispatchatlas.campaigns import (
     CatalogSource,
     DirectorySource,
     FamilySource,
@@ -21,10 +21,10 @@ from schedeval.campaigns import (
     compatibility,
     plan,
 )
-from schedeval.campaigns.compatibility import MANY_OBJECTIVES
-from schedeval.campaigns.fairness import PARITIES, assess, parities
-from schedeval.campaigns.planning import PlannedRun, run_id, run_seed
-from schedeval.core import (
+from dispatchatlas.campaigns.compatibility import MANY_OBJECTIVES
+from dispatchatlas.campaigns.fairness import PARITIES, assess, parities
+from dispatchatlas.campaigns.planning import PlannedRun, run_id, run_seed
+from dispatchatlas.core import (
     ConfigError,
     Dependency,
     Problem,
@@ -35,7 +35,7 @@ from schedeval.core import (
     problem_digest,
     save_problem,
 )
-from schedeval.references import reference
+from dispatchatlas.references import reference
 from tests.campaigns.solvers import registry, tiny_campaign
 from tests.helpers import chain_problem, random_problem, small_job_shop
 
@@ -319,7 +319,7 @@ def test_objective_caveats_are_recorded_with_their_source() -> None:
 def test_problem_digests_are_those_of_the_problems_as_solved() -> None:
     campaign = replace(tiny_campaign(), objectives=("total_completion_time",))
     result = plan(campaign, registry=REGISTRY)
-    from schedeval.benchmarks import generate  # noqa: PLC0415
+    from dispatchatlas.benchmarks import generate  # noqa: PLC0415
 
     problem = generate("flow-shop", 1, jobs=3, machines=2).with_objectives("total_completion_time")
     assert result.problems[0].digest == problem_digest(problem)

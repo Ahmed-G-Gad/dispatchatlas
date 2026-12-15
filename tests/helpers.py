@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 
-from schedeval.core import (
+from dispatchatlas.core import (
     Dependency,
     Link,
     Mode,

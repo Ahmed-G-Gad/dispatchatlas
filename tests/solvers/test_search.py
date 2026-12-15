@@ -9,20 +9,20 @@ from typing import Any
 
 import pytest
 
-from schedeval.core import objectives as registry
-from schedeval.core.errors import SolverError, UnsupportedProblemError
-from schedeval.core.model import Dependency, Problem, Resource, Task
-from schedeval.core.objectives import Objective, evaluate, register_objective
-from schedeval.core.pareto import dominates
-from schedeval.core.solver import SolverInfo, Status, StopCriteria, StopReason, TracePoint
-from schedeval.core.validation import check_schedule
-from schedeval.solvers import solve
-from schedeval.solvers.evaluation import Score
-from schedeval.solvers.learning.temporal_difference import Agent, Target
-from schedeval.solvers.operators import random_modes, random_topological_order
-from schedeval.solvers.rules import RandomSearch
-from schedeval.solvers.scheduling import Decoded, Decoder
-from schedeval.solvers.search import Exhausted, Improvement, Search, listening
+from dispatchatlas.core import objectives as registry
+from dispatchatlas.core.errors import SolverError, UnsupportedProblemError
+from dispatchatlas.core.model import Dependency, Problem, Resource, Task
+from dispatchatlas.core.objectives import Objective, evaluate, register_objective
+from dispatchatlas.core.pareto import dominates
+from dispatchatlas.core.solver import SolverInfo, Status, StopCriteria, StopReason, TracePoint
+from dispatchatlas.core.validation import check_schedule
+from dispatchatlas.solvers import solve
+from dispatchatlas.solvers.evaluation import Score
+from dispatchatlas.solvers.learning.temporal_difference import Agent, Target
+from dispatchatlas.solvers.operators import random_modes, random_topological_order
+from dispatchatlas.solvers.rules import RandomSearch
+from dispatchatlas.solvers.scheduling import Decoded, Decoder
+from dispatchatlas.solvers.search import Exhausted, Improvement, Search, listening
 from tests.helpers import chain_problem, random_problem, small_job_shop
 
 

@@ -8,10 +8,10 @@ from functools import cache
 import numpy as np
 from numpy.typing import NDArray
 
-from schedeval.benchmarks import taillard_job_shop
-from schedeval.core import Dependency, Problem, Resource, Task, derive_seed
-from schedeval.solvers.scheduling import Decoded
-from schedeval.solvers.shop.instance import JobShop
+from dispatchatlas.benchmarks import taillard_job_shop
+from dispatchatlas.core import Dependency, Problem, Resource, Task, derive_seed
+from dispatchatlas.solvers.scheduling import Decoded
+from dispatchatlas.solvers.shop.instance import JobShop
 
 
 @cache

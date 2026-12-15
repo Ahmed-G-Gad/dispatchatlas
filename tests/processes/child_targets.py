@@ -10,8 +10,8 @@ import time
 from pathlib import Path
 from typing import Any
 
-from schedeval.processes.affinity import current_mask
-from schedeval.processes.child import THREAD_VARIABLES
+from dispatchatlas.processes.affinity import current_mask
+from dispatchatlas.processes.child import THREAD_VARIABLES
 
 
 def echo(**arguments: Any) -> dict[str, Any]:

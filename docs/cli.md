@@ -1,8 +1,8 @@
 # Command line
 
-The `schedeval` command is a thin layer over the library: every command
+The `dispatchatlas` command is a thin layer over the library: every command
 calls the public API and prints the result. It is also available as
-`python -m schedeval`.
+`python -m dispatchatlas`.
 
 ## Conventions
 
@@ -15,7 +15,7 @@ calls the public API and prints the result. It is also available as
   standard input, so commands can be chained:
 
     ```bash
-    schedeval benchmarks generate flow-shop --seed 3 | schedeval solve - --solver neh
+    dispatchatlas benchmarks generate flow-shop --seed 3 | dispatchatlas solve - --solver neh
     ```
 
 - `--set KEY=VALUE` sets a solver or family parameter. The value is read as
@@ -31,4 +31,4 @@ calls the public API and prints the result. It is also available as
 The help below is generated from the installed command line when this site
 is built.
 
-<!-- schedeval:cli -->
+<!-- dispatchatlas:cli -->

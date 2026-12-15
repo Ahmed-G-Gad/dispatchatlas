@@ -2,70 +2,70 @@
 
 Methods that evolve many solutions at once: on item sequences, on random keys, with continuous optimisers, and with the update rules of swarm methods.
 
-::: schedeval.solvers.population
+::: dispatchatlas.solvers.population
     options:
       members:
         - register
 
-::: schedeval.solvers.population.genetic
+::: dispatchatlas.solvers.population.genetic
 
-::: schedeval.solvers.population.brkga
+::: dispatchatlas.solvers.population.brkga
 
-::: schedeval.solvers.population.umda
+::: dispatchatlas.solvers.population.umda
 
-::: schedeval.solvers.population.scatter
+::: dispatchatlas.solvers.population.scatter
 
-::: schedeval.solvers.population.colony
+::: dispatchatlas.solvers.population.colony
 
-::: schedeval.solvers.continuous
+::: dispatchatlas.solvers.continuous
     options:
       members:
         - register
 
-::: schedeval.solvers.continuous.core
+::: dispatchatlas.solvers.continuous.core
 
-::: schedeval.solvers.continuous.encoded
+::: dispatchatlas.solvers.continuous.encoded
 
-::: schedeval.solvers.continuous.de
+::: dispatchatlas.solvers.continuous.de
 
-::: schedeval.solvers.continuous.pso
+::: dispatchatlas.solvers.continuous.pso
 
-::: schedeval.solvers.continuous.clpso
+::: dispatchatlas.solvers.continuous.clpso
 
-::: schedeval.solvers.continuous.lshade
+::: dispatchatlas.solvers.continuous.lshade
 
-::: schedeval.solvers.continuous.cmaes
+::: dispatchatlas.solvers.continuous.cmaes
 
-::: schedeval.solvers.swarm
+::: dispatchatlas.solvers.swarm
     options:
       members:
         - METHODS
         - register
 
-::: schedeval.solvers.swarm.arithmetic
+::: dispatchatlas.solvers.swarm.arithmetic
 
-::: schedeval.solvers.swarm.bee_colony
+::: dispatchatlas.solvers.swarm.bee_colony
 
-::: schedeval.solvers.swarm.cuckoo_search
+::: dispatchatlas.solvers.swarm.cuckoo_search
 
-::: schedeval.solvers.swarm.firefly
+::: dispatchatlas.solvers.swarm.firefly
 
-::: schedeval.solvers.swarm.gravitational_search
+::: dispatchatlas.solvers.swarm.gravitational_search
 
-::: schedeval.solvers.swarm.grey_wolf
+::: dispatchatlas.solvers.swarm.grey_wolf
 
-::: schedeval.solvers.swarm.harris_hawks
+::: dispatchatlas.solvers.swarm.harris_hawks
 
-::: schedeval.solvers.swarm.jaya
+::: dispatchatlas.solvers.swarm.jaya
 
-::: schedeval.solvers.swarm.marine_predators
+::: dispatchatlas.solvers.swarm.marine_predators
 
-::: schedeval.solvers.swarm.moth_flame
+::: dispatchatlas.solvers.swarm.moth_flame
 
-::: schedeval.solvers.swarm.salp_swarm
+::: dispatchatlas.solvers.swarm.salp_swarm
 
-::: schedeval.solvers.swarm.sine_cosine
+::: dispatchatlas.solvers.swarm.sine_cosine
 
-::: schedeval.solvers.swarm.teaching_learning
+::: dispatchatlas.solvers.swarm.teaching_learning
 
-::: schedeval.solvers.swarm.whale
+::: dispatchatlas.solvers.swarm.whale

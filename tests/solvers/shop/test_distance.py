@@ -9,9 +9,9 @@ import numpy as np
 import pytest
 from numpy.typing import NDArray
 
-from schedeval.core import StopCriteria, derive_seed
-from schedeval.solvers.search import Search
-from schedeval.solvers.shop.distance import (
+from dispatchatlas.core import StopCriteria, derive_seed
+from dispatchatlas.solvers.search import Search
+from dispatchatlas.solvers.shop.distance import (
     MOVE_STREAM,
     SOLUTION_STREAM,
     calibrate_step,
@@ -19,13 +19,13 @@ from schedeval.solvers.shop.distance import (
     move_distances,
     occurrence_permutation,
 )
-from schedeval.solvers.shop.instance import JobShop
-from schedeval.solvers.shop.representation import (
+from dispatchatlas.solvers.shop.instance import JobShop
+from dispatchatlas.solvers.shop.representation import (
     KeyRepresentation,
     Representation,
     SequenceRepresentation,
 )
-from schedeval.solvers.shop.run import ShopRun
+from dispatchatlas.solvers.shop.run import ShopRun
 from tests.helpers import small_job_shop
 from tests.solvers.shop.instances import ta01
 from tests.solvers.shop.runs import INFO

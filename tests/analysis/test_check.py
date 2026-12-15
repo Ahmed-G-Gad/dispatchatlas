@@ -10,12 +10,12 @@ from pathlib import Path
 
 import pytest
 
-from schedeval.analysis import AnalysisConfig, load_dataset, summarize, write_bundle
-from schedeval.campaigns import Protocol, SolverSpec, check_campaign, run
-from schedeval.campaigns.records import ErrorKind, RunRecord
-from schedeval.campaigns.store import CAMPAIGN_FILE, RUNS, SESSIONS
-from schedeval.core import StopCriteria, StopReason
-from schedeval.core.solver import TracePoint
+from dispatchatlas.analysis import AnalysisConfig, load_dataset, summarize, write_bundle
+from dispatchatlas.campaigns import Protocol, SolverSpec, check_campaign, run
+from dispatchatlas.campaigns.records import ErrorKind, RunRecord
+from dispatchatlas.campaigns.store import CAMPAIGN_FILE, RUNS, SESSIONS
+from dispatchatlas.core import StopCriteria, StopReason
+from dispatchatlas.core.solver import TracePoint
 from tests.campaigns.damage import edit, fail, rewrite
 from tests.campaigns.solvers import registry, tiny_campaign
 

@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-from schedeval.core import objectives as registry
-from schedeval.core.model import (
+from dispatchatlas.core import objectives as registry
+from dispatchatlas.core.model import (
     Dependency,
     Link,
     Mode,
@@ -19,16 +19,16 @@ from schedeval.core.model import (
     Resource,
     Task,
 )
-from schedeval.core.objectives import (
+from dispatchatlas.core.objectives import (
     Objective,
     evaluate,
     is_built_in,
     register_objective,
     registered_objectives,
 )
-from schedeval.core.validation import deadline_excess
-from schedeval.solvers.evaluation import Evaluator, Score
-from schedeval.solvers.operators import random_modes, random_order, random_topological_order
+from dispatchatlas.core.validation import deadline_excess
+from dispatchatlas.solvers.evaluation import Evaluator, Score
+from dispatchatlas.solvers.operators import random_modes, random_order, random_topological_order
 from tests.helpers import chain_problem, random_problem
 
 EVERY = tuple(item.name for item in registered_objectives() if is_built_in(item.name))

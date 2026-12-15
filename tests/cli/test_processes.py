@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from schedeval.cli import processes
-from schedeval.processes.snapshots import ProcessInfo, end_process
+from dispatchatlas.cli import processes
+from dispatchatlas.processes.snapshots import ProcessInfo, end_process
 from tests.cli.runner import Cli
 from tests.processes.helpers import sleeper, wait_for
 

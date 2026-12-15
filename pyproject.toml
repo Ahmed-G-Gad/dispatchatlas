@@ -3,7 +3,7 @@ requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
 [project]
-name = "schedeval"
+name = "dispatchatlas"
 version = "0.1.0"
 description = "Reproducible benchmarking of scheduling algorithms, from classic shop problems to the edge-fog-cloud continuum."
 readme = "README.md"
@@ -42,17 +42,17 @@ exact = ["ortools>=9.10", "pulp>=2.8,<4"]
 highs = ["highspy>=1.12,<1.14"]
 scip = ["pyscipopt>=5"]
 gurobi = ["gurobipy>=11"]
-all = ["schedeval[exact,highs,scip]"]
+all = ["dispatchatlas[exact,highs,scip]"]
 
 [project.scripts]
-schedeval = "schedeval.cli:main"
+dispatchatlas = "dispatchatlas.cli:main"
 
 [project.urls]
-Homepage = "https://schedeval.ahmedgad.com"
-Documentation = "https://schedeval.ahmedgad.com"
-Repository = "https://github.com/ahmed-g-gad/schedeval"
-Issues = "https://github.com/ahmed-g-gad/schedeval/issues"
-Changelog = "https://github.com/ahmed-g-gad/schedeval/blob/main/CHANGELOG.md"
+Homepage = "https://dispatchatlas.ahmedgad.com"
+Documentation = "https://dispatchatlas.ahmedgad.com"
+Repository = "https://github.com/ahmed-g-gad/dispatchatlas"
+Issues = "https://github.com/ahmed-g-gad/dispatchatlas/issues"
+Changelog = "https://github.com/ahmed-g-gad/dispatchatlas/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
@@ -72,7 +72,7 @@ docs = [
 default-groups = ["dev"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/schedeval"]
+packages = ["src/dispatchatlas"]
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -135,7 +135,7 @@ convention = "google"
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D", "PLR2004", "ARG"]
 "examples/**" = ["T20", "D"]
-"src/schedeval/cli/**" = ["T20"]
+"src/dispatchatlas/cli/**" = ["T20"]
 "docs/**" = ["ARG", "D", "T20"]
 
 [tool.mypy]
@@ -164,7 +164,7 @@ markers = [
 
 [tool.coverage.run]
 branch = true
-source = ["schedeval"]
+source = ["dispatchatlas"]
 
 [tool.coverage.report]
 show_missing = true

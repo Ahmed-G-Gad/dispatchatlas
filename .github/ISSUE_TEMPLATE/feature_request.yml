@@ -6,7 +6,7 @@ body:
     id: proposal
     attributes:
       label: Proposal
-      description: What you would like SchedEval to do, and for what use.
+      description: What you would like DispatchAtlas to do, and for what use.
     validations:
       required: true
   - type: textarea

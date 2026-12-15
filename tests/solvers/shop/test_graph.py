@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from schedeval.core import (
+from dispatchatlas.core import (
     Dependency,
     ModelError,
     Problem,
@@ -16,16 +16,16 @@ from schedeval.core import (
     Task,
     check_schedule,
 )
-from schedeval.solvers.evaluation import Evaluator, Score
-from schedeval.solvers.scheduling import Decoded
-from schedeval.solvers.shop.decoding import BUILDERS, BuilderName, JobSequenceDecoder
-from schedeval.solvers.shop.graph import (
+from dispatchatlas.solvers.evaluation import Evaluator, Score
+from dispatchatlas.solvers.scheduling import Decoded
+from dispatchatlas.solvers.shop.decoding import BUILDERS, BuilderName, JobSequenceDecoder
+from dispatchatlas.solvers.shop.graph import (
     critical_blocks,
     decoded_from_heads,
     heads_tails,
     machine_orders,
 )
-from schedeval.solvers.shop.instance import JobShop
+from dispatchatlas.solvers.shop.instance import JobShop
 from tests.helpers import small_job_shop
 from tests.solvers.shop.instances import random_job_shop, random_sequences, ta01
 

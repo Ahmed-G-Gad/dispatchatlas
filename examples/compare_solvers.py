@@ -20,9 +20,9 @@ from __future__ import annotations
 
 from statistics import fmean
 
-from schedeval.benchmarks import generate
-from schedeval.core import Status, derive_seed
-from schedeval.solvers import default_registry, solve
+from dispatchatlas.benchmarks import generate
+from dispatchatlas.core import Status, derive_seed
+from dispatchatlas.solvers import default_registry, solve
 
 ROOT_SEED = 2024
 """Root of every run seed."""

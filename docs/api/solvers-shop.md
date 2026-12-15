@@ -2,39 +2,39 @@
 
 Solvers that require the job-shop shape: tasks that form chains, the jobs, each task running on one machine.
 
-::: schedeval.solvers.shop
+::: dispatchatlas.solvers.shop
     options:
       members:
         - register
 
-::: schedeval.solvers.shop.instance
+::: dispatchatlas.solvers.shop.instance
 
-::: schedeval.solvers.shop.decoding
+::: dispatchatlas.solvers.shop.decoding
 
-::: schedeval.solvers.shop.graph
+::: dispatchatlas.solvers.shop.graph
 
-::: schedeval.solvers.shop.representation
+::: dispatchatlas.solvers.shop.representation
 
-::: schedeval.solvers.shop.distance
+::: dispatchatlas.solvers.shop.distance
 
-::: schedeval.solvers.shop.run
+::: dispatchatlas.solvers.shop.run
 
-::: schedeval.solvers.shop.observers
+::: dispatchatlas.solvers.shop.observers
 
-::: schedeval.solvers.shop.family
+::: dispatchatlas.solvers.shop.family
 
-::: schedeval.solvers.shop.sampling
+::: dispatchatlas.solvers.shop.sampling
 
-::: schedeval.solvers.shop.annealing
+::: dispatchatlas.solvers.shop.annealing
 
-::: schedeval.solvers.shop.genetic
+::: dispatchatlas.solvers.shop.genetic
 
-::: schedeval.solvers.shop.swarm
+::: dispatchatlas.solvers.shop.swarm
 
-::: schedeval.solvers.shop.rules
+::: dispatchatlas.solvers.shop.rules
 
-::: schedeval.solvers.shop.insertion
+::: dispatchatlas.solvers.shop.insertion
 
-::: schedeval.solvers.shop.tabu
+::: dispatchatlas.solvers.shop.tabu
 
-::: schedeval.solvers.shop.brkga
+::: dispatchatlas.solvers.shop.brkga

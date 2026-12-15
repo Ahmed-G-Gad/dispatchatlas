@@ -13,8 +13,8 @@ from __future__ import annotations
 
 import pytest
 
-from schedeval.analysis.stats.bootstrap import bootstrap_interval, quantile
-from schedeval.core.errors import ConfigError
+from dispatchatlas.analysis.stats.bootstrap import bootstrap_interval, quantile
+from dispatchatlas.core.errors import ConfigError
 
 BOOTSTRAP_SAMPLE = [
     1.001231,

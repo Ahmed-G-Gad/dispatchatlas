@@ -13,8 +13,8 @@ from typing import ClassVar
 
 import pytest
 
-from schedeval.analysis import AnalysisConfig, load_dataset, summarize, write_bundle
-from schedeval.analysis.figures import (
+from dispatchatlas.analysis import AnalysisConfig, load_dataset, summarize, write_bundle
+from dispatchatlas.analysis.figures import (
     CATALOG,
     Convergence,
     DataProfile,
@@ -40,8 +40,8 @@ from schedeval.analysis.figures import (
     rank_diagram,
     render_figures,
 )
-from schedeval.analysis.figures.drawing import bounds
-from schedeval.campaigns import (
+from dispatchatlas.analysis.figures.drawing import bounds
+from dispatchatlas.campaigns import (
     Campaign,
     Execution,
     FamilySource,
@@ -53,7 +53,7 @@ from schedeval.campaigns import (
     read_runs,
     run,
 )
-from schedeval.core import (
+from dispatchatlas.core import (
     ConfigError,
     Problem,
     Resource,
@@ -65,9 +65,9 @@ from schedeval.core import (
     Task,
     save_problem,
 )
-from schedeval.core.schedule import Assignment
-from schedeval.references import cite
-from schedeval.solvers import default_registry
+from dispatchatlas.core.schedule import Assignment
+from dispatchatlas.references import cite
+from dispatchatlas.solvers import default_registry
 from tests.analysis.test_figures import failure, record, results, trace
 
 SVG = "{http://www.w3.org/2000/svg}"

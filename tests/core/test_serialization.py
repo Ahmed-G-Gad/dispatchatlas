@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from schedeval.core.errors import SerializationError
-from schedeval.core.model import (
+from dispatchatlas.core.errors import SerializationError
+from dispatchatlas.core.model import (
     Dependency,
     Link,
     Mode,
@@ -25,9 +25,9 @@ from schedeval.core.model import (
     SetupTimes,
     Task,
 )
-from schedeval.core.objectives import evaluate
-from schedeval.core.schedule import Assignment, Schedule
-from schedeval.core.serialization import (
+from dispatchatlas.core.objectives import evaluate
+from dispatchatlas.core.schedule import Assignment, Schedule
+from dispatchatlas.core.serialization import (
     PROBLEM_FORMAT,
     RESULT_FORMAT,
     SCHEDULE_FORMAT,
@@ -49,7 +49,7 @@ from schedeval.core.serialization import (
     schedule_from_dict,
     schedule_to_dict,
 )
-from schedeval.core.solver import (
+from dispatchatlas.core.solver import (
     BoundPoint,
     FrontPoint,
     SolveResult,
@@ -58,7 +58,7 @@ from schedeval.core.solver import (
     StopReason,
     TracePoint,
 )
-from schedeval.solvers.rules import InputOrder
+from dispatchatlas.solvers.rules import InputOrder
 from tests.helpers import chain_problem, random_problem
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -316,7 +316,7 @@ def test_digests_ignore_construction_order_and_number_spelling() -> None:
 def test_digests_are_stable_across_processes() -> None:
     script = (
         "from tests.core.test_serialization import _rich_problem, _tiny_problem\n"
-        "from schedeval.core.serialization import problem_digest\n"
+        "from dispatchatlas.core.serialization import problem_digest\n"
         "print(problem_digest(_rich_problem()), problem_digest(_tiny_problem()))\n"
     )
     for hash_seed in ("1", "4242"):

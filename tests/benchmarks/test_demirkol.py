@@ -1,7 +1,7 @@
 """The job shops of Demirkol, Mehta and Uzsoy: the stored files, their shapes, and their digests.
 
 The oracle below parses the packaged files with the library's OR-Library reader and with plain
-token splitting, so the loader of :mod:`schedeval.benchmarks.demirkol` is checked against
+token splitting, so the loader of :mod:`dispatchatlas.benchmarks.demirkol` is checked against
 code that shares nothing with it. The SHA-256 digests of the files are those that the
 download of the ScheduleOpt collection gave.
 """
@@ -15,19 +15,19 @@ from typing import Any
 
 import pytest
 
-from schedeval.benchmarks import demirkol, suites
-from schedeval.benchmarks.demirkol import (
+from dispatchatlas.benchmarks import demirkol, suites
+from dispatchatlas.benchmarks.demirkol import (
     JOB_SHOP_ROUTE_DIGESTS,
     check_demirkol_job_shop,
     demirkol_instances,
     demirkol_job_shop,
 )
-from schedeval.benchmarks.formats import read_orlib_job_shop
-from schedeval.benchmarks.shop import job_shop_problem
-from schedeval.benchmarks.taillard import check_taillard_job_shop, job_shop_route_digest
-from schedeval.core import ConfigError, ModelError, SerializationError
+from dispatchatlas.benchmarks.formats import read_orlib_job_shop
+from dispatchatlas.benchmarks.shop import job_shop_problem
+from dispatchatlas.benchmarks.taillard import check_taillard_job_shop, job_shop_route_digest
+from dispatchatlas.core import ConfigError, ModelError, SerializationError
 
-FOLDER = files("schedeval.data").joinpath("instances", "demirkol-job-shop")
+FOLDER = files("dispatchatlas.data").joinpath("instances", "demirkol-job-shop")
 SIZES = [(20, 15), (20, 20), (30, 15), (30, 20), (40, 15), (40, 20), (50, 15), (50, 20)]
 NAMES = [f"dmu{number:02d}" for number in range(1, 81)]
 

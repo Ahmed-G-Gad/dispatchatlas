@@ -1,14 +1,14 @@
 # Publications
 
-Research that uses SchedEval. The list is read from
-[`docs/publications.toml`](https://github.com/ahmed-g-gad/schedeval/blob/main/docs/publications.toml)
+Research that uses DispatchAtlas. The list is read from
+[`docs/publications.toml`](https://github.com/ahmed-g-gad/dispatchatlas/blob/main/docs/publications.toml)
 when the site is built.
 
-<!-- schedeval:publications -->
+<!-- dispatchatlas:publications -->
 
 ## Adding a publication
 
-If you used SchedEval in published work, open a pull request that adds one
+If you used DispatchAtlas in published work, open a pull request that adds one
 `[[publication]]` table for it to `docs/publications.toml`, with these fields:
 
 | Field | Required | Value |

@@ -16,8 +16,8 @@ import math
 
 import pytest
 
-from schedeval.analysis.stats.bayesian import bayesian_sign_test, bayesian_signed_rank_test
-from schedeval.core.errors import ConfigError
+from dispatchatlas.analysis.stats.bayesian import bayesian_sign_test, bayesian_signed_rank_test
+from dispatchatlas.core.errors import ConfigError
 
 DIFFERENCES = [0.8, 1.3, -0.4, 0.05, 2.1, 0.9, -0.02, 1.7, 0.6, -1.1]
 SIGN_TEST_PROBABILITIES = (0.047915714067977525, 0.1341193463267797, 0.8179649396052444)

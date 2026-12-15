@@ -1,23 +1,23 @@
-# Contributing to SchedEval
+# Contributing to DispatchAtlas
 
 Contributions are welcome: bug reports, fixes, new solvers and benchmark
 families, and documentation. This guide explains how to set up a development
 environment, the conventions the code follows, and how to check a change
 before you open a pull request. Everyone who takes part agrees to the
-[code of conduct](https://github.com/ahmed-g-gad/schedeval/blob/main/CODE_OF_CONDUCT.md).
+[code of conduct](https://github.com/ahmed-g-gad/dispatchatlas/blob/main/CODE_OF_CONDUCT.md).
 
 ## Reporting issues
 
-Open an [issue](https://github.com/ahmed-g-gad/schedeval/issues) for a bug,
+Open an [issue](https://github.com/ahmed-g-gad/dispatchatlas/issues) for a bug,
 a question, or a proposal. For a bug, include the output of
-`schedeval version`, the smallest problem or campaign file that shows it,
+`dispatchatlas version`, the smallest problem or campaign file that shows it,
 the command or code you ran, and what you expected. Report security issues
 privately, as described in the
-[security policy](https://github.com/ahmed-g-gad/schedeval/blob/main/SECURITY.md).
+[security policy](https://github.com/ahmed-g-gad/dispatchatlas/blob/main/SECURITY.md).
 
 A new solver or benchmark family does not have to live in this repository: a
 separate package can register it through an entry point, as the
-[extending guide](https://schedeval.ahmedgad.com/extending/) explains.
+[extending guide](https://dispatchatlas.ahmedgad.com/extending/) explains.
 
 ## Development setup
 
@@ -28,8 +28,8 @@ uv 0.12.19. Change the lock file with the same version, `uvx uv@0.12.19 lock`,
 so that it changes only where your change requires.
 
 ```bash
-git clone https://github.com/ahmed-g-gad/schedeval.git
-cd schedeval
+git clone https://github.com/ahmed-g-gad/dispatchatlas.git
+cd dispatchatlas
 uv sync                        # .venv with the package and the development tools
 uv sync --extra exact          # also the backends of the exact solvers
 uv run pre-commit install      # run the formatting and lint hooks on every commit
@@ -76,8 +76,8 @@ feature counts in `README.md` are checked against the registries by
 - Line length 100, formatted by `ruff format`, and clean under `ruff check`
   with the rules in `pyproject.toml`.
 - No `print` in library code: log through
-  `schedeval.core.logs.get_logger(__name__)`.
-- Raise the classes of `schedeval.core.errors`. An invalid parameter value
+  `dispatchatlas.core.logs.get_logger(__name__)`.
+- Raise the classes of `dispatchatlas.core.errors`. An invalid parameter value
   raises `ValueError` in `__post_init__`; the registries report it as a
   `ConfigError`.
 - Randomness comes only from the generator a component is given
@@ -103,7 +103,7 @@ feature counts in `README.md` are checked against the registries by
 - One dataclass per solver. Its parameters are fields with defaults, checked
   in `__post_init__`.
 - Its metadata is `info: ClassVar[SolverInfo]`: a kebab-case `id`, a `name`, a
-  `family` (a key of `SOLVER_FAMILIES` in `schedeval.core.solver`), a
+  `family` (a key of `SOLVER_FAMILIES` in `dispatchatlas.core.solver`), a
   one-sentence `summary` of the mechanism ending with a period, `references`
   (bibliography keys), `stochastic`, `iterative`, `multi_objective`,
   `supports` (the problem features the solver models correctly), and
@@ -118,7 +118,7 @@ feature counts in `README.md` are checked against the registries by
   `max_evaluations`, only `max_iterations`, or only `time_limit`.
 - The module exposes `register(registry)`, which registers every solver it
   defines, and is listed in `BUILT_IN_MODULES` of
-  `schedeval.solvers.registry`.
+  `dispatchatlas.solvers.registry`.
 - `tests/solvers/test_contract.py` runs every registered solver through the
   contract. Add tests of the algorithm itself: hand-computed small cases,
   known optima of tiny instances, properties of the operators, and, where it
@@ -129,7 +129,7 @@ feature counts in `README.md` are checked against the registries by
 
 Solvers, benchmark families, suites, figures, and statistical methods cite
 their sources by key. The entries live in TOML files under
-`src/schedeval/data/references/`, one per area, with the fields `authors`,
+`src/dispatchatlas/data/references/`, one per area, with the fields `authors`,
 `year`, `title`, `venue`, and optionally `doi` or `url`. A key is the first
 author's surname in lowercase, the year, and the first significant word of
 the title, for example `deb2002fast`.

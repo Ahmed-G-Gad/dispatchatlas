@@ -3,17 +3,17 @@ requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
 [project]
-name = "schedeval-example-plugin"
+name = "dispatchatlas-example-plugin"
 version = "0.1.0"
-description = "An example solver plugin for SchedEval: insertion descent with restarts."
+description = "An example solver plugin for DispatchAtlas: insertion descent with restarts."
 requires-python = ">=3.12"
 license = "MIT"
-dependencies = ["schedeval>=0.1"]
+dependencies = ["dispatchatlas>=0.1"]
 
-# SchedEval calls register(registry) of every entry point in this group
+# DispatchAtlas calls register(registry) of every entry point in this group
 # when it builds its default solver registry.
-[project.entry-points."schedeval.solvers"]
-example = "schedeval_example_plugin:register"
+[project.entry-points."dispatchatlas.solvers"]
+example = "dispatchatlas_example_plugin:register"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/schedeval_example_plugin"]
+packages = ["src/dispatchatlas_example_plugin"]

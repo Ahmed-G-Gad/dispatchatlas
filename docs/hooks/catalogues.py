@@ -2,7 +2,7 @@
 
 MkDocs runs this hook while it builds the site (``hooks:`` in ``mkdocs.yml``).
 A page asks for generated content with a marker, an HTML comment of the form
-``<!-- schedeval:NAME -->`` on a line of its own. The hook replaces it with
+``<!-- dispatchatlas:NAME -->`` on a line of its own. The hook replaces it with
 Markdown computed from the package the site is built with: the solver and
 benchmark registries, the published suites and catalogs, the bibliography, the
 objectives, the findings of the campaign check, the statistical methods, the
@@ -30,19 +30,19 @@ from mkdocs.exceptions import PluginError
 from mkdocs.structure.files import Files
 from mkdocs.structure.pages import Page
 
-from schedeval.analysis.figures import CATALOG
-from schedeval.analysis.methods import implemented_methods
-from schedeval.benchmarks import catalogs, suites
-from schedeval.benchmarks import default_registry as default_families
-from schedeval.benchmarks.characterize import DEFINITIONS
-from schedeval.benchmarks.formats import EXTENSIONS, FORMATS
-from schedeval.campaigns.checking import CODES
-from schedeval.cli import build_parser
-from schedeval.core import FEATURES, SHAPES, SOLVER_FAMILIES, registered_objectives
-from schedeval.references import Reference, bibliography
-from schedeval.solvers import default_registry as default_solvers
+from dispatchatlas.analysis.figures import CATALOG
+from dispatchatlas.analysis.methods import implemented_methods
+from dispatchatlas.benchmarks import catalogs, suites
+from dispatchatlas.benchmarks import default_registry as default_families
+from dispatchatlas.benchmarks.characterize import DEFINITIONS
+from dispatchatlas.benchmarks.formats import EXTENSIONS, FORMATS
+from dispatchatlas.campaigns.checking import CODES
+from dispatchatlas.cli import build_parser
+from dispatchatlas.core import FEATURES, SHAPES, SOLVER_FAMILIES, registered_objectives
+from dispatchatlas.references import Reference, bibliography
+from dispatchatlas.solvers import default_registry as default_solvers
 
-MARKER = re.compile(r"^<!-- schedeval:(?P<name>[a-z-]+) -->$", re.MULTILINE)
+MARKER = re.compile(r"^<!-- dispatchatlas:(?P<name>[a-z-]+) -->$", re.MULTILINE)
 ROOT = Path(__file__).resolve().parents[2]
 SOLVERS_PAGE = "catalogue/solvers.md"
 BENCHMARKS_PAGE = "catalogue/benchmarks.md"
@@ -56,7 +56,7 @@ def on_page_markdown(markdown: str, page: Page, config: MkDocsConfig, files: Fil
     def generate(match: re.Match[str]) -> str:
         name = match["name"]
         if name not in GENERATORS:
-            raise PluginError(f"{page.file.src_uri}: unknown marker 'schedeval:{name}'")
+            raise PluginError(f"{page.file.src_uri}: unknown marker 'dispatchatlas:{name}'")
         return GENERATORS[name](page.file.src_uri)
 
     return MARKER.sub(generate, markdown)
@@ -138,7 +138,7 @@ def solvers(page: str) -> str:
         groups[info.family].append(info)
     families = sorted(groups, key=lambda family: (order.index(family), family))
     lines = [
-        f"SchedEval registers {len(infos)} solvers in {len(families)} families. "
+        f"DispatchAtlas registers {len(infos)} solvers in {len(families)} families. "
         "Every solver can be run by its id from Python, from the command line, and "
         "in campaign files.",
         "",
@@ -216,7 +216,7 @@ def families(page: str) -> str:
             "| --- | --- |",
         ]
         lines += [f"| `{name}` | {_value(value)} |" for name, value in info.parameters.items()]
-        lines += ["", "```bash", f"schedeval benchmarks generate {info.id} --seed 1", "```"]
+        lines += ["", "```bash", f"dispatchatlas benchmarks generate {info.id} --seed 1", "```"]
     return "\n".join(lines)
 
 
@@ -261,7 +261,7 @@ def suite_table(page: str) -> str:
             )
         lines.append(f"- **Sources**: {_sources(suite.references, page)}")
         directory = "" if suite.offline else " --directory downloads"
-        lines += ["", "```bash", f"schedeval suites load {suite.id} {first}{directory}", "```"]
+        lines += ["", "```bash", f"dispatchatlas suites load {suite.id} {first}{directory}", "```"]
     return "\n".join(lines)
 
 
@@ -398,7 +398,7 @@ def command_line(page: str) -> str:
     os.environ.update(COLUMNS="88", NO_COLOR="1")
     try:
         lines: list[str] = []
-        for path, parser in _parsers(build_parser(), ["schedeval"]):
+        for path, parser in _parsers(build_parser(), ["dispatchatlas"]):
             if len(path) > 1:
                 level = "#" * len(path)
                 command = " ".join(path)
@@ -469,7 +469,7 @@ def citation(page: str) -> str:
     if "doi" in document:
         fields.append(("doi", document["doi"]))
     body = ",\n".join(f"  {name} = {{{value}}}" for name, value in fields)
-    return f"```bibtex\n@software{{schedeval,\n{body}\n}}\n```"
+    return f"```bibtex\n@software{{dispatchatlas,\n{body}\n}}\n```"
 
 
 GENERATORS: Mapping[str, Callable[[str], str]] = {

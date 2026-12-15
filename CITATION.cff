@@ -1,9 +1,9 @@
 cff-version: 1.2.0
-message: If you use SchedEval in your research, please cite it using the metadata from this file.
+message: If you use DispatchAtlas in your research, please cite it using the metadata from this file.
 type: software
-title: SchedEval
+title: DispatchAtlas
 abstract: >-
-  SchedEval is a Python library for reproducible benchmarking of
+  DispatchAtlas is a Python library for reproducible benchmarking of
   scheduling algorithms. One data model covers machine scheduling,
   resource-constrained project scheduling, and the placement of tasks across
   an edge-fog-cloud continuum. Benchmark families generate problems from a
@@ -19,8 +19,8 @@ authors:
     family-names: Gad
     email: me@ahmedgad.com
     website: https://ahmedgad.com
-repository-code: https://github.com/ahmed-g-gad/schedeval
-url: https://schedeval.ahmedgad.com
+repository-code: https://github.com/ahmed-g-gad/dispatchatlas
+url: https://dispatchatlas.ahmedgad.com
 license: MIT
 keywords:
   - scheduling

@@ -1,11 +1,11 @@
 # Data model
 
-One data model describes every problem SchedEval generates, reads, and
+One data model describes every problem DispatchAtlas generates, reads, and
 solves: machine scheduling, project scheduling, and task placement across a
 computing continuum. This page defines each element and the exact meaning of
 the constraints, since solvers, the feasibility checker, and the exact models
 all implement the same definitions. The classes live in
-[`schedeval.core`](../api/core.md).
+[`dispatchatlas.core`](../api/core.md).
 
 ## Elements
 
@@ -35,7 +35,7 @@ below. Every object is immutable, so code that receives a problem can rely on
 it being consistent.
 
 ```python
-from schedeval.core import Dependency, Mode, Problem, Resource, Task
+from dispatchatlas.core import Dependency, Mode, Problem, Resource, Task
 
 problem = Problem(
     "two-jobs-two-machines",
@@ -87,7 +87,7 @@ On a machine `m` that runs task `a` from 0 to 4, a zero-duration task `z` on
 holds one core, `z` may be placed anywhere:
 
 ```python
-from schedeval.core import Assignment, Problem, Resource, Schedule, Task, check_schedule
+from dispatchatlas.core import Assignment, Problem, Resource, Schedule, Task, check_schedule
 
 machine = Problem("instant", (Task.on("a", "m", 4.0), Task.on("z", "m", 0.0)), (Resource("m"),))
 inside = Schedule.of([Assignment("a", 0, 0.0, 4.0), Assignment("z", 0, 2.0, 2.0)])
@@ -165,7 +165,7 @@ The structural features a problem exhibits are computed from its content
 (`SolverInfo.supports`); a solver refuses a problem with a feature outside that
 set by raising `UnsupportedProblemError`, and a campaign never pairs the two.
 
-<!-- schedeval:problem-features -->
+<!-- dispatchatlas:problem-features -->
 
 ## Objectives
 
@@ -174,7 +174,7 @@ solvers optimise the primary one; multi-objective solvers optimise all of them.
 Objectives are looked up by name in a registry, which plugins can extend (see
 [Extending](../extending.md#objectives)).
 
-<!-- schedeval:objectives -->
+<!-- dispatchatlas:objectives -->
 
 The definitions, for a schedule with finish times `C`:
 
@@ -230,8 +230,8 @@ with a weight-10 task `long` of duration 5 and a task `short` of duration 1
 due by the deadline 2 on one machine, minimising `total_completion_time`:
 
 ```python
-from schedeval.core import Problem, Resource, Task
-from schedeval.solvers import Evaluator
+from dispatchatlas.core import Problem, Resource, Task
+from dispatchatlas.solvers import Evaluator
 
 problem = Problem(
     "deadline",
@@ -279,8 +279,4 @@ seed: the first eight bytes, read big-endian, of the SHA-256 digest of
 `"dispatchatlas.seed.v1\0{root}\0{namespace}\0{index}"`, reduced modulo
 `2**63`. Equal arguments give the same seed on every platform, and different
 namespaces or indices give unrelated seeds, so adding a stream never shifts
-another. The tag `dispatchatlas.seed.v1` is fixed for every version, so seeds
-never change between releases. So are the format and schema identifiers that
-saved documents and records carry (`dispatchatlas.problem`,
-`dispatchatlas.run/1` and the others): every version reads what an earlier one
-wrote, and a document's digest never changes.
+another.

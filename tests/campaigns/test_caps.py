@@ -11,8 +11,8 @@ from typing import Any, ClassVar
 
 import pytest
 
-from schedeval.analysis.dataset import load_dataset
-from schedeval.campaigns import (
+from dispatchatlas.analysis.dataset import load_dataset
+from dispatchatlas.campaigns import (
     Campaign,
     Execution,
     FamilySource,
@@ -33,12 +33,12 @@ from schedeval.campaigns import (
     replay,
     run,
 )
-from schedeval.campaigns.execution import observations
-from schedeval.campaigns.planning import prepare
-from schedeval.campaigns.records import ErrorKind, Outcome, ProblemRef, SolverEntry
-from schedeval.campaigns.runner import tasks_for
-from schedeval.campaigns.store import RUNS
-from schedeval.core import (
+from dispatchatlas.campaigns.execution import observations
+from dispatchatlas.campaigns.planning import prepare
+from dispatchatlas.campaigns.records import ErrorKind, Outcome, ProblemRef, SolverEntry
+from dispatchatlas.campaigns.runner import tasks_for
+from dispatchatlas.campaigns.store import RUNS
+from dispatchatlas.core import (
     ConfigError,
     Problem,
     SerializationError,
@@ -48,10 +48,10 @@ from schedeval.core import (
     StopCriteria,
     StopReason,
 )
-from schedeval.core.serialization import canonical_json, digest
-from schedeval.solvers import SolverRegistry
-from schedeval.solvers.operators import random_topological_order
-from schedeval.solvers.search import Search
+from dispatchatlas.core.serialization import canonical_json, digest
+from dispatchatlas.solvers import SolverRegistry
+from dispatchatlas.solvers.operators import random_topological_order
+from dispatchatlas.solvers.search import Search
 from tests.campaigns.damage import read, rewrite
 from tests.campaigns.solvers import registry, tiny_campaign
 

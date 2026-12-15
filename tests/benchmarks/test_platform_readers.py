@@ -19,15 +19,15 @@ from typing import Any
 
 import pytest
 
-from schedeval.benchmarks import (
+from dispatchatlas.benchmarks import (
     iter_alibaba_batch,
     read_pegasus_dax,
     read_wfcommons,
     three_tier_platform,
 )
-from schedeval.benchmarks.continuum.platform import Platform
-from schedeval.campaigns.config import check_name
-from schedeval.core import ConfigError, Network, Problem, Resource, SerializationError
+from dispatchatlas.benchmarks.continuum.platform import Platform
+from dispatchatlas.campaigns.config import check_name
+from dispatchatlas.core import ConfigError, Network, Problem, Resource, SerializationError
 
 PLATFORM = three_tier_platform(devices=1, edge=1, fog=1, cloud=1)
 NODES = ("edge-0", "fog-0", "cloud-0")

@@ -12,7 +12,7 @@ from typing import ClassVar
 import numpy as np
 import pytest
 
-from schedeval.core import (
+from dispatchatlas.core import (
     ConfigError,
     Dependency,
     Mode,
@@ -23,14 +23,14 @@ from schedeval.core import (
     Task,
     check_schedule,
 )
-from schedeval.core.solver import SolverInfo
-from schedeval.references import bibliography
-from schedeval.solvers import rules, swarm
-from schedeval.solvers.evaluation import Score
-from schedeval.solvers.registry import SolverRegistry
-from schedeval.solvers.scheduling import Decoder
-from schedeval.solvers.search import Search
-from schedeval.solvers.swarm import (
+from dispatchatlas.core.solver import SolverInfo
+from dispatchatlas.references import bibliography
+from dispatchatlas.solvers import rules, swarm
+from dispatchatlas.solvers.evaluation import Score
+from dispatchatlas.solvers.registry import SolverRegistry
+from dispatchatlas.solvers.scheduling import Decoder
+from dispatchatlas.solvers.search import Search
+from dispatchatlas.solvers.swarm import (
     METHODS,
     ArtificialBeeColony,
     GreyWolfOptimizer,
@@ -41,7 +41,7 @@ from schedeval.solvers.swarm import (
     SwarmMethod,
     TeachingLearningBasedOptimization,
 )
-from schedeval.solvers.swarm._engine import (
+from dispatchatlas.solvers.swarm._engine import (
     UPPER,
     bound,
     iterate,

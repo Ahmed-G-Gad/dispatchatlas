@@ -19,22 +19,22 @@ from dataclasses import FrozenInstanceError, fields
 
 import pytest
 
-from schedeval import references
-from schedeval.analysis import stats
-from schedeval.analysis.methods import method
-from schedeval.analysis.stats.equivalence import tost_signed_rank
-from schedeval.analysis.stats.location import (
+from dispatchatlas import references
+from dispatchatlas.analysis import stats
+from dispatchatlas.analysis.methods import method
+from dispatchatlas.analysis.stats.equivalence import tost_signed_rank
+from dispatchatlas.analysis.stats.location import (
     SignedRankInterval,
     hodges_lehmann_shift,
     signed_rank_interval,
 )
-from schedeval.analysis.stats.nonparametric import (
+from dispatchatlas.analysis.stats.nonparametric import (
     WILCOXON_EXACT_LIMIT,
     Alternative,
     ZeroMethod,
     wilcoxon_signed_rank,
 )
-from schedeval.core.errors import ConfigError
+from dispatchatlas.core.errors import ConfigError
 from tests.analysis.paired_differences import congruential
 
 # (size, confidence, k, coverage) for the differences 3^0, ..., 3^(size - 1). Every two sums of

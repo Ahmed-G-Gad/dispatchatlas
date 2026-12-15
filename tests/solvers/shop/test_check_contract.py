@@ -7,7 +7,7 @@ from typing import ClassVar
 
 import pytest
 
-from schedeval.core import (
+from dispatchatlas.core import (
     Assignment,
     Problem,
     Schedule,
@@ -16,7 +16,7 @@ from schedeval.core import (
     StopCriteria,
     StopReason,
 )
-from schedeval.solvers.rules import InputOrder, RandomSearch
+from dispatchatlas.solvers.rules import InputOrder, RandomSearch
 from tests.helpers import chain_problem, small_job_shop
 from tests.solvers.shop.contract import check_contract
 

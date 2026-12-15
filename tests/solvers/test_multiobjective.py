@@ -9,9 +9,9 @@ from functools import cache
 
 import pytest
 
-from schedeval.benchmarks.continuum.families import ContinuumOffloading
-from schedeval.benchmarks.shop import FlowShop
-from schedeval.core import (
+from dispatchatlas.benchmarks.continuum.families import ContinuumOffloading
+from dispatchatlas.benchmarks.shop import FlowShop
+from dispatchatlas.core import (
     ConfigError,
     Dependency,
     FrontPoint,
@@ -23,10 +23,10 @@ from schedeval.core import (
     check_schedule,
     evaluate,
 )
-from schedeval.core.pareto import dominates, fast_non_dominated_sort, hypervolume
-from schedeval.solvers import default_registry
-from schedeval.solvers.constructive import Items
-from schedeval.solvers.multiobjective import (
+from dispatchatlas.core.pareto import dominates, fast_non_dominated_sort, hypervolume
+from dispatchatlas.solvers import default_registry
+from dispatchatlas.solvers.constructive import Items
+from dispatchatlas.solvers.multiobjective import (
     AgeMoea2,
     Ibea,
     MoeaD,
@@ -36,14 +36,14 @@ from schedeval.solvers.multiobjective import (
     SmsEmoa,
     Spea2,
 )
-from schedeval.solvers.multiobjective._loop import (
+from dispatchatlas.solvers.multiobjective._loop import (
     Evolution,
     Member,
     feasible_first,
     keep,
     tournament,
 )
-from schedeval.solvers.multiobjective.selection import (
+from dispatchatlas.solvers.multiobjective.selection import (
     adapt_vectors,
     additive_epsilon,
     age_scores,
@@ -73,8 +73,8 @@ from schedeval.solvers.multiobjective.selection import (
     unit_vectors,
     weight_neighbourhoods,
 )
-from schedeval.solvers.operators import random_modes
-from schedeval.solvers.search import Search
+from dispatchatlas.solvers.operators import random_modes
+from dispatchatlas.solvers.search import Search
 from tests.helpers import random_problem
 
 REGISTRY = default_registry(plugins=False)

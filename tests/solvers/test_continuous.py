@@ -6,7 +6,7 @@ from collections.abc import Callable, Iterable, Sequence
 
 import pytest
 
-from schedeval.core import (
+from dispatchatlas.core import (
     ConfigError,
     Dependency,
     Mode,
@@ -17,8 +17,8 @@ from schedeval.core import (
     StopReason,
     Task,
 )
-from schedeval.solvers import default_registry
-from schedeval.solvers.continuous import (
+from dispatchatlas.solvers import default_registry
+from dispatchatlas.solvers.continuous import (
     Box,
     Clpso,
     CmaEs,
@@ -31,20 +31,20 @@ from schedeval.solvers.continuous import (
     minimize,
     score_improvement,
 )
-from schedeval.solvers.continuous.clpso import learning_probabilities, select_exemplars
-from schedeval.solvers.continuous.cmaes import Strategy
-from schedeval.solvers.continuous.core import initial_population, midpoint_repair
-from schedeval.solvers.continuous.encoded import ScheduleRun, heuristic_seed
-from schedeval.solvers.continuous.lshade import (
+from dispatchatlas.solvers.continuous.clpso import learning_probabilities, select_exemplars
+from dispatchatlas.solvers.continuous.cmaes import Strategy
+from dispatchatlas.solvers.continuous.core import initial_population, midpoint_repair
+from dispatchatlas.solvers.continuous.encoded import ScheduleRun, heuristic_seed
+from dispatchatlas.solvers.continuous.lshade import (
     SuccessMemory,
     lehmer_mean,
     planned_population,
 )
-from schedeval.solvers.encoding import VectorEncoding
-from schedeval.solvers.evaluation import Score
-from schedeval.solvers.population import Umda
-from schedeval.solvers.priorities import upward_ranks
-from schedeval.solvers.search import Exhausted, Search
+from dispatchatlas.solvers.encoding import VectorEncoding
+from dispatchatlas.solvers.evaluation import Score
+from dispatchatlas.solvers.population import Umda
+from dispatchatlas.solvers.priorities import upward_ranks
+from dispatchatlas.solvers.search import Exhausted, Search
 from tests.helpers import random_problem
 from tests.solvers.test_constructive import value_of, violations
 from tests.solvers.test_trajectory import placement_problem

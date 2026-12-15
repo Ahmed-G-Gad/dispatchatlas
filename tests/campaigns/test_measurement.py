@@ -8,9 +8,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from schedeval.campaigns.execution import Completion, Task, attempt
-from schedeval.core import Solver, StopCriteria, problem_digest
-from schedeval.solvers.rules import InputOrder
+from dispatchatlas.campaigns.execution import Completion, Task, attempt
+from dispatchatlas.core import Solver, StopCriteria, problem_digest
+from dispatchatlas.solvers.rules import InputOrder
 from tests.campaigns.solvers import Delegating
 from tests.helpers import chain_problem
 

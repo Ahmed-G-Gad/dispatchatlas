@@ -9,18 +9,18 @@ from statistics import fmean
 
 import pytest
 
-from schedeval.benchmarks import default_registry
-from schedeval.benchmarks.characterize import features
-from schedeval.benchmarks.workflow import RandomTaskGraph, _apportion, layered_graph
-from schedeval.core import (
+from dispatchatlas.benchmarks import default_registry
+from dispatchatlas.benchmarks.characterize import features
+from dispatchatlas.benchmarks.workflow import RandomTaskGraph, _apportion, layered_graph
+from dispatchatlas.core import (
     ConfigError,
     check_schedule,
     problem_digest,
     problem_from_dict,
     problem_to_dict,
 )
-from schedeval.references import bibliography
-from schedeval.solvers.scheduling import Decoder
+from dispatchatlas.references import bibliography
+from dispatchatlas.solvers.scheduling import Decoder
 
 REGISTRY = default_registry(plugins=False)
 

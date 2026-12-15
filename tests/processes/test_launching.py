@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 
-from schedeval.processes.launching import launch_detached
-from schedeval.processes.snapshots import end_process, is_running
+from dispatchatlas.processes.launching import launch_detached
+from dispatchatlas.processes.snapshots import end_process, is_running
 from tests.processes.helpers import ROOT, gone, wait_for, windows_only
 
 
@@ -43,7 +43,7 @@ def test_a_detached_command_outlives_the_process_that_launched_it(tmp_path: Path
         [
             sys.executable,
             "-m",
-            "schedeval.processes.launching",
+            "dispatchatlas.processes.launching",
             "--log",
             str(log),
             "--cwd",
@@ -75,7 +75,7 @@ def test_a_detached_command_reads_no_input_although_its_launcher_has_some(tmp_pa
     reader = "import sys; data = sys.stdin.read(); print('eof', repr(data), flush=True)"
     script = (
         "import sys\n"
-        "from schedeval.processes.launching import launch_detached\n"
+        "from dispatchatlas.processes.launching import launch_detached\n"
         f"launch_detached([sys.executable, '-c', {reader!r}], log={str(log)!r}, cwd='.')\n"
         "sys.stdin.read()\n"
     )
@@ -92,7 +92,7 @@ def test_a_detached_command_reads_no_input_although_its_launcher_has_some(tmp_pa
 def test_a_missing_command_is_raised_not_taken_for_a_job_refusal(tmp_path: Path) -> None:
     log = tmp_path / "run.log"
     with pytest.raises(FileNotFoundError):
-        launch_detached(["no-such-command-schedeval-xyz"], log=log, cwd=tmp_path)
+        launch_detached(["no-such-command-dispatchatlas-xyz"], log=log, cwd=tmp_path)
     assert "forbids breakaway" not in log.read_text(encoding="utf-8")
 
 

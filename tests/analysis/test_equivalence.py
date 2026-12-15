@@ -16,15 +16,15 @@ from dataclasses import FrozenInstanceError, fields
 
 import pytest
 
-from schedeval.analysis.stats.equivalence import (
+from dispatchatlas.analysis.stats.equivalence import (
     TostPairedTResult,
     TostSignedRankResult,
     equivalence_report,
     tost_paired_t,
     tost_signed_rank,
 )
-from schedeval.analysis.stats.nonparametric import wilcoxon_signed_rank
-from schedeval.core.errors import ConfigError
+from dispatchatlas.analysis.stats.nonparametric import wilcoxon_signed_rank
+from dispatchatlas.core.errors import ConfigError
 from tests.analysis.paired_differences import congruential
 
 # (differences, margin, alpha, mean, p_lower, p_upper, interval low, interval high):

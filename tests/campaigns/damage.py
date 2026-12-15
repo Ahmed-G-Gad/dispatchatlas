@@ -13,14 +13,14 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from schedeval.campaigns.records import (
+from dispatchatlas.campaigns.records import (
     Category,
     ErrorKind,
     FailureRecord,
     RunError,
     RunRecord,
 )
-from schedeval.campaigns.store import failure_path
+from dispatchatlas.campaigns.store import failure_path
 
 
 def edit(path: Path, change: Callable[[dict[str, Any]], object]) -> None:

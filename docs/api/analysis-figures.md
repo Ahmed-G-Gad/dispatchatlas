@@ -2,34 +2,34 @@
 
 The figure families, the runs they read, and the drawing kernel that writes SVG and TikZ.
 
-::: schedeval.analysis.figures
+::: dispatchatlas.analysis.figures
     options:
       members: false
 
-::: schedeval.analysis.figures.catalog
+::: dispatchatlas.analysis.figures.catalog
 
-::: schedeval.analysis.figures.frames
+::: dispatchatlas.analysis.figures.frames
 
-::: schedeval.analysis.figures.profiles
+::: dispatchatlas.analysis.figures.profiles
 
-::: schedeval.analysis.figures.traces
+::: dispatchatlas.analysis.figures.traces
 
-::: schedeval.analysis.figures.ranking
+::: dispatchatlas.analysis.figures.ranking
 
-::: schedeval.analysis.figures.distribution
+::: dispatchatlas.analysis.figures.distribution
 
-::: schedeval.analysis.figures.pareto
+::: dispatchatlas.analysis.figures.pareto
 
-::: schedeval.analysis.figures.gantt
+::: dispatchatlas.analysis.figures.gantt
 
-::: schedeval.analysis.figures.chart
+::: dispatchatlas.analysis.figures.chart
 
-::: schedeval.analysis.figures.axes
+::: dispatchatlas.analysis.figures.axes
 
-::: schedeval.analysis.figures.drawing
+::: dispatchatlas.analysis.figures.drawing
 
-::: schedeval.analysis.figures.theme
+::: dispatchatlas.analysis.figures.theme
 
-::: schedeval.analysis.figures.svg
+::: dispatchatlas.analysis.figures.svg
 
-::: schedeval.analysis.figures.tex
+::: dispatchatlas.analysis.figures.tex

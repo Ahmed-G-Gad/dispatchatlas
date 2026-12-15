@@ -12,13 +12,13 @@ from types import MappingProxyType
 
 import pytest
 
-from schedeval import references
-from schedeval.benchmarks import default_registry as family_registry
-from schedeval.core.errors import ConfigError
-from schedeval.references import Reference, bibliography, cite, reference, to_bibtex
-from schedeval.solvers import default_registry as solver_registry
+from dispatchatlas import references
+from dispatchatlas.benchmarks import default_registry as family_registry
+from dispatchatlas.core.errors import ConfigError
+from dispatchatlas.references import Reference, bibliography, cite, reference, to_bibtex
+from dispatchatlas.solvers import default_registry as solver_registry
 
-FOLDER = Path(str(files("schedeval.data").joinpath("references")))
+FOLDER = Path(str(files("dispatchatlas.data").joinpath("references")))
 FIELDS = {"authors": str, "year": int, "title": str, "venue": str, "doi": str, "url": str}
 KEY = re.compile(r"^(?P<name>[a-z]+)(?P<year>[0-9]{4})(?P<word>[a-z0-9]+)$")
 DOI = re.compile(r"^10\.[0-9]{4,9}/\S+$")

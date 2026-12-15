@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from schedeval.core import (
+from dispatchatlas.core import (
     Dependency,
     ModelError,
     Problem,
@@ -18,10 +18,10 @@ from schedeval.core import (
     check_schedule,
     derive_seed,
 )
-from schedeval.solvers import scheduling
-from schedeval.solvers.evaluation import Evaluator, Score
-from schedeval.solvers.shop.decoding import giffler_thompson, giffler_thompson_ranked
-from schedeval.solvers.shop.instance import JobShop
+from dispatchatlas.solvers import scheduling
+from dispatchatlas.solvers.evaluation import Evaluator, Score
+from dispatchatlas.solvers.shop.decoding import giffler_thompson, giffler_thompson_ranked
+from dispatchatlas.solvers.shop.instance import JobShop
 from tests.helpers import small_job_shop
 from tests.solvers.shop.instances import random_job_shop, random_sequences, ta01
 from tests.solvers.shop.oracles import naive_giffler_thompson

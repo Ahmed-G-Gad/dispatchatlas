@@ -2,24 +2,24 @@
 
 The online loop: events and traces, their seeded generators, the state a planner sees, the planner protocol and its clock, the built-in planners, the runner, recovery measures, record files, and the check of an executed schedule. The [guide](../guide/online.md) explains the rules of the loop.
 
-::: schedeval.online
+::: dispatchatlas.online
     options:
       members: false
 
-::: schedeval.online.events
+::: dispatchatlas.online.events
 
-::: schedeval.online.generators
+::: dispatchatlas.online.generators
 
-::: schedeval.online.state
+::: dispatchatlas.online.state
 
-::: schedeval.online.planning
+::: dispatchatlas.online.planning
 
-::: schedeval.online.planners
+::: dispatchatlas.online.planners
 
-::: schedeval.online.runner
+::: dispatchatlas.online.runner
 
-::: schedeval.online.metrics
+::: dispatchatlas.online.metrics
 
-::: schedeval.online.records
+::: dispatchatlas.online.records
 
-::: schedeval.online.validation
+::: dispatchatlas.online.validation

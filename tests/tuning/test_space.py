@@ -18,9 +18,9 @@ from typing import cast
 import numpy as np
 import pytest
 
-from schedeval.analysis.stats.distributions import normal_ppf
-from schedeval.core.errors import ConfigError
-from schedeval.tuning import (
+from dispatchatlas.analysis.stats.distributions import normal_ppf
+from dispatchatlas.core.errors import ConfigError
+from dispatchatlas.tuning import (
     DIGITS,
     Categorical,
     Integer,
@@ -30,7 +30,7 @@ from schedeval.tuning import (
     SamplingModel,
     Value,
 )
-from schedeval.tuning.space import _truncated_normal
+from dispatchatlas.tuning.space import _truncated_normal
 
 
 class Fixed:

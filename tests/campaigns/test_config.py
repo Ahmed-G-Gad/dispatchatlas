@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from schedeval.campaigns import (
+from dispatchatlas.campaigns import (
     Campaign,
     CatalogSource,
     DirectorySource,
@@ -28,7 +28,7 @@ from schedeval.campaigns import (
     load_campaign,
     loads_campaign,
 )
-from schedeval.core import ConfigError, StopCriteria
+from dispatchatlas.core import ConfigError, StopCriteria
 
 TOML = """
 schema_version = 1

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from schedeval.analysis.config import AnalysisConfig
-from schedeval.analysis.deviation import arpd, relative_deviation
-from schedeval.core.errors import ConfigError
+from dispatchatlas.analysis.config import AnalysisConfig
+from dispatchatlas.analysis.deviation import arpd, relative_deviation
+from dispatchatlas.core.errors import ConfigError
 from tests.analysis.analysis_data import make_dataset
 
 

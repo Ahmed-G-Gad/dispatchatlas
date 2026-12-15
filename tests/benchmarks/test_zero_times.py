@@ -14,14 +14,14 @@ import random
 
 import pytest
 
-from schedeval.benchmarks import default_registry
-from schedeval.benchmarks.formats import read_orlib_flow_shop, read_orlib_job_shop
-from schedeval.benchmarks.machines import ParallelMachines, parallel_machine_problem
-from schedeval.benchmarks.shop import flow_shop_problem, job_shop_problem, open_shop_problem
-from schedeval.core import ConfigError, ModelError, check_schedule
-from schedeval.core.model import Mode, Problem, Resource, Task
-from schedeval.solvers.operators import random_order
-from schedeval.solvers.scheduling import Decoder
+from dispatchatlas.benchmarks import default_registry
+from dispatchatlas.benchmarks.formats import read_orlib_flow_shop, read_orlib_job_shop
+from dispatchatlas.benchmarks.machines import ParallelMachines, parallel_machine_problem
+from dispatchatlas.benchmarks.shop import flow_shop_problem, job_shop_problem, open_shop_problem
+from dispatchatlas.core import ConfigError, ModelError, check_schedule
+from dispatchatlas.core.model import Mode, Problem, Resource, Task
+from dispatchatlas.solvers.operators import random_order
+from dispatchatlas.solvers.scheduling import Decoder
 from tests.benchmarks.fixtures import HEL1, HEL2, ORB07
 
 REGISTRY = default_registry(plugins=False)

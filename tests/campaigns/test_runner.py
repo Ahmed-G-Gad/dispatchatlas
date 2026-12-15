@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from schedeval.campaigns import (
+from dispatchatlas.campaigns import (
     Category,
     SolverSpec,
     campaign_directory,
@@ -20,9 +20,9 @@ from schedeval.campaigns import (
     read_sessions,
     run,
 )
-from schedeval.campaigns.records import ErrorKind, SessionStatus
-from schedeval.campaigns.store import Store, failure_path, run_path
-from schedeval.core import ConfigError, SerializationError, check_schedule
+from dispatchatlas.campaigns.records import ErrorKind, SessionStatus
+from dispatchatlas.campaigns.store import Store, failure_path, run_path
+from dispatchatlas.core import ConfigError, SerializationError, check_schedule
 from tests.campaigns.solvers import registry, tiny_campaign
 from tests.helpers import chain_problem
 
@@ -68,7 +68,7 @@ def test_a_campaign_writes_one_verified_record_per_run(tmp_path: Path) -> None:
 
 
 def test_schedules_are_checked_and_can_be_left_out(tmp_path: Path) -> None:
-    from schedeval.benchmarks import generate  # noqa: PLC0415
+    from dispatchatlas.benchmarks import generate  # noqa: PLC0415
 
     with_schedules = read_runs(run(tiny_campaign(), tmp_path / "a", registry=REGISTRY).directory)
     problem = generate("flow-shop", 1, jobs=3, machines=2)
@@ -179,7 +179,7 @@ def test_terminal_failures_settle_a_run_at_once(tmp_path: Path) -> None:
     assert {(f.solver.name, f.provenance.attempt, f.category) for f in failures} == {
         ("test-refuser", 1, Category.TERMINAL)
     }
-    assert failures[0].error.type == "schedeval.core.errors.SolverError"
+    assert failures[0].error.type == "dispatchatlas.core.errors.SolverError"
     again = run(campaign, tmp_path, registry=REGISTRY, retry_failed=True)
     assert (again.attempted, again.failed) == (2, 2)
     attempts = sorted(f.provenance.attempt for f in read_failures(summary.directory))
@@ -235,8 +235,8 @@ def test_invalid_or_foreign_records_are_run_again(tmp_path: Path) -> None:
 
 
 def test_moving_instance_files_keeps_the_results(tmp_path: Path) -> None:
-    from schedeval.campaigns import FileSource  # noqa: PLC0415
-    from schedeval.core import save_problem  # noqa: PLC0415
+    from dispatchatlas.campaigns import FileSource  # noqa: PLC0415
+    from dispatchatlas.core import save_problem  # noqa: PLC0415
 
     save_problem(chain_problem(), tmp_path / "old" / "chain.json")
     campaign = replace(
@@ -251,8 +251,8 @@ def test_moving_instance_files_keeps_the_results(tmp_path: Path) -> None:
 
 
 def test_changed_problems_are_rerun(tmp_path: Path) -> None:
-    from schedeval.campaigns import FileSource  # noqa: PLC0415
-    from schedeval.core import save_problem  # noqa: PLC0415
+    from dispatchatlas.campaigns import FileSource  # noqa: PLC0415
+    from dispatchatlas.core import save_problem  # noqa: PLC0415
 
     save_problem(chain_problem(), tmp_path / "chain.json")
     campaign = replace(tiny_campaign(instances=(FileSource(Path("chain.json")),)), base=tmp_path)

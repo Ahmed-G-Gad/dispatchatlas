@@ -11,8 +11,8 @@ solvers and those of plugins are interchangeable everywhere. The
 as keyword arguments:
 
 ```python
-from schedeval.benchmarks import generate
-from schedeval.solvers import solve
+from dispatchatlas.benchmarks import generate
+from dispatchatlas.solvers import solve
 
 problem = generate("rcpsp", seed=3, activities=30)
 result = solve(problem, "tabu-search", max_evaluations=5000, seed=1, tenure=10)
@@ -22,8 +22,8 @@ The registry separates building a solver from running it, which a script that
 runs one solver many times prefers:
 
 ```python
-from schedeval.core import StopCriteria
-from schedeval.solvers import default_registry
+from dispatchatlas.core import StopCriteria
+from dispatchatlas.solvers import default_registry
 
 registry = default_registry()
 solver = registry.create("tabu-search", tenure=10)
@@ -38,9 +38,9 @@ stochastic, iterative, or multi-objective, the problem features it models, the
 shape it requires, the extras it needs, and its sources. From the shell:
 
 ```bash
-schedeval solvers list --family local-search
-schedeval solvers show tabu-search
-schedeval solve problem.json --solver tabu-search --set tenure=10 --max-evaluations 5000 --seed 1
+dispatchatlas solvers list --family local-search
+dispatchatlas solvers show tabu-search
+dispatchatlas solve problem.json --solver tabu-search --set tenure=10 --max-evaluations 5000 --seed 1
 ```
 
 A solver refuses a problem with a feature it does not model, such as setup
@@ -50,7 +50,7 @@ before it starts; `info.accepts(problem)` tells in advance.
 
 ## Solver families
 
-<!-- schedeval:solver-families -->
+<!-- dispatchatlas:solver-families -->
 
 ## Results
 
@@ -85,8 +85,8 @@ A `SolveResult` holds:
 For an exact solver, `bounds` reads as the bound over time:
 
 ```python
-from schedeval.benchmarks import generate
-from schedeval.solvers import solve
+from dispatchatlas.benchmarks import generate
+from dispatchatlas.solvers import solve
 
 problem = generate("job-shop", seed=1, jobs=6, machines=4)
 result = solve(problem, "cp-sat", time_limit=10, seed=1)  # needs the exact extra
@@ -159,7 +159,7 @@ creates its clock: for an order-based solver, after it has built its
 evaluator; for `cp-sat`, `milp`, and `restricted-neighbourhood-search`, after
 the backend is imported. A caller that wants one origin for every solver sets
 it with `clock_origin` of
-[`schedeval.core.clock`](../api/core.md), and the clocks created inside
+[`dispatchatlas.core.clock`](../api/core.md), and the clocks created inside
 the block start there. A campaign does so at the start of every attempt, so
 in a campaign `elapsed` and the time limit cover everything a solver does
 from that start on. What a solver does once in a process, the import of its
@@ -220,7 +220,7 @@ Draw the seeds of repeated runs from one root seed with `derive_seed`, so
 that runs are independent and reproducible:
 
 ```python
-from schedeval.core import derive_seed
+from dispatchatlas.core import derive_seed
 
 values = []
 for k in range(10):
@@ -261,8 +261,8 @@ network, and permutation schedules are refused, since the builders model none
 of them.
 
 ```python
-from schedeval.benchmarks import generate, taillard_job_shop
-from schedeval.solvers import default_registry
+from dispatchatlas.benchmarks import generate, taillard_job_shop
+from dispatchatlas.solvers import default_registry
 
 ta01 = taillard_job_shop("ta01")
 print(sorted(ta01.shapes))  # ['job-shop']
@@ -306,7 +306,7 @@ genotype and its operators only:
 - Every move changes the genotype. One key redrawn answers an insert
   (`key_move="redraw"` and `sequence_move="insert"`, the defaults), and two keys
   perturbed by the step `key_step` answer a swap (`"perturb"` and `"swap"`);
-  `calibrate_step` of `schedeval.solvers.shop.distance` sets the step at
+  `calibrate_step` of `dispatchatlas.solvers.shop.distance` sets the step at
   which the median distance of the keys' move equals the swap's.
 - Recombination takes each key, or each position of the child, from the fitter
   parent with probability `inheritance`: the parameterised uniform crossover
@@ -335,8 +335,8 @@ evaluation limit, the same number in both variants. A run records
 evaluated, so that two strings tell whether two variants started alike:
 
 ```python
-from schedeval.benchmarks import taillard_job_shop
-from schedeval.solvers import solve
+from dispatchatlas.benchmarks import taillard_job_shop
+from dispatchatlas.solvers import solve
 
 ta01 = taillard_job_shop("ta01")
 keys, sequence = (
@@ -427,5 +427,5 @@ print(rule.evaluations, rule.stop_reason.value)  # 1 completed
 
 A new solver is a dataclass with `info` and `solve`. [Extending](../extending.md)
 walks through one, and the
-[contributing guide](https://github.com/ahmed-g-gad/schedeval/blob/main/CONTRIBUTING.md#the-solver-contract)
+[contributing guide](https://github.com/ahmed-g-gad/dispatchatlas/blob/main/CONTRIBUTING.md#the-solver-contract)
 lists the contract every built-in solver follows.

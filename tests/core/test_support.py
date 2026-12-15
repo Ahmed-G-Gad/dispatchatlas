@@ -9,22 +9,22 @@ from pathlib import Path
 
 import pytest
 
-from schedeval.core.errors import (
+from dispatchatlas.core.errors import (
     ConfigError,
+    DispatchAtlasError,
     MissingDependencyError,
     ModelError,
-    SchedEvalError,
     SerializationError,
     SolverError,
     UnsupportedProblemError,
 )
-from schedeval.core.io import (
+from dispatchatlas.core.io import (
     atomic_write_bytes,
     atomic_write_json,
     atomic_write_text,
     read_json,
 )
-from schedeval.core.logs import ROOT_LOGGER, configure_logging, get_logger
+from dispatchatlas.core.logs import ROOT_LOGGER, configure_logging, get_logger
 
 # -------------------------------------------------------------------- errors
 
@@ -42,7 +42,7 @@ from schedeval.core.logs import ROOT_LOGGER, configure_logging, get_logger
 def test_errors_belong_to_the_library_and_to_a_builtin_family(
     error: type[Exception], builtin: type[Exception]
 ) -> None:
-    assert issubclass(error, SchedEvalError)
+    assert issubclass(error, DispatchAtlasError)
     assert issubclass(error, builtin)
     assert issubclass(UnsupportedProblemError, SolverError)
 
@@ -58,11 +58,11 @@ def test_model_errors_list_their_issues() -> None:
 def test_missing_dependencies_name_the_extra_to_install() -> None:
     error = MissingDependencyError("ortools", "exact", "The CP-SAT solver")
     assert isinstance(error, ImportError)
-    assert isinstance(error, SchedEvalError)
+    assert isinstance(error, DispatchAtlasError)
     assert (error.package, error.extra) == ("ortools", "exact")
     assert str(error) == (
         "The CP-SAT solver requires the optional package 'ortools'. "
-        "Install the 'exact' extra of schedeval, which provides it."
+        "Install the 'exact' extra of dispatchatlas, which provides it."
     )
 
 
@@ -70,10 +70,10 @@ def test_missing_dependencies_name_the_extra_to_install() -> None:
 
 
 def test_loggers_nest_under_the_library_logger() -> None:
-    assert get_logger("schedeval.solvers.search").name == "schedeval.solvers.search"
-    assert get_logger(ROOT_LOGGER).name == "schedeval"
-    assert get_logger("my_plugin").name == "schedeval.my_plugin"
-    assert get_logger("schedevalx").name == "schedeval.schedevalx"
+    assert get_logger("dispatchatlas.solvers.search").name == "dispatchatlas.solvers.search"
+    assert get_logger(ROOT_LOGGER).name == "dispatchatlas"
+    assert get_logger("my_plugin").name == "dispatchatlas.my_plugin"
+    assert get_logger("dispatchatlasx").name == "dispatchatlas.dispatchatlasx"
     root = logging.getLogger(ROOT_LOGGER)
     assert any(isinstance(handler, logging.NullHandler) for handler in root.handlers)
 

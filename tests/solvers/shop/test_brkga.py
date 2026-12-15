@@ -14,7 +14,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from schedeval.core import (
+from dispatchatlas.core import (
     Dependency,
     ModelError,
     Problem,
@@ -26,27 +26,27 @@ from schedeval.core import (
     UnsupportedProblemError,
     derive_seed,
 )
-from schedeval.core.errors import ConfigError
-from schedeval.core.serialization import canonical_json, schedule_to_dict
-from schedeval.core.solver import SOLVER_FAMILIES
-from schedeval.references import bibliography
-from schedeval.solvers.population.brkga import Brkga
-from schedeval.solvers.registry import SolverRegistry
-from schedeval.solvers.search import Search
-from schedeval.solvers.shop.brkga import ShopBrkga, _Tally, adjust_keys, start_sequence
-from schedeval.solvers.shop.decoding import (
+from dispatchatlas.core.errors import ConfigError
+from dispatchatlas.core.serialization import canonical_json, schedule_to_dict
+from dispatchatlas.core.solver import SOLVER_FAMILIES
+from dispatchatlas.references import bibliography
+from dispatchatlas.solvers.population.brkga import Brkga
+from dispatchatlas.solvers.registry import SolverRegistry
+from dispatchatlas.solvers.search import Search
+from dispatchatlas.solvers.shop.brkga import ShopBrkga, _Tally, adjust_keys, start_sequence
+from dispatchatlas.solvers.shop.decoding import (
     BUILDERS,
     BuilderName,
     JobSequenceDecoder,
     giffler_thompson,
     semi_active,
 )
-from schedeval.solvers.shop.graph import decoded_from_heads, heads_tails, machine_orders
-from schedeval.solvers.shop.instance import JOB_SHOP_FEATURES, JobShop
-from schedeval.solvers.shop.representation import KeyRepresentation, Keys
-from schedeval.solvers.shop.run import CONTROL_STREAM, OPERATOR_STREAM, Evaluated, ShopRun
-from schedeval.solvers.shop.sampling import ShopRandomSampling
-from schedeval.solvers.shop.tabu import Descent, critical_block_descent
+from dispatchatlas.solvers.shop.graph import decoded_from_heads, heads_tails, machine_orders
+from dispatchatlas.solvers.shop.instance import JOB_SHOP_FEATURES, JobShop
+from dispatchatlas.solvers.shop.representation import KeyRepresentation, Keys
+from dispatchatlas.solvers.shop.run import CONTROL_STREAM, OPERATOR_STREAM, Evaluated, ShopRun
+from dispatchatlas.solvers.shop.sampling import ShopRandomSampling
+from dispatchatlas.solvers.shop.tabu import Descent, critical_block_descent
 from tests.helpers import chain_problem, random_problem, small_job_shop
 from tests.solvers.shop.contract import check_contract
 from tests.solvers.shop.families import Recording, one_job, untimed
@@ -859,9 +859,9 @@ _FRESH = """
 import json
 import sys
 
-from schedeval.campaigns.execution import warm_up
-from schedeval.core import StopCriteria
-from schedeval.solvers.shop.brkga import ShopBrkga
+from dispatchatlas.campaigns.execution import warm_up
+from dispatchatlas.core import StopCriteria
+from dispatchatlas.solvers.shop.brkga import ShopBrkga
 from tests.helpers import chain_problem, small_job_shop
 
 solver = ShopBrkga(population_size=6, elite_count=1, mutant_count=1)

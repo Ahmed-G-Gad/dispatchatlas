@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from schedeval.analysis.stats.corrections import (
+from dispatchatlas.analysis.stats.corrections import (
     CORRECTIONS,
     adjust_p_values,
     shaffer_hypothesis_counts,
 )
-from schedeval.core.errors import ConfigError
+from dispatchatlas.core.errors import ConfigError
 
 PAIRS_OF_THREE = [("a", "b"), ("a", "c"), ("b", "c")]
 

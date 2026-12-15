@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from schedeval.processes import watching
-from schedeval.processes.snapshots import ProcessInfo, descendants, end_process, snapshot
-from schedeval.processes.watching import format_status, watch
+from dispatchatlas.processes import watching
+from dispatchatlas.processes.snapshots import ProcessInfo, descendants, end_process, snapshot
+from dispatchatlas.processes.watching import format_status, watch
 from tests.processes.helpers import console_script, needs_proc, orphan, sleeper, slot_cpus
 
 
@@ -114,7 +114,7 @@ def test_console_scripts_are_interpreters_by_their_executable(
     python = "/usr/bin/python3.13"
     listed = (
         _info(shell, 1, "bash", "/usr/bin/bash"),
-        _info(own, shell, "schedeval", python),  # the watcher, run as a console script
+        _info(own, shell, "dispatchatlas", python),  # the watcher, run as a console script
         _info(study, shell, "mystudy", python),  # a console script that started the runner
         _info(runner, study, "python3", python),
         _info(child, runner, "solver", f"{python} (deleted)"),  # its interpreter replaced since
