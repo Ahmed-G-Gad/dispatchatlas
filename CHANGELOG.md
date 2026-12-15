@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `exact_relative_deviation(value, reference)` gives the relative percentage
+  deviation of an integer value from a positive integer reference as an exact
+  `Fraction`, and `exact_median(values)` the exact median of such fractions,
+  so paired differences of medians carry no rounding and equal medians differ
+  by exactly zero.
+- `spearman_correlation(first, second)`, in the new module
+  `dispatchatlas.analysis.stats.correlation`, gives Spearman's rank
+  correlation with midranks, or `None` when either sample is constant.
+- `median_range(values)` gives the median, minimum and maximum of a sequence
+  of values, and `pooled_median(samples)` the median of several samples
+  pooled into one (`dispatchatlas.analysis.stats.location`).
+- `paired_campaign_power(references, shift, sd, margin=..., runs=...)`
+  simulates a paired campaign on the integer grid of its references and
+  returns the shares of families whose exact one-sided signed-rank test with
+  Pratt's zeros rejects, unadjusted and after Holm's correction over the
+  families, that support a difference of at least the margin, and whose
+  two one-sided signed-rank tests find equivalence within it.
 - Every pass row of an online run records `over_budget`, whether the pass
   exceeded its budget (its charge is then the budget's seconds, or its own
   charge under a budget without seconds, its measured `wall` beside it), and

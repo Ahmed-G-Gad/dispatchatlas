@@ -17,6 +17,7 @@ import statistics
 from collections.abc import Sequence
 from dataclasses import FrozenInstanceError, fields
 
+import numpy as np
 import pytest
 
 from dispatchatlas import references
@@ -24,8 +25,11 @@ from dispatchatlas.analysis import stats
 from dispatchatlas.analysis.methods import method
 from dispatchatlas.analysis.stats.equivalence import tost_signed_rank
 from dispatchatlas.analysis.stats.location import (
+    MedianRange,
     SignedRankInterval,
     hodges_lehmann_shift,
+    median_range,
+    pooled_median,
     signed_rank_interval,
 )
 from dispatchatlas.analysis.stats.nonparametric import (
@@ -806,3 +810,65 @@ def test_the_exact_interval_past_the_limit_inverts_exact_tests():
     tost = tost_signed_rank(values, 3.0, exact=True)
     assert tost.p_lower == p(-3.0, "greater")
     assert tost.p_upper == p(3.0, "less")
+
+
+def test_median_range_of_odd_and_even_counts_and_of_one_value():
+    assert median_range([0.7, 0.2, 0.5]) == MedianRange(0.5, 0.2, 0.7, 3)
+    assert median_range([0.9, 0.1, 0.4, 0.6]) == MedianRange(0.5, 0.1, 0.9, 4)
+    assert median_range([0.35]) == MedianRange(0.35, 0.35, 0.35, 1)
+    assert median_range([1, 2]) == MedianRange(1.5, 1.0, 2.0, 2)
+
+
+def test_median_range_agrees_with_the_standard_library():
+    generator = random.Random(5)
+    for _ in range(200):
+        values = [generator.random() for _ in range(generator.randint(1, 40))]
+        summary = median_range(values)
+        assert summary.median == statistics.median(values)
+        assert (summary.minimum, summary.maximum) == (min(values), max(values))
+        assert summary.count == len(values)
+
+
+@pytest.mark.parametrize(
+    ("values", "match"),
+    [([], "at least one value"), ([0.5, math.nan], "NaN"), (["0.5"], "numbers")],
+)
+def test_median_range_refuses_an_empty_sequence_and_non_numbers(values, match):
+    with pytest.raises(ConfigError, match=match):
+        median_range(values)
+
+
+def test_pooled_median_is_the_median_of_the_concatenation():
+    generator = np.random.default_rng(2)
+    single = generator.standard_normal(11)
+    assert pooled_median([single]) == float(np.median(single))
+    assert pooled_median([single]) == statistics.median(single.tolist())
+    parts = [generator.standard_normal(size) for size in (3, 8, 1, 6)]
+    pooled = np.concatenate(parts)
+    assert pooled_median(parts) == float(np.median(pooled))
+    assert pooled_median(parts) == statistics.median(pooled.tolist())
+    # Arrays of any shape are flattened, and lists and tuples are arrays.
+    assert pooled_median([np.arange(6).reshape(2, 3), (10, 11)]) == 3.5
+    assert isinstance(pooled_median([[1, 2, 3]]), float)
+
+
+def test_pooled_median_averages_the_two_middle_values_of_an_even_count():
+    # Pooled 1, 2, 3, 10: the middle values are 2 and 3. The medians of the parts, 1.5 and 6.5,
+    # would give 4 instead.
+    assert pooled_median([[2.0, 1.0], [10.0, 3.0]]) == 2.5
+    assert pooled_median([[4.0], [1.0, 3.0], []]) == 3.0
+
+
+@pytest.mark.parametrize(
+    ("samples", "match"),
+    [
+        ([], "at least one sample"),
+        ([[], np.array([])], "at least one value"),
+        ([[1.0, np.nan]], "NaN"),
+        ([["a", "b"]], "real numbers"),
+        ([[True, False]], "real numbers"),
+    ],
+)
+def test_pooled_median_refuses_no_value_and_non_numbers(samples, match):
+    with pytest.raises(ConfigError, match=match):
+        pooled_median(samples)

@@ -7,18 +7,21 @@ from ``numpy.random.default_rng(seed)``.
 
 - :mod:`~dispatchatlas.analysis.stats.distributions`: normal, chi-square, F, and Student t tails.
 - :mod:`~dispatchatlas.analysis.stats.ranks`: ties, midranks, and orientation.
+- :mod:`~dispatchatlas.analysis.stats.correlation`: Spearman's rank correlation with midranks.
 - :mod:`~dispatchatlas.analysis.stats.nonparametric`: Wilcoxon, sign,
   Mann-Whitney, Friedman, Iman-Davenport, and Nemenyi.
 - :mod:`~dispatchatlas.analysis.stats.equivalence`: two one-sided tests of equivalence
   within a margin, and the four outcomes they give with a test of a difference.
 - :mod:`~dispatchatlas.analysis.stats.location`: the Hodges-Lehmann shift of paired differences
-  and its exact signed-rank interval.
+  and its exact signed-rank interval; the median and range of a sequence of values, and the
+  median of pooled samples.
 - :mod:`~dispatchatlas.analysis.stats.effect_sizes`: A12, Cliff's delta,
   Cohen's d and d_z, and the paired win share.
 - :mod:`~dispatchatlas.analysis.stats.bootstrap`: BCa and percentile intervals.
 - :mod:`~dispatchatlas.analysis.stats.bayesian`: Bayesian sign and signed-rank tests.
 - :mod:`~dispatchatlas.analysis.stats.corrections`: multiple-comparison corrections.
-- :mod:`~dispatchatlas.analysis.stats.power`: power and sample size of the paired test.
+- :mod:`~dispatchatlas.analysis.stats.power`: power and sample size of the paired test, and the
+  simulated power of the paired signed-rank decisions of a campaign.
 """
 
 from dispatchatlas.analysis.stats.bayesian import (
@@ -33,6 +36,7 @@ from dispatchatlas.analysis.stats.corrections import (
     adjust_p_values,
     shaffer_hypothesis_counts,
 )
+from dispatchatlas.analysis.stats.correlation import spearman_correlation
 from dispatchatlas.analysis.stats.distributions import (
     chi2_sf,
     f_sf,
@@ -64,8 +68,11 @@ from dispatchatlas.analysis.stats.equivalence import (
     tost_signed_rank,
 )
 from dispatchatlas.analysis.stats.location import (
+    MedianRange,
     SignedRankInterval,
     hodges_lehmann_shift,
+    median_range,
+    pooled_median,
     signed_rank_interval,
 )
 from dispatchatlas.analysis.stats.nonparametric import (
@@ -84,9 +91,11 @@ from dispatchatlas.analysis.stats.nonparametric import (
     wilcoxon_signed_rank,
 )
 from dispatchatlas.analysis.stats.power import (
+    CampaignPower,
     PowerAssessment,
     attainable_floor,
     detectable_effect_size,
+    paired_campaign_power,
     required_paired_count,
     wilcoxon_power,
 )
@@ -106,12 +115,14 @@ __all__ = [
     "Alternative",
     "BayesianResult",
     "BootstrapInterval",
+    "CampaignPower",
     "Correction",
     "EquivalenceOutcome",
     "FriedmanResult",
     "ImanDavenportResult",
     "Magnitude",
     "MannWhitneyResult",
+    "MedianRange",
     "PowerAssessment",
     "Sense",
     "SignedRankInterval",
@@ -139,6 +150,7 @@ __all__ = [
     "hodges_lehmann_shift",
     "iman_davenport",
     "mann_whitney_u",
+    "median_range",
     "midranks",
     "nemenyi_critical_difference",
     "nemenyi_q",
@@ -146,14 +158,17 @@ __all__ = [
     "normal_ppf",
     "normal_sf",
     "oriented_ranks",
+    "paired_campaign_power",
     "paired_outcomes",
     "paired_win_share",
+    "pooled_median",
     "quantile",
     "rank_block",
     "required_paired_count",
     "shaffer_hypothesis_counts",
     "sign_test",
     "signed_rank_interval",
+    "spearman_correlation",
     "strictly_better",
     "t_ppf",
     "t_sf",

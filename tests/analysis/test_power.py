@@ -1,21 +1,32 @@
-"""Power of the Wilcoxon signed-rank test: floors, an analytic case, and monotonicity."""
+"""Power of the Wilcoxon signed-rank test: floors, an analytic case, and monotonicity.
+
+The power of a paired campaign is checked against an independent count: its p-values are compared
+with a full enumeration of the sign assignments, written here without the library's ranks.
+"""
 
 from __future__ import annotations
 
+import itertools
 import math
 from statistics import NormalDist
+from typing import Any
 
 import numpy as np
 import pytest
 
+from dispatchatlas.analysis.stats.equivalence import tost_signed_rank
 from dispatchatlas.analysis.stats.nonparametric import (
     WILCOXON_EXACT_LIMIT,
     wilcoxon_signed_rank,
 )
 from dispatchatlas.analysis.stats.power import (
+    CampaignPower,
+    _campaigns,
+    _family_p_values,
     _rejection_threshold,
     attainable_floor,
     detectable_effect_size,
+    paired_campaign_power,
     required_paired_count,
     wilcoxon_power,
 )
@@ -169,3 +180,140 @@ def test_the_detectable_effect_at_32_pairs_is_searched_on_the_exact_test():
 def test_invalid_arguments_are_refused(call, arguments):
     with pytest.raises(ConfigError):
         call(**arguments)
+
+
+# Twelve differences in quarters, exact in binary: tied magnitudes, zeros of the test of a
+# difference (0), and zeros of each equivalence test (-0.5 and 0.5 against a margin of 0.5).
+_TIED = [0.0, 0.25, -0.25, 0.5, 0.5, -0.5, 0.0, 1.25, 0.75, -1.0, 2.0, 0.25]
+_CAMPAIGN_REFERENCES = [97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151]
+
+
+def _enumerated_p_value(values: list[float], alternative: str) -> float:
+    """Return the exact one-sided signed-rank p-value with Pratt's zeros, by enumeration.
+
+    The magnitudes are ranked with the zeros, tied magnitudes taking the mean of their positions,
+    and every assignment of signs to the non-zero ones is counted.
+    """
+    magnitudes = [abs(value) for value in values]
+    ordered = sorted(magnitudes)
+    ranks = [(ordered.index(m) + 1 + len(ordered) - ordered[::-1].index(m)) / 2 for m in magnitudes]
+    signed = [(rank, value > 0) for rank, value in zip(ranks, values, strict=True) if value != 0]
+    observed = sum(rank for rank, positive in signed if positive)
+    sums = [
+        sum(rank for (rank, _), sign in zip(signed, signs, strict=True) if sign)
+        for signs in itertools.product((False, True), repeat=len(signed))
+    ]
+    if alternative == "greater":
+        hits = sum(total >= observed for total in sums)
+    else:
+        hits = sum(total <= observed for total in sums)
+    return hits / len(sums)
+
+
+def test_campaign_p_values_equal_the_library_tests_and_an_enumeration():
+    margin = 0.5
+    shuffled = _TIED[::-1]
+    campaign = np.array([_TIED, shuffled])
+    difference, equivalence, medians = _family_p_values(campaign, margin)
+    for values, p_difference, p_equivalence, median in zip(
+        (_TIED, shuffled), difference, equivalence, medians, strict=True
+    ):
+        library = wilcoxon_signed_rank(values, alternative="greater", zero_method="pratt")
+        assert library.method == "exact-conditional"
+        assert p_difference == library.p_value
+        assert p_difference == _enumerated_p_value(values, "greater")
+        tost = tost_signed_rank(values, margin, zero_method="pratt")
+        assert p_equivalence == tost.p_value
+        enumerated = max(
+            _enumerated_p_value([value + margin for value in values], "greater"),
+            _enumerated_p_value([value - margin for value in values], "less"),
+        )
+        assert p_equivalence == enumerated
+        assert median == 0.25
+
+
+def test_campaign_differences_lie_on_the_grid_of_the_references():
+    references = np.array(_CAMPAIGN_REFERENCES, dtype=float)
+    for runs in (3, 4):
+        (block,) = _campaigns(references, 0.4, 2.0, runs, 2, 0.5, 0.5, 5.0, 6, 9)
+        assert block.shape == (6, 2, len(references))
+        # The medians of integer runs are integers or, for an even count, half-integers.
+        steps = block * references / 100.0 * 2.0
+        assert np.allclose(steps, np.rint(steps), atol=1e-9)
+    assert any(
+        np.any(block == 0.0)
+        for block in _campaigns(references, 0.0, 1.0, 3, 1, 0.0, 0.0, 5.0, 40, 3)
+    )
+
+
+def test_campaign_power_is_seeded_and_monotone_in_the_shift():
+    settings: dict[str, Any] = {
+        "margin": 0.5,
+        "runs": 5,
+        "families": 2,
+        "heterogeneity": 0.25,
+        "sd_spread": 0.5,
+        "distance": 5.0,
+        "replicates": 120,
+        "seed": 21,
+    }
+    results = [
+        paired_campaign_power(_CAMPAIGN_REFERENCES, shift, 1.0, **settings)
+        for shift in (0.0, 0.5, 1.0, 2.0)
+    ]
+    for field in ("difference", "holm_difference", "supported"):
+        shares = [getattr(result, field) for result in results]
+        assert shares == sorted(shares), field
+    assert results[0].holm_difference <= 0.1
+    assert results[-1].supported == 1.0
+    for result in results:
+        assert result.supported <= result.holm_difference <= result.difference
+        assert result.holm_equivalence <= result.equivalence
+    # Equivalence is likelier at no shift than at four margins away.
+    assert results[0].equivalence > results[-1].equivalence
+    again = paired_campaign_power(_CAMPAIGN_REFERENCES, 1.0, 1.0, **settings)
+    assert again == results[2]
+    assert isinstance(again, CampaignPower)
+    assert (again.instances, again.families, again.runs, again.replicates) == (12, 2, 5, 120)
+
+
+def test_a_single_family_is_not_adjusted():
+    result = paired_campaign_power(
+        _CAMPAIGN_REFERENCES, 0.5, 1.0, margin=0.5, runs=3, replicates=40, seed=2
+    )
+    assert result.families == 1
+    assert result.holm_difference == result.difference
+    assert result.holm_equivalence == result.equivalence
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"references": []},
+        {"references": [100, 0]},
+        {"references": [100.0, 120.0]},
+        {"references": [True, 120]},
+        {"shift": math.inf},
+        {"sd": -1.0},
+        {"margin": 0.0},
+        {"runs": 0},
+        {"families": 0},
+        {"heterogeneity": -0.1},
+        {"sd_spread": math.nan},
+        {"distance": math.nan},
+        {"alpha": 1.0},
+        {"replicates": 0},
+        {"seed": -1},
+    ],
+)
+def test_invalid_campaign_arguments_are_refused(arguments):
+    call = {
+        "references": [100, 120],
+        "shift": 0.0,
+        "sd": 1.0,
+        "margin": 0.5,
+        "runs": 3,
+        "replicates": 2,
+    } | arguments
+    with pytest.raises(ConfigError):
+        paired_campaign_power(**call)

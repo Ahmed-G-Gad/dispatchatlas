@@ -30,7 +30,13 @@ from dispatchatlas.analysis.bundle import write_bundle
 from dispatchatlas.analysis.comparison import compare_to_baselines
 from dispatchatlas.analysis.config import AnalysisConfig
 from dispatchatlas.analysis.dataset import Dataset, Run, load_dataset
-from dispatchatlas.analysis.deviation import DeviationRow, arpd, relative_deviation
+from dispatchatlas.analysis.deviation import (
+    DeviationRow,
+    arpd,
+    exact_median,
+    exact_relative_deviation,
+    relative_deviation,
+)
 from dispatchatlas.analysis.indicators import (
     IndicatorReport,
     IndicatorRow,
@@ -122,6 +128,8 @@ __all__ = [
     "compare_to_baselines",
     "detectable_effect_size",
     "ensure_shared_reference_points",
+    "exact_median",
+    "exact_relative_deviation",
     "f_sf",
     "friedman_test",
     "igd",

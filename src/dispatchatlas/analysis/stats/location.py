@@ -15,8 +15,14 @@ endpoints of the interval that inverts the tests are Walsh averages as well.
   margin read: :func:`~dispatchatlas.analysis.stats.equivalence.tost_signed_rank` finds
   equivalence when the interval of the same level lies inside the margin.
 
-Both functions hold every Walsh average in memory, so they take memory and time in proportion to
-``n^2``. With ``exact=True`` above
+Two plain location summaries sit beside them:
+
+- :func:`median_range` returns the median, the minimum and the maximum of a sequence of values,
+  such as the effect sizes of several problems.
+- :func:`pooled_median` returns the median of several samples pooled into one.
+
+Both Hodges-Lehmann functions hold every Walsh average in memory, so they take memory and time in
+proportion to ``n^2``. With ``exact=True`` above
 :data:`~dispatchatlas.analysis.stats.nonparametric.WILCOXON_EXACT_LIMIT` non-zero pairs,
 :func:`signed_rank_interval` also takes time in proportion to ``n^3`` at each evaluation of the
 test.
@@ -29,6 +35,9 @@ from bisect import bisect_left
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+import numpy as np
+from numpy.typing import ArrayLike
+
 from dispatchatlas.analysis.stats.nonparametric import (
     Alternative,
     ZeroMethod,
@@ -37,7 +46,14 @@ from dispatchatlas.analysis.stats.nonparametric import (
 from dispatchatlas.analysis.stats.ranks import TIE_TOLERANCE, finite_or_infinite
 from dispatchatlas.core.errors import ConfigError
 
-__all__ = ["SignedRankInterval", "hodges_lehmann_shift", "signed_rank_interval"]
+__all__ = [
+    "MedianRange",
+    "SignedRankInterval",
+    "hodges_lehmann_shift",
+    "median_range",
+    "pooled_median",
+    "signed_rank_interval",
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,6 +86,81 @@ class SignedRankInterval:
     coverage: float
     zero_method: ZeroMethod
     pairs: int
+
+
+@dataclass(frozen=True, slots=True)
+class MedianRange:
+    """The median and the range of a sequence of values.
+
+    Attributes:
+        median: The middle value, or the mean of the two middle values when their number is
+            even.
+        minimum: The smallest value.
+        maximum: The largest value.
+        count: Number of values.
+    """
+
+    median: float
+    minimum: float
+    maximum: float
+    count: int
+
+
+def median_range(values: Iterable[float]) -> MedianRange:
+    """Return the median, the minimum and the maximum of a sequence of values.
+
+    The values are plain numbers, such as one effect size per problem, not the runs of a
+    campaign, which :func:`~dispatchatlas.analysis.summary.summarize` describes. With an even
+    number of values the median is the mean of the two middle ones, as in
+    :func:`statistics.median`. Infinite values are allowed and count as the most extreme.
+
+    Args:
+        values: The values, at least one.
+
+    Returns:
+        The median, the minimum, the maximum and the number of values.
+
+    Raises:
+        ConfigError: If there is no value, or a value is NaN or not a number.
+    """
+    ordered = sorted(finite_or_infinite(values, "summarized values"))
+    if not ordered:
+        raise ConfigError("a median and range need at least one value")
+    return MedianRange(
+        median=_median(ordered), minimum=ordered[0], maximum=ordered[-1], count=len(ordered)
+    )
+
+
+def pooled_median(samples: Iterable[ArrayLike]) -> float:
+    """Return the median of several samples pooled into one.
+
+    The samples, arrays of any shape, are flattened and concatenated, and the median of all
+    their values together is returned: the middle value, or the mean of the two middle ones when
+    their total number is even. It is the median of the concatenation, not a median of the
+    samples' medians, so a larger sample weighs more.
+
+    Args:
+        samples: One or more arrays of numbers; together they hold at least one value.
+
+    Returns:
+        The median of the pooled values.
+
+    Raises:
+        ConfigError: If there is no value, or a value is NaN or not a real number.
+    """
+    parts = [np.ravel(np.asarray(sample)) for sample in samples]
+    if not parts:
+        raise ConfigError("a pooled median needs at least one sample")
+    pooled = np.concatenate(parts)
+    if pooled.size == 0:
+        raise ConfigError("a pooled median needs at least one value")
+    if pooled.dtype == np.bool_ or not (
+        np.issubdtype(pooled.dtype, np.integer) or np.issubdtype(pooled.dtype, np.floating)
+    ):
+        raise ConfigError(f"a pooled median needs real numbers, got values of type {pooled.dtype}")
+    if np.isnan(pooled).any():
+        raise ConfigError("a pooled median needs values that are not NaN")
+    return float(np.median(pooled))
 
 
 def hodges_lehmann_shift(differences: Iterable[float]) -> float:

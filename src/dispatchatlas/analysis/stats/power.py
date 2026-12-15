@@ -23,25 +23,45 @@ With ``n`` pairs, the smallest two-sided exact p-value is ``2 / 2^n``, so
 below :func:`attainable_floor` no data can reach significance at ``alpha``,
 whatever the effect. :func:`detectable_effect_size` refuses such counts
 instead of reporting a detectable effect that does not exist.
+
+:func:`paired_campaign_power` plans a whole paired campaign instead of one
+test on normal differences. It simulates the runs of two variants on every
+instance of one or more families, rounds each run to an integer value on the
+grid of the instance's integer reference, as makespans are, and reads each
+family's paired differences with the one-sided exact signed-rank test of a
+difference and the two one-sided signed-rank tests of equivalence within a
+margin, both with Pratt's treatment of zeros and Holm's correction over the
+families. The rounding produces the ties and zeros that real integer results
+have, and the exact conditional null distribution handles them.
 """
 
 from __future__ import annotations
 
 import math
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from numbers import Integral
+from typing import SupportsIndex
 
 import numpy as np
 from numpy.typing import NDArray
 
+from dispatchatlas.analysis.stats.corrections import adjust_p_values
 from dispatchatlas.analysis.stats.distributions import normal_ppf
-from dispatchatlas.analysis.stats.nonparametric import WILCOXON_EXACT_LIMIT
+from dispatchatlas.analysis.stats.equivalence import tost_signed_rank
+from dispatchatlas.analysis.stats.nonparametric import (
+    WILCOXON_EXACT_LIMIT,
+    wilcoxon_signed_rank,
+)
+from dispatchatlas.analysis.stats.ranks import ties
 from dispatchatlas.core.errors import ConfigError
 
 __all__ = [
+    "CampaignPower",
     "PowerAssessment",
     "attainable_floor",
     "detectable_effect_size",
+    "paired_campaign_power",
     "required_paired_count",
     "wilcoxon_power",
 ]
@@ -70,6 +90,52 @@ class PowerAssessment:
     alpha: float
     power: float
     effect: float
+    replicates: int
+    seed: int
+
+
+@dataclass(frozen=True, slots=True)
+class CampaignPower:
+    """The simulated decisions of a paired campaign, as shares of the families tested.
+
+    Every share is over all simulated campaigns and all their families: each
+    family of each campaign counts once. A test rejects when its p-value is
+    strictly below ``alpha``.
+
+    Attributes:
+        difference: Share whose one-sided signed-rank test of a difference
+            rejects, unadjusted.
+        holm_difference: Share whose test of a difference rejects after
+            Holm's correction over the families of the campaign.
+        supported: Share whose Holm-adjusted test of a difference rejects and
+            whose median paired difference is at least the margin.
+        equivalence: Share whose two one-sided signed-rank tests find
+            equivalence within the margin, unadjusted.
+        holm_equivalence: Share that finds equivalence after Holm's
+            correction of the equivalence p-values over the families.
+        shift: Mean of the true per-instance differences.
+        sd: Run-to-run standard deviation, in percent of the reference.
+        margin: The equivalence margin and the bar of support, in percent.
+        runs: Runs per variant and instance.
+        instances: Instances per family.
+        families: Families per campaign.
+        alpha: Level of every test.
+        replicates: Simulated campaigns.
+        seed: Seed of the simulation.
+    """
+
+    difference: float
+    holm_difference: float
+    supported: float
+    equivalence: float
+    holm_equivalence: float
+    shift: float
+    sd: float
+    margin: float
+    runs: int
+    instances: int
+    families: int
+    alpha: float
     replicates: int
     seed: int
 
@@ -222,6 +288,259 @@ def required_paired_count(
         else:
             low = middle
     return high
+
+
+def paired_campaign_power(
+    references: Sequence[SupportsIndex],
+    shift: float,
+    sd: float,
+    *,
+    margin: float,
+    runs: int,
+    families: int = 1,
+    heterogeneity: float = 0.0,
+    sd_spread: float = 0.0,
+    distance: float = 0.0,
+    alpha: float = 0.05,
+    replicates: int = 1000,
+    seed: int = 0,
+) -> CampaignPower:
+    """Return the simulated power of the paired signed-rank decisions of a campaign.
+
+    **Model.** A campaign has ``families`` independent families, each with one
+    instance per entry of ``references``, and two variants that each run
+    ``runs`` times on every instance. On instance ``i`` of a family, with
+    reference ``U_i``, the variants' relative deviations from the reference,
+    in percent, are
+
+    - first variant: ``g_i + s_i z``,
+    - second variant: ``g_i + delta_i + s_i z'``,
+
+    with independent standard normal ``z`` and ``z'`` for every run. The
+    instance's run-to-run standard deviation is
+    ``s_i = sd exp(sd_spread N - sd_spread^2 / 2)``, lognormal with mean
+    ``sd``; its true difference is ``delta_i = shift + heterogeneity N'``;
+    and the first variant's distance from the reference is
+    ``g_i = distance s_i``. Each run's value is the integer nearest to
+    ``U_i (1 + deviation / 100)``, halves rounded to even, so the values lie
+    on the integer grid that the references set, and the instance's paired
+    difference is ``D_i = 100 (m2 - m1) / U_i``, where ``m1`` and ``m2`` are
+    the medians of the two variants' runs. A positive ``shift`` makes the
+    second variant worse on a minimised objective. The draws come from
+    ``numpy.random.default_rng(seed)`` in an order that does not depend on
+    ``shift``, so campaigns at different shifts share their noise.
+
+    **Decisions.** In every family the ``D_i`` are read with:
+
+    - the one-sided test of a difference,
+      :func:`~dispatchatlas.analysis.stats.nonparametric.wilcoxon_signed_rank`
+      with the alternative ``"greater"``;
+    - the two one-sided tests of equivalence within ``margin``,
+      :func:`~dispatchatlas.analysis.stats.equivalence.tost_signed_rank`.
+
+    Both use Pratt's treatment of zeros and the exact (conditional) null at
+    any number of instances. The p-values of each kind are adjusted over the
+    families with Holm's correction
+    (:func:`~dispatchatlas.analysis.stats.corrections.adjust_p_values`). A
+    family *supports* a difference of at least the margin when its adjusted
+    test of a difference rejects and the median of its ``D_i`` is at least
+    ``margin``. Every test rejects when its p-value is strictly below
+    ``alpha``.
+
+    Each simulated campaign runs three exact tests per family, so the time
+    grows with ``replicates * families`` and, through the exact null, with the
+    square of the number of instances.
+
+    Args:
+        references: One positive integer reference per instance, such as the
+            best-known makespan; their number is the number of instances.
+        shift: Mean of the true per-instance differences, in percent.
+        sd: Mean run-to-run standard deviation, in percent, at least 0.
+        margin: Equivalence margin and bar of support, in percent, positive.
+        runs: Runs per variant and instance, at least 1.
+        families: Independent families per campaign, at least 1.
+        heterogeneity: Standard deviation of the true differences across
+            instances, at least 0.
+        sd_spread: Standard deviation of the logarithm of the per-instance
+            run-to-run standard deviation, at least 0.
+        distance: The first variant's mean deviation from the reference, in
+            multiples of the instance's run-to-run standard deviation.
+        alpha: Level of every test, strictly between 0 and 1.
+        replicates: Simulated campaigns, at least 1.
+        seed: Seed of the simulation, at least 0.
+
+    Returns:
+        The shares of families whose tests reject, find equivalence, or
+        support a difference, with the settings that produced them.
+
+    Raises:
+        ConfigError: If an argument is out of range.
+    """
+    grid = _references(references)
+    _counts(1, replicates, seed)
+    for what, count in (("runs", runs), ("families", families)):
+        if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+            raise ConfigError(f"{what} must be an integer of at least 1, got {count!r}")
+    _rate(alpha, "alpha")
+    for what, value in (("the shift", shift), ("the distance", distance)):
+        if not _finite_number(value):
+            raise ConfigError(f"{what} must be a finite number, got {value!r}")
+    for what, value in (
+        ("sd", sd),
+        ("heterogeneity", heterogeneity),
+        ("sd_spread", sd_spread),
+    ):
+        if not (_finite_number(value) and value >= 0.0):
+            raise ConfigError(f"{what} must be a finite number of at least 0, got {value!r}")
+    if not (_finite_number(margin) and margin > 0.0):
+        raise ConfigError(f"the margin must be positive and finite, got {margin!r}")
+
+    tallies = np.zeros(5, dtype=np.int64)
+    for block in _campaigns(
+        grid, shift, sd, runs, families, heterogeneity, sd_spread, distance, replicates, seed
+    ):
+        for campaign in block:
+            tallies += _decisions(campaign, margin, alpha)
+    total = replicates * families
+    difference, holm_difference, supported, equivalence, holm_equivalence = (
+        int(count) / total for count in tallies
+    )
+    return CampaignPower(
+        difference=difference,
+        holm_difference=holm_difference,
+        supported=supported,
+        equivalence=equivalence,
+        holm_equivalence=holm_equivalence,
+        shift=float(shift),
+        sd=float(sd),
+        margin=float(margin),
+        runs=runs,
+        instances=len(grid),
+        families=families,
+        alpha=float(alpha),
+        replicates=replicates,
+        seed=seed,
+    )
+
+
+def _campaigns(
+    references: NDArray[np.float64],
+    shift: float,
+    sd: float,
+    runs: int,
+    families: int,
+    heterogeneity: float,
+    sd_spread: float,
+    distance: float,
+    replicates: int,
+    seed: int,
+) -> Iterator[NDArray[np.float64]]:
+    """Yield the paired differences of simulated campaigns, shaped (campaigns, families, instances).
+
+    Each block draws, in this order, the instances' standard normal effects,
+    the standard normal logarithms of their spreads, and the two variants'
+    standard normal run noise, so the stream does not depend on ``shift``.
+    """
+    generator = np.random.default_rng(seed)
+    instances = len(references)
+    per_campaign = families * instances * (2 * runs + 2)
+    rows = max(1, _BLOCK_ELEMENTS // per_campaign)
+    reference = references[None, None, :]
+    for start in range(0, replicates, rows):
+        count = min(rows, replicates - start)
+        effects = shift + heterogeneity * generator.standard_normal((count, families, instances))
+        spreads = sd * np.exp(
+            sd_spread * generator.standard_normal((count, families, instances))
+            - sd_spread * sd_spread / 2.0
+        )
+        first_noise = generator.standard_normal((count, families, instances, runs))
+        second_noise = generator.standard_normal((count, families, instances, runs))
+        offsets = distance * spreads
+        first = np.rint(
+            reference[..., None]
+            * (1.0 + (offsets[..., None] + spreads[..., None] * first_noise) / 100.0)
+        )
+        second = np.rint(
+            reference[..., None]
+            * (1.0 + ((offsets + effects)[..., None] + spreads[..., None] * second_noise) / 100.0)
+        )
+        yield 100.0 * (np.median(second, axis=3) - np.median(first, axis=3)) / reference
+
+
+def _decisions(campaign: NDArray[np.float64], margin: float, alpha: float) -> NDArray[np.int64]:
+    """Count one campaign's families that reject, support, and find equivalence.
+
+    Args:
+        campaign: The paired differences, one row per family.
+        margin: The equivalence margin and bar of support.
+        alpha: Level of every test.
+
+    Returns:
+        The counts of unadjusted and Holm-adjusted rejections of the test of
+        a difference, of support, and of unadjusted and Holm-adjusted
+        equivalence, in the order of :class:`CampaignPower`.
+    """
+    difference, equivalence, medians = _family_p_values(campaign, margin)
+    holm_difference = adjust_p_values(difference, "holm")
+    holm_equivalence = adjust_p_values(equivalence, "holm")
+    supported = [
+        adjusted < alpha and (median >= margin or ties(median, margin))
+        for adjusted, median in zip(holm_difference, medians, strict=True)
+    ]
+    return np.array(
+        [
+            sum(p_value < alpha for p_value in difference),
+            sum(p_value < alpha for p_value in holm_difference),
+            sum(supported),
+            sum(p_value < alpha for p_value in equivalence),
+            sum(p_value < alpha for p_value in holm_equivalence),
+        ],
+        dtype=np.int64,
+    )
+
+
+def _family_p_values(
+    campaign: NDArray[np.float64], margin: float
+) -> tuple[list[float], list[float], list[float]]:
+    """Return each family's p-values of a difference and of equivalence, and its median difference.
+
+    The test of a difference is the one-sided exact signed-rank test with the
+    alternative ``"greater"``, and the test of equivalence the two one-sided
+    exact signed-rank tests within ``margin``, both with Pratt's zeros.
+    """
+    difference: list[float] = []
+    equivalence: list[float] = []
+    medians: list[float] = []
+    for row in campaign:
+        values = [float(value) for value in row]
+        difference.append(
+            wilcoxon_signed_rank(
+                values, alternative="greater", zero_method="pratt", exact=True
+            ).p_value
+        )
+        equivalence.append(
+            tost_signed_rank(values, margin, zero_method="pratt", exact=True).p_value
+        )
+        medians.append(float(np.median(row)))
+    return difference, equivalence, medians
+
+
+def _references(references: Sequence[SupportsIndex]) -> NDArray[np.float64]:
+    """Return the references as floats after checking that they are positive integers."""
+    grid = [float(_positive_integer(value)) for value in references]
+    if not grid:
+        raise ConfigError("a campaign needs at least one instance, so at least one reference")
+    return np.array(grid, dtype=np.float64)
+
+
+def _positive_integer(value: object) -> int:
+    if isinstance(value, bool) or not isinstance(value, Integral) or int(value) < 1:
+        raise ConfigError(f"every reference must be a positive integer, got {value!r}")
+    return int(value)
+
+
+def _finite_number(value: object) -> bool:
+    return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
 
 
 def _rejection_threshold(pairs: int, alpha: float) -> float | None:
