@@ -11,6 +11,7 @@ from dispatchatlas.analysis import AnalysisConfig, load_dataset, summarize
 from dispatchatlas.analysis.dataset import Dataset
 from dispatchatlas.analysis.tables import runs_table
 from dispatchatlas.campaigns import Category, Protocol, SolverSpec, run
+from dispatchatlas.campaigns.execution import overran
 from dispatchatlas.campaigns.records import ErrorKind, FailureRecord, RunError
 from dispatchatlas.core import ConfigError, StopCriteria
 from tests.analysis.analysis_data import Entry, make_dataset
@@ -64,8 +65,11 @@ def test_a_run_that_ends_late_inside_the_grace_shows_its_overrun(late_campaign: 
         assert isinstance(row["elapsed"], float)
         assert row["elapsed"] < row["wall_seconds"]
     for row in on_time:
-        assert isinstance(row["overrun_seconds"], float)
-        assert row["overrun_seconds"] < 0.0
+        # The rule's work takes microseconds, but its wall time also holds the
+        # wait for a processor, which a loaded machine makes longer than the
+        # limit: the overrun is checked against the wall time measured.
+        assert isinstance(row["wall_seconds"], float)
+        assert row["overrun_seconds"] == row["wall_seconds"] - LIMIT
 
 
 def test_the_budget_limitation_names_the_solver_that_ran_late(late_campaign: Dataset) -> None:
@@ -74,10 +78,27 @@ def test_the_budget_limitation_names_the_solver_that_ran_late(late_campaign: Dat
     assert "Under protocol clock, whose time limit is 0.1 s" in budget.message
     assert "overrun_tolerance 0.05" in budget.message
     assert "test-tardy in 2 of 2 (up to " in budget.message
-    assert "input-order" not in budget.message
+    # The rule's runs usually end within microseconds, but on a loaded machine
+    # their wall times, which hold the wait for a processor, can pass the
+    # limit. The expectations about them follow the wall times measured; the
+    # synthetic datasets below fix the rules with set times.
+    walls = [
+        wall
+        for row in _rows(late_campaign)
+        if row["solver"] == "input-order" and isinstance(wall := row["wall_seconds"], float)
+    ]
+    assert len(walls) == 2
+    tolerance = AnalysisConfig().overrun_tolerance
+    late_rule = sum(overran(wall, LIMIT, tolerance) for wall in walls)
+    if late_rule:
+        assert f"input-order in {late_rule} of 2 (up to " in budget.message
+    else:
+        assert "input-order" not in budget.message
     (timing,) = [item for item in summary.limitations if item.topic == "timing"]
-    # The two runs of the rule end within microseconds and are left out.
-    assert "Over the 2 completed runs that lasted at least half" in timing.message
+    # The tardy runs last at least 0.3 s; a run of the rule counts only if it
+    # lasted at least half of the limit.
+    timed = 2 + sum(wall >= LIMIT / 2.0 for wall in walls)
+    assert f"Over the {timed} completed runs that lasted at least half" in timing.message
     assert "between 1 and 1 runs executed at once" in timing.message
     # A tolerance wide enough for the late runs leaves nothing to name.
     lenient = summarize(late_campaign, AnalysisConfig(overrun_tolerance=100.0))
