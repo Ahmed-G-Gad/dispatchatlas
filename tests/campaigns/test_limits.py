@@ -9,6 +9,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -27,7 +28,6 @@ from dispatchatlas.campaigns import (
 )
 from dispatchatlas.campaigns import timeout as limits
 from dispatchatlas.campaigns.backends import (
-    PROGRESS_INTERVAL,
     ProcessBackend,
     _Reporter,
     _Slot,
@@ -722,21 +722,16 @@ class _Sink:
 TOY = SolverInfo(id="toy", name="Toy", family="random-sampling", summary="Evaluates one order.")
 
 
-def _improving(count: int, reporter: _Reporter | None = None) -> float:
-    """Time a search whose every evaluation is a new incumbent."""
+def _improving(count: int, reporter: _Reporter) -> None:
+    """Run a search whose every evaluation is a new incumbent, heard by ``reporter``."""
     problem = random_problem(1, tasks=6, machines=2)
     order = list(range(problem.size))
-    clock = time.perf_counter()
     stop = StopCriteria(max_evaluations=count + 1)
-    if reporter is None:
+    with listening(reporter.note):
         search = Search(problem, stop, 1, TOY)
-    else:
-        with listening(reporter.note):
-            search = Search(problem, stop, 1, TOY)
     for _ in range(count):
         search.best = None  # so the next candidate improves on it
         search.evaluate(order)
-    return time.perf_counter() - clock
 
 
 def _improvements(count: int) -> list[Improvement]:
@@ -876,19 +871,61 @@ def test_closing_the_reporter_ends_its_thread_when_a_due_report_and_the_closing_
     assert _reports(sink) == [(1, True)]
 
 
-def test_reporting_does_not_slow_a_search_whose_every_evaluation_improves() -> None:
-    count = 1500
-    _improving(200)
-    plain: list[float] = []
-    reported: list[float] = []
-    sent = 0
-    for _ in range(5):
-        plain.append(_improving(count))
-        sink = _Sink()
-        begun = time.perf_counter()
-        with _Reporter(sink, "run-1", 1, begun, 0.01) as reporter:  # type: ignore[arg-type]
-            reported.append(_improving(count, reporter))
-        sent = max(sent, len(sink.sent))
-        assert len(sink.sent) <= reported[-1] / PROGRESS_INTERVAL + 2
-    assert sent >= 1
-    assert min(reported) <= 1.25 * min(plain)
+class _Early(threading.Event):
+    """An event whose first timed wait runs ``meanwhile`` and then reports a timeout."""
+
+    def __init__(self, meanwhile: Callable[[], None]) -> None:
+        super().__init__()
+        self._meanwhile: Callable[[], None] | None = meanwhile
+
+    def wait(self, timeout: float | None = None) -> bool:
+        if self._meanwhile is None:
+            return super().wait(timeout)
+        meanwhile, self._meanwhile = self._meanwhile, None
+        meanwhile()
+        return False
+
+
+def test_a_report_the_search_sends_during_the_wait_of_the_thread_puts_off_the_next_one() -> None:
+    first, second, third, fourth = _improvements(4)
+    sink = _Sink()
+    waited = threading.Event()
+    reporter = _Reporter(sink, "run-1", 3, time.perf_counter(), None, 60.0)  # type: ignore[arg-type]
+
+    def meanwhile() -> None:
+        reporter._due = 0.0  # the interval passes while the thread waits
+        reporter.note(third)  # sent at once, so the next report is due a minute later
+        reporter.note(fourth)  # kept
+        waited.set()
+
+    reporter._closed = _Early(meanwhile)
+    with reporter:
+        reporter.note(first)
+        reporter.note(second)
+        assert waited.wait(60.0)
+        time.sleep(0.1)  # time for a thread that ignores the new due time to send
+    assert _reports(sink) == [(1, True), (3, True)]
+
+
+def test_a_search_whose_every_evaluation_improves_computes_objectives_only_for_reports(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Counted, not timed: the cost of reporting is the values it computes and the messages
+    # it sends, and neither may grow with the number of incumbents.
+    interval = 0.01
+    computed = 0
+    objectives = Improvement.objectives
+
+    def counted(improvement: Improvement) -> dict[str, float]:
+        nonlocal computed
+        computed += 1
+        return objectives(improvement)
+
+    monkeypatch.setattr(Improvement, "objectives", counted)
+    sink = _Sink()
+    begun = time.perf_counter()
+    with _Reporter(sink, "run-1", 3, begun, 0.05, interval) as reporter:  # type: ignore[arg-type]
+        _improving(1500, reporter)
+    elapsed = time.perf_counter() - begun
+    assert 1 <= len(sink.sent) <= elapsed / interval + 2
+    assert computed == len(_reports(sink)) <= 2 * len(sink.sent)

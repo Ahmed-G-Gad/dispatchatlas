@@ -39,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In the online loop a pass that takes no time is adopted at its decision point,
   before any answer. Under free planning the dispatcher used to start some ready
   tasks first, so a planner's runs were not purely its own.
+- A run's progress reports leave at most once per interval, as documented. The
+  reporting thread could send one right after the search had sent its own.
 
 ## [0.1.0] - 2026-12-16
 

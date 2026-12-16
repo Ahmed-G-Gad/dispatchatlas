@@ -701,8 +701,14 @@ class _Reporter:
             # The closing sets ``_closed`` before ``_news``, so it shows here.
             if self._closed.is_set():
                 return
+            # The search may have sent a report during the wait, which puts off
+            # the due time: what was kept since then waits for the new one.
             with self._sending:
-                self._flush()
+                due = time.perf_counter() >= self._due
+                if due:
+                    self._flush()
+            if not due:
+                self._news.set()
 
     def _flush(self) -> None:
         """Send the incumbents kept and not yet sent; the caller holds the sending lock."""
