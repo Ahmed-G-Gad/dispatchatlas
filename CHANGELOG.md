@@ -13,6 +13,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   task at every decision point. On one arrival with free planning it commits
   where the `heft` solver plans. `PlanningContext.upward_ranks` gives a planner
   the ranks, computed before the first pass.
+- `semi-greedy-genetic-algorithm`, the genetic search of SG-NSGA-II (Karami,
+  Azizi and Ahmadizar 2024) for one objective: task orders listed by precedence
+  level, a first population drawn by a roulette wheel on upward ranks, and the
+  mode left to the schedule builder. Its description lists what the source
+  leaves open and how it is settled.
+
+### Changed
+
+- `upward_ranks` and the validation of a problem's network count the links that
+  join two tasks' locations instead of visiting every pair of locations. A
+  workflow of 5,000 tasks on 500 nodes is read in under a minute, and its ranks
+  take under a second. Values are unchanged.
 
 ### Fixed
 

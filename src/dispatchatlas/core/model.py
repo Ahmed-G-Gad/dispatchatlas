@@ -943,18 +943,32 @@ def _permutation_issues(problem: Problem, resources: Mapping[str, Resource]) -> 
 def _network_issues(problem: Problem, resources: Mapping[str, Resource]) -> list[str]:
     if problem.network is None:
         return []
+    # Locations by endpoint: the pairs of endpoints are few, the pairs of locations are not.
+    ends: list[dict[str, frozenset[str]]] = []
+    known: dict[frozenset[str], dict[str, frozenset[str]]] = {}
+    for task in problem.tasks:
+        places = frozenset(m.location for m in task.modes if m.location is not None)
+        if places not in known:
+            grouped: dict[str, set[str]] = {}
+            for place in places:
+                grouped.setdefault(resources[place].endpoint, set()).add(place)
+            known[places] = {end: frozenset(names) for end, names in grouped.items()}
+        ends.append(known[places])
     needed: set[tuple[str, str]] = set()
+    seen: set[tuple[int, int]] = set()
     for dependency in problem.dependencies:
         if dependency.data <= 0.0:
             continue
-        sources = {m.location for m in problem.tasks[problem.task_index[dependency.before]].modes}
-        targets = {m.location for m in problem.tasks[problem.task_index[dependency.after]].modes}
-        for source in sources:
-            for target in targets:
-                if source is None or target is None or source == target:
-                    continue
-                a, b = resources[source].endpoint, resources[target].endpoint
-                needed.add((min(a, b), max(a, b)))
+        sources = ends[problem.task_index[dependency.before]]
+        targets = ends[problem.task_index[dependency.after]]
+        if (id(sources), id(targets)) in seen:
+            continue
+        seen.add((id(sources), id(targets)))
+        for a, from_places in sources.items():
+            for b, to_places in targets.items():
+                # One shared location on both sides needs no link.
+                if a != b or len(from_places | to_places) > 1:
+                    needed.add((min(a, b), max(a, b)))
     return [
         f"the network has no link between endpoints {a!r} and {b!r}"
         for a, b in sorted(needed)

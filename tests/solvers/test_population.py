@@ -22,6 +22,7 @@ from dispatchatlas.solvers.population import (
     GeneticAlgorithm,
     MemeticAlgorithm,
     ScatterSearch,
+    SemiGreedyGeneticAlgorithm,
     Trails,
     Umda,
 )
@@ -29,6 +30,12 @@ from dispatchatlas.solvers.population._construction import construct, roulette
 from dispatchatlas.solvers.population.colony import desirability, heuristic_rule
 from dispatchatlas.solvers.population.genetic import recombine
 from dispatchatlas.solvers.population.scatter import combine, distance
+from dispatchatlas.solvers.population.semi_greedy import (
+    exchange_crossover,
+    exchange_mutation,
+    precedence_levels,
+    semi_greedy_order,
+)
 from dispatchatlas.solvers.search import Search
 from dispatchatlas.solvers.trajectory import SequenceSpace
 from tests.helpers import random_problem
@@ -49,7 +56,7 @@ SEQUENCE_METHODS = [
     "scatter-search",
     "ant-colony-optimization",
 ]
-POPULATION = [*SEQUENCE_METHODS, "brkga", "umda"]
+POPULATION = [*SEQUENCE_METHODS, "semi-greedy-genetic-algorithm", "brkga", "umda"]
 
 
 def space_for(problem: Problem, seed: int = 0) -> SequenceSpace:
@@ -331,6 +338,84 @@ def test_reference_set_keeps_the_given_solutions():
     assert len({member.key for member in reference}) == len(reference) == 5
 
 
+# ------------------------------------------- semi-greedy genetic algorithm
+
+
+def test_levels_follow_the_highest_predecessor():
+    problem = Problem(
+        "levels",
+        tasks=tuple(Task.on(name, "m", 1) for name in "abcde"),
+        resources=(Resource("m"),),
+        dependencies=(Dependency("a", "b"), Dependency("b", "c"), Dependency("a", "c")),
+    )
+    assert precedence_levels(problem) == [0, 1, 2, 0, 0]
+
+
+def test_the_first_orders_favour_high_ranks_within_a_level():
+    rng = random.Random(5)
+    levels, weights = [0, 1, 1, 1], [1.0, 8.0, 1.0, 1.0]
+    orders = [semi_greedy_order(levels, weights, rng) for _ in range(4000)]
+    assert all(order[0] == 0 and sorted(order) == [0, 1, 2, 3] for order in orders)
+    # The wheel gives task 1 the share 8 / 10 of the first draw of its level.
+    assert sum(order[1] == 1 for order in orders) / 4000 == pytest.approx(0.8, abs=0.03)
+    zero = [semi_greedy_order(levels, [0.0] * 4, rng)[1] for _ in range(4000)]
+    assert sum(task == 1 for task in zero) / 4000 == pytest.approx(1 / 3, abs=0.03)
+
+
+class Mask(random.Random):
+    """A generator whose ``random`` replays a binary mask: 1 takes the position."""
+
+    def __init__(self, mask) -> None:
+        super().__init__(0)
+        self.mask = iter(mask)
+
+    def random(self) -> float:
+        return 0.0 if next(self.mask) else 0.9
+
+
+def test_crossover_exchanges_masked_tasks_and_repairs_the_duplicate():
+    levels = [0, 0, 0, 1, 1]
+    one, two = exchange_crossover([0, 1, 2, 3, 4], [2, 0, 1, 4, 3], levels, Mask([1, 0, 0, 0, 0]))
+    # Position 0 exchanges 0 and 2; each child's other copy takes the task given away.
+    assert one == [2, 1, 0, 3, 4]
+    assert two == [0, 2, 1, 4, 3]
+    same = exchange_crossover([0, 1, 2, 3, 4], [2, 0, 1, 4, 3], levels, Mask([0] * 5))
+    assert same == ([0, 1, 2, 3, 4], [2, 0, 1, 4, 3])
+    # Tasks of different levels are not exchanged.
+    apart = exchange_crossover([0, 1], [1, 0], [0, 1], Mask([1, 1]))
+    assert apart == ([0, 1], [1, 0])
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_semi_greedy_variation_keeps_orders_feasible(seed):
+    problem = random_problem(seed, tasks=14, density=0.3)
+    levels, rng = precedence_levels(problem), random.Random(seed)
+    orders = [semi_greedy_order(levels, [1.0] * problem.size, rng) for _ in range(6)]
+    moved = False
+    for _ in range(60):
+        first, second = rng.sample(orders, 2)
+        children = exchange_crossover(first, second, levels, rng)
+        for child in children:
+            mutant = exchange_mutation(child, levels, rng)
+            moved = moved or mutant != child
+            for order in (child, mutant):
+                assert sorted(order) == list(range(problem.size))
+                assert [levels[task] for task in order] == sorted(levels)
+        orders[rng.randrange(6)] = children[0]
+    assert moved
+    assert exchange_mutation([0], [0], rng) == [0]
+
+
+def test_semi_greedy_generations_cost_their_offspring():
+    problem = random_problem(3, tasks=12)
+    solver = SemiGreedyGeneticAlgorithm(population_size=10, offspring_size=7, crossover_rate=0.5)
+    result = solver.solve(problem, StopCriteria(max_iterations=4), seed=2)
+    assert result.iterations == 4
+    assert result.evaluations == 10 + 4 * 7
+    default = SemiGreedyGeneticAlgorithm(population_size=10)
+    assert default.solve(problem, StopCriteria(max_iterations=2)).evaluations == 30
+
+
 # ------------------------------------------------------------- all methods
 
 
@@ -406,6 +491,10 @@ def test_runs_replay_from_a_seed(solver_id):
         ("genetic-algorithm", {"crossover_rate": -0.1}),
         ("genetic-algorithm", {"tournament_size": 0}),
         ("memetic-algorithm", {"local_search_rate": 2.0}),
+        ("semi-greedy-genetic-algorithm", {"population_size": 1}),
+        ("semi-greedy-genetic-algorithm", {"crossover_rate": 1.5}),
+        ("semi-greedy-genetic-algorithm", {"mutation_rate": -0.1}),
+        ("semi-greedy-genetic-algorithm", {"offspring_size": 0}),
         ("brkga", {"elite_fraction": 0.0}),
         ("brkga", {"elite_fraction": 0.6, "mutant_fraction": 0.4}),
         ("brkga", {"population_size": 2}),

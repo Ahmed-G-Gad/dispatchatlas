@@ -9,6 +9,8 @@ Methods that evolve many solutions at once: on item sequences, on random keys, w
 
 ::: dispatchatlas.solvers.population.genetic
 
+::: dispatchatlas.solvers.population.semi_greedy
+
 ::: dispatchatlas.solvers.population.brkga
 
 ::: dispatchatlas.solvers.population.umda

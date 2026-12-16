@@ -484,6 +484,14 @@ def test_network_needs_a_link_for_every_possible_transfer() -> None:
         "the network has no link between endpoints 'cloud' and 'edge'",
         "the network has no link between endpoints 'edge' and 'm3'",
     )
+    # Two resources of one tier need the link from the tier to itself.
+    pair = (Resource("m1", tier="edge"), Resource("m2", tier="edge"))
+    assert _issues(
+        tasks=(Task.on("a", "m1", 1), Task.on("b", "m2", 1)),
+        resources=pair,
+        dependencies=(Dependency("a", "b", data=5),),
+        network=Network(),
+    ) == ("the network has no link between endpoints 'edge' and 'edge'",)
     # Without data, or on the same resource, nothing needs a link.
     problem = _problem(
         tasks=(Task.on("a", "m1", 1), Task.on("b", "m1", 1), Task.on("c", "m3", 1)),

@@ -152,6 +152,31 @@ def test_heft_reproduces_the_published_example() -> None:
 
 
 @pytest.mark.parametrize("seed", range(10))
+def test_upward_ranks_average_over_every_pair_of_locations(seed: int) -> None:
+    # The definition, written out: one transfer time per pair of modes.
+    problem = random_problem(seed, tasks=14, density=0.3, network=True)
+    durations, index = mean_durations(problem), problem.task_index
+    expected = [0.0] * problem.size
+    for task in reversed(problem.topological_order):
+        tails = [0.0]
+        for dependency in problem.dependencies:
+            if index[dependency.before] != task:
+                continue
+            after = index[dependency.after]
+            times = [
+                problem.transfer_time(dependency, source.location, target.location)
+                for source in problem.tasks[task].modes
+                for target in problem.tasks[after].modes
+                if None not in (source.location, target.location)
+                and source.location != target.location
+            ]
+            mean = sum(times) / len(times) if times else 0.0
+            tails.append(dependency.lag + mean + expected[after])
+        expected[task] = durations[task] + max(tails)
+    assert upward_ranks(problem) == pytest.approx(expected, abs=1e-8)
+
+
+@pytest.mark.parametrize("seed", range(10))
 def test_path_priorities_dominate_their_successors(seed: int) -> None:
     problem = random_problem(seed, tasks=14, density=0.3, network=seed % 2 == 0)
     tails, ranks = longest_tails(problem), upward_ranks(problem)

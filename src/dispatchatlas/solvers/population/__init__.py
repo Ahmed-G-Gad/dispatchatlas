@@ -18,6 +18,9 @@ Solver ids:
   crossover, and insert, swap, or mode mutation (Holland 1992; Davis 1985);
 - ``memetic-algorithm``, :class:`MemeticAlgorithm`: the genetic algorithm with
   an insertion local search on every child (Moscato 1989);
+- ``semi-greedy-genetic-algorithm``, :class:`SemiGreedyGeneticAlgorithm`: orders
+  listed by precedence level, drawn at first by a roulette wheel on upward ranks,
+  with the mode left to the schedule builder (Karami, Azizi and Ahmadizar 2024);
 - ``brkga``, :class:`Brkga`: elite, mutants, and biased crossover of random-key
   chromosomes (Gonçalves and Resende 2011);
 - ``umda``, :class:`Umda`: an independent normal model per key, estimated from
@@ -35,6 +38,7 @@ from dispatchatlas.solvers.population.brkga import Brkga
 from dispatchatlas.solvers.population.colony import AntColonyOptimization, Trails
 from dispatchatlas.solvers.population.genetic import GeneticAlgorithm, MemeticAlgorithm
 from dispatchatlas.solvers.population.scatter import ScatterSearch
+from dispatchatlas.solvers.population.semi_greedy import SemiGreedyGeneticAlgorithm
 from dispatchatlas.solvers.population.umda import Umda
 from dispatchatlas.solvers.registry import SolverRegistry
 
@@ -44,6 +48,7 @@ __all__ = [
     "GeneticAlgorithm",
     "MemeticAlgorithm",
     "ScatterSearch",
+    "SemiGreedyGeneticAlgorithm",
     "Trails",
     "Umda",
     "register",
@@ -55,6 +60,7 @@ def register(registry: SolverRegistry) -> None:
     for factory in (
         GeneticAlgorithm,
         MemeticAlgorithm,
+        SemiGreedyGeneticAlgorithm,
         Brkga,
         Umda,
         ScatterSearch,
