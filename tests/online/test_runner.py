@@ -8,9 +8,11 @@ from typing import Any
 import pytest
 
 from dispatchatlas.core.errors import ConfigError, ModelError
+from dispatchatlas.core.solver import StopCriteria
 from dispatchatlas.online import (
     Arrival,
     Budget,
+    EventHeft,
     Failure,
     OnlineEft,
     PassOutcome,
@@ -24,7 +26,15 @@ from dispatchatlas.online import (
     online_problem,
     run_online,
 )
-from tests.online.cases import TwoNodes, continuum_case, fork, fork_trace
+from dispatchatlas.solvers.rules import Heft
+from tests.online.cases import (
+    ThreeProcessors,
+    TwoNodes,
+    continuum_case,
+    fork,
+    fork_trace,
+    topcuoglu_graph,
+)
 
 FREE = PlanningClock(rate=math.inf)
 SLOW = PlanningClock(rate=1.0)  # one placement per second: every charge is visible
@@ -168,6 +178,72 @@ def test_a_planner_that_seeds_and_never_searches_commits_where_greedy_does(seed,
     assert seeded.attempts == greedy.attempts
     assert [p["placements"] for p in seeded.passes] == [p["placements"] for p in greedy.passes]
     assert seeded.forecasts == greedy.forecasts
+
+
+def _as_planned(platform: Any, trace: Trace) -> list[tuple[str, int, float, float, str]]:
+    """The attempts of a run that executes HEFT's static schedule of the trace's problem."""
+    schedule = Heft().solve(online_problem(platform, trace), StopCriteria()).schedule
+    assert schedule is not None
+    rows = [(a.task, a.mode, a.start, a.end, "finished") for a in schedule.assignments]
+    return sorted(rows, key=lambda row: row[0])
+
+
+@pytest.mark.parametrize("arrival", [0.0, 5.0])
+def test_event_heft_commits_the_published_schedule_on_one_arrival(arrival):
+    trace = Trace.of([Arrival(arrival, topcuoglu_graph())])
+    result = run_online(ThreeProcessors(), trace, EventHeft(), clock=FREE)
+    assert sorted(_attempts(result), key=lambda r: r[0]) == _as_planned(ThreeProcessors(), trace)
+    assert result.workflows == [["sample", arrival, arrival + 80.0, 80.0]]
+    assert result.config["planner"] == {"planner": "event-heft"}
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_event_heft_commits_where_heft_plans_on_one_arrival(seed):
+    platform, trace = continuum_case(seed, applications=1, failures=False)
+    result = run_online(platform, trace, EventHeft(), clock=FREE)
+    assert sorted(_attempts(result), key=lambda r: r[0]) == _as_planned(platform, trace)
+
+
+def test_event_heft_ranks_lost_work_again_by_rank_and_not_by_due_time():
+    # Up to the failure at 3 the run is the greedy one: a on n1 [0, 2), b on n1
+    # from 2. At 3 both b, lost, and c wait for n2. Their ranks tie at 3, so b
+    # goes first by index: b [3, 6), c [6, 11). Online EFT takes c first, due
+    # since 2.
+    result = run_online(TwoNodes(), fork_trace(), EventHeft(), clock=FREE)
+    assert _attempts(result) == [
+        ("a", 0, 0.0, 2.0, "finished"),
+        ("b", 0, 2.0, 3.0, "lost"),
+        ("b", 1, 3.0, 6.0, "finished"),
+        ("c", 1, 6.0, 11.0, "finished"),
+    ]
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_event_heft_costs_what_the_greedy_plan_costs_and_runs_are_feasible(seed):
+    platform, trace = continuum_case(seed, applications=8)
+    result = run_online(platform, trace, EventHeft(), clock=PlanningClock(rate=2000.0))
+    assert check_run(online_problem(platform, trace), trace, result) == ()
+    assert result.summary["unfinished_tasks"] == 0
+
+    class Costed:
+        name = "costed"
+
+        def describe(self) -> dict[str, Any]:
+            return {"planner": self.name}
+
+        def plan(self, context: PlanningContext) -> Plan | None:
+            plan = EventHeft().plan(context)
+            assert context.placements == context.seed_cost
+            return plan
+
+    run_online(platform, trace, Costed(), clock=PlanningClock(rate=2000.0))
+
+
+def test_event_heft_overruns_a_budget_it_cannot_pay():
+    result = run_online(
+        TwoNodes(), fork_trace(), EventHeft(), clock=FREE, budget=Budget(placements=2)
+    )
+    assert result.passes[0]["outcome"] == PassOutcome.OVERRUN
 
 
 class _Recording:

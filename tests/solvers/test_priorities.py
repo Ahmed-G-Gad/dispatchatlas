@@ -7,6 +7,8 @@ import math
 import pytest
 
 from dispatchatlas.core.model import Dependency, Link, Mode, Network, Problem, Resource, Task
+from dispatchatlas.core.solver import StopCriteria
+from dispatchatlas.online import Arrival, Trace, online_problem
 from dispatchatlas.solvers.priorities import (
     effective_due_dates,
     longest_tails,
@@ -15,7 +17,9 @@ from dispatchatlas.solvers.priorities import (
     remaining_group_work,
     upward_ranks,
 )
+from dispatchatlas.solvers.rules import Heft
 from tests.helpers import chain_problem, random_problem
+from tests.online.cases import ThreeProcessors, topcuoglu_graph
 
 MACHINES = (Resource("m1"), Resource("m2"))
 
@@ -109,13 +113,42 @@ def test_upward_ranks_by_hand() -> None:
         ),
         network=Network((Link("edge", "cloud", bandwidth=2, latency=1),)),
     )
-    # Mean durations 3, 1, 4. Communication: a -> b is 1 + mean(0, 1 + 4 / 2),
-    # a -> c is the lag 2, and b -> c is mean(1 + 2 / 2, 0).
+    # Mean durations 3, 1, 4. Communication, over pairs on two resources: a -> b
+    # is 1 + (1 + 4 / 2), a -> c is the lag 2, and b -> c is 1 + 2 / 2.
     c = 4.0
-    b = 1.0 + (1.0 + c)
-    a = 3.0 + max(1.0 + 1.5 + b, 2.0 + c)
+    b = 1.0 + (2.0 + c)
+    a = 3.0 + max(1.0 + 3.0 + b, 2.0 + c)
     assert upward_ranks(problem) == pytest.approx([a, b, c])
     assert upward_ranks(chain_problem()) == [5.0, 2.0, 4.0]
+
+
+def test_heft_reproduces_the_published_example() -> None:
+    # Topcuoglu, Hariri and Wu (2002): the sample graph of Fig. 3, its upward
+    # ranks (Table 1), the scheduling order and length 80 (p. 264), and the
+    # schedule of Fig. 4a. n3 and n4 tie at 80; the task index puts n3 first,
+    # as the paper's order does.
+    trace = Trace.of([Arrival(0.0, topcuoglu_graph())])
+    problem = online_problem(ThreeProcessors(), trace)
+    ranks = upward_ranks(problem)
+    printed = [108.0, 77.0, 80.0, 80.0, 69.0, 63.333, 42.667, 35.667, 44.333, 14.667]
+    assert ranks == pytest.approx(printed, abs=5e-4)
+    order = sorted(range(10), key=lambda task: (-ranks[task], task))
+    assert [task + 1 for task in order] == [1, 3, 4, 2, 5, 6, 9, 7, 8, 10]
+    schedule = Heft().solve(problem, StopCriteria()).schedule
+    assert schedule is not None
+    assert {a.task: (a.mode + 1, a.start) for a in schedule.assignments} == {
+        "n1": (3, 0.0),
+        "n2": (1, 27.0),
+        "n3": (3, 9.0),
+        "n4": (2, 18.0),
+        "n5": (3, 28.0),
+        "n6": (2, 26.0),
+        "n7": (3, 38.0),
+        "n8": (1, 57.0),
+        "n9": (2, 56.0),
+        "n10": (2, 73.0),
+    }
+    assert max(a.end for a in schedule.assignments) == 80.0
 
 
 @pytest.mark.parametrize("seed", range(10))
@@ -127,7 +160,7 @@ def test_path_priorities_dominate_their_successors(seed: int) -> None:
     for task, followers in enumerate(problem.successors):
         name = problem.tasks[task].id
         assert tails[task] >= shortest[task]
-        assert ranks[task] >= mean[task]
+        assert ranks[task] >= mean[task] - 1e-9
         for following in followers:
             lag = lags[(name, problem.tasks[following].id)]
             assert tails[task] >= shortest[task] + lag + tails[following] - 1e-9

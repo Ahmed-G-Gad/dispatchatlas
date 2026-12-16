@@ -101,7 +101,14 @@ def upward_ranks(problem: Problem) -> list[float]:
 
     ``rank(i) = w(i) + max over successors j of (c(i, j) + rank(j))``, where
     ``w`` is the mean duration over modes and ``c`` is the lag plus the mean
-    transfer time over every pair of modes of ``i`` and ``j``.
+    transfer time over the pairs of modes of ``i`` and ``j`` at two different
+    locations, as the paper averages the cost of an edge between processors
+    (its eq. 3); ``c`` is the lag alone when no pair is. Where links differ,
+    this is the mean of the transfer times, not the time at the mean rate.
+
+    Ranks are rounded to nine decimals, the tolerance of the decoder's times,
+    so equal ranks reached by different sums compare equal and the caller's
+    tie rule decides.
     """
     durations = mean_durations(problem)
     index = problem.task_index
@@ -113,9 +120,12 @@ def upward_ranks(problem: Problem) -> list[float]:
             problem.transfer_time(dependency, source.location, target.location)
             for source in before.modes
             for target in after.modes
+            if source.location is not None
+            and target.location is not None
+            and source.location != target.location
         ]
-        communication[(index[dependency.before], index[dependency.after])] = dependency.lag + fmean(
-            transfers
+        communication[(index[dependency.before], index[dependency.after])] = dependency.lag + (
+            fmean(transfers) if transfers else 0.0
         )
     ranks = [0.0] * problem.size
     for task in reversed(problem.topological_order):
@@ -123,4 +133,4 @@ def upward_ranks(problem: Problem) -> list[float]:
         for following in problem.successors[task]:
             best = max(best, communication[(task, following)] + ranks[following])
         ranks[task] = durations[task] + best
-    return ranks
+    return [round(rank, 9) for rank in ranks]

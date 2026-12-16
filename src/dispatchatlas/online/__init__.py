@@ -17,7 +17,7 @@ kept:
   :class:`Plan` it returns, its :class:`Budget`, and the
   :class:`PlanningClock` that charges planning in simulated time.
 - :mod:`~dispatchatlas.online.planners`: the greedy reference
-  :class:`OnlineEft` and :class:`WarmRestart` of a static solver.
+  :class:`OnlineEft`, :class:`EventHeft` and :class:`WarmRestart` of a static solver.
 - :mod:`~dispatchatlas.online.runner`: :func:`run_online`, the loop, and
   the rules it follows.
 - :mod:`~dispatchatlas.online.metrics`: response times and recovery after
@@ -55,7 +55,7 @@ from dispatchatlas.online.generators import (
     workflow_work,
 )
 from dispatchatlas.online.metrics import cohort_response, recovery
-from dispatchatlas.online.planners import OnlineEft, WarmRestart
+from dispatchatlas.online.planners import EventHeft, OnlineEft, WarmRestart
 from dispatchatlas.online.planning import (
     Budget,
     BudgetExhausted,
@@ -85,6 +85,7 @@ __all__ = [
     "Distribution",
     "Estimate",
     "Event",
+    "EventHeft",
     "EventKind",
     "Exponential",
     "Failure",

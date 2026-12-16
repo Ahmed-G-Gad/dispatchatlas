@@ -7,6 +7,11 @@
   every planner that seeds with it and never searches commits exactly where
   it does, and on a trace of arrivals with free planning it commits every
   task where the dispatcher alone would, at the same time.
+- :class:`EventHeft`: HEFT re-run at every decision point. It ranks every
+  task to plan by its upward rank, whatever the time it falls due, each on
+  the node that finishes it earliest around the committed tasks. It is the
+  static list-scheduling reference of the loop: on a single arrival with free
+  planning it commits where :class:`~dispatchatlas.solvers.rules.Heft` plans.
 - :class:`WarmRestart`: re-runs a registered static solver at every decision
   point under the budget, on the :class:`~dispatchatlas.online.planning.Residual`
   problem, and keeps the plan in force unless the solver's plan is strictly
@@ -26,7 +31,7 @@ from dispatchatlas.core.solver import StopCriteria
 from dispatchatlas.online.planning import BudgetExhausted, Estimate, Plan, PlanningContext
 from dispatchatlas.solvers.registry import default_registry
 
-__all__ = ["OnlineEft", "WarmRestart"]
+__all__ = ["EventHeft", "OnlineEft", "WarmRestart"]
 
 
 @dataclass(frozen=True)
@@ -45,6 +50,37 @@ class OnlineEft:
     def plan(self, context: PlanningContext) -> Plan | None:
         """Return the greedy plan."""
         plan, _ = context.seed_plan()
+        return plan
+
+
+@dataclass(frozen=True)
+class EventHeft:
+    """HEFT re-run on every uncommitted task, at every decision point.
+
+    Tasks are placed by decreasing upward rank (ties by task index), each
+    after its predecessors, on the allowed mode that finishes it earliest,
+    filling idle gaps between the committed tasks and those placed before it.
+    Tasks of different workflows compete by rank alone. Ranks average over all
+    the nodes of the platform, up or down
+    (:attr:`~dispatchatlas.online.planning.PlanningContext.upward_ranks`). A
+    pass costs one placement per allowed mode of each task to plan, as the
+    greedy plan does; under a budget that cannot pay for it, the pass overruns.
+    """
+
+    @property
+    def name(self) -> str:
+        """``"event-heft"``."""
+        return "event-heft"
+
+    def describe(self) -> dict[str, Any]:
+        """Return ``{"planner": "event-heft"}``."""
+        return {"planner": self.name}
+
+    def plan(self, context: PlanningContext) -> Plan | None:
+        """Return HEFT's plan of the tasks to plan."""
+        ranks = context.upward_ranks
+        order = tuple(sorted(context.tasks, key=lambda task: (-ranks[task], task)))
+        plan, _ = context.decode(Plan(order, (-1,) * len(order)))
         return plan
 
 

@@ -37,7 +37,9 @@ time is charged in simulated time (see
    or its attempt was lost), in the order of due time, then the run's
    priority, then task index. Answers preempt the pass in progress, which
    finishes that much later. Without a planner every task is decided this
-   way: the dispatcher alone.
+   way: the dispatcher alone. A pass that takes no time, as every pass does
+   under a counted clock of infinite rate, is adopted at its decision point,
+   before any answer, so free planning executes the planner's own plans.
 3. *Every uncommitted task is ranked again at an event.* A pass plans every
    uncommitted task that some node that is up can run.
 4. *Overtaking.* An event that comes before a pass is adopted, or at the
@@ -395,6 +397,7 @@ class _Simulation:
         self.seed = seed
         arrivals = [arrival.time for arrival in trace.arrivals]
         self.model = model = Model(problem, priority(problem), arrivals)
+        _ = model.ranks  # computed here, so that no measured pass pays for it
         self.priority_name = getattr(priority, "__name__", "custom")
         size = problem.size
         self.status = [TaskStatus.UNRELEASED] * size
@@ -790,13 +793,14 @@ class _Simulation:
         }
         self.rows_passes.append(row)
         self.thread_last = self.now
+        static_start = self.start == "plan" and index == 0
         if (
-            self.start == "plan"
-            and index == 0
+            (static_start or charged <= _TOLERANCE)
             and outcome is PassOutcome.ADOPTED
             and plan is not None
         ):
-            # the static start: adopted now, before any answer, whatever its charge
+            # A pass that takes no time is adopted at its decision point, before any
+            # answer; so is the static start's first pass, whatever its charge.
             row["ended"] = self.now
             row["outcome"] = outcome.value
             self._adopt(plan)

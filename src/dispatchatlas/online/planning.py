@@ -334,6 +334,17 @@ class PlanningContext:
         return self._model.problem
 
     @property
+    def upward_ranks(self) -> tuple[float, ...]:
+        """HEFT's upward rank of every task of the run's problem, by task index.
+
+        A rank averages over all the modes of a task and its descendants, on
+        nodes up or down, and every descendant of an uncommitted task is
+        uncommitted, so ranks stay the same throughout a run. The runner
+        computes them before the first pass, so no pass is charged for them.
+        """
+        return self._model.ranks
+
+    @property
     def placements(self) -> int:
         """Placements made in this pass so far."""
         return self._placements

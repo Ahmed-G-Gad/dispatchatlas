@@ -128,13 +128,16 @@ leaves the start to the answers.
 The `PlanningClock` turns placements into time. `counted` charges a pass
 `placements / rate` seconds, so runs reproduce exactly on any machine and in
 unit tests; `measured` charges the planner's wall time, for runs on the
-machine the results describe. An infinite rate makes planning free.
+machine the results describe. An infinite rate makes planning free: each plan
+is adopted at its event, before the dispatcher answers any task.
 
 `OnlineEft` is the greedy reference: at every event it ranks every task again
 in the order the tasks fall due, each on the node that finishes it earliest.
 A planner that seeds with the greedy plan and never searches commits exactly
 where it does; on a trace of arrivals with free planning, both commit where
-the dispatcher alone would. `WarmRestart(solver)` re-runs a registered static
+the dispatcher alone would. `EventHeft` re-runs HEFT at every event on every
+uncommitted task, by upward rank instead of due time; on one arrival with free
+planning it commits where the `heft` solver plans. `WarmRestart(solver)` re-runs a registered static
 solver at every event on the residual problem, the uncommitted tasks with the
 running tasks and finished predecessors frozen, and adopts its plan only
 when it beats the better of the greedy plan and the plan in force.

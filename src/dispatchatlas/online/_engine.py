@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import heapq
 from collections.abc import Callable, Collection, Mapping, Sequence
+from functools import cached_property
 
 from dispatchatlas.core.errors import ModelError
 from dispatchatlas.core.model import Problem
+from dispatchatlas.solvers.priorities import upward_ranks
 from dispatchatlas.solvers.scheduling import EPSILON, Builder, Decoder
 
 TIME_TOLERANCE = 1e-9
@@ -58,6 +60,11 @@ class Model:
         self.durations = tuple(
             tuple(mode.duration for mode in task.modes) for task in problem.tasks
         )
+
+    @cached_property
+    def ranks(self) -> tuple[float, ...]:
+        """HEFT's upward rank of each task, over all its modes."""
+        return tuple(upward_ranks(self.problem))
 
     def allowed(self, task: int, down: Collection[str]) -> tuple[int, ...]:
         """Return the modes of ``task`` whose resources are all up."""

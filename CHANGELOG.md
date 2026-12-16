@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `EventHeft`, a planner of the online loop: HEFT re-run on every uncommitted
+  task at every decision point. On one arrival with free planning it commits
+  where the `heft` solver plans. `PlanningContext.upward_ranks` gives a planner
+  the ranks, computed before the first pass.
+
+### Fixed
+
+- `upward_ranks` averages the communication cost of an edge over pairs of modes
+  at two different locations, as HEFT's source defines it. It also averaged the
+  zero cost of pairs on one resource, which understated communication. `heft`
+  now reproduces the ranks, order and schedule of the paper's 10-task example.
+  Every solver that reads upward ranks may return other schedules on problems
+  with a network; this change leaves problems without one as they were.
+- `upward_ranks` rounds to nine decimals, so ranks that are equal but reached by
+  different sums tie, and the task index decides as documented.
+- In the online loop a pass that takes no time is adopted at its decision point,
+  before any answer. Under free planning the dispatcher used to start some ready
+  tasks first, so a planner's runs were not purely its own.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added
