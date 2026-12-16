@@ -32,5 +32,4 @@ keywords:
   - edge computing
   - reproducibility
 version: 0.1.0
-# date-released is added in the commit that publishes a release, set to the
-# date of that release.
+date-released: "2026-12-16"
