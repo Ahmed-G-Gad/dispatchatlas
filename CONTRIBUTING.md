@@ -24,7 +24,7 @@ separate package can register it through an entry point, as the
 The project uses [uv](https://docs.astral.sh/uv/) to manage its environment.
 The lock file `uv.lock` pins every dependency, so all contributors and the
 continuous integration run the same versions. The continuous integration runs
-uv 0.12.19. Change the lock file with the same version, `uvx uv@0.12.19 lock`,
+uv 0.14.0. Change the lock file with the same version, `uvx uv@0.14.0 lock`,
 so that it changes only where your change requires.
 
 ```bash

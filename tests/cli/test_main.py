@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import platform
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -90,7 +91,7 @@ def test_python_m_dispatchatlas_runs_the_command_line() -> None:
 def test_version_command_reports_python_and_backends(cli: Cli) -> None:
     report = cli("version", "--json").json()
     assert report["dispatchatlas"] == __version__
-    assert report["python"]["version"] == ".".join(map(str, sys.version_info[:3]))
+    assert report["python"]["version"] == platform.python_version()
     assert {item["package"] for item in report["dependencies"]} >= {"numpy"}
     optional = {item["package"]: item for item in report["optional"]}
     assert optional["ortools"]["extra"] == "exact"
