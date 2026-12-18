@@ -41,6 +41,8 @@ The optional extras add solver backends:
 | `gurobi` | gurobipy | the `gurobi` backend of `milp`, with `exact`; needs a Gurobi licence beyond small models |
 | `all` | `exact`, `highs`, `scip` | every open-source backend |
 
+With OR-Tools 9.15, the `exact` extra installs on Python 3.12 to 3.14.
+
 `dispatchatlas version` shows what is installed: the versions of the package,
 Python, and NumPy, each optional backend with the extra that provides it, and
 the installed plugins.

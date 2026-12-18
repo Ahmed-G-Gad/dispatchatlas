@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Python 3.15 joins the tested versions. The tests with the `exact` extra run
+  on Python 3.14, the newest version for which OR-Tools 9.15 has wheels.
 - `EventHeft`, a planner of the online loop: HEFT re-run on every uncommitted
   task at every decision point. On one arrival with free planning it commits
   where the `heft` solver plans. `PlanningContext.upward_ranks` gives a planner

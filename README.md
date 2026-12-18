@@ -43,6 +43,8 @@ Optional extras add solver backends:
 | `gurobi` | gurobipy | the `gurobi` backend of `milp`, with `exact`; needs a Gurobi licence beyond small models |
 | `all` | `exact`, `highs`, `scip` | every open-source backend |
 
+With OR-Tools 9.15, the `exact` extra installs on Python 3.12 to 3.14.
+
 To work on the library itself, clone the repository and let uv create the
 environment:
 
