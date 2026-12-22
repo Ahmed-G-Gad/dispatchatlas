@@ -279,7 +279,7 @@ def test_the_algorithm_is_a_value_that_compares_hashes_and_pickles() -> None:
     solver = ShopBrkga(**parameters)
     assert pickle.loads(pickle.dumps(solver)) == solver
     assert hash(solver) == hash(ShopBrkga(**parameters))
-    assert solver != ShopBrkga(**parameters | {"write_back": False})
+    assert solver != ShopBrkga(**parameters, write_back=False)
 
 
 # ------------------------------------------------------- the job sequence of a schedule
