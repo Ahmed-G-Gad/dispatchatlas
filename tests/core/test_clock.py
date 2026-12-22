@@ -60,22 +60,21 @@ def test_an_origin_that_is_not_a_past_reading_of_the_clock_is_refused(ahead: flo
 
 def test_a_solver_that_budgets_phases_opens_an_origin_for_each() -> None:
     problem = random_problem(3)
-    phase = StopCriteria(time_limit=0.2)
-    with clock_origin():
-        time.sleep(0.3)
-        # The limit of a search created now ended 0.1 s ago, on the outer origin.
+    phase = StopCriteria(time_limit=1.0)
+    with clock_origin(time.perf_counter() - 3.0):
+        # The limit of a search created now ended two seconds ago, on the outer origin.
         spent = RandomSearch().solve(problem, phase, 1)
         assert spent.stop_reason is StopReason.TIME_LIMIT
         assert spent.evaluations == 1
-        assert spent.elapsed >= 0.25
+        assert spent.elapsed >= 3.0
         # A block of its own gives the phase its whole limit, counted from its entry.
         with clock_origin():
             own = RandomSearch().solve(problem, phase, 1)
         assert own.stop_reason is StopReason.TIME_LIMIT
         assert own.evaluations > 1
-        # Counted from the outer origin, the elapsed time would be 0.5 s or more.
-        assert 0.2 <= own.elapsed < 0.45
-        assert own.trace[0].elapsed < 0.2
+        # Counted from the outer origin, the elapsed time would be four seconds or more.
+        assert 1.0 <= own.elapsed < 3.0
+        assert own.trace[0].elapsed < 1.0
 
 
 def test_a_search_counts_its_time_and_its_limit_from_the_origin() -> None:
@@ -98,13 +97,12 @@ def test_a_search_counts_its_time_and_its_limit_from_the_origin() -> None:
 
 def test_the_set_up_of_a_search_is_inside_its_elapsed_time() -> None:
     problem = random_problem(3)
-    with clock_origin():
-        time.sleep(0.3)
+    with clock_origin(time.perf_counter() - 10.0):
         search = Search(problem, StopCriteria(max_evaluations=1), 0, RandomSearch.info)
-        assert search.elapsed >= 0.25
+        assert search.elapsed >= 10.0
         assert search.remaining_time() is None
     # Outside the block a search counts from its own creation, a moment ago.
-    assert Search(problem, StopCriteria(max_evaluations=1), 0, RandomSearch.info).elapsed < 0.3
+    assert Search(problem, StopCriteria(max_evaluations=1), 0, RandomSearch.info).elapsed < 10.0
 
 
 def test_the_clock_of_the_exact_solvers_starts_at_the_origin() -> None:

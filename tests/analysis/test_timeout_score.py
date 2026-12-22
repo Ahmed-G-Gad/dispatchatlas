@@ -267,7 +267,7 @@ def test_a_killed_run_of_a_real_campaign_is_scored_either_way(tmp_path: Path) ->
             SolverSpec("test-stalled", "prompt", {"seconds": 0.0}),
             SolverSpec("test-stalled", "stalled", {"seconds": 30.0}),
         ),
-        protocols=(Protocol("clock", StopCriteria(time_limit=0.2, max_evaluations=10)),),
+        protocols=(Protocol("clock", StopCriteria(time_limit=1.0, max_evaluations=10)),),
         instances=(FamilySource("flow-shop", (1,), {"jobs": 3, "machines": 2}),),
         replicates=1,
         backend="process",
@@ -302,19 +302,19 @@ def test_a_run_that_searched_past_its_time_limit_is_scored_by_what_it_held_at_th
     tmp_path: Path,
 ) -> None:
     # Both solvers evaluate the same two orders, the worse one first. One evaluates both at
-    # once and returns, within the time limit of 0.2 s; the other finds the better one only
-    # at 0.35 s, ignores its limit, and is killed.
+    # once and returns, within the time limit of 1 s; the other finds the better one only
+    # at 1.5 s, ignores its limit, and is killed.
     campaign = tiny_campaign(
         solvers=(
             SolverSpec("test-overrun", "on-time", {"after": 0.0, "seconds": 0.0}),
-            SolverSpec("test-overrun", "overrun", {"after": 0.35, "seconds": 30.0}),
+            SolverSpec("test-overrun", "overrun", {"after": 1.5, "seconds": 30.0}),
         ),
-        protocols=(Protocol("clock", StopCriteria(time_limit=0.2, max_evaluations=10)),),
+        protocols=(Protocol("clock", StopCriteria(time_limit=1.0, max_evaluations=10)),),
         instances=(FamilySource("flow-shop", (1,), {"jobs": 3, "machines": 2}),),
         replicates=1,
         backend="process",
-        # The kill comes at the limit plus the grace, well after the improvement at 0.35 s.
-        grace=1.0,
+        # The kill comes at the limit plus the grace, well after the improvement at 1.5 s.
+        grace=2.0,
     )
     summary = run(campaign, tmp_path, registry=registry())
     assert (summary.completed, summary.failed) == (1, 1)
@@ -327,7 +327,7 @@ def test_a_run_that_searched_past_its_time_limit_is_scored_by_what_it_held_at_th
     assert last is not None
     assert held is not None
     assert last.value == best < held.value
-    assert held.elapsed <= 0.2 < last.elapsed
+    assert held.elapsed <= 1.0 < last.elapsed
     assert overrun.late_incumbent
 
     asked = summarize(dataset, AnalysisConfig(timeout_score="incumbent"))
