@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import atexit
+import contextlib
 import os
 import subprocess
 import sys
@@ -35,6 +36,17 @@ def sleep(seconds: float, marker: str | None = None, **arguments: Any) -> dict[s
         Path(marker).write_text(str(os.getpid()), encoding="ascii")
     time.sleep(seconds)
     return {"seconds": seconds, **arguments}
+
+
+def wait_for_text(path: str, text: str, limit: float, **arguments: Any) -> dict[str, Any]:
+    """Return the arguments once the file holds the text, or after ``limit`` seconds."""
+    deadline = time.monotonic() + limit
+    while time.monotonic() < deadline:
+        with contextlib.suppress(FileNotFoundError):
+            if text in Path(path).read_text(encoding="utf-8"):
+                break
+        time.sleep(0.05)
+    return dict(arguments)
 
 
 def prints_then_row(**arguments: Any) -> dict[str, Any]:

@@ -467,12 +467,24 @@ def test_ballast_rows_never_reach_the_rows_file_and_keep_their_order(tmp_path: P
     if WORKERS < 2:
         pytest.skip("needs two slots")
     rows = tmp_path / "rows.jsonl"
+    sidecar = rows.with_name("rows.ballast.jsonl")
     echoes = [_echo(index) for index in range(3)]
-    report = _run([_sleep_call(["e", 9], 4.0), *echoes], rows, ballast=echoes)
+    # The long call lasts until one ballast call has finished, however slowly children start.
+    long = Call(
+        key=["e", 9],
+        target=f"{TARGETS}:wait_for_text",
+        arguments={
+            "path": str(sidecar),
+            "text": '"outcome":"row"',
+            "limit": 120.0,
+            "key": ["e", 9],
+        },
+    )
+    report = _run([long, *echoes], rows, ballast=echoes)
     keys = sorted(tuple(row["key"]) for row in read_rows(rows))
     assert keys == [("e", 0), ("e", 1), ("e", 2), ("e", 9)]
     assert report.ballast_runs > 0
-    ballast = list(read_rows(rows.with_name("rows.ballast.jsonl")))
+    ballast = list(read_rows(sidecar))
     assert "row" in {record["outcome"] for record in ballast}
     assert ballast[0]["key"] == ["e", 0]  # the given order, not a shuffle
 
