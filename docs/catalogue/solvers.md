@@ -9,7 +9,7 @@ line with `dispatchatlas solvers show ID`, and in Python from
 
 "Stochastic" solvers draw from the run's seed, "deterministic" ones ignore
 it. Solvers that run "until a stop criterion" need a time, evaluation, or
-iteration limit; the others finish on their own and still honour the limits
+iteration limit. The others finish on their own and still honour the limits
 they are given (see [Solvers](../guide/solvers.md)).
 
 <!-- dispatchatlas:solvers -->

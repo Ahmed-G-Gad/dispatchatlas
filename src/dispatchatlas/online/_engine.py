@@ -29,7 +29,7 @@ class Model:
 
     Args:
         problem: The run's problem: every task of every workflow of the trace.
-        priority: A value per task; higher goes first among tasks that fall
+        priority: A value per task. Higher goes first among tasks that fall
             due at one instant.
         arrivals: Arrival time of each workflow, in workflow order.
     """
@@ -103,11 +103,11 @@ def dispatch_rollout(
     allowed: Allowed,
     now: float,
 ) -> list[tuple[int, int]]:
-    """Place ``tasks`` by the earliest-finish dispatch rule; return ``(task, mode)`` pairs.
+    """Place ``tasks`` by the earliest-finish dispatch rule and return ``(task, mode)`` pairs.
 
     Tasks are decided in the order they fall due, as the dispatcher decides
     them: a ready task at the instant in ``ready_since``, any other one when
-    its last predecessor finishes in the rollout; ties by priority, then by
+    its last predecessor finishes in this construction. Ties are broken by priority, then by
     index. Each takes the allowed mode that finishes it earliest. ``tasks``
     must contain every unplaced predecessor of each of its members.
     """
@@ -148,7 +148,7 @@ def place_in_order(
     allowed: Allowed,
     now: float,
 ) -> list[tuple[int, int]]:
-    """Place tasks by the serial scheme in ``order``; return ``(task, mode)`` pairs.
+    """Place tasks by the serial scheme in ``order`` and return ``(task, mode)`` pairs.
 
     At every step the earliest-listed task whose predecessors are placed comes
     next. A task takes its mode from ``modes``, aligned with ``order``, or the

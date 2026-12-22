@@ -31,7 +31,7 @@ def die(code: int = 7, **arguments: Any) -> dict[str, Any]:
 
 
 def sleep(seconds: float, marker: str | None = None, **arguments: Any) -> dict[str, Any]:
-    """Sleep, then return the arguments; write the process id to ``marker`` first."""
+    """Sleep, then return the arguments. Write the process id to ``marker`` first."""
     if marker is not None:
         Path(marker).write_text(str(os.getpid()), encoding="ascii")
     time.sleep(seconds)
@@ -51,8 +51,8 @@ def wait_for_text(path: str, text: str, limit: float, **arguments: Any) -> dict[
 
 def prints_then_row(**arguments: Any) -> dict[str, Any]:
     """Print junk to standard output before returning the row."""
-    print("junk that is not the reply")  # noqa: T201 - the test needs a print
-    print('{"row": {"forged": true}}')  # noqa: T201 - the test needs a print
+    print("junk that is not the reply")  # noqa: T201 (the test needs a print)
+    print('{"row": {"forged": true}}')  # noqa: T201 (the test needs a print)
     sys.stdout.flush()
     return dict(arguments)
 
@@ -85,20 +85,27 @@ def records_env(**arguments: Any) -> dict[str, Any]:
     }
 
 
-def fail_after(seconds: float, message: str, **arguments: Any) -> dict[str, Any]:
-    """Sleep, then raise."""
-    time.sleep(seconds)
+def fail_once_written(
+    paths: list[str], limit: float, message: str, **arguments: Any
+) -> dict[str, Any]:
+    """Raise once every file of ``paths`` holds text, or after ``limit`` seconds."""
+    deadline = time.monotonic() + limit
+    while time.monotonic() < deadline:
+        with contextlib.suppress(FileNotFoundError):
+            if all(Path(path).read_text(encoding="utf-8") for path in paths):
+                break
+        time.sleep(0.05)
     raise ValueError(message)
 
 
 def prints_at_exit(**arguments: Any) -> dict[str, Any]:
-    """Return the row; an exit handler prints to standard output after the reply."""
+    """Return the row. An exit handler prints to standard output after the reply."""
     atexit.register(print, "printed at exit")
     return dict(arguments)
 
 
 def helper_after_reply(**arguments: Any) -> dict[str, Any]:
-    """Start a helper that prints after the reply; the exit waits for it."""
+    """Start a helper that prints after the reply. The exit waits for it."""
     helper = subprocess.Popen(
         [sys.executable, "-c", "import time; time.sleep(0.3); print('late', flush=True)"]
     )
@@ -106,7 +113,7 @@ def helper_after_reply(**arguments: Any) -> dict[str, Any]:
     return dict(arguments)
 
 
-class SecretBoom(Exception):  # noqa: N818 - the test needs a token in the class name
+class SecretBoom(Exception):  # noqa: N818 (the test needs a token in the class name)
     """An error whose class name holds a caller's word."""
 
 

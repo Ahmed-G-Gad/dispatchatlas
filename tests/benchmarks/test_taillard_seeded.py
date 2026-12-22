@@ -105,7 +105,7 @@ def test_no_seed_derives_a_published_pair() -> None:
 def test_a_published_pair_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     for published in sorted(PUBLISHED):
         monkeypatch.setattr(taillard, "derive_seed", _derives(*published))
-        with pytest.raises(ConfigError, match="a pair that Taillard published; use another seed"):
+        with pytest.raises(ConfigError, match=r"a pair that Taillard published\. Use another seed"):
             taillard_job_shop_seeded(15, 15, 3)
 
 

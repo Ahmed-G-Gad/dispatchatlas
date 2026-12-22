@@ -1,7 +1,7 @@
 """Rank tests: Wilcoxon, sign, Mann-Whitney, Friedman, Iman-Davenport, and Nemenyi.
 
 The tests follow the non-parametric protocol for comparing algorithms over
-several problems (Demšar 2006; Derrac et al. 2011): a paired test for two
+several problems (Demšar 2006, Derrac et al. 2011): a paired test for two
 algorithms, and for several algorithms an omnibus test over complete blocks
 followed by a post-hoc comparison of average ranks.
 
@@ -147,7 +147,7 @@ class WilcoxonResult:
 
     Attributes:
         statistic: For the two-sided alternative, ``min(W+, W-)``, the smaller
-            signed-rank sum; for a one-sided alternative, ``W+``, the sum of
+            signed-rank sum. For a one-sided alternative, ``W+``, the sum of
             the ranks of the positive differences.
         p_value: p-value for ``alternative``.
         pairs: Number of non-zero differences the statistic sums.
@@ -268,10 +268,10 @@ def wilcoxon_signed_rank(
     Without ties, and without zeros that Pratt's treatment ranks, the ranks
     are 1 to ``n`` and the distribution does not depend on the data (method
     ``"exact"``). With tied magnitudes the ranks are midranks, and with Pratt's
-    treatment of zeros they start above the zeros; the distribution is then the
+    treatment of zeros they start above the zeros. The distribution is then the
     one conditional on them (method ``"exact-conditional"``). Its smallest
     two-sided p-value over ``n`` non-zero pairs is ``2 / 2^n`` as without ties,
-    and the smallest one-sided one ``1 / 2^n``; a normal approximation can fall
+    and the smallest one-sided one ``1 / 2^n``. A normal approximation can fall
     below that on a small tied sample. The recursion counts sums up to twice
     the total of the ranks, so Pratt's treatment, which lifts every rank by the
     number of zeros, lengthens it in proportion.
@@ -300,7 +300,7 @@ def wilcoxon_signed_rank(
 
     Returns:
         The test, whose ``method`` names how the p-value was obtained and
-        whose ``alternative`` and ``zero_method`` repeat the arguments; with
+        whose ``alternative`` and ``zero_method`` repeat the arguments. With
         no non-zero difference, a degenerate result with p-value 1.
 
     Raises:
@@ -418,7 +418,7 @@ def _wilcoxon_exact_float(
 ) -> float:
     """Return the exact p-value from :func:`_sign_assignment_probabilities`.
 
-    Two-sided: twice the lower tail at ``min(W+, W-)``; one-sided as
+    Two-sided: twice the lower tail at ``min(W+, W-)``. One-sided: as
     :func:`_wilcoxon_exact_tail`.
     """
     probabilities = _sign_assignment_probabilities(ranks)
@@ -486,7 +486,7 @@ def mann_whitney_u(first: Iterable[float], second: Iterable[float]) -> MannWhitn
     """Return the two-sided Mann-Whitney U test of two independent samples.
 
     The pooled sample is midranked and ``U1`` is the first sample's rank sum
-    minus ``n1(n1+1)/2``; the statistic is ``min(U1, n1 n2 - U1)``. When
+    minus ``n1(n1+1)/2``. The statistic is ``min(U1, n1 n2 - U1)``. When
     neither sample exceeds :data:`MANN_WHITNEY_EXACT_LIMIT` and no values tie,
     the p-value comes from the exact null, which the recursion of Mann and
     Whitney (1947) counts. Otherwise the normal approximation uses the mean
@@ -551,7 +551,7 @@ def friedman_test(blocks: Sequence[Mapping[str, float]], sense: Sense = "min") -
     its value. Values are midranked within each block with rank 1 for the
     best, and the statistic
     ``Q = [12 / (N k (k+1)) sum_j R_j^2 - 3 N (k+1)] / [1 - sum(t^3 - t) / (N k (k^2 - 1))]``
-    divides the rank-sum dispersion by the tie correction; it is read against
+    divides the rank-sum dispersion by the tie correction. It is read against
     a chi-square distribution with ``k - 1`` degrees of freedom (Friedman
     1937). Infinite values are allowed, for example for failed runs.
 
@@ -617,7 +617,7 @@ def iman_davenport(friedman: FriedmanResult) -> ImanDavenportResult:
 
     ``F = (N - 1) Q / (N (k - 1) - Q)`` with ``k - 1`` and ``(k - 1)(N - 1)``
     degrees of freedom is less conservative than the chi-square reading of
-    ``Q`` (Iman and Davenport 1980; Demšar 2006). When every block ranks the
+    ``Q`` (Iman and Davenport 1980, Demšar 2006). When every block ranks the
     groups alike the denominator vanishes, and the statistic is infinite with
     p-value 0.
     """
@@ -657,7 +657,7 @@ def nemenyi_critical_difference(groups: int, blocks: int, alpha: float = 0.05) -
 
     Two groups differ significantly when their average ranks over the
     ``blocks`` differ by more than ``q_alpha sqrt(k (k + 1) / (6 N))``
-    (Nemenyi 1963; Demšar 2006).
+    (Nemenyi 1963, Demšar 2006).
 
     Raises:
         ConfigError: With fewer than one block, or when :func:`nemenyi_q`

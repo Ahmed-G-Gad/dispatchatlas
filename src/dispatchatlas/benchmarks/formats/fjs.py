@@ -3,7 +3,7 @@
 The format of the collection compiled by Mastrolilli and Gambardella (2000),
 which holds the instances of Brandimarte (1993) among others: a header line
 ``n m`` with an optional third number, the average number of machines per
-operation, which is ignored; then per job the number of operations and, per
+operation, which is ignored. Then, per job, come the number of operations and, per
 operation, the number ``k`` of machines that can run it followed by ``k``
 ``machine time`` pairs. Machines are numbered from 1. Some mirrors number them
 from 0, which ``first_machine=0`` reads. Blank lines are ignored.

@@ -6,19 +6,19 @@ so far with random vectors: ``g`` standard normal, ``l`` Lévy steps with
 ``u`` uniform. With ``P = 0.5`` and ``CF = (1 - t/T)^(2 t/T)``, the step that
 depends on the budget used:
 
-- first third (Eq. 12): ``x + P u * g * (e - g * x)``;
+- first third (Eq. 12): ``x + P u * g * (e - g * x)``.
 - second third (Eqs. 13 and 14): ``x + P u * l * (e - l * x)`` for the first
-  half of the population, ``e + P CF g * (g * e - x)`` for the second half;
+  half of the population, ``e + P CF g * (g * e - x)`` for the second half.
 - last third (Eq. 15): ``e + P CF l * (l * e - x)``.
 
 A second perturbation follows (Eq. 16). For each member a uniform ``r`` is
 drawn: if ``r <= FADs``, the member moves by ``CF (LB + v (UB - LB)) * m``, with
 ``v`` uniform and the mask ``m`` zero where its own uniform draw is below
 ``FADs`` and one elsewhere, as the paper defines it (the authors' code uses the
-opposite mask); otherwise it moves by ``(FADs (1 - r) + r) (x_1 - x_2)``, the
+opposite mask). Otherwise it moves by ``(FADs (1 - r) + r) (x_1 - x_2)``, the
 difference of two random members, scaled with the same ``r``. ``FADs = 0.2``.
 The authors' code makes this choice once per iteration for the whole
-population and scales the differences with a second, independent draw; this
+population and scales the differences with a second, independent draw. This
 port applies Eq. 16 to each member with a single ``r``.
 
 After each of the two moves a member keeps its new vector unless the vector is

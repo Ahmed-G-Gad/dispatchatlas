@@ -82,7 +82,7 @@ class Lowered:
     """Lets loggers record from a lower level while a ``with`` block runs, and shows no more.
 
     Each logger of ``names`` that lets fewer records through than ``level``
-    asks for gets that level for the block; a logger that lets them through
+    asks for gets that level for the block. A logger that lets them through
     already is left alone. Every handler the records of such a logger can
     reach, on the logger, on the loggers above it as far as its records
     propagate, and on the loggers below it, gets a filter for the block. The
@@ -202,7 +202,7 @@ class SessionLog:
 
     The file is written through a buffer. A record of the level ``WARNING``
     or higher is on disk when it is written, and so is a record that
-    arrives a second or more after the last one that was; the records of a
+    arrives a second or more after the last one that was. The records of a
     burst below ``WARNING`` reach the disk with the next such record or at
     the end of the block. At most ``limit`` characters are written: later
     records are counted, and the last line of the file states how many were
@@ -300,7 +300,7 @@ class _FileHandler(logging.Handler):
 
     Args:
         level: Lowest level of the records it takes.
-        limit: Most characters it writes; later records are counted.
+        limit: Most characters it writes. Later records are counted.
     """
 
     def __init__(self, level: int, limit: int) -> None:

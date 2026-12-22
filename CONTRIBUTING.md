@@ -40,7 +40,7 @@ uv run pre-commit install      # run the formatting and lint hooks on every comm
 Every pull request must pass the same checks as the continuous integration:
 
 ```bash
-uv run ruff format --check .   # formatting; `uv run ruff format .` fixes it
+uv run ruff format --check .   # formatting. `uv run ruff format .` fixes it
 uv run ruff check .            # lint rules, including docstrings
 uv run mypy                    # strict type checking of src, tests, and examples
 uv run mypy --platform win32   # the same, as Windows sees the code
@@ -51,7 +51,7 @@ uv run pre-commit run --all-files
 ```
 
 Tests that need the exact solvers' backends are marked `exact` and skip
-themselves when the backends are missing; run them after
+themselves when the backends are missing. Run them after
 `uv sync --extra exact`.
 
 The documentation is built with MkDocs from `docs/` and `mkdocs.yml`:
@@ -78,7 +78,7 @@ feature counts in `README.md` are checked against the registries by
 - No `print` in library code: log through
   `dispatchatlas.core.logs.get_logger(__name__)`.
 - Raise the classes of `dispatchatlas.core.errors`. An invalid parameter value
-  raises `ValueError` in `__post_init__`; the registries report it as a
+  raises `ValueError` in `__post_init__`, and the registries report it as a
   `ConfigError`.
 - Randomness comes only from the generator a component is given
   (`Search.rng`, `Search.numpy_rng()`, `random.Random(seed)`, or

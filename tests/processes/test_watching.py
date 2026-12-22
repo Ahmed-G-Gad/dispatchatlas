@@ -81,7 +81,7 @@ def test_launchers_above_the_watcher_and_the_runner_are_not_foreign(
     launcher, base = r"C:\venv\Scripts\python.exe", r"C:\Python313\python.exe"
     listed = (
         _info(shell, 1, "pwsh.exe"),
-        # A console script's launcher, as uv run pytest starts; it is no interpreter.
+        # A console script's launcher, as uv run pytest starts. It is no interpreter.
         _info(trampoline, shell, "pytest.exe", r"C:\venv\Scripts\pytest.exe"),
         _info(own_launcher, trampoline, "python.exe", launcher),
         _info(own, own_launcher, "python.exe", base),

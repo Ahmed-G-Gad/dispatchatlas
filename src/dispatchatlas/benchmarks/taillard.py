@@ -17,17 +17,17 @@ processing time is ``unif(seed, 1, 99)``:
 - Flow shop: ``d[i][j]`` for machine ``i``, then job ``j``, all from the time
   seed.
 - Job shop and open shop: ``d[i][j]`` for job ``j``, then operation ``i``, all
-  from the time seed; then each job's machines ``M[i][j] = i`` are shuffled by
+  from the time seed. Then each job's machines ``M[i][j] = i`` are shuffled by
   swapping ``M[i][j]`` with ``M[unif(machine seed, i, m)][j]`` for
   ``i = 1..m``. Operation ``i`` of job ``j`` runs on machine ``M[i][j]`` for
-  ``d[i][j]``; in an open shop the operations may run in any order.
+  ``d[i][j]``. In an open shop the operations may run in any order.
 
 The open-shop table also records the bounds printed in ``openshop.txt``: an
 upper bound, marked there with ``*`` when it is optimal, and a lower bound.
 
 Instances are named ``ta001`` to ``ta120`` (flow shop), ``ta01`` to ``ta80``
 (job shop), and ``tai<n>x<n>-<k>`` for the ``k``-th open shop with ``n`` jobs
-and machines, for example ``tai4x4-1``; open shops are also numbered 1 to 60 in
+and machines, for example ``tai4x4-1``. Open shops are also numbered 1 to 60 in
 file order. The problems follow the conventions of
 :mod:`dispatchatlas.benchmarks.shop`, so machine ``M = 1`` is resource ``m0``.
 
@@ -107,7 +107,7 @@ class TaillardInstance:
         jobs: Number of jobs.
         machines: Number of machines.
         time_seed: Seed of the processing times.
-        machine_seed: Seed of the machine orders; ``None`` for flow shops.
+        machine_seed: Seed of the machine orders, ``None`` for flow shops.
         upper_bound: Makespan of the best schedule listed with the seeds, if any.
         lower_bound: Makespan lower bound listed with the seeds, if any.
         optimal: Whether the listed upper bound is marked optimal.
@@ -223,15 +223,15 @@ def taillard_instance(problem_class: str, instance: str | int) -> TaillardInstan
     tables = dict(zip(("flow-shop", "job-shop", "open-shop"), _tables(), strict=True))
     if problem_class not in tables:
         raise ConfigError(
-            f"unknown Taillard problem class {problem_class!r}; known: {sorted(tables)}"
+            f"unknown Taillard problem class {problem_class!r}. Known: {sorted(tables)}"
         )
     table = tables[problem_class]
     number = _number(problem_class, instance, table)
     if number is None or not 1 <= number <= len(table):
         first, last = table[0].name, table[-1].name
         raise ConfigError(
-            f"unknown Taillard {problem_class} instance {instance!r}; "
-            f"use {first} to {last} or a number from 1 to {len(table)}"
+            f"unknown Taillard {problem_class} instance {instance!r}. "
+            f"Use {first} to {last} or a number from 1 to {len(table)}"
         )
     return table[number - 1]
 
@@ -295,7 +295,7 @@ def job_shop_route_digest(problem: Problem) -> str:
     ``<machine>:<time>`` with the machine the operation demands and its processing time in
     Python's ``g`` format, separated by spaces, and a line feed. It covers the machine and
     the processing time of every operation and the order of the operations and of the jobs.
-    Release times, due dates, metadata, and the rest of the problem are not in it;
+    Release times, due dates, metadata, and the rest of the problem are not in it.
     :func:`~dispatchatlas.core.serialization.problem_digest` digests the whole problem.
 
     Args:
@@ -334,7 +334,7 @@ def check_taillard_job_shop(instance: Problem) -> None:
 
     This checks the reproducibility of the generator: that it gives here the instance it gave
     the tests. It does not compare the instance with the processing-time files that Taillard
-    published; that is a separate check, which needs those files.
+    published. That is a separate check, which needs those files.
 
     Args:
         instance: The rebuilt job shop. Its id names the instance.
@@ -450,7 +450,7 @@ def register(registry: FamilyRegistry) -> None:
 
 
 def _machine_seed(item: TaillardInstance) -> int:
-    if item.machine_seed is None:  # pragma: no cover - every job and open shop has one
+    if item.machine_seed is None:  # pragma: no cover (every job and open shop has one)
         raise ConfigError(f"instance {item.name!r} has no machine seed")
     return item.machine_seed
 
@@ -487,7 +487,7 @@ def _derived_seeds(jobs: int, machines: int, seed: int) -> tuple[int, int]:
     if (time_seed, machine_seed) in _published_pairs():
         raise ConfigError(
             f"seed {seed} derives the seeds {time_seed} and {machine_seed} for {jobs} jobs and "
-            f"{machines} machines, which are a pair that Taillard published; use another seed"
+            f"{machines} machines, which are a pair that Taillard published. Use another seed"
         )
     return time_seed, machine_seed
 
@@ -600,7 +600,7 @@ def _tables() -> tuple[
 #
 # Seeds as listed in OR-Library's flowshop2.txt, jobshop2.txt, and openshop.txt.
 # Each block of ten instances shares one size. jobshop2.txt misprints the name
-# of ta42 as "ta4@"; its seeds are the second pair of the 30 x 20 block.
+# of ta42 as "ta4@". Its seeds are the second pair of the 30 x 20 block.
 
 _FLOW_SHOP_SEEDS: tuple[tuple[tuple[int, int], tuple[int, ...]], ...] = (
     ((20, 5), (873654221, 379008056, 1866992158, 216771124, 495070989,

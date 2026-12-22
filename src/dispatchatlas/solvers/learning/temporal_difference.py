@@ -28,7 +28,7 @@ temporal-difference control:
   value moves by ``learning_rate`` toward the discounted value of the next
   state: the largest action value there for Q-learning (Watkins and Dayan
   1992), the value of the rule the agent chooses there for SARSA (Rummery and
-  Niranjan 1994; Sutton and Barto 2018). The last decision of an episode moves
+  Niranjan 1994, Sutton and Barto 2018). The last decision of an episode moves
   toward the episode's
   reward, the :class:`~dispatchatlas.solvers.learning.common.Improvement` of
   its schedule over the reference schedule.

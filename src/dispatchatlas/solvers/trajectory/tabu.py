@@ -35,7 +35,7 @@ def attributes(solution: Solution, move: Move) -> tuple[list[Attribute], list[At
         The attributes the neighbour gains, and those the current solution loses.
     """
     if move.kind == "mode":
-        if solution.modes is None:  # pragma: no cover - mode moves need explicit modes
+        if solution.modes is None:  # pragma: no cover (mode moves need explicit modes)
             raise ValueError("a mode move needs explicit modes")
         task = move.first
         return [(1, task, move.second)], [(1, task, solution.modes[task])]
@@ -100,14 +100,14 @@ class TabuSearch:
         """Sample the neighbourhood, move to the best admissible neighbour, update the list."""
         search = space.search
         now = search.iterations
-        if search.best is None:  # pragma: no cover - the start was evaluated
+        if search.best is None:  # pragma: no cover (the start was evaluated)
             raise ValueError("tabu search needs an evaluated start")
         record = search.best.score
         chosen: tuple[Solution, Move] | None = None
         fallback: tuple[Solution, Move] | None = None
         for _ in range(self.candidates):
             step = space.neighbour(current)
-            if step is None:  # pragma: no cover - a movable space always has a move
+            if step is None:  # pragma: no cover (a movable space always has a move)
                 break
             candidate, move = step
             if fallback is None or candidate.score < fallback[0].score:
@@ -119,7 +119,7 @@ class TabuSearch:
             if chosen is None or candidate.score < chosen[0].score:
                 chosen = step
         selected = chosen if chosen is not None else fallback
-        if selected is None:  # pragma: no cover - at least one candidate was sampled
+        if selected is None:  # pragma: no cover (at least one candidate was sampled)
             return current
         _, lost = attributes(current, selected[1])
         for attribute in lost:

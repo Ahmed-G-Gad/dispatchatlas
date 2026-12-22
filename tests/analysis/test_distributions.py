@@ -1,7 +1,7 @@
 """Reference values for the distribution functions.
 
 The literals below were computed once with SciPy 1.18.1
-(``scipy.stats.norm``, ``chi2``, ``f``, and ``t``) and pasted here; neither the
+(``scipy.stats.norm``, ``chi2``, ``f``, and ``t``) and pasted here. Neither the
 library nor these tests import SciPy. Acklam's normal quantile is checked
 against its documented relative error of 1.15e-9, the Student t functions to
 the relative errors their docstrings state (1e-12 up to a thousand degrees of
@@ -536,7 +536,7 @@ def test_t_ppf_for_very_many_degrees_of_freedom(p, df, expected):
 
 
 def test_t_sf_has_the_closed_forms_of_one_and_two_degrees_of_freedom():
-    # One degree of freedom is the Cauchy distribution; with two, P(T > t) = 1 / (s (s + t))
+    # One degree of freedom is the Cauchy distribution. With two, P(T > t) = 1 / (s (s + t))
     # for s = sqrt(2 + t^2). Both forms keep their precision for large t.
     for t in (0.1, 0.7, 1.0, 3.0, 12.0, 250.0, 1e5, 1e9):
         s = math.sqrt(2.0 + t * t)

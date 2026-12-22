@@ -56,7 +56,7 @@ def _describe(info: SolverInfo) -> dict[str, Any]:
     """Return a solver's metadata as a JSON-ready dictionary, with citations resolved.
 
     The keys ``shape`` and ``shape_description`` are present only for a solver that
-    requires a problem shape.
+    requires a certain form of problem.
     """
     document: dict[str, Any] = {
         "id": info.id,
@@ -86,7 +86,7 @@ def _list(arguments: argparse.Namespace) -> int:
     if family is not None:
         known = sorted({info.family for info in infos} | set(SOLVER_FAMILIES))
         if family not in known:
-            raise ConfigError(f"unknown solver family {family!r}; known: {', '.join(known)}")
+            raise ConfigError(f"unknown solver family {family!r}. Known: {', '.join(known)}")
         infos = tuple(info for info in infos if info.family == family)
     if arguments.json:
         emit_json([_describe(info) for info in infos])

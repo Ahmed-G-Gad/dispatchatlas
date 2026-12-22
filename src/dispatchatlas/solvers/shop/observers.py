@@ -11,14 +11,14 @@ neither the search nor its evaluation count nor its decode time.
 
 - ``revisit_share``: the share of evaluations that rebuild a schedule evaluated
   before in the run, told apart by the
-  :func:`~dispatchatlas.solvers.shop.run.schedule_digest` of their start times;
+  :func:`~dispatchatlas.solvers.shop.run.schedule_digest` of their start times.
 - ``unchanged_move_share``: the share of moves, the evaluations with a parent,
-  whose schedule is the parent's;
+  whose schedule is the parent's.
 - ``phenotype_distance_mean`` and ``phenotype_distance_median``: the distance
   of a move between the schedules, the Kendall tau distance between their
   machine orders (:func:`~dispatchatlas.solvers.shop.graph.machine_orders`):
   the number of pairs of operations on one machine that the two schedules
-  process in different orders, summed over the machines;
+  process in different orders, summed over the machines.
 - ``observed_evaluations``, ``observed_moves`` and ``measured_moves``: the
   counts the shares and the distances are taken over.
 

@@ -228,7 +228,7 @@ def test_an_untracked_file_past_the_byte_budget_enters_by_size_and_time(
     before = git_state(tmp_path)
     assert before is not None
     assert read == ["a.txt"]
-    # Other content of the same size and time is not seen; another time is.
+    # Other content of the same size and time is not seen, but another time is.
     stamp = large.stat()
     large.write_bytes(b"9876543210")
     os.utime(large, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
@@ -513,7 +513,7 @@ def test_a_load_sample_states_the_busy_share_of_the_processors() -> None:
 
 
 def test_the_processor_time_of_a_guest_is_counted_once() -> None:
-    # user nice system idle iowait irq softirq steal guest guest_nice; the kernel
+    # user nice system idle iowait irq softirq steal guest guest_nice. The kernel
     # counts guest time in user time as well. Between the readings the machine is
     # busy for 100 ticks, 80 of them in a guest, and idle for 100.
     first = environment._stat_times("cpu  1000 0 500 8000 100 0 50 0 400 0")

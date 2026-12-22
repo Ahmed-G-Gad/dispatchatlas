@@ -23,7 +23,7 @@ and the sources of its method.
 
 Output is byte-reproducible: equal inputs, configuration, and software give
 identical files. Content files hold no timestamps or paths, JSON is written
-with sorted keys, and text with ``\n`` line endings; the environment appears
+with sorted keys, and text with ``\n`` line endings. The environment appears
 in the manifest only.
 """
 
@@ -217,7 +217,7 @@ def _clear(target: Path) -> None:
             previous = None
     if not isinstance(previous, dict) or previous.get("artifact") != MANIFEST_ARTIFACT:
         raise ConfigError(
-            f"{target} is not empty and holds no analysis bundle; choose an empty directory"
+            f"{target} is not empty and holds no analysis bundle. Choose an empty directory"
         )
     root = target.resolve()
     for relative in previous.get("files", {}):
@@ -327,7 +327,7 @@ def _figure_lines(files: Sequence[str], family_of: Callable[[str], Any] | None) 
                     f"{stem[len(spec.prefix) :]}: {link}"
                     for (stem, _), link in zip(figures, links, strict=True)
                 ]
-            lines.append(f"- **{spec.title}** ({'; '.join(links)}). {spec.caption}")
+            lines.append(f"- **{spec.title}** ({', '.join(links)}). {spec.caption}")
             lines.extend(f"  - {cite(key)}" for key in spec.references)
     return lines
 
@@ -382,7 +382,7 @@ def _index_markdown(
         "caveats in [limitations.md](limitations.md), and the settings, versions, and file "
         "digests in [manifest.json](manifest.json).",
         "",
-        f"Tests use alpha = {config.alpha:g}; intervals are {config.confidence * 100:g}% "
+        f"Tests use alpha = {config.alpha:g}. Intervals are {config.confidence * 100:g}% "
         f"{'BCa' if config.interval == 'bca' else 'percentile'} bootstrap intervals with "
         f"{config.resamples} resamples and seed {config.seed}. A run without a feasible result "
         "counts as a failure: success rates divide by the planned runs, and scores count a "

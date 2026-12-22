@@ -49,7 +49,7 @@ class CpSat:
     CP-SAT constraints (see
     :class:`~dispatchatlas.solvers.exact._cpsat.IntervalModel`). The solver
     models every problem feature and optimises the problem's primary objective
-    when it is one of :data:`OBJECTIVES`; any other objective is refused.
+    when it is one of :data:`OBJECTIVES`. Any other objective is refused.
 
     Time is stated exactly: every duration, release, lag, deadline, due date,
     transfer time, and setup time is multiplied by the smallest power of ten,
@@ -65,7 +65,7 @@ class CpSat:
     precedence enforced when both mode literals hold, so co-location needs no
     extra variable. The network has no contention: links carry any number of
     transfers at once, as the schedule checker assumes. A mode without a
-    location exchanges its data at no delay; the ``unlocated_transfers`` entry of the result's
+    location exchanges its data at no delay, and the ``unlocated_transfers`` entry of the result's
     ``extras`` counts the dependencies this affects, ``transfer_pairs`` the
     conditional precedences, and ``model_variables`` and ``model_constraints``
     the size of the model. ``mean_response_time`` is the mean over the
@@ -82,7 +82,7 @@ class CpSat:
 
     The ``bounds`` of the result record how the proven bound rose. Where the
     installed OR-Tools offers a bound callback, they hold every improvement
-    CP-SAT reports, between solutions too; otherwise they hold the bound CP-SAT
+    CP-SAT reports, between solutions too. Otherwise they hold the bound CP-SAT
     has with each solution. Either way the last bound is the ``bound`` of the
     result, and the entry ``bound_callback`` of its ``extras`` says which kind
     the run recorded. A result without a bound, such as a proof of
@@ -91,7 +91,7 @@ class CpSat:
     Stop criteria: the time limit covers model building and search. Each
     improving solution CP-SAT reports counts as one evaluation and one
     iteration, so evaluation and iteration limits stop the search after that
-    many solutions; the search between two solutions is not bounded, so pair
+    many solutions. The search between two solutions is not bounded, so pair
     them with a time limit on hard problems. A target stops the search at the
     first solution that reaches it. Patience has no effect, because every
     reported solution improves on the previous one. Without a time limit the
@@ -149,9 +149,9 @@ class CpSat:
 
         Args:
             problem: The problem.
-            stop: Stop criteria; at least one of a time, evaluation, or
+            stop: Stop criteria with at least one of a time, evaluation, or
                 iteration limit.
-            seed: Ignored; the search is deterministic with one worker.
+            seed: Ignored, because the search is deterministic with one worker.
 
         Returns:
             The result with CP-SAT's schedule, status, bound, and bounds over time.
@@ -167,7 +167,7 @@ class CpSat:
         require_bounded(self.info, stop)
         objective = primary_objective(problem, OBJECTIVES, self.info.id)
         _load_model()
-        from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 - loads OR-Tools
+        from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 (loads OR-Tools)
 
         clock = Clock(stop.time_limit)
         return _cpsat.solve(

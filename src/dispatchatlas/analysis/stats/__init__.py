@@ -2,7 +2,7 @@
 
 The kernels know nothing about campaigns. The rank tests, effect sizes, and
 corrections are pure Python and verified against reference values computed
-with SciPy; the bootstrap, the Bayesian tests, and the power simulation draw
+with SciPy. The bootstrap, the Bayesian tests, and the power simulation draw
 from ``numpy.random.default_rng(seed)``.
 
 - :mod:`~dispatchatlas.analysis.stats.distributions`: normal, chi-square, F, and Student t tails.
@@ -13,7 +13,7 @@ from ``numpy.random.default_rng(seed)``.
 - :mod:`~dispatchatlas.analysis.stats.equivalence`: two one-sided tests of equivalence
   within a margin, and the four outcomes they give with a test of a difference.
 - :mod:`~dispatchatlas.analysis.stats.location`: the Hodges-Lehmann shift of paired differences
-  and its exact signed-rank interval; the median and range of a sequence of values, and the
+  and its exact signed-rank interval, the median and range of a sequence of values, and the
   median of pooled samples.
 - :mod:`~dispatchatlas.analysis.stats.effect_sizes`: A12, Cliff's delta,
   Cohen's d and d_z, and the paired win share.

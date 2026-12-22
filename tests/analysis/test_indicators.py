@@ -45,7 +45,7 @@ def test_reference_point_on_an_axis_without_spread():
 
 def test_igd_and_igd_plus_hand_values():
     front = [(2.0, 2.0)]
-    # Distances to (1, 3) and (3, 1) are sqrt(2); to (2, 2) it is 0.
+    # Distances to (1, 3) and (3, 1) are sqrt(2), and to (2, 2) it is 0.
     assert igd(front, POOL) == pytest.approx(2.0 * math.sqrt(2.0) / 3.0)
     # IGD+ counts only the objectives where (2, 2) is worse: 1, 1, and 0.
     assert igd_plus(front, POOL) == pytest.approx(2.0 / 3.0)

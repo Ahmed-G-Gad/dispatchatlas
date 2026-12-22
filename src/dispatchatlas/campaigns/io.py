@@ -42,7 +42,7 @@ Example::
 An instance source is one of ``{family, seeds, parameters?}``,
 ``{suite, instances, directory?}``, ``{catalog, seed?}``, ``{directory}``,
 or ``{file, format?}``. A solver is
-``{id, label?, parameters?, replicates?, time_caps?}``; its ``time_caps`` hold,
+``{id, label?, parameters?, replicates?, time_caps?}``, and its ``time_caps`` hold,
 for each protocol name, a table of seconds by problem id. A protocol's
 ``stop`` table takes the fields of
 :class:`~dispatchatlas.core.solver.StopCriteria`. The optional top-level keys
@@ -176,7 +176,7 @@ def loads_campaign(text: str, *, format: str = "toml", base: Path | None = None)
         except json.JSONDecodeError as error:
             raise ConfigError(f"invalid JSON: {error}") from error
     else:
-        raise ConfigError(f"unknown campaign format {format!r}; use 'toml' or 'json'")
+        raise ConfigError(f"unknown campaign format {format!r}. Use 'toml' or 'json'")
     if not isinstance(document, Mapping):
         raise ConfigError("a campaign document must be a table")
     return campaign_from_dict(document, base=base)
@@ -222,11 +222,11 @@ def campaign_from_dict(document: Mapping[str, Any], *, base: Path | None = None)
     version = table.get("schema_version")
     if version is _ABSENT:
         raise ConfigError(
-            f"the campaign declares no schema_version; add schema_version = {SCHEMA_VERSION}"
+            f"the campaign declares no schema_version. Add schema_version = {SCHEMA_VERSION}"
         )
     if isinstance(version, bool) or version != SCHEMA_VERSION:
         raise ConfigError(
-            f"schema_version {version!r} is not supported; this release reads "
+            f"schema_version {version!r} is not supported. This release reads "
             f"schema_version = {SCHEMA_VERSION}"
         )
     campaign_id = _string(table.required("id"), "id")
@@ -281,14 +281,14 @@ def _source(value: object, where: str) -> InstanceSource:
         raise ConfigError(f"{where} must be a table, got {_describe(value)}")
     kinds = [kind for kind in ("family", "suite", "catalog", "file") if value.get(kind) is not None]
     if len(kinds) > 1:
-        raise ConfigError(f"{where} mixes the source kinds {', '.join(kinds)}; give exactly one")
+        raise ConfigError(f"{where} mixes the source kinds {', '.join(kinds)}. Give exactly one")
     if kinds:
         kind = kinds[0]
     elif value.get("directory") is not None:
         kind = "directory"
     else:
         raise ConfigError(
-            f"{where} names no instance source; give one of family, suite, catalog, file, "
+            f"{where} names no instance source. Give one of family, suite, catalog, file, "
             "or directory"
         )
     table = _Table(value, where, _SOURCE_KEYS[kind])
@@ -421,7 +421,7 @@ class _Table:
         if unknown:
             listed = ", ".join(repr(key) for key in unknown)
             raise ConfigError(
-                f"{where} has unknown key(s) {listed}; the allowed keys are {', '.join(allowed)}"
+                f"{where} has unknown key(s) {listed}. The allowed keys are {', '.join(allowed)}"
             )
         self._value: Mapping[str, Any] = value
         self._where = where
@@ -529,4 +529,4 @@ def _unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def _constant(name: str) -> Any:
-    raise ConfigError(f"the JSON constant {name} is not allowed; numbers must be finite")
+    raise ConfigError(f"the JSON constant {name} is not allowed. Numbers must be finite")

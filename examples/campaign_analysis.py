@@ -2,20 +2,20 @@
 
 The campaign compares four solvers on six generated flow shops under one
 protocol, a budget of 300 evaluated schedules. Stochastic solvers run three
-replicates per problem; the deterministic ``neh`` runs once. Seeds are shared
+replicates per problem, and the deterministic ``neh`` runs once. Seeds are shared
 across solvers, so the results are paired.
 
 The script then:
 
 1. runs the campaign, writing one JSON record per run (running it again
-   resumes it and runs nothing new);
+   resumes it and runs nothing new).
 2. loads the records as an analysis dataset and prints the solver table and
-   the pairwise comparisons, each p-value with its effect size and interval;
-3. compares one solver with the others as baselines;
-4. writes the analysis bundle of tables, figures, and manifest;
+   the pairwise comparisons, each p-value with its effect size and interval.
+3. compares one solver with the others as baselines.
+4. writes the analysis bundle of tables, figures, and manifest.
 5. replays every run from its recorded seed and checks it reproduces.
 
-Run it from the repository root; by default the files go to a temporary
+Run it from the repository root. By default the files go to a temporary
 directory that is removed at the end::
 
     python examples/campaign_analysis.py

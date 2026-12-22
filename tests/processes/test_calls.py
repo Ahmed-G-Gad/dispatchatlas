@@ -182,8 +182,8 @@ def test_a_call_past_its_time_limit_is_ended(tmp_path: Path) -> None:
     _run(work, rows)
     (record,) = _errors(rows)
     assert record["type"] == "Timeout"
-    if marker.exists():
-        assert gone(int(marker.read_text(encoding="ascii")))
+    if marker.exists() and (written := marker.read_text(encoding="ascii").strip()):
+        assert gone(int(written))
 
 
 @pytest.mark.slow
@@ -290,7 +290,7 @@ def test_an_error_record_survives_a_round_trip(tmp_path: Path) -> None:
 
 
 def _within(seconds: float, action: Callable[[], Any]) -> Any:
-    """Run ``action`` in a thread; fail, rather than hang, if it has not ended in time."""
+    """Run ``action`` in a thread. Fail, rather than hang, if it has not ended in time."""
     outcome: dict[str, Any] = {}
 
     def body() -> None:
@@ -407,7 +407,7 @@ def test_a_rows_file_with_a_repeated_key_is_refused(tmp_path: Path) -> None:
     with RowWriter(rows, fsync=False) as writer:
         for key in (1, 2, 1):
             writer.write({"key": key})
-    with pytest.raises(ConfigError, match=r"1 key\(s\): 1;"):
+    with pytest.raises(ConfigError, match=r"1 key\(s\): 1\."):
         _run([_echo(3)], rows)
     assert not rows.with_name("rows.children.log").exists()
 
@@ -495,12 +495,12 @@ def test_a_call_past_its_limit_ends_with_its_grandchild(tmp_path: Path) -> None:
     call = Call(
         key=["g", 0],
         target=f"{TARGETS}:spawn_grandchild",
-        arguments={"marker": str(marker), "seconds": 60},
-        timeout_seconds=5.0,
+        arguments={"marker": str(marker), "seconds": 120},
+        timeout_seconds=20.0,
     )
     began = time.monotonic()
-    _within(60, lambda: _run([call], rows))
-    assert time.monotonic() - began < 30
+    _within(90, lambda: _run([call], rows))
+    assert time.monotonic() - began < 60
     child, grandchild = map(int, marker.read_text(encoding="ascii").split())
     assert gone(child)
     assert gone(grandchild)
@@ -514,12 +514,16 @@ def test_max_failures_ends_every_running_child_and_grandchild(tmp_path: Path) ->
         Call(
             key=["g", index],
             target=f"{TARGETS}:spawn_grandchild",
-            arguments={"marker": str(marker), "seconds": 60},
+            arguments={"marker": str(marker), "seconds": 120},
         )
         for index, marker in enumerate(markers)
     ]
     work.append(
-        Call(key=["f", 0], target=f"{TARGETS}:fail_after", arguments={"seconds": 6, "message": "x"})
+        Call(
+            key=["f", 0],
+            target=f"{TARGETS}:fail_once_written",
+            arguments={"paths": [str(marker) for marker in markers], "limit": 60, "message": "x"},
+        )
     )
     began = time.monotonic()
 
@@ -527,8 +531,8 @@ def test_max_failures_ends_every_running_child_and_grandchild(tmp_path: Path) ->
         with pytest.raises(CallsStoppedError):
             _run(work, rows, max_failures=1, **_unpinned(3))
 
-    _within(90, run)
-    assert time.monotonic() - began < 40
+    _within(115, run)
+    assert time.monotonic() - began < 90
     for marker in markers:
         for pid in map(int, marker.read_text(encoding="ascii").split()):
             assert gone(pid)

@@ -189,7 +189,7 @@ def test_paths_without_spaces_are_cleaned_as_before() -> None:
 
 
 def test_the_error_type_loses_the_tokens_too() -> None:
-    class SecretBoom(Exception):  # noqa: N818 - the test needs a token in the class name
+    class SecretBoom(Exception):  # noqa: N818 (the test needs a token in the class name)
         pass
 
     SecretBoom.__module__ = "secretjobs.mod"

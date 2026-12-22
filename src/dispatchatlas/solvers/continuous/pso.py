@@ -18,7 +18,7 @@ class ParticleSwarmOptimization(EncodedSolver):
     """Global-best particle swarm optimisation with a decreasing inertia weight.
 
     Each particle has a position ``x``, a velocity ``v``, and the best position
-    it has visited, ``p``; ``g`` is the best position of the whole swarm. Every
+    it has visited, ``p``, and ``g`` is the best position of the whole swarm. Every
     generation moves each particle in turn, coordinate by coordinate:
 
     ``v = w v + c1 r1 (p - x) + c2 r2 (g - x)`` and then ``x = x + v``,
@@ -29,8 +29,8 @@ class ParticleSwarmOptimization(EncodedSolver):
     is spent (Shi and Eberhart 1999). Each velocity coordinate is limited to
     ``velocity_limit`` times the box width. After each move the particle is
     evaluated, updates ``p`` when strictly better, and ``g`` at once when better
-    than the swarm's best. On a strict box positions are clipped to the box;
-    random keys leave it free. Velocities start uniform within their limits.
+    than the swarm's best. On a strict box positions are clipped to the box. With
+    random keys they are not clipped. Velocities start uniform within their limits.
 
     Attributes:
         population_size: Particles.
@@ -38,7 +38,7 @@ class ParticleSwarmOptimization(EncodedSolver):
         inertia_end: Inertia weight at the end of the run.
         cognitive: Acceleration ``c1`` toward the particle's own best.
         social: Acceleration ``c2`` toward the swarm's best.
-        velocity_limit: Velocity limit as a fraction of the box width; 1 limits
+        velocity_limit: Velocity limit as a fraction of the box width. A value of 1 limits
             each step to the dynamic range of its coordinate.
     """
 

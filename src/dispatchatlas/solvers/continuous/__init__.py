@@ -7,14 +7,14 @@ scheduling problem as a registered solver, through the random-key encoding of
 :mod:`~dispatchatlas.solvers.continuous.encoded`:
 
 - ``differential-evolution``, :class:`DifferentialEvolution`: DE/rand/1/bin
-  (Storn and Price 1997);
+  (Storn and Price 1997).
 - ``particle-swarm-optimization``, :class:`ParticleSwarmOptimization`:
   global-best particle swarm with a decreasing inertia weight (Kennedy and
-  Eberhart 1995; Shi and Eberhart 1998);
+  Eberhart 1995, Shi and Eberhart 1998).
 - ``clpso``, :class:`Clpso`: comprehensive learning particle swarm (Liang et
-  al. 2006);
+  al. 2006).
 - ``lshade``, :class:`LShade`: success-history adaptive differential evolution
-  with linear population size reduction (Tanabe and Fukunaga 2014);
+  with linear population size reduction (Tanabe and Fukunaga 2014).
 - ``cma-es``, :class:`CmaEs`: covariance matrix adaptation evolution strategy
   (Hansen and Ostermeier 2001).
 """

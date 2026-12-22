@@ -9,9 +9,9 @@ before rendering:
 - a role becomes an optional cross-reference of mkdocs-autorefs: a link when
   the target is documented, plain code otherwise. A relative name resolves in
   the scope of the documented object, as Sphinx resolves it, and a leading
-  ``~`` shows only the last component;
+  ``~`` shows only the last component.
 - a paragraph ending in ``::`` ends in ``:``, and the indented block after it
-  becomes a fenced code block;
+  becomes a fenced code block.
 - a simple table, framed by rows of ``=``, becomes a fenced text block.
 """
 

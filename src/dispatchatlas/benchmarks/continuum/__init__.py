@@ -1,7 +1,7 @@
 """Scheduling across an edge-fog-cloud continuum.
 
-Devices issue applications; compute nodes in the edge, fog, and cloud tiers,
-and the devices themselves, run their tasks; a network carries data between
+Devices issue applications. Compute nodes in the edge, fog, and cloud tiers,
+and the devices themselves, run their tasks, and a network carries data between
 tiers. Placement is a decision: every compute task has one mode per node it
 may run on, with duration ``work / speed`` on one core of that node. Each
 application starts and ends on its device, through zero-duration source and

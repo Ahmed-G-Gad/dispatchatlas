@@ -51,7 +51,7 @@ def rebuild(space: SequenceSpace, current: Solution, count: int) -> Solution:
         partial, scored = insert_best(
             search, items, partial, item, current.modes, complete=index == len(order) - 1
         )
-    if scored is None:  # pragma: no cover - the last reinsertion is always scored
+    if scored is None:  # pragma: no cover (the last reinsertion is always scored)
         raise ValueError("the rebuilt sequence was not scored")
     return Solution(tuple(partial), current.modes, scored[0], scored[1])
 
@@ -64,11 +64,11 @@ class IteratedGreedy:
     :func:`~dispatchatlas.solvers.constructive.neh`), improved by local search
     when ``local_search`` is set. Each iteration then:
 
-    1. **destroys**: removes ``destruction`` items drawn at random;
+    1. **destroys**: removes ``destruction`` items drawn at random.
     2. **constructs**: reinserts them, in the order drawn, each at the position
-       whose partial schedule scores best; an item whose removed ancestor has
-       not been reinserted yet waits for it;
-    3. improves the result by local search, when ``local_search`` is set;
+       whose partial schedule scores best. An item whose removed ancestor has
+       not been reinserted yet waits for it.
+    3. improves the result by local search, when ``local_search`` is set.
     4. **accepts** it when it is better than the current solution, and
        otherwise with probability ``exp(-Δ/temperature)``, where the constant
        temperature is ``temperature * mean task duration / 10``, the published
@@ -109,7 +109,7 @@ class IteratedGreedy:
     def acceptance_temperature(self, problem: Problem) -> float:
         """Return the constant acceptance temperature for ``problem``.
 
-        ``temperature`` times the mean task duration over ten; a task's
+        ``temperature`` times the mean task duration over ten. A task's
         duration is the mean over its modes.
         """
         return self.temperature * fmean(mean_durations(problem)) / 10.0
@@ -152,7 +152,7 @@ class Grasp:
     Each iteration builds a schedule task by task. The greedy value of an
     eligible task is its earliest completion time over its modes, recomputed
     after every placement. The restricted candidate list holds the eligible
-    tasks whose value is at most ``min + alpha · (max - min)``; one is drawn
+    tasks whose value is at most ``min + alpha · (max - min)``, and one is drawn
     uniformly and placed in its best mode. The schedule is then improved by a
     first-improvement climb over random insert, swap, and mode neighbours. The
     best schedule over all iterations is returned.

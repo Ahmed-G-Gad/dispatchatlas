@@ -149,5 +149,5 @@ def _build(arguments: argparse.Namespace) -> int:
 def _catalog(name: str) -> Catalog:
     known = catalogs()
     if name not in known:
-        raise ConfigError(f"unknown catalog {name!r}; known: {', '.join(known)}")
+        raise ConfigError(f"unknown catalog {name!r}. Known: {', '.join(known)}")
     return known[name]

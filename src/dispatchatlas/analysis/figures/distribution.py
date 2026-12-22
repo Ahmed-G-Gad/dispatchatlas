@@ -4,8 +4,8 @@ Values of different problems are made comparable by their relative
 percentage deviation from the best value any run found on the problem,
 computed by :func:`~dispatchatlas.analysis.deviation.relative_deviation`, so
 0 is the best value found and larger is worse under either sense. Each
-solver's box pools the deviations of its succeeded runs on every problem;
-the row also states how many of its planned runs succeeded, since a failed
+solver's box pools the deviations of its succeeded runs on every problem.
+The row also states how many of its planned runs succeeded, since a failed
 run has no value to place. A problem whose best value is not positive has
 no relative deviation and is left out, and reported.
 
@@ -129,7 +129,7 @@ def plot_distribution(
 
     Args:
         boxes: The distribution.
-        labels: Display names of solvers; a solver without one shows its name.
+        labels: Display names of solvers. A solver without one shows its name.
         theme: The appearance.
 
     Returns:
@@ -160,7 +160,7 @@ def plot_distribution(
     ]
     notes = [
         "Boxes span the quartiles and whiskers the extremes of the relative percentage deviation "
-        "of each succeeded run from the best value any run found on its problem; the count "
+        "of each succeeded run from the best value any run found on its problem. The count "
         "states the succeeded runs among the planned ones.",
     ]
     if boxes.excluded:
@@ -172,7 +172,7 @@ def plot_distribution(
     description = (
         f"Distribution of the relative deviation of {len(boxes.boxes)} solvers over "
         f"{len(boxes.problems)} problems. Median deviations: "
-        + "; ".join(
+        + ", ".join(
             f"{label_for(box.solver, labels)} "
             + (f"{box.stats.median:.3g}%" if box.stats is not None else "none")
             for box in boxes.boxes

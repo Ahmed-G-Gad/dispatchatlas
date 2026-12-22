@@ -99,7 +99,7 @@ _SPACE = re.compile(r"\s+")
 
 
 class _RefusedError(Exception):
-    """A step before the call failed; ``kind`` names it."""
+    """A step before the call failed, and ``kind`` names it."""
 
     def __init__(self, kind: str, message: str) -> None:
         super().__init__(message)
@@ -110,10 +110,10 @@ def clean_message(text: str, *, tokens: Iterable[str] = (), limit: int = _MESSAG
     """Return an error message with file paths and named tokens removed.
 
     Removed, in this order: everything from ``File "`` to the end of its
-    line (a traceback frame), replaced by ``<frame>``; a path in quotes, up
-    to its closing quote, replaced by ``<path>`` inside the same quotes;
+    line (a traceback frame), replaced by ``<frame>``. Then a path in quotes, up
+    to its closing quote, replaced by ``<path>`` inside the same quotes. Then
     Windows drive paths, UNC paths, and absolute POSIX paths of two or more
-    segments, each replaced by ``<path>``; then every token, ignoring case,
+    segments, each replaced by ``<path>``. Then every token, ignoring case,
     replaced by ``<token>``. Whitespace is collapsed and the result cut to
     ``limit`` characters.
 
@@ -135,7 +135,7 @@ def clean_message(text: str, *, tokens: Iterable[str] = (), limit: int = _MESSAG
 
 
 def _remove_tokens(text: str, tokens: Iterable[str]) -> str:
-    """Replace every token in ``text``, ignoring case, by ``<token>``; longest first."""
+    """Replace every token in ``text``, ignoring case, by ``<token>``, longest first."""
     for token in sorted({str(item) for item in tokens if item}, key=len, reverse=True):
         text = re.sub(re.escape(token), "<token>", text, flags=re.IGNORECASE)
     return text
@@ -144,7 +144,7 @@ def _remove_tokens(text: str, tokens: Iterable[str]) -> str:
 def describe_error(error: BaseException, *, tokens: Iterable[str] = ()) -> dict[str, str]:
     """Return ``{"type", "message"}`` for an exception, both cleaned of tokens.
 
-    Classes of the ``builtins`` module keep their plain name; others are
+    Classes of the ``builtins`` module keep their plain name, and others are
     qualified by their module. An empty message becomes the type's name.
     The tokens are removed from the type too, since a module or class name
     can hold one.
@@ -187,7 +187,7 @@ def run_child(
 
     Args:
         document: The call document (see the module docstring).
-        resolve: Turns a target into a function; :func:`locate_callable`
+        resolve: Turns a target into a function. It is :func:`locate_callable`
             by default. A caller whose functions live in its own entry
             script passes its own.
 
@@ -237,7 +237,7 @@ def _prepare(
     facts: dict[str, Any],
     resolve: Callable[[str], Callable[..., Any]] | None,
 ) -> tuple[Callable[..., Any], dict[str, Any]]:
-    """Join the group, pin, and locate the function; raise :class:`_RefusedError` on failure."""
+    """Join the group, pin, and locate the function. Raise :class:`_RefusedError` on failure."""
     if document.get("schema") != SCHEMA:
         raise _RefusedError("BadDocument", f"the document's schema is not {SCHEMA}")
     group = document.get("group")
@@ -280,7 +280,7 @@ def child_main(
     """Read the document from standard input, run the call, write the reply line.
 
     Args:
-        argv: Ignored apart from ``--help``; the document comes on stdin.
+        argv: Ignored apart from ``--help``. The document comes on stdin.
         resolve: See :func:`run_child`.
 
     Returns:
@@ -349,8 +349,8 @@ def _divert_standard_output() -> int:
     reply_fd = os.dup(1)  # not inheritable (PEP 446)
     os.dup2(2, 1)
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
-        import msvcrt  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
+        import msvcrt  # noqa: PLC0415 (Windows only)
 
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
         kernel32.SetStdHandle.argtypes = [ctypes.c_ulong, ctypes.c_void_p]

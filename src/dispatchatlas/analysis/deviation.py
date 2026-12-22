@@ -6,7 +6,7 @@ deviation (RPD) from it (Vallada, Ruiz and Framinan 2015):
 
 - ``RPD = 100 (value - reference) / reference`` for a minimised objective and
   ``100 (reference - value) / reference`` for a maximised one, so a positive
-  RPD is always worse than the reference and a negative one improves on it;
+  RPD is always worse than the reference and a negative one improves on it.
 - the average RPD (ARPD) of a solver is the mean over all of its runs on all
   problems together.
 
@@ -105,7 +105,7 @@ def exact_relative_deviation(
     equals :func:`relative_deviation` of the same arguments.
 
     Args:
-        value: The objective value, an integer such as a makespan; NumPy
+        value: The objective value, an integer such as a makespan. NumPy
             integers are accepted.
         reference: The reference value, such as the best known bound, a
             positive integer.
@@ -172,7 +172,7 @@ def arpd(dataset: Dataset, config: AnalysisConfig) -> tuple[DeviationRow, ...]:
 
     Args:
         dataset: The campaign's runs.
-        config: The analysis settings; ``references`` must give a value for
+        config: The analysis settings. ``references`` must give a value for
             every analysed problem.
 
     Returns:

@@ -20,7 +20,7 @@ expected mass. ``probability_*`` is the posterior probability that the region
 holds the largest of the three masses, the decision quantity of the authors'
 reference implementation ``baycomp``, estimated from ``samples`` Monte Carlo
 draws of ``numpy.random.default_rng(seed)``. For the sign test the expected
-masses are exact; for the signed-rank test they are Monte Carlo averages of
+masses are exact. For the signed-rank test they are Monte Carlo averages of
 the same draws.
 """
 
@@ -82,7 +82,7 @@ def bayesian_sign_test(
     """Return the Bayesian sign test of paired differences.
 
     Args:
-        differences: One difference per matched pair; infinities are allowed.
+        differences: One difference per matched pair. Infinities are allowed.
         rope: Half-width of the region of practical equivalence, at least 0.
         prior: Pseudo-observations the prior places in the rope, positive.
         samples: Monte Carlo draws for the probabilities, positive.

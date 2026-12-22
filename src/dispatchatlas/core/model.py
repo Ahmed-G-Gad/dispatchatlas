@@ -611,7 +611,7 @@ class Problem:
     def topological_order(self) -> tuple[int, ...]:
         """Task indices in a precedence-feasible order, lowest index first on ties."""
         order = _topological_order(len(self.tasks), self.successors, self.predecessors)
-        if order is None:  # pragma: no cover - rejected at construction
+        if order is None:  # pragma: no cover (rejected at construction)
             raise ModelError(f"problem {self.id!r} has a dependency cycle")
         return order
 
@@ -700,7 +700,7 @@ class Problem:
         ):
             return 0.0
         link = self.network.link(self.resource(source).endpoint, self.resource(target).endpoint)
-        if link is None:  # pragma: no cover - rejected at construction
+        if link is None:  # pragma: no cover (rejected at construction)
             raise ModelError(f"no network link between {source!r} and {target!r}")
         return link.transfer_time(dependency.data)
 
@@ -740,7 +740,7 @@ def _topological_order(
     predecessors: Sequence[Sequence[int]],
 ) -> tuple[int, ...] | None:
     """Kahn's algorithm with a min-heap, so ties resolve to the lowest index."""
-    import heapq  # noqa: PLC0415 - small, local helper
+    import heapq  # noqa: PLC0415 (small, local helper)
 
     remaining = [len(items) for items in predecessors]
     ready = [i for i in range(count) if remaining[i] == 0]
@@ -824,7 +824,7 @@ def _structural_issues(problem: Problem) -> list[str]:
         if pair in pairs:
             issues.append(f"dependency {pair[0]!r} -> {pair[1]!r} is declared twice")
         pairs.add(pair)
-    # These checks need no valid references; the ones below index by them.
+    # These checks need no valid references, but the ones below index by them.
     issues.extend(_objective_issues(problem))
     issues.extend(_group_issues(problem))
     issues.extend(_setup_issues(problem, resources, known))
@@ -935,7 +935,7 @@ def _permutation_issues(problem: Problem, resources: Mapping[str, Resource]) -> 
             if first != task.id:
                 issues.append(
                     f"tasks {first!r} and {task.id!r} of group {group!r} can both use machine "
-                    f"{resource_id!r}; in a permutation problem a group uses a machine at most once"
+                    f"{resource_id!r}. In a permutation problem a group uses a machine at most once"
                 )
     return sorted(set(issues))
 

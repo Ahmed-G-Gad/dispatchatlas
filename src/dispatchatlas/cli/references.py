@@ -107,7 +107,7 @@ def _selected(arguments: argparse.Namespace) -> list[str]:
 
 
 def _document(source: str) -> dict[str, Any]:
-    """Describe a source; one that is not a key has only its link."""
+    """Describe a source. One that is not a key has only its link."""
     entry = bibliography().get(source)
     fields = ("key", "authors", "year", "title", "venue", "doi", "url")
     if entry is None:

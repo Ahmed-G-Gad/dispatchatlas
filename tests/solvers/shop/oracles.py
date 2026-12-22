@@ -25,8 +25,8 @@ def naive_giffler_thompson(
 
     A lower rank comes first. Of the operations that can be scheduled next and
     attain the earliest completion time C*, the one of lowest rank fixes the
-    machine M*; the conflict set holds it and the operations on M* that can
-    start before C*; the one of lowest rank is scheduled at its earliest start.
+    machine M*. The conflict set holds it and the operations on M* that can
+    start before C*, and the one of lowest rank is scheduled at its earliest start.
     With ``non_delay``, the operation of lowest rank among those that attain the
     earliest start S* is scheduled at S*.
     """

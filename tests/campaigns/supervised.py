@@ -15,7 +15,7 @@ from tests.campaigns.solvers import registry, tiny_campaign
 
 
 def main(directory: str, marker: str) -> None:
-    """Run the campaign in ``directory``; its solver writes its pids to ``marker``."""
+    """Run the campaign in ``directory``. Its solver writes its pids to ``marker``."""
     campaign = tiny_campaign(
         "orphans",
         solvers=(SolverSpec("test-nested", parameters={"marker": marker, "seconds": 120.0}),),

@@ -52,7 +52,7 @@ class AgeMoea2(MultiObjectiveEvolution):
     tells a linear front from a convex or a concave one. Its extreme points
     score infinity, and the others are scored greedily by the geodesic
     distance, on the fitted surface, to their two nearest already scored
-    points (Panichella 2019; 2022). Later fronts score their proximity to the
+    points (Panichella 2019, 2022). Later fronts score their proximity to the
     ideal point in the ``p``-norm. The front that does not fit keeps its best
     scores. Deadline overruns are handled by constrained domination.
 

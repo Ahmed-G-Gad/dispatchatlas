@@ -70,7 +70,7 @@ class GanttChart:
         title: Title of the figure.
         view: ``"resources"`` for one row per resource, ``"tasks"`` for one
             row per task.
-        rows: Row labels; the extra rows of a resource are unlabelled.
+        rows: Row labels. The extra rows of a resource are unlabelled.
         bars: The bars.
         keys: What each colour stands for: jobs, or modes.
         makespan: Latest finish time.
@@ -166,7 +166,7 @@ def representative_schedule(source: object) -> Observation | None:
     """Return the run whose schedule the catalog draws.
 
     It is the succeeded run with a recorded schedule on the first problem
-    that has one, with the best value there; ties go to the solver listed
+    that has one, with the best value there. Ties go to the solver listed
     first, then to the lowest replicate.
 
     Args:
@@ -235,7 +235,7 @@ def plot_gantt(chart: GanttChart, *, theme: Theme | None = None) -> Figure:
     colours = "job" if chart.view == "resources" else "mode"
     rows = "resource" if chart.view == "resources" else "task"
     notes = [
-        f"One row per {rows}; bars are coloured by {colours}, and the dashed line marks the "
+        f"One row per {rows}. Bars are coloured by {colours}, and the dashed line marks the "
         "makespan.",
     ]
     description = (

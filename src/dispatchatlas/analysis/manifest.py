@@ -6,15 +6,15 @@ analysis:
 - the campaign: id, config hash, seed, replicates, the digest of the analysed
   plan's runs, and run counts by status, and, when the campaign sets them,
   its seed namespace, its replication under a time limit, and the solvers'
-  own replicate counts;
-- the full :class:`~dispatchatlas.analysis.config.AnalysisConfig`;
+  own replicate counts.
+- the full :class:`~dispatchatlas.analysis.config.AnalysisConfig`.
 - the DispatchAtlas version and the environment, as
-  :func:`~dispatchatlas.campaigns.environment.capture_environment` records it;
+  :func:`~dispatchatlas.campaigns.environment.capture_environment` records it.
 - for each analysed protocol, the two sample sizes of the design: the
   replicates behind each per-problem value and the problems behind each
   paired test, with the smallest standardized effect the paired tests detect
-  at the configured power, or the reason none is detectable;
-- whether figures were rendered;
+  at the configured power, or the reason none is detectable.
+- whether figures were rendered.
 - the SHA-256 digest of every other file of the bundle.
 
 The manifest holds no timestamp, so equal inputs give an identical file on

@@ -108,7 +108,7 @@ def test_registration_needs_metadata_and_a_free_id() -> None:
 
     with pytest.raises(ConfigError, match="no SolverInfo given"):
         registry.register(bare)
-    with pytest.raises(ConfigError, match="unknown solver 'missing'; run 'dispatchatlas solvers"):
+    with pytest.raises(ConfigError, match=r"unknown solver 'missing'\. Run 'dispatchatlas solvers"):
         registry.info("missing")
 
 
@@ -138,7 +138,7 @@ def test_create_builds_solvers_and_reports_configuration_errors() -> None:
     for parameters, message in (
         (
             {"speed": 2},
-            "solver 'toy-solver' has no parameters ['speed']; known: ['repeats', 'tags']",
+            "solver 'toy-solver' has no parameters ['speed']. Known: ['repeats', 'tags']",
         ),
         ({"derived": 1}, "has no parameters ['derived']"),
         ({"repeats": 0}, "invalid parameters for solver 'toy-solver': repeats must be positive"),

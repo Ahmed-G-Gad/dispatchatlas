@@ -1,4 +1,4 @@
-"""The matched families sample the phenotype distance of their moves, and change nothing else."""
+"""The families with two representations sample the phenotype distance and change nothing else."""
 
 from __future__ import annotations
 

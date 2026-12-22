@@ -77,7 +77,7 @@ class MoeaD(MultiObjectiveEvolution):
     zero weights count as :data:`~dispatchatlas.solvers.multiobjective.selection.WEIGHT_FLOOR`.
     In every generation each subproblem in turn breeds one child from two
     distinct incumbents of its neighbourhood, the ``neighbourhood_size``
-    nearest weight vectors; the child updates the ideal point and replaces
+    nearest weight vectors. The child updates the ideal point and replaces
     every neighbourhood incumbent whose scalarised value is no better than its
     own. With deadlines, a child replaces an incumbent when it overruns them by
     less, or by as much with a no larger scalarised value. The run's archive
@@ -90,7 +90,7 @@ class MoeaD(MultiObjectiveEvolution):
 
     Attributes:
         neighbourhood_size: Weight vectors in each neighbourhood, the vector
-            itself included; 20 in the paper's experiments.
+            itself included. It is 20 in the paper's experiments.
     """
 
     neighbourhood_size: int = 20

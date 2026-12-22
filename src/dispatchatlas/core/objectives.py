@@ -116,7 +116,7 @@ def get_objective(name: str) -> Objective:
         return _REGISTRY[name]
     except KeyError:
         known = ", ".join(sorted(_REGISTRY))
-        raise ModelError(f"unknown objective {name!r}; known: {known}") from None
+        raise ModelError(f"unknown objective {name!r}. Known: {known}") from None
 
 
 def registered_objectives() -> tuple[Objective, ...]:

@@ -188,9 +188,9 @@ def test_the_hand_computed_schedules_differ_in_the_way_their_classes_do() -> Non
 @pytest.mark.parametrize(
     ("priority", "placed"),
     [
-        # a0 comes before b0, so m0 is the machine; c0 comes first there.
+        # a0 comes before b0, so m0 is the machine, and c0 comes first there.
         ([2, 3, 0, 1], (2, 3, 0, 1)),
-        # b0 comes before a0, so m1 is the machine; d0 comes first there.
+        # b0 comes before a0, so m1 is the machine, and d0 comes first there.
         ([2, 3, 1, 0], (3, 2, 1, 0)),
     ],
 )
@@ -214,7 +214,7 @@ def test_the_operation_first_in_the_priority_fixes_the_machine(
 def test_the_non_delay_builder_breaks_ties_of_the_earliest_start_by_priority(
     priority: list[int], placed: tuple[int, ...]
 ) -> None:
-    # Every operation can start at 0; after c0 and d0, a0 and b0 can both start
+    # Every operation can start at 0. After c0 and d0, a0 and b0 can both start
     # at 3 on different machines.
     decoded = giffler_thompson(_four_jobs(), priority, non_delay=True)
     assert decoded.sequence == placed

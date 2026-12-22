@@ -112,7 +112,7 @@ def _sources(keys: Iterable[str], page: str) -> str:
                 else key
             )
             links.append(f"<{url}>")
-    return "; ".join(links) if links else "none"
+    return " / ".join(links) if links else "none"
 
 
 def _value(value: Any) -> str:
@@ -172,7 +172,7 @@ def _solver(info: Any, registry: Any, page: str) -> list[str]:
     parameters = ", ".join(f"`{name}` = {_value(value)}" for name, value in info.parameters.items())
     missing = sorted(set(FEATURES) - set(info.supports))
     items = [
-        f"- **Id**: `{info.id}`; implemented by {_api(type(solver))}",
+        f"- **Id**: `{info.id}`, implemented by {_api(type(solver))}",
         f"- **Runs**: {_traits(info)}",
         f"- **Parameters**: {parameters or 'none'}",
         f"- **Does not model**: {', '.join(missing)}" if missing else "- **Models**: every feature",
@@ -207,7 +207,7 @@ def families(page: str) -> str:
             "",
             info.summary,
             "",
-            f"- **Id**: `{info.id}`; implemented by {_api(type(generator))}",
+            f"- **Id**: `{info.id}`, implemented by {_api(type(generator))}",
             f"- **Problem class**: {info.problem_class}",
             f"- **Objectives**: {', '.join(f'`{name}`' for name in info.objectives)}",
             f"- **Sources**: {_sources(info.references, page)}",
@@ -248,7 +248,7 @@ def suite_table(page: str) -> str:
             "",
             suite.notes,
             "",
-            f"- **Id**: `{suite.id}`; instances `{first}` to `{last}`",
+            f"- **Id**: `{suite.id}`, instances `{first}` to `{last}`",
             f"- **Source**: <{suite.source}>",
         ]
         if suite.files is not None:

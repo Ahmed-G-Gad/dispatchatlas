@@ -462,7 +462,7 @@ class Phased:
     """Runs two searches in turn, each with half of the time limit.
 
     With ``own_origin`` set, each search runs inside a clock origin of its
-    own, so its half counts from its start; otherwise both count from the
+    own, so its half counts from its start. Otherwise both count from the
     origin the caller set.
     """
 

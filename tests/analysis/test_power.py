@@ -158,7 +158,7 @@ def test_power_is_continuous_across_the_exact_limit():
 def test_the_detectable_effect_at_32_pairs_is_searched_on_the_exact_test():
     assessment = detectable_effect_size(32, replicates=REPLICATES, seed=5)
     assert wilcoxon_power(32, assessment.effect, replicates=REPLICATES, seed=5) >= 0.8
-    # The paired t-test needs a d_z of about 0.51 for 80% power at 32 pairs; the signed-rank
+    # The paired t-test needs a d_z of about 0.51 for 80% power at 32 pairs, and the signed-rank
     # test on normal differences is nearly as efficient.
     assert assessment.effect == pytest.approx(0.51, abs=0.06)
     assert required_paired_count(assessment.effect, replicates=REPLICATES, seed=5) <= 32

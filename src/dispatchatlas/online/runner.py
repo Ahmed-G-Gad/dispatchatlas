@@ -7,7 +7,7 @@ platform (any object with ``resources`` and ``network``, such as a
 :class:`OnlineResult` that keeps every raw record of the run.
 
 **Commitment.** A task commits when it starts. Its node, start, and finish
-are then a reservation that nothing moves; only a failure of its node ends it
+are then a reservation that nothing moves. Only a failure of its node ends it
 early. Everything not started is uncommitted and may be planned again.
 
 **The scheduler.** One thread of computation does two kinds of work, and its
@@ -22,17 +22,17 @@ time is charged in simulated time (see
   adoption time, and starts each task at its place.
 - An **answer** decides one task with the dispatch rule: it ranks the task's
   nodes and reserves the node that finishes it earliest, given the committed
-  tasks and the earlier answers; the task starts there unless a plan is
+  tasks and the earlier answers. The task starts there unless a plan is
   adopted first. An answer costs one placement per allowed mode, a mode of
   the task whose resources are all up when the answer begins, charged at the
   clock's rate, and ranks those of them still up when it ends.
 
 **Rules of the loop**, each a decision of this runner:
 
-1. *Freshness.* An event withdraws the plan in force: no task starts on a
+1. *Freshness.* An event withdraws the current plan: no task starts on a
    plan made by a pass that began before the last event. Answers already
    made stay, except those on a node that is down.
-2. *Answering comes first.* While no fresh plan is in force, every ready
+2. *Answering comes first.* While no fresh plan is current, every ready
    task is answered when it falls due (it became ready, its workflow arrived,
    or its attempt was lost), in the order of due time, then the run's
    priority, then task index. Answers preempt the pass in progress, which
@@ -48,22 +48,22 @@ time is charged in simulated time (see
 5. *Overrun.* A pass that exceeds its budget (see
    :class:`~dispatchatlas.online.planning.Budget`) loses its window: it
    adopts nothing and its charge is recorded as the budget's seconds (under a
-   budget without seconds, its counted or measured charge); answers continue
+   budget without seconds, its counted or measured charge). Answers continue
    as they do for every pass, so the charge does not delay them, and the
    dispatcher decides until the next event.
 6. *Failures.* A failure ends every attempt running on the node, at the
-   failure time; the attempt is lost and its task is ready again, to restart
+   failure time. The attempt is lost and its task is ready again, to restart
    from scratch. The node takes no task until its repair. Finished work is
    never lost.
 7. *Ties at one instant*: tasks finishing then finish first, then the
    events apply (repairs, failures, arrivals), then tasks due then start, and
    then the scheduler acts. A task finishing at a failure's instant has
-   finished; one due to start then on the failing node does not start.
+   finished, and one due to start then on the failing node does not start.
 
 **Starts.** By default a run starts like any other decision point: the
 ready tasks are answered while the first pass runs. With ``start="plan"``
 the first pass is computed before any answer and its plan is adopted at its
-decision time whatever its charge, which is recorded; a pass that overruns
+decision time whatever its charge, which is recorded. A pass that overruns
 or declines adopts nothing, and the run goes on by the rules above. This is
 the static start: one workflow at time zero, planned first, so a static
 planner's schedule is its own and not a hybrid with the dispatcher's
@@ -72,15 +72,15 @@ answers.
 **Forecasts.** At each decision point, before and after its events, and at
 each adoption, the runner records a forecast, uncharged: the schedule the
 run would execute if nothing else happened and no pass were adopted, built
-from the committed tasks, the plan or answers in force, and the dispatch rule
-for every other task. Recovery after an event is measured on these
+from the committed tasks, the current plan or the answers, and the dispatch
+rule for every other task. Recovery after an event is measured on these
 forecasts, see :mod:`~dispatchatlas.online.metrics`.
 
 **The greedy reference.** A planner that seeds with the greedy plan and
 never searches commits every task where
 :class:`~dispatchatlas.online.planners.OnlineEft` does, at the same time,
 under any clock. On a trace of arrivals with planning free (an infinite
-clock rate), both commit every task where the dispatcher alone would. Under
+placement rate), both commit every task where the dispatcher alone would. Under
 failures and repairs the two references differ by rule 3: online EFT ranks
 every uncommitted task again at each event, while the dispatcher keeps its
 answers and decides again only the tasks a failure displaces.
@@ -163,7 +163,7 @@ class OnlineResult:
     Attributes:
         config: Planner, clock, budget, tolerance, priority, start, and library
             version.
-        seed: Root seed of the run; pass ``k`` draws from
+        seed: Root seed of the run. Pass ``k`` draws from
             ``derive_seed(seed, "online-pass", k)``.
         trace: SHA-256 digest of the trace.
         problem: SHA-256 digest of the run's problem.
@@ -173,7 +173,7 @@ class OnlineResult:
             ``charged`` and ``wall`` seconds, ``over_budget`` (whether it
             exceeded the budget, so that its charge is the budget's seconds,
             or its counted or measured charge under a budget without
-            seconds; kept when a later event relabels the pass
+            seconds. The flag is kept when a later event relabels the pass
             ``overtaken``, so an overrun is never lost to its window's
             fate), ``estimate_before`` (the forecast when it began),
             ``estimate_after`` (its plan's estimate at that time,
@@ -182,20 +182,21 @@ class OnlineResult:
         answers: ``[task, due, began, done, mode, start, placements]`` of every
             answer.
         attempts: ``[task, mode, start, end, outcome]`` of every attempt, in
-            commitment order; ``start`` is the commitment.
-        workflows: ``[id, arrival, finish, response]``; the last two ``None``
+            commitment order, and ``start`` is the commitment.
+        workflows: ``[id, arrival, finish, response]``, with the last two ``None``
             for a workflow that never finished.
         forecasts: ``[time, kind, value, [[workflow, finish], ...]]``: kind
-            ``pre`` or ``post`` an event, or ``adopt``; value the mean
-            predicted response over arrived workflows; the finishes of the
-            unfinished ones, by workflow index, ``None`` where unpredictable.
+            ``pre`` or ``post`` an event, or ``adopt``. ``value`` is the mean
+            predicted response over arrived workflows. The last element holds
+            the finishes of the unfinished ones, by workflow index, ``None``
+            where unpredictable.
         recovery: One mapping per event, see :func:`~dispatchatlas.online.metrics.recovery`.
         summary: Summary numbers of the run. ``end`` is the time of the
             last step of the loop: the latest event, task start or finish,
             answer end, or pass end the loop reached, which is not the horizon
             of the trace. ``charged`` is the sum of the ``charged`` of every
-            pass and of every answer; an overtaken pass counts its full
-            charge, including the part that never elapsed.
+            pass and of every answer. A pass that the next event interrupted
+            counts its full charge, including the part that never elapsed.
     """
 
     config: dict[str, Any]
@@ -322,17 +323,17 @@ def run_online(
     Args:
         platform: The nodes and network.
         trace: The events.
-        planner: Called at every decision point; ``None`` leaves every task to
+        planner: Called at every decision point. ``None`` leaves every task to
             the dispatcher.
         clock: How planning is charged. Defaults to counted at 100,000
             placements per second.
         budget: The budget of every pass. Defaults to unbounded.
         seed: Root seed of the planner's randomness.
         tolerance: Relative tolerance of the recovery measure.
-        priority: Value per task of the run's problem; higher first among
+        priority: Value per task of the run's problem. Higher goes first among
             tasks due at one instant. Defaults to HEFT's upward rank.
         start: ``"answers"`` (the default) answers ready tasks while the first
-            pass runs; ``"plan"`` adopts the first pass's plan at its decision
+            pass runs. ``"plan"`` adopts the first pass's plan at its decision
             time, before any answer, whatever its charge (see **Starts**).
 
     Returns:
@@ -800,7 +801,7 @@ class _Simulation:
             and plan is not None
         ):
             # A pass that takes no time is adopted at its decision point, before any
-            # answer; so is the static start's first pass, whatever its charge.
+            # answer. So is the static start's first pass, whatever its charge.
             row["ended"] = self.now
             row["outcome"] = outcome.value
             self._adopt(plan)

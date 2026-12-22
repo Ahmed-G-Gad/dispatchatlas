@@ -8,10 +8,10 @@ run completed.
 
 Every planned run has one of four statuses:
 
-- ``"succeeded"``: the run completed with a feasible schedule;
+- ``"succeeded"``: the run completed with a feasible schedule.
 - ``"infeasible"``: the run completed, but its schedule breaks a constraint,
-  such as a hard deadline, or the solver returned no schedule;
-- ``"failed"``: every attempt of the run failed;
+  such as a hard deadline, or the solver returned no schedule.
+- ``"failed"``: every attempt of the run failed.
 - ``"missing"``: the run has no record yet, because the campaign is still
   running or was interrupted.
 
@@ -22,7 +22,7 @@ solver cannot look better by failing on hard problems.
 
 A failed run whose last attempt was killed at its hard limit is a *killed*
 run, and may hold the incumbent its search had reported when its time limit
-passed. It stays a failed run in every count; an analysis that asks for it
+passed. It stays a failed run in every count, and an analysis that asks for it
 scores the run by that incumbent instead of the worst value. What its search
 found after the time limit is never a score.
 
@@ -240,7 +240,7 @@ class Run:
     def points(self, objectives: Sequence[str]) -> tuple[tuple[float, ...], ...]:
         """Return the objective vectors of the solutions the run found.
 
-        A multi-objective solver records a front; any other solver
+        A multi-objective solver records a front. Any other solver
         contributes the single vector of its best schedule.
 
         Args:
@@ -418,7 +418,7 @@ def load_dataset(directory: str | Path, *, check: bool = True) -> Dataset:
             holds none, so it adds to the time of the load and not to its
             peak memory. It does not derive the plan again from the stored
             campaign, which would need the campaign's instance files and
-            solvers; ``dispatchatlas campaign check`` does. A blocking
+            solvers, but ``dispatchatlas campaign check`` does. A blocking
             finding is logged as a warning.
 
     Returns:
@@ -497,4 +497,4 @@ def _pick[T](
 
 def _unknown(what: str, name: str, known: Sequence[str]) -> str:
     listed = ", ".join(known) if known else "none"
-    return f"unknown {what} {name!r}; the dataset has: {listed}"
+    return f"unknown {what} {name!r}. The dataset has: {listed}"

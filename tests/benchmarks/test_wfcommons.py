@@ -158,7 +158,7 @@ def test_reads_files_and_names_problems_after_them(tmp_path):
     path = tmp_path / "montage-small.json"
     path.write_text(json.dumps(split_document()), encoding="utf-8")
     problem = read_wfcommons(path, PLATFORM)
-    # The file names the problem; the name of the instance stays in the metadata.
+    # The file names the problem, and the name of the instance stays in the metadata.
     assert problem.id == "montage-small"
     assert problem.metadata["name"] == "Map Reduce/1"
     assert {task.group for task in problem.tasks} == {"montage-small"}
@@ -337,7 +337,7 @@ def _rename(old: str, new: str) -> Change:
 
 
 def _two_huge_files(document: Document) -> None:
-    # map_b passes two files to reduce; each size is a float, their sum is not.
+    # map_b passes two files to reduce. Each size is a float, but their sum is not.
     specification = document["workflow"]["specification"]
     for item in specification["files"]:
         if item["id"] in ("part_b", "log_b"):

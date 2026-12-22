@@ -4,7 +4,7 @@ Guided local search escapes local optima by changing the objective the local
 search minimises. A solution exhibits **features**, each with a fixed cost:
 
 - an item (a task, or a job in permutation problems) at a sequence position,
-  whose cost is the item's mean work;
+  whose cost is the item's mean work.
 - a multi-mode task running in a mode, whose cost is that mode's duration.
 
 The local search minimises the augmented objective ``f + λ · Σ p_i`` over the
@@ -21,7 +21,7 @@ the item with every other item it may swap with plus the other mode settings
 of its tasks, each with an activation bit. Active items are scanned in index
 order. The moves of an item's sub-neighbourhood are tried in random order, and
 the first that improves the augmented objective is made and activates the items
-it involves; an item whose moves all fail is deactivated. The descent ends when
+it involves. An item whose moves all fail is deactivated. The descent ends when
 no item is active. After a penalty update, only the items of the penalised
 features are activated.
 """

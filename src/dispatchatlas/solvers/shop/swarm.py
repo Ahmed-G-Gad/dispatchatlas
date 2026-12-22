@@ -164,7 +164,7 @@ class _DiscreteUpdate:
 
     def update(
         self,
-        particle: int,  # noqa: ARG002 - the discrete swarm keeps nothing for a particle
+        particle: int,  # noqa: ARG002 (the discrete swarm keeps nothing for a particle)
         position: NDArray[np.intp],
         own: NDArray[np.intp],
         leader: NDArray[np.intp],
@@ -305,15 +305,15 @@ class ShopParticleSwarm:
     update applies up to three operations to the particle's position, in this order,
     each with a probability of its own (the chapter's ``w``, ``c1`` and ``c2``): one
     move of the kind ``sequence_move`` (an insert in the chapter, which calls this step
-    the particle's velocity), with probability ``move_probability``; then the crossover
+    the particle's velocity), with probability ``move_probability``. Then comes the crossover
     of the representation, the precedence preservative crossover, with the particle's
-    personal best, with probability ``personal_probability``; then the same crossover
+    personal best, with probability ``personal_probability``. Then comes the same crossover
     with its leader's best, with probability ``leader_probability``. In a crossover the
     best is the first parent and the particle's position the second, as the
     representation takes the fitter parent first, so each gene of the child comes from
     the best with probability ``inheritance``. The three numbers that decide whether the
     operations apply are drawn first, from the operator stream, at every update,
-    whatever they decide; an operation that applies draws its own numbers after them.
+    whatever they decide. An operation that applies draws its own numbers after them.
     The chapter's seeding of the swarm by the NEH heuristic and its local search on the
     global best are not part of the family: every swarm starts from random solutions. A
     position that no operation changed is evaluated again.
@@ -408,7 +408,7 @@ class ShopParticleSwarm:
             raise ValueError(f"swarm_size must be an integer of at least 1, got {size!r}")
         if self.topology not in TOPOLOGIES:
             raise ValueError(
-                f"unknown topology {self.topology!r}; expected one of {list(TOPOLOGIES)}"
+                f"unknown topology {self.topology!r}. Expected one of {list(TOPOLOGIES)}"
             )
         for name, acceleration in (("cognitive", self.cognitive), ("social", self.social)):
             if (

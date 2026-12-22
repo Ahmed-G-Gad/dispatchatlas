@@ -24,15 +24,15 @@ and the Gantt chart of one schedule.
 The modules:
 
 - :mod:`~dispatchatlas.analysis.figures.frames`: the runs, one outcome
-  policy, and explicit aggregation over replicates;
+  policy, and explicit aggregation over replicates.
 - :mod:`~dispatchatlas.analysis.figures.profiles`,
   :mod:`~dispatchatlas.analysis.figures.traces`,
   :mod:`~dispatchatlas.analysis.figures.ranking`,
   :mod:`~dispatchatlas.analysis.figures.distribution`,
   :mod:`~dispatchatlas.analysis.figures.pareto`, and
-  :mod:`~dispatchatlas.analysis.figures.gantt`: each family's data and figure;
+  :mod:`~dispatchatlas.analysis.figures.gantt`: each family's data and figure.
 - :mod:`~dispatchatlas.analysis.figures.catalog`: the list of families and
-  :func:`render_figures`;
+  :func:`render_figures`.
 - :mod:`~dispatchatlas.analysis.figures.chart`,
   :mod:`~dispatchatlas.analysis.figures.axes`,
   :mod:`~dispatchatlas.analysis.figures.drawing`,

@@ -25,15 +25,15 @@ class Umda(EncodedSolver):
     distributions, one per coordinate. Each generation:
 
     1. **selection**: the ``selection_fraction`` best members are selected
-       (truncation selection);
+       (truncation selection).
     2. **estimation**: each coordinate's normal distribution gets the maximum
-       likelihood mean and standard deviation of the selected members;
+       likelihood mean and standard deviation of the selected members.
     3. **sampling**: the next population holds the ``elites`` best members,
        kept without a new evaluation, and new members sampled from the model.
 
     The model ignores interactions between coordinates, and its spread shrinks
     with every truncation, so the search concentrates quickly around good
-    regions. On a strict box samples are clipped to the box; random keys need
+    regions. On a strict box samples are clipped to the box. Random keys need
     no clipping. The initial population is uniform in the box. The mean
     standard deviation of the last model appears in the result's extras as
     ``spread``.

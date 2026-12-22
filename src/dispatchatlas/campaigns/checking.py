@@ -155,7 +155,7 @@ CODES: Mapping[str, tuple[Severity, str]] = {
     ),
     "records-unplanned": (
         "limitation",
-        "Records under runs/ belong to runs the plan does not hold; no reader returns them.",
+        "Records under runs/ belong to runs the plan does not hold. No reader returns them.",
     ),
     "files-unreadable": (
         "limitation",
@@ -240,7 +240,7 @@ CODES: Mapping[str, tuple[Severity, str]] = {
     ),
     "records-without-identity-hash": (
         "note",
-        "Records state no identity hash; they are compared with the plan field by field.",
+        "Records state no identity hash. They are compared with the plan field by field.",
     ),
     "records-noted": (
         "note",
@@ -407,32 +407,32 @@ def check_campaign(
     concern:
 
     - the campaign file: missing, unreadable, or no longer matching its
-      config hash;
+      config hash.
     - the plan: of another config hash, different from the plan the stored
       campaign gives when it is derived again, different from the plan the
-      last session executed, or changed between sessions;
+      last session executed, or changed between sessions.
     - the planned runs: without a record and without a failed attempt, with
       failures that do not settle them, settled by failures (by solver and
       kind of error), cells with records for only some of their runs,
       solvers without any record, and, apart from those, the pairs and the
-      solvers the plan excludes;
+      solvers the plan excludes.
     - the files: a file at a planned run's path that is no valid record of
       the run (unreadable, of another configuration or problem version,
       failing a hash, or differing from the plan), valid records lying
       under ``superseded/``, records of runs the plan does not hold, and
-      files that cannot be read or are no records;
+      files that cannot be read or are no records.
     - the records: a trace with an unusable time axis or a last value that
       contradicts the outcome, an iterative solver's record without a
       trace, and wall times beyond the time limit, by solver with the
-      largest ratio;
+      largest ratio.
     - the protocols: hard limits that differ among the attempts and stop
-      reasons that diverge among the iterative solvers;
+      reasons that diverge among the iterative solvers.
     - the sessions: those that executed the counted attempts and differ in
       code, plugins, execution settings, or machine, each field that differs
-      with its values and the sessions that have each; those that executed
+      with its values and the sessions that have each, those that executed
       the attempts of a protocol with a time limit and differ in the
-      processor, the processors they were allowed, or the thread settings;
-      and those without a record;
+      processor, the processors they were allowed, or the thread settings,
+      and those without a record.
     - the replication: cells below ``replicate_floor``, a seed used for two
       replicates of one problem, and a replicate that ran with two seeds.
 
@@ -596,8 +596,8 @@ def _named(run: PlannedRun) -> str:
 
 
 def _first(runs: Sequence[PlannedRun]) -> str:
-    more = f", and {len(runs) - _SHOWN} more" if len(runs) > _SHOWN else ""
-    return "; ".join(_named(run) for run in runs[:_SHOWN]) + more
+    more = f" / and {len(runs) - _SHOWN} more" if len(runs) > _SHOWN else ""
+    return " / ".join(_named(run) for run in runs[:_SHOWN]) + more
 
 
 def _some(names: Sequence[str]) -> str:
@@ -1205,9 +1205,9 @@ def _check_records(
             + _agree(
                 unhashed,
                 "states no identity hash, so no hash covers its problem digest, solver, "
-                "protocol, replicate, and seed; it is compared with the plan field by field.",
+                "protocol, replicate, and seed. It is compared with the plan field by field.",
                 "state no identity hash, so no hash covers their problem digest, solver, "
-                "protocol, replicate, and seed; they are compared with the plan field by field.",
+                "protocol, replicate, and seed. They are compared with the plan field by field.",
             ),
         )
     outcomes = fairness.assess_outcomes(plan, records.values(), overrun_tolerance=overrun_tolerance)
@@ -1220,7 +1220,7 @@ def _check_records(
                 f"Under protocol {item.protocol}, whose time limit is {limit:g} s, completed "
                 f"runs of {_count(len(item.overruns), 'solver')} took more wall time than the "
                 "limit and a "
-                f"tolerance of {outcomes.overrun_tolerance:g} of it allow; the longest took "
+                f"tolerance of {outcomes.overrun_tolerance:g} of it allow. The longest took "
                 f"{worst:.3g} times the limit.",
                 (
                     f"{solver}: {overrun.over} of {overrun.runs} runs, the longest "
@@ -1242,7 +1242,7 @@ def _check_records(
 def _check_hard_limits(
     plan: Plan, records: Mapping[str, RunRecord], ledger: Ledger, found: _Findings
 ) -> None:
-    # Attempts under one cap share a hard limit; those of runs with different caps do not.
+    # Attempts under one cap share a hard limit. Those of runs with different caps do not.
     limits: dict[tuple[str, float | None], Counter[float | None]] = {}
     attempts: list[RunRecord | FailureRecord] = list(records.values())
     for failures in ledger.failures.values():
@@ -1334,7 +1334,7 @@ def _check_sessions(
             (
                 f"session {session.session}: runs that left {len(session.plan_left)}, "
                 f"entered {len(session.plan_entered)}, got another seed "
-                f"{len(session.plan_reseeded)}; changed fields of solver entries "
+                f"{len(session.plan_reseeded)}. Changed fields of solver entries "
                 f"{len(session.plan_solvers)}"
                 for session in changed
             ),

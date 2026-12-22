@@ -437,7 +437,7 @@ def test_zero_duration_modes_are_allowed_on_machines_without_setups() -> None:
         (
             (Task.on("a", "m1", 1, group="j"), Task.on("b", "m1", 2, group="j")),
             (Resource("m1"),),
-            "tasks 'a' and 'b' of group 'j' can both use machine 'm1'; in a permutation "
+            "tasks 'a' and 'b' of group 'j' can both use machine 'm1'. In a permutation "
             "problem a group uses a machine at most once",
         ),
         (
@@ -446,7 +446,7 @@ def test_zero_duration_modes_are_allowed_on_machines_without_setups() -> None:
                 Task.on("b", "m2", 2, group="j"),
             ),
             (Resource("m1"), Resource("m2")),
-            "tasks 'a' and 'b' of group 'j' can both use machine 'm2'; in a permutation "
+            "tasks 'a' and 'b' of group 'j' can both use machine 'm2'. In a permutation "
             "problem a group uses a machine at most once",
         ),
     ],

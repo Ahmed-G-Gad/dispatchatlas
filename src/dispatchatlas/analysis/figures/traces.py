@@ -4,7 +4,7 @@ Values of different problems are made comparable by a gap in ``[0, 1]``:
 0 at the best value any run found on the problem, 1 at the worst first
 feasible value of a run (see
 :class:`~dispatchatlas.analysis.figures.frames.QualityRange`). A run's gap
-at a budget is that of the best feasible value it had found by then; before
+at a budget is that of the best feasible value it had found by then. Before
 its first feasible schedule, and throughout a run that did not succeed, the
 gap is 1. A solver's curve is the median gap over all its planned runs, on
 every problem, with the interquartile range as a band, sampled on a grid of
@@ -178,7 +178,7 @@ def plot_convergence(
 
     Args:
         curves: The convergence curves.
-        labels: Display names of solvers; a solver without one shows its name.
+        labels: Display names of solvers. A solver without one shows its name.
         theme: The appearance.
 
     Returns:
@@ -208,13 +208,13 @@ def plot_convergence(
     notes = [
         "Median over each solver's planned runs on all problems, with the interquartile range "
         "shaded. The gap is 0 at the best value any run found on a problem and 1 at the worst "
-        "first value of a run; a run counts as 1 until its first feasible schedule, and a failed "
+        "first value of a run. A run counts as 1 until its first feasible schedule, and a failed "
         "run throughout.",
     ]
     description = (
         f"Convergence of {len(curves.curves)} solvers over {len(curves.problems)} problems. "
         "Median gap at the largest budget: "
-        + "; ".join(
+        + ", ".join(
             f"{label_for(curve.solver, labels)} {curve.median[-1]:.3f}" for curve in curves.curves
         )
         + ". "

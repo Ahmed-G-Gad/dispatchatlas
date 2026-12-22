@@ -260,7 +260,7 @@ class LateAcceptance:
 def walk(space: SequenceSpace, current: Solution, rule: AcceptanceRule) -> None:
     """Move from ``current`` through random neighbours until a stop criterion fires.
 
-    Returns only when the space has no move; otherwise the search's
+    Returns only when the space has no move. Otherwise the search's
     :class:`~dispatchatlas.solvers.search.Exhausted` ends the walk.
     """
     search = space.search
@@ -348,7 +348,7 @@ class HillClimbing:
                     current, failures = space.random_start(), 0
                     continue
                 step = space.neighbour(current)
-                if step is None:  # pragma: no cover - a movable space always has a move
+                if step is None:  # pragma: no cover (a movable space always has a move)
                     break
                 if rule.accept(step[0].score, current.score, search.rng):
                     current, failures = step[0], 0

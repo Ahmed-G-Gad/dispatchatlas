@@ -34,7 +34,7 @@ def spearman_correlation(
     undefined: the function returns ``None`` rather than a number.
 
     Args:
-        first: One value per pair. Any real numbers are accepted, exact fractions included; they
+        first: One value per pair. Any real numbers are accepted, exact fractions included. They
             are ranked as floats, so two values within the tie tolerance of each other tie.
             Infinite values rank above or below every finite one.
         second: The paired values, as many as ``first``.

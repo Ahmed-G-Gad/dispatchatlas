@@ -529,7 +529,7 @@ class Store:
         if found is not None and found != campaign.config_hash:
             raise ConfigError(
                 f"{self.directory} holds results of another configuration (config hash "
-                f"{found[:12]}, now {campaign.config_hash[:12]}); pass fresh=True to discard "
+                f"{found[:12]}, now {campaign.config_hash[:12]}). Pass fresh=True to discard "
                 "them, or give the campaign another id"
             )
         atomic_write_json(
@@ -572,7 +572,7 @@ class Store:
         for problem in plan.problems:
             if digests.get(problem.id, problem.digest) != problem.digest:
                 _LOG.warning(
-                    "problem %s changed since the last session; its runs will run again",
+                    "problem %s changed since the last session. Its runs will run again",
                     problem.id,
                 )
         left = [run for run in previous.runs if not plan.has_run(run.run_id)]
@@ -598,23 +598,23 @@ class Store:
         if left or entered:
             parts.append(
                 f"{len(left)} run(s) left it and {len(entered)} entered it"
-                f"{_named('; left', left)}{_named('; entered', entered)}"
+                f"{_named(' / left', left)}{_named(' / entered', entered)}"
             )
         if left:
-            effects.append("records of runs that left stay in the directory and are no longer read")
+            effects.append("Records of runs that left stay in the directory and are no longer read")
         if reseeded:
             parts.append(f"the seed of {len(reseeded)} run(s) changed{_named('', reseeded)}")
-            effects.append("a record made with the earlier seed still counts as its run's record")
+            effects.append("A record made with the earlier seed still counts as its run's record")
         if solvers:
             parts.append(f"{len(solvers)} field(s) of the solver entries changed{_fields(solvers)}")
-            effects.append("records made before keep the entries they were made with")
+            effects.append("Records made before keep the entries they were made with")
         _LOG.warning(
-            "the plan of campaign %s changed under config hash %s: %s; the campaign file is "
+            "the plan of campaign %s changed under config hash %s: %s. The campaign file is "
             "the same, so the solvers' metadata, the problems, or the library changed%s",
             plan.campaign,
             plan.config_hash[:12],
-            "; ".join(parts),
-            "".join(f"; {effect}" for effect in effects),
+            " / ".join(parts),
+            "".join(f". {effect}" for effect in effects),
         )
         return change
 
@@ -753,7 +753,7 @@ class Store:
             problems = ", ".join(sorted({item.problem for item in changed}))
             raise ConfigError(
                 f"{self.directory} holds {len(changed)} record(s) made on another version of "
-                f"problem(s) {problems}, and on_changed_problem is 'refuse'; restore the "
+                f"problem(s) {problems}, and on_changed_problem is 'refuse'. Restore the "
                 "problem(s), set on_changed_problem to 'rerun' to run their runs again and "
                 "keep those records aside, or give the campaign another id"
             )
@@ -799,11 +799,11 @@ class Store:
             )
         stale = tuple(remaining.values())
         if stale:
-            shown = "; ".join(f"{item.run_id}: {item.reason}" for item in stale[:_SHOWN])
-            more = f"; and {len(stale) - _SHOWN} more" if len(stale) > _SHOWN else ""
+            shown = " / ".join(f"{item.run_id}: {item.reason}" for item in stale[:_SHOWN])
+            more = f" / and {len(stale) - _SHOWN} more" if len(stale) > _SHOWN else ""
             _LOG.warning(
-                "%d file(s) at the paths of planned runs are not their valid records (%s%s); "
-                "none is replaced: a session moves such a file under %s before a record of "
+                "%d file(s) at the paths of planned runs are not their valid records (%s%s). "
+                "None is replaced: a session moves such a file under %s before a record of "
                 "its repeated run takes its place",
                 len(stale),
                 shown,
@@ -860,10 +860,10 @@ class Store:
             raise ConfigError(
                 f"{path} is not the record that {record.run_id} now gets, and it cannot be "
                 f"moved under {self.directory / SUPERSEDED} ({error}), so the new record is "
-                "not written; close any program that holds the file open and run the "
+                "not written. Close any program that holds the file open and run the "
                 "campaign again"
             ) from error
-        _LOG.warning("%s: %s; the earlier file is kept as %s", record.run_id, reason, target)
+        _LOG.warning("%s: %s. The earlier file is kept as %s", record.run_id, reason, target)
 
     def last_session(self) -> SessionRecord | None:
         """Return the record of the latest session, or ``None`` when there is none.
@@ -1036,7 +1036,7 @@ class _Stated:
             differing.append("seed")
         if differing:
             found.append(f"the record states another {', '.join(differing)} than the plan")
-        return "; ".join(found)
+        return " and ".join(found)
 
 
 def _earlier_seeds(folder: Path) -> dict[str, set[int]] | None:
@@ -1114,7 +1114,7 @@ def _standing(
         return record.run_id, str(error)
     reason = _foreign(earlier.run_id, earlier.config_hash, record.run_id, record.config_hash)
     if not reason and isinstance(earlier, RunRecord):
-        reason = "; ".join(earlier.verify())
+        reason = " and ".join(earlier.verify())
     reason = reason or "the file is not the valid record of the run"
     return _stated_id(earlier.run_id, record.run_id), f"{reason} ({path})"
 
@@ -1215,11 +1215,11 @@ def _try_lock(handle: IO[bytes]) -> _Lock:
     """
     try:
         if sys.platform == "win32":
-            import msvcrt  # noqa: PLC0415 - Windows only
+            import msvcrt  # noqa: PLC0415 (Windows only)
 
             msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
         else:
-            import fcntl  # noqa: PLC0415 - POSIX only
+            import fcntl  # noqa: PLC0415 (POSIX only)
 
             fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError as error:
@@ -1229,12 +1229,12 @@ def _try_lock(handle: IO[bytes]) -> _Lock:
 
 def _unlock(handle: IO[bytes]) -> None:
     if sys.platform == "win32":
-        import msvcrt  # noqa: PLC0415 - Windows only
+        import msvcrt  # noqa: PLC0415 (Windows only)
 
         with contextlib.suppress(OSError):
             msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
     else:
-        import fcntl  # noqa: PLC0415 - POSIX only
+        import fcntl  # noqa: PLC0415 (POSIX only)
 
         fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
@@ -1315,7 +1315,7 @@ def _refusal(directory: Path, path: Path) -> str:
     who = f"process {pid} on {host}, since {since}"
     if host != socket.gethostname():
         return (
-            f"{directory} is in use by another campaign runner ({who}); this host cannot tell "
+            f"{directory} is in use by another campaign runner ({who}). This host cannot tell "
             f"whether it still runs. If it is gone, remove the lock file {path}"
         )
     if _alive(pid):
@@ -1330,7 +1330,7 @@ def _release(path: Path, owner: bytes) -> None:
     """Remove the lock file ``path`` if it still holds ``owner``, the text this process wrote."""
     try:
         if path.read_bytes() != owner:
-            _LOG.warning("the lock file %s was replaced while the session ran; it stays", path)
+            _LOG.warning("the lock file %s was replaced while the session ran, and it stays", path)
             return
         path.unlink()
     except OSError as error:
@@ -1345,8 +1345,8 @@ def _alive(pid: int) -> bool:
     caller may not signal, still exists.
     """
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
-        from ctypes import wintypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
+        from ctypes import wintypes  # noqa: PLC0415 (Windows only)
 
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
         kernel32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)

@@ -6,7 +6,7 @@ once with ``scipy.integrate.dblquad`` over ``scipy.stats.dirichlet``
 (SciPy 1.18.1). ``SIGNED_RANK_BAYCOMP`` comes from the reference
 implementation of the method's authors, baycomp 1.0.3
 (``SignedRankTest.sample(..., rope=0.1, prior=0.5, nsamples=300000)``):
-the probabilities and the mean region masses. Both were pasted here; nothing
+the probabilities and the mean region masses. Both were pasted here, and nothing
 here imports SciPy or baycomp.
 """
 

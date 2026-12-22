@@ -16,10 +16,10 @@ dropped from the queue, with no attempt and no record, so its run stays pending.
   ``spawn`` method, so every platform behaves alike, and supervised by the
   calling process. Each worker runs one attempt at a time and keeps the
   problem of its last attempt, so a problem is sent to a worker only when the
-  worker's previous attempt was on another one; runs are planned problem by
+  worker's previous attempt was on another one. Runs are planned problem by
   problem, which makes that rare. The supervisor enforces two limits (see
   :mod:`~dispatchatlas.campaigns.timeout`). From the hand-over of a run its
-  worker has the start-up limit to report that the solve begins; from the
+  worker has the start-up limit to report that the solve begins. From the
   instant that report states, the run has its hard limit. The supervisor
   kills a worker that passes either, with every process the worker started,
   records a recoverable start-up failure or a terminal timeout, and hands
@@ -45,7 +45,7 @@ dropped from the queue, with no attempt and no record, so its run stays pending.
   source is warned about, and every run it completes carries a note. A
   backend that is given a sink for log records has every worker send the
   records of :data:`WORKER_LOG_LEVEL` or higher that the library's loggers
-  let through in it, which a fresh worker does from ``WARNING``; given a
+  let through in it, which a fresh worker does from ``WARNING``. Given a
   log level as well, the backend lowers the library's loggers of every
   worker to it, and what the handlers of a worker show stays as it was.
   The thread that logs never waits for the supervisor: a record goes to a
@@ -239,7 +239,7 @@ class ProcessBackend:
             raise ConfigError("a worker needs a positive, finite start-up limit")
         if cpus is not None and len(cpus) < workers:
             raise ConfigError(
-                f"{workers} workers cannot be pinned to {len(cpus)} processor(s); every "
+                f"{workers} workers cannot be pinned to {len(cpus)} processor(s). Every "
                 "worker needs a processor of its own"
             )
         self.workers = workers
@@ -256,7 +256,7 @@ class ProcessBackend:
         """Execute tasks from ``queue`` until it is empty, yielding each result.
 
         ``admit`` is asked about a task at its hand-over to a worker, the instant the
-        run would start, and a task it refuses is dropped without an attempt; no
+        run would start, and a task it refuses is dropped without an attempt. No
         worker is started for it.
 
         Closing the iterator early, or an exception in the caller, kills the
@@ -313,7 +313,7 @@ class ProcessBackend:
                             if failed_starts >= STARTUP_ATTEMPTS:
                                 raise ConfigError(
                                     "worker processes exit before they start "
-                                    f"({slot.exit_description()}); a script that runs a "
+                                    f"({slot.exit_description()}). A script that runs a "
                                     "campaign with the process backend must do so under "
                                     "'if __name__ == \"__main__\":', or use the sequential "
                                     "backend"
@@ -382,7 +382,7 @@ def backend_for(
             log=log,
             log_level=log_level,
         )
-    raise ConfigError(f"unknown backend {name!r}; use 'sequential' or 'process'")
+    raise ConfigError(f"unknown backend {name!r}. Use 'sequential' or 'process'")
 
 
 # -------------------------------------------------------------- worker side
@@ -390,7 +390,7 @@ def backend_for(
 
 @dataclass(frozen=True)
 class _Job:
-    """The part of a task pickled for a worker; the problem travels as a document."""
+    """The part of a task pickled for a worker. The problem travels as a document."""
 
     run_id: str
     attempt: int
@@ -468,7 +468,7 @@ class _Forwarder(logging.Handler):
 
     Each record travels as its time, its level, the name of its logger, and
     its message with any traceback. The thread that logs puts it on a
-    queue of :data:`_LOG_QUEUE` records and goes on; a daemon thread sends
+    queue of :data:`_LOG_QUEUE` records and goes on. A daemon thread sends
     what is queued, at most :data:`_LOG_BATCH` records in a message, and
     only that thread waits when the supervisor is slow to read. A record
     the queue has no room for is dropped and counted, and the count travels
@@ -507,7 +507,7 @@ class _Forwarder(logging.Handler):
             pass
 
     def _send(self, batch: list[tuple[float, int, str, str]]) -> bool:
-        """Send ``batch`` and what is queued behind it; return whether the pipe is open."""
+        """Send ``batch`` and what is queued behind it, and return whether the pipe is open."""
         with self._sending:
             while True:
                 with contextlib.suppress(Empty):
@@ -711,7 +711,7 @@ class _Reporter:
                 self._news.set()
 
     def _flush(self) -> None:
-        """Send the incumbents kept and not yet sent; the caller holds the sending lock."""
+        """Send the incumbents kept and not yet sent. The caller holds the sending lock."""
         if self._closed.is_set():
             return
         timely, latest = self._timely, self._latest
@@ -768,7 +768,7 @@ def _start_helpers() -> None:
     worker if it started with it.
     """
     if sys.platform != "win32":
-        from multiprocessing import resource_tracker  # noqa: PLC0415 - POSIX only
+        from multiprocessing import resource_tracker  # noqa: PLC0415 (POSIX only)
 
         resource_tracker.ensure_running()
 
@@ -804,7 +804,7 @@ def _hand_over(
     documents: _Documents,
     admit: Callable[[Task], bool] | None = None,
 ) -> list[Failure]:
-    """Give every idle slot a task from the queue; return the failures of tasks not sent.
+    """Give every idle slot a task from the queue and return the failures of tasks not sent.
 
     Every task handed over in one call gets the same ``concurrent``: the
     tasks executing once the call has handed out its tasks. A task that ``admit``
@@ -943,7 +943,7 @@ class _Slot:
         the task when it reports that it is ready (:meth:`collect`): a
         message larger than the pipe's buffer would otherwise hold the
         supervisor until the new interpreter reads it. The hand-over sets
-        the start-up limit, before the fresh worker exists; the hard limit
+        the start-up limit, before the fresh worker exists, and the hard limit
         waits for the start of the solve.
 
         Raises:
@@ -1030,8 +1030,8 @@ class _Slot:
         limits nor the other workers.
 
         Returns:
-            The result of the task; ``None`` when only reports arrived; a
-            recoverable failure when the worker died during the task; or
+            The result of the task, ``None`` when only reports arrived, a
+            recoverable failure when the worker died during the task, or
             :data:`_NOT_STARTED` when it died before it started.
 
         Raises:
@@ -1116,7 +1116,7 @@ class _Slot:
         self.deadline = None if task.hard_limit is None else now + task.hard_limit
 
     def _logged(self, report: object) -> None:
-        """Hand the records the worker logged to the sink; ignore any other report.
+        """Hand the records the worker logged to the sink and ignore any other report.
 
         A report holds the records and the number of records the worker
         dropped since its last report, which the sink receives as a warning.
@@ -1146,7 +1146,7 @@ class _Slot:
             )
 
     def _identify(self, found: object) -> None:
-        """Compare the source the worker started on with the session's; warn when they differ."""
+        """Compare the source the worker started on with the session's and warn when they differ."""
         expected = self._source
         if expected is None or not isinstance(found, str) or found == expected:
             return
@@ -1155,8 +1155,8 @@ class _Slot:
             f"session (digest {expected[:12]})"
         )
         _LOG.warning(
-            "%s started on other library source (digest %s) than the session (digest %s): the "
-            "source files changed while the session ran; every run this worker completes "
+            "%s started on other library source (digest %s) than the session (digest %s). The "
+            "source files changed while the session ran, and every run this worker completes "
             "carries a note",
             self.name,
             found[:12],
@@ -1164,7 +1164,7 @@ class _Slot:
         )
 
     def _keep(self, report: object) -> None:
-        """Keep the incumbents the running task reports; ignore any other report.
+        """Keep the incumbents the running task reports and ignore any other report.
 
         The newest one is the task's last incumbent. One that the worker
         marks as found within the time limit, and whose search had not run

@@ -51,7 +51,7 @@ class ShopAnnealing:
 
     **Moves.** A move of random keys redraws one key (``key_move="redraw"``) or
     perturbs two keys by normal steps of standard deviation ``key_step``,
-    reflected into [0, 1] (``"perturb"``); a move of a job sequence is one
+    reflected into [0, 1] (``"perturb"``). A move of a job sequence is one
     insert or one swap (``sequence_move``). Each key move is matched to a
     sequence move: the redrawn key to the insert, and the two perturbed keys to
     the swap, for a ``key_step`` that
@@ -81,7 +81,7 @@ class ShopAnnealing:
     is the rule of
     :class:`~dispatchatlas.solvers.trajectory.acceptance.SimulatedAnnealing`,
     after the experimental study of Johnson et al. (1989), which measures its
-    scale on moves of its starting solution; the end follows the same rule. The
+    scale on moves of its starting solution. The end follows the same rule. The
     scale is measured at random solutions only, so the share of moves the walk
     accepts later, at better solutions, is measured (``acceptance_share``) and
     not imposed. When ``s`` is 0, both temperatures are 0 and the walk accepts

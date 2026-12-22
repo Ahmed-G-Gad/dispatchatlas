@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   zero cost of pairs on one resource, which understated communication. `heft`
   now reproduces the ranks, order and schedule of the paper's 10-task example.
   Every solver that reads upward ranks may return other schedules on problems
-  with a network; this change leaves problems without one as they were.
+  with a network. This change leaves problems without a network as they were.
 - `upward_ranks` rounds to nine decimals, so ranks that are equal but reached by
   different sums tie, and the task index decides as documented.
 - In the online loop a pass that takes no time is adopted at its decision point,
@@ -74,8 +74,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `exact=True` on `wilcoxon_signed_rank`, `signed_rank_interval` and
   `tost_signed_rank` keeps the exact (or exact conditional) null above
   `WILCOXON_EXACT_LIMIT` non-zero pairs, computed in floating-point
-  probabilities; up
-  to the limit, and by default, results are unchanged.
+  probabilities. Up to the limit, and by default, results are unchanged.
 - The docstrings, the method register and the analysis guide now state the
   `exact=True` rule, and count `WILCOXON_EXACT_LIMIT` in non-zero pairs.
 - `PlanningContext.decode(plan)` builds a plan as `evaluate` does, at the
@@ -84,7 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   builder's choices as named nodes.
 - `run_online(..., start="plan")`, the static start: the first pass is
   computed before any answer and adopted at its decision time whatever its
-  charge, which is recorded; `config["start"]` records the start of every run.
+  charge, which is recorded. `config["start"]` records the start of every run.
 - `PlanningContext.evaluate` records an evaluation that improves the pass's
   best in `context.anytime`, as its documentation says, so an anytime curve
   holds every improvement of the pass.
@@ -97,14 +96,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An objective registry with makespan, completion, flow, response, tardiness,
   lateness, energy, and cost objectives, open to plugins.
 - Benchmark families for shop, parallel-machine, project, task-graph, and
-  edge-fog-cloud continuum problems; Taillard's suites rebuilt from their
-  published seeds; readers for OR-Library, FJS, PSPLIB, WfCommons, and Pegasus
-  DAX files; a streaming reader for the batch jobs of the Alibaba 2018 cluster
-  trace, which decodes each job's task graph and reports every job it skips
-  with a reason; instance catalogs with SHA-256 manifests; and descriptive
-  instance features, among them the built-in catalog `trial` (`dispatchatlas
-  catalogs build trial`, `catalog = "trial"` in a campaign file), whose
-  instances' seeds derive from the catalog's name.
+  edge-fog-cloud continuum problems. Taillard's suites are rebuilt from their
+  published seeds. Readers cover OR-Library, FJS, PSPLIB, WfCommons, and Pegasus
+  DAX files. A streaming reader for the batch jobs of the Alibaba 2018 cluster
+  trace decodes each job's task graph and reports every job it skips with a
+  reason. Instance catalogs come with SHA-256 manifests, among them the built-in
+  catalog `trial` (`dispatchatlas catalogs build trial`, `catalog = "trial"` in a
+  campaign file), whose instances' seeds derive from the catalog's name.
+  Descriptive instance features are computed for every instance.
 - Three of the readers map a workload onto a continuum platform:
   `read_wfcommons` for WfFormat 1.4, 1.5, and 1.6 instances,
   `read_pegasus_dax` for Pegasus DAX files, and `iter_alibaba_batch` for the
@@ -112,12 +111,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the same values of it, refuse an objective that needs due dates, and report
   every refused argument as a `ConfigError`, a source that is not a usable
   path included. A number in a DAX file or in the table of the trace is
-  written in ASCII digits with an optional minus sign, fraction, and
-  exponent; a WfFormat file holds JSON numbers, which also need a digit on
-  both sides of the decimal point and a whole part without a leading zero. A
-  problem read from one file is named after the file, without its extension,
-  an empty `problem_id` is refused, and an error in the content of the file
-  names the file.
+  written in ASCII digits with an optional minus sign, fraction, and exponent. A
+  WfFormat file holds JSON numbers, which also need a digit on both sides of the
+  decimal point and a whole part without a leading zero. A problem read from one
+  file is named after the file, without its extension, an empty `problem_id` is
+  refused, and an error in the content of the file names the file.
 - `read_wfcommons` names a parsed document after its instance name and keeps
   the instance name in the problem's metadata. A document that contradicts
   itself is refused: a task or an execution entry listed twice, an execution
@@ -142,30 +140,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it was handed over, and a plan notes a time limit that compares solvers
   with different thread counts, which it reads from the `threads` every
   solver holds and keeps in its solver entries. A pinned worker is created
-  on its processor and reports it; a campaign that cannot be pinned is
-  refused before it discards a record or creates its directory;
-  `campaign run` and `campaign replay` take `--affinity`; and the sequential
-  backend, which has no workers, accepts neither a pinning nor a
-  `threads_per_worker` other than 1.
+  on its processor and reports it. A campaign that cannot be pinned is refused
+  before it discards a record or creates its directory. `campaign run` and
+  `campaign replay` take `--affinity`. The sequential backend, which has no
+  workers, accepts neither a pinning nor a `threads_per_worker` other than 1.
 - The hard limit of a run counts from the instant its worker states as the
   start of the solve. Until then the run is under the execution key
   `startup_limit`, 120 seconds by default, counted from the hand-over of the
-  run, before a fresh worker exists; its expiry is a recoverable failure of
-  the kind `startup`, and the provenance of an attempt states the wait as
-  `waited_seconds`. The supervisor never waits for a worker to start, so it
-  enforces the limits of the other runs meanwhile. A run killed at its hard
-  limit keeps, in its failure record, the last incumbent its search reported
-  (`last_incumbent`) and the last one it found within its time limit
-  (`limit_incumbent`); the record also says whether the solve had begun
-  (`solve_started`). The analysis setting `timeout_score` scores such a run
-  as the worst value or by the incumbent it held at its time limit, never by
-  one found after it; the runs table says what every run is scored by, and
-  the limitations count the killed runs, those that reported an incumbent
-  after their time limit, and the runs that ended at the start-up limit. The
-  reports of a run end with its solve and never hold back its result. A
-  kill ends every process the solver started, on Windows through a job
-  object for each worker, and a worker ends itself when its supervising
-  process is gone.
+  run, before a fresh worker exists. The expiry of this start-up limit is a
+  recoverable failure of the kind `startup`, and the provenance of an attempt
+  states the wait as `waited_seconds`. The supervisor never waits for a worker
+  to start, so it enforces the limits of the other runs meanwhile. A run killed
+  at its hard limit keeps, in its failure record, the last incumbent its search
+  reported (`last_incumbent`) and the last one it found within its time limit
+  (`limit_incumbent`). The record also says whether the solve had begun
+  (`solve_started`). The analysis setting `timeout_score` scores such a run as
+  the worst value or by the incumbent it held at its time limit, never by one
+  found after it. The runs table says what every run is scored by, and the
+  limitations count the killed runs, those that reported an incumbent after
+  their time limit, and the runs that ended at the start-up limit. The reports
+  of a run end with its solve and never hold back its result. A kill ends every
+  process the solver started, on Windows through a job object for each worker,
+  and a worker ends itself when its supervising process is gone.
 - One clock per run: `dispatchatlas.core.clock` holds the origin of solver
   clocks, and the engine sets it at the start of every attempt, so the
   elapsed time and the time limit of every solver in a campaign cover what
@@ -187,14 +183,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   times are not finite numbers fails its attempt. The CPU seconds of an
   attempt include, on POSIX systems, the child processes the solver waited
   for. The runs table holds `time_limit`, `wall_seconds`,
-  `overrun_seconds`, `cpu_share`, `concurrent`, `cpu`, and `attempts`; the
-  limitations name the solvers whose completed runs passed their time limit
-  by more than the analysis setting `overrun_tolerance` (`budget`), state
-  the processor share and the concurrency the runs of a timed protocol
-  executed under (`timing`), report records that do not all state a shared
-  clock (`clock`), and count the failed runs by solver and kind of error,
-  with what each kind means. A run of an iterative solver under a protocol
-  whose only bound is its time limit is not replayed, whatever stopped it.
+  `overrun_seconds`, `cpu_share`, `concurrent`, `cpu`, and `attempts`. The
+  limitations name the solvers whose completed runs passed their time limit by
+  more than the analysis setting `overrun_tolerance` (`budget`). The limitations
+  state the processor share and the concurrency the runs of a timed protocol
+  executed under (`timing`). The limitations report records that do not all
+  state a shared clock (`clock`). The limitations also count the failed runs by
+  solver and kind of error, with what each kind means. A run of an iterative
+  solver under a protocol whose only bound is its time limit is not replayed,
+  whatever stopped it.
 - Plans replicate what depends on the clock. The campaign key
   `replicate_timed` gives a solver declared deterministic every replicate
   under a protocol that sets a time limit, and a solver entry may carry its
@@ -207,7 +204,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The stop criteria state in the field `schedule` which clock a parameter
   schedule follows, `"deterministic"` or `"binding"`, and a solver that
   follows one, the swarm family included, records `schedule_clock` and
-  `schedule_progress` in the extras of its result; under a time limit with
+  `schedule_progress` in the extras of its result. Under a time limit with
   `"binding"`, a run of an iterative solver is not replayed. Each of these
   settings enters the config hash only
   when it is set to other than its default, so a campaign file without them
@@ -242,25 +239,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   each call returns as one JSON line to a rows file: UTF-8 without a
   byte-order mark, line feeds only, one `fsync` per row, one writer. A call is
   identified by a caller-defined key, which the rows file gives back through
-  the caller's key function, so a second invocation skips the calls that have
-  a row and refuses a torn last line with its line number and byte offset;
+  the caller's key function. A second invocation therefore skips the calls that
+  have a row and refuses a torn last line with its line number and byte offset.
   `repair_rows` and `dispatchatlas processes rows-repair` move the torn bytes
-  aside. A lock file held for the run refuses a second runner on the same
-  rows file, a file holding a key twice is refused (`duplicate_keys`), and a
-  resume whose stamp, worker count, or processors differ from the file's
-  first invocation, recorded in a runs sidecar, is refused unless the caller
-  allows it. A row holding a NaN, an infinity, or a value JSON has no form
-  for is a failure that names the field. Every row carries the processor, the affinity mask the child read
-  back after pinning itself and the one it inherited, the process id, the
-  thread limits, the peak working set, the times, the number of worker
-  slots, and how many were busy when the call started and at the least
-  during its life; an optional ballast mode keeps every slot busy with
-  discarded repeat calls until the last real call ends. A call that raises,
-  dies, returns something that is not a row, or passes its time limit is
-  recorded in a sidecar file, with a message cleared of file paths (with or
-  without spaces) and a message and type cleared of caller-named words,
-  never in the rows file, and is retried on the next
-  invocation unless skipped; after a given number of failures the run stops
+  aside. A lock file held for the run refuses a second runner on the same rows
+  file, a file holding a key twice is refused (`duplicate_keys`), and a resume
+  whose stamp, worker count, or processors differ from the file's first
+  invocation, recorded in a runs sidecar, is refused unless the caller allows
+  it. A row holding a NaN, an infinity, or a value JSON has no form for is a
+  failure that names the field. Every row carries the processor, the affinity
+  mask the child read back after pinning itself and the one it inherited, the
+  process id, and the thread limits. Every row also carries the peak working
+  set, the times, the number of worker slots, and how many slots were busy when
+  the call started and at the least during its life. An optional ballast mode
+  keeps every slot busy with discarded repeat calls until the last real call
+  ends. A call that raises, dies, returns something that is not a row, or passes
+  its time limit is recorded in a sidecar file and never in the rows file. The
+  record has a message cleared of file paths (with or without spaces) and a
+  message and type cleared of caller-named words. Such a call is retried on the
+  next invocation unless skipped. After a given number of failures the run stops
   at once, ends every child through its process group, writes its report,
   and raises `CallsStoppedError`. `interleaved` orders calls by a seeded
   shuffle, optionally class by class.
@@ -276,16 +273,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before or after the reply, can take the reply's place. The child entry,
   `python -m dispatchatlas.processes.child`, loads neither NumPy nor the
   solvers.
-- Process tools without extra dependencies: a process snapshot with parent,
-  executable, affinity mask, and start time (Toolhelp on Windows, `/proc` on
-  Linux), the descendants of a process, the Python interpreters running on
-  given processors (told by name or executable, so that a console script
-  counts on Linux), `is_running`, `end_process`, `launch_detached` for a
-  command that must outlive its shell (no window, its own process group, out
-  of the caller's job where allowed), and `watch`, which reports once per
-  interval whether a runner is alive, its live children, other interpreters
-  on its processors, the rows file's line count, and the available memory,
-  and never restarts anything; on the command line as
+- Process tools without extra dependencies. They include a process snapshot with
+  parent, executable, affinity mask, and start time (Toolhelp on Windows,
+  `/proc` on Linux), and the descendants of a process. They also include the
+  Python interpreters running on given processors (told by name or executable,
+  so that a console script counts on Linux), `is_running`, and `end_process`.
+  `launch_detached` serves a command that must outlive its shell (no window, its
+  own process group, out of the caller's job where allowed). `watch` reports
+  once per interval whether a runner is alive, its live children, other
+  interpreters on its processors, the rows file's line count, and the available
+  memory, and never restarts anything. On the command line these tools are
   `dispatchatlas processes launch | watch | list | end | rows-check | rows-repair`.
   The campaign engine's affinity, job-object, and memory primitives are the
   same ones.
@@ -299,53 +296,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Windows and Linux and returns `None` on macOS.
 - Analysis of campaigns: rank tests, post-hoc tests, corrections, effect sizes
   with bootstrap intervals, Bayesian tests, power, relative deviation, and
-  multi-objective indicators; tables in Markdown, CSV, and LaTeX; figures in
-  SVG and TikZ; and a byte-reproducible bundle with a manifest.
+  multi-objective indicators. The analysis gives tables in Markdown, CSV, and
+  LaTeX, figures in SVG and TikZ, and a byte-reproducible bundle with a
+  manifest.
 - `dispatchatlas campaign check DIR` and
   `dispatchatlas.campaigns.check_campaign` check a campaign directory before
   its results are used, and write nothing. The report lists findings, each
   with a code, a severity (`blocking`, `limitation`, or `note`), a message,
-  the items concerned, and the protocol when it concerns one: a campaign
-  file that is missing or no longer matches its config hash; a plan whose
-  runs name a problem, a solver, or a protocol it does not list, a plan of
-  another config hash, one that differs in any field from the plan the
-  stored campaign gives when it is planned again, with each difference
-  naming its field, and one that differs from the plan the last session
-  executed; derived entries of the plan file that its own plan does not
-  give, as a note; planned runs without a record and without a failed
-  attempt, runs whose failures the retries do not settle, runs settled by
-  failures by solver and kind of error, cells with records for only some of
-  their runs, and solvers without a record, with the pairs the plan excludes
-  listed apart; files at the paths of planned runs that are no valid records,
-  valid records under `superseded/`, records of runs the plan does not hold,
-  unreadable files, and a file that the operating system does not let read,
-  which is a blocking finding and no error; traces that cannot be read
-  against time or that end at another value than the outcome, and records
-  of iterative solvers without a trace; wall times beyond the time limit by
-  solver with the largest ratio, hard limits that differ within a protocol,
-  and divergent stop reasons; sessions that executed counted attempts on
-  other code, plugins, execution settings, or machines, each field that
-  differs named once with its values and their sessions, with a limitation
-  for a protocol with a time limit whose sessions differ in the processor,
-  the allowed processors, or the thread settings, and a note for session
-  records that state less of the environment than another's; cells below a
-  replicate floor; and a seed that serves two replicates of one problem.
-  The command exits with 0 when no finding is blocking, with 1 when a
-  finding is blocking or the path is no directory, and with 2 for a command
-  line that is not valid, and `--json` prints the whole report. A directory
-  whose records lack optional fields, such as `identity_hash` or the
-  `plan_digest` of a session, is checked as far as its files allow, with a
-  note for each comparison that cannot be made.
-  `dispatchatlas.campaigns.execution.observations` returns the facts of a
-  completed attempt's time and trace with a kind each, from which the check
-  derives them again for any record; `Store.holdings` returns the ledger of
-  a plan with the valid records it counts; and the ledger lists the failure
-  files that cannot be read.
+  the items concerned, and the protocol when it concerns one. The findings
+  include a campaign file that is missing or no longer matches its config hash,
+  and a plan whose runs name a problem, a solver, or a protocol it does not
+  list. They also include a plan of another config hash and a plan that differs
+  from the plan the last session executed. A plan that differs in any field from
+  the plan the stored campaign gives when it is planned again is a finding, with
+  each difference naming its field. Derived entries of the plan file that its
+  own plan does not give are listed as a note. Further findings are planned runs
+  without a record and without a failed attempt, runs whose failures the retries
+  do not settle, and runs settled by failures by solver and kind of error. So
+  are cells with records for only some of their runs, and solvers without a
+  record, with the pairs the plan excludes listed apart. The report also covers
+  files at the paths of planned runs that are no valid records, valid records
+  under `superseded/`, records of runs the plan does not hold, and unreadable
+  files. A file that the operating system does not let read is a blocking
+  finding and no error. Traces that cannot be read against time or that end at
+  another value than the outcome are findings, as are records of iterative
+  solvers without a trace. So are wall times beyond the time limit by solver
+  with the largest ratio, hard limits that differ within a protocol, and
+  divergent stop reasons. The report names sessions that executed counted
+  attempts on other code, plugins, execution settings, or machines, with each
+  differing field named once with its values and their sessions. A protocol with
+  a time limit whose sessions differ in the processor, the allowed processors,
+  or the thread settings gets a limitation. Session records that state less of
+  the environment than another's get a note. Finally, the findings include cells
+  below a replicate floor and a seed that serves two replicates of one problem.
+  The command exits with 0 when no finding is blocking, with 1 when a finding is
+  blocking or the path is no directory, and with 2 for a command line that is
+  not valid, and `--json` prints the whole report. A directory whose records
+  lack optional fields, such as `identity_hash` or the `plan_digest` of a
+  session, is checked as far as its files allow, with a note for each comparison
+  that cannot be made. `dispatchatlas.campaigns.execution.observations` returns
+  the facts of a completed attempt's time and trace with a kind each, from which
+  the check derives them again for any record. `Store.holdings` returns the
+  ledger of a plan with the valid records it counts. The ledger lists the
+  failure files that cannot be read.
 - `load_dataset` runs the same check, without planning the campaign again
   and before it reads the records itself, keeps the report in
-  `Dataset.check`, and logs a blocking finding as a warning;
-  `load_dataset(directory, check=False)` skips it. The analysis states each
-  blocking finding and limitation of the check for the analysed protocol as
+  `Dataset.check`, and logs a blocking finding as a warning.
+  `load_dataset(directory, check=False)` skips the check. The analysis states
+  each blocking finding and limitation of the check for the analysed protocol as
   a limitation under the code of the finding, and leaves out the five that
   it states itself, the partial cells that its `campaign` limitation names,
   and the solvers without a record whose runs its `failures` limitation
@@ -357,7 +355,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   method `exact-conditional`. The normal approximation is left to larger
   samples. The tie term of its variance, and of the Mann-Whitney and
   Friedman variances, counts the groups that share a midrank, so values
-  equal within the tolerance of the ranks tie there too; `tie_sum` takes the
+  equal within the tolerance of the ranks tie there too. `tie_sum` takes the
   `sense` in which the ranks are formed. The power analysis uses the exact
   rejection region up to the same 50 pairs.
 - A bibliography of every implemented method, exported as text or BibTeX.
@@ -387,12 +385,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that fails a hash or differs from the plan, or an unreadable file. It
   moves under `superseded/` when the new record of its run is written, so
   a session that repeats no run moves nothing and a restored problem needs
-  no rerun; the record of a failed attempt is kept the same way. A record
-  under `superseded/` that is valid for a planned run again moves back
-  when a session starts. The execution key `on_changed_problem`, `"rerun"`
-  by default, refuses a directory with a record of another problem version
-  when it is `"refuse"`. `read_runs` warns about the other files under
-  `runs/`, which `read_strays` lists, among them files that cannot be read.
+  no rerun. The record of a failed attempt is kept the same way. A record under
+  `superseded/` that is valid for a planned run again moves back when a session
+  starts. The execution key `on_changed_problem`, `"rerun"` by default, refuses
+  a directory with a record of another problem version when it is `"refuse"`.
+  `read_runs` warns about the other files under `runs/`, which `read_strays`
+  lists, among them files that cannot be read.
 - A run record holds `identity_hash`, a hash of the problem digest, the
   solver and its parameters, the protocol, the replicate, and the seed,
   which `RunRecord.verify` checks beside the result hash. The store and
@@ -422,65 +420,66 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   bibliography gains their sources and those of iterated racing and of
   equivalence testing.
 - A job-shop view of the problems with the job-shop shape, which refuses every
-  feature its builders do not model; semi-active, active (Giffler and
-  Thompson) and non-delay builders that decode job sequences without repair,
-  with random keys sorted into a job sequence by `sequence_from_keys`; and the
+  feature its builders do not model. Semi-active, active (Giffler and Thompson)
+  and non-delay builders decode job sequences without repair, and
+  `sequence_from_keys` sorts random keys into a job sequence. Also added is the
   disjunctive graph of a schedule: machine orders, heads and tails, and
   critical blocks.
-- Equivalence statistics: `t_sf` and `t_ppf`; `wilcoxon_signed_rank` takes
-  `alternative` and `zero_method`, Wilcoxon's or Pratt's treatment of zeros,
-  and keeps every two-sided result as it was; `tost_paired_t`,
+- Equivalence statistics, including `t_sf` and `t_ppf`. `wilcoxon_signed_rank`
+  takes `alternative` and `zero_method`, Wilcoxon's or Pratt's treatment of
+  zeros, and keeps every two-sided result as it was. `tost_paired_t`,
   `tost_signed_rank` and `equivalence_report` test equivalence within a
   margin by two one-sided tests.
 - The reference bounds of Taillard's job shops ta01 to ta50, each with the
   values that two published tables print and where (`load_bounds`,
-  `reference_values`, `Bound.upper_sources` and `Bound.lower_sources`); and
-  `taillard_job_shop_seeded` with the family `taillard-job-shop-seeded`, job
-  shops drawn by Taillard's generator from derived seeds that are never a
-  published pair.
+  `reference_values`, `Bound.upper_sources` and `Bound.lower_sources`). Also
+  added is `taillard_job_shop_seeded` with the family
+  `taillard-job-shop-seeded`, job shops drawn by Taillard's generator from
+  derived seeds that are never a published pair.
 - A solver entry may cap the time of its runs with `time_caps`, in seconds by
   protocol name and problem id. A capped run stops at its time limit, its
   record states the cap, `Run.censored` reads it, and `estimate` counts the
   run as timed. A campaign without caps keeps its configuration hash, its
   documents and its records.
 - `dispatchatlas.campaigns.costs`: `CostModel`, the mean seconds per
-  evaluation of each group of run records with the count of runs behind it;
-  `first_fitting`, the first of a sequence of candidate configurations whose
-  projected cost fits a limit, and `largest_budget`; and `estimate(costs=)`,
-  which gives `projected_seconds`.
+  evaluation of each group of run records with the count of runs behind it. Also
+  added are `first_fitting`, the first of a sequence of candidate configurations
+  whose projected cost fits a limit, and `largest_budget`. `estimate(costs=)`
+  gives `projected_seconds`.
 - Random keys and job sequences as the two representations of a job-shop
   search family. Both draw the same random solutions, and every move changes
   the genotype: one redrawn key answers an insert, and two perturbed keys
   answer a swap by a step that `calibrate_step` sets within (0, 1].
   Recombination takes each gene or key from the first parent with probability
   `inheritance`, by the precedence preservative crossover (or the job-based
-  order crossover) and the parameterised uniform crossover; a job sequence can
+  order crossover) and the parameterised uniform crossover. A job sequence can
   be written back into keys. `ShopRun` decodes through `Search.assess_built`
   with one builder, holds control and operator streams derived from the run's
-  seed, refuses a run that repaired an order, and records the first
-  schedule's digest and the decode, observer and calibration times;
-  `TrajectoryObserver` measures revisited schedules, unchanged moves and the
-  Kendall tau distance of machine orders per move.
+  seed, refuses a run that repaired an order, and records the first schedule's
+  digest and the decode, observer and calibration times. `TrajectoryObserver`
+  measures revisited schedules, unchanged moves and the Kendall tau distance of
+  machine orders per move.
 - Bounds over time: `BoundPoint` and `SolveResult.bounds` hold the best
   proven bound at each improvement. `cp-sat` records them from the bound
   callback of OR-Tools where it has one, and otherwise from the bound it holds
   with each solution, and states which in `extras["bound_callback"]`. A
   result document and a run record hold them under `bounds` only when there
-  are some, so existing documents, records and hashes do not change; the
-  result hash covers the values of the bounds, not their times.
+  are some, so existing documents, records and hashes do not change. The result
+  hash covers the values of the bounds, not their times.
 - Job-shop random sampling (`shop-random-sampling`) and simulated annealing
   (`shop-simulated-annealing`), each one solver whose control logic runs
   unchanged on random keys or job sequences, with one builder. The two variants
   of random sampling decode the same schedules. Annealing cools geometrically
   on the evaluation clock, between temperatures that target acceptance
-  probabilities on moves of random solutions; `dispatchatlas.solvers.shop.family`
-  names, builds and checks the representations.
+  probabilities on moves of random solutions.
+  `dispatchatlas.solvers.shop.family` names, builds and checks the
+  representations.
 - `dispatchatlas.tuning`: parameter spaces (`Real`, `Integer`, `Ordinal`,
-  `Categorical`, `ParameterSpace`); `race`, which eliminates configurations by
-  the Friedman test and Conover's comparisons with the best; and
-  `IteratedRacing(space, budget, seed=).tune(instances, run_batch)`, elitist
+  `Categorical`, `ParameterSpace`). `race` eliminates configurations by the
+  Friedman test and Conover's comparisons with the best.
+  `IteratedRacing(space, budget, seed=).tune(instances, run_batch)` is elitist
   iterated racing with its budget counted in runs and its published defaults,
-  which returns every experiment as a record.
+  and returns every experiment as a record.
 - A job-shop steady-state genetic algorithm (`shop-steady-state-ga`), one
   solver whose control logic runs unchanged on random keys or job sequences,
   with one builder: parents by tournament, the fitter first, and a child that
@@ -506,8 +505,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   neighbour that the descent evaluates counts toward the budget. To count them,
   `critical_block_descent` takes `count_neighbours`.
 - Where `flock` is not implemented, as on a file system mounted without it, a
-  campaign directory is locked by the exclusive creation of `.lock.excl`; a
-  stale file of a dead process on the same host is reported, never removed.
+  campaign directory is locked by the exclusive creation of `.lock.excl`. A
+  stale lock file of a dead process on the same host is reported, never removed.
 - The route digests of Taillard's job shops ta01 to ta80 are stored in the
   library, and `check_taillard_job_shop` checks a rebuilt instance against
   them, so a study can confirm from an installed wheel that it rebuilds the
@@ -522,8 +521,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (commit af68a647, 2026-11-21) and Optimizizer's tables (update of 2026-11-08),
   kept separate. `best_known` returns the tighter upper and lower bound with the
   compilation that lists each, and the trivial lower bound of every instance,
-  the larger of the greatest machine load and the greatest job length;
-  `upper_equals_trivial_lower_bound` says whether the upper bound reaches it.
+  the larger of the greatest machine load and the greatest job length.
+  `upper_equals_trivial_lower_bound` says whether the upper bound reaches the
+  trivial lower bound.
 - The Hodges-Lehmann shift and its exact signed-rank interval
   (`hodges_lehmann_shift`, `signed_rank_interval`): the shifts that neither
   one-sided signed-rank test rejects, with the coverage attained. With Pratt's
@@ -533,11 +533,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A job-shop tabu search (`shop-tabu-search`) over machine orders: N5 swaps at
   the ends of critical blocks priced by a head-and-tail estimate, N7
   insertions scored exactly, a tabu list of reversed arcs with aspiration,
-  and restarts; `critical_block_descent` gives the same neighbourhood as a
-  local search for other methods.
+  and restarts. `critical_block_descent` gives the same neighbourhood as a local
+  search for other methods.
 - `tuning.batch.process_run_batch` runs the experiments of iterated racing
   in worker processes through `run_calls`, one row per experiment keyed by
-  its configuration's digest, its instance and its seed; a rerun after a kill
+  its configuration's digest, its instance and its seed. A rerun after a kill
   replays the recorded costs and runs only the rest, so a deterministic
   `IteratedRacing` reaches the same result.
 - A campaign session may be given a deadline (`deadline_seconds`,
@@ -546,8 +546,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `run_calls` locks its rows file by the exclusive creation of a lock file
   where `flock` is not implemented, as the campaign store does.
 - A job-shop biased random-key genetic algorithm (`shop-brkga`): random-key
-  chromosomes decoded by a builder, the active one by default; each schedule
-  improved by `critical_block_descent`; and `adjust_keys`, which rearranges the
+  chromosomes are decoded by a builder, the active one by default, and each
+  schedule is improved by `critical_block_descent`. `adjust_keys` rearranges the
   keys to sort into the improved schedule's job sequence (`start_sequence`), so
   that the semi-active builder rebuilds that schedule exactly. A chromosome's
   value is its improved schedule's, since the active builder may rebuild a
@@ -565,35 +565,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An `online` package that runs an online scheduling loop as a deterministic
   discrete-event simulation. A `Trace` holds the sorted, immutable arrivals of
   workflows and the failures and repairs of nodes, with a SHA-256 content
-  digest; seeded generators draw Poisson arrivals at a rate or an offered
-  load (`rate_for_load`), arrivals at given submit times, and outages from an
-  alternating renewal of exponential, Weibull or log-normal up and down
-  times, each from a stream of its own so methods compared on a trace meet
-  the same events. A task commits when it starts and its reservation never
-  moves; a failure loses the attempts running on the node, whose tasks restart from scratch,
-  and the node takes nothing until its repair. A `Planner` returns an order
-  and a node for every uncommitted task at each decision point, within a
-  `Budget` of placements and seconds, charged in simulated time by a
+  digest. Seeded generators draw Poisson arrivals at a rate or an offered load
+  (`rate_for_load`), arrivals at given submit times, and outages from an
+  alternating renewal of exponential, Weibull or log-normal up and down times.
+  Each of these draws comes from a stream of its own, so methods compared on a
+  trace meet the same events. A task commits when it starts and its reservation
+  never moves. A failure loses the attempts running on the node, whose tasks
+  restart from scratch, and the node takes nothing until its repair. A `Planner`
+  returns an order and a node for every uncommitted task at each decision point,
+  within a `Budget` of placements and seconds, charged in simulated time by a
   `PlanningClock`: `counted` at a stated rate of placements per second, for
-  reproducible runs, or `measured` wall time. A plan takes effect only once
-  its charge has elapsed; an event withdraws the plan in force and overtakes
-  the pass in progress, a pass that exceeds its budget loses its window, and
-  until a fresh plan is adopted the ready tasks are answered one by one by the
+  reproducible runs, or `measured` wall time. A plan takes effect only once its
+  charge has elapsed. An event withdraws the plan in force and overtakes the
+  pass in progress, and a pass that exceeds its budget loses its window. Until a
+  fresh plan is adopted, the ready tasks are answered one by one by the
   earliest-finish rule, ahead of the pass. `OnlineEft`, the greedy reference,
   and `WarmRestart` of a registered static solver on the residual problem are
   built in. `run_online` keeps every raw record: events, passes with their
-  placements, charge, outcome, estimates, and anytime curve, answers,
-  attempts, workflow response times, forecasts, and the recovery after each
-  event, its time and integrated degradation (`recovery`). `RecordWriter`,
-  `write_records`, and `read_records` keep one gzip-compressed JSON-lines file
-  per job, written atomically and read strictly, and `check_run` checks an
-  executed schedule independently of the runner.
-  A `Trace` holds its times as floats rounded to microseconds, so equal times
-  give equal digests, whether given as `0` or `0.0`. `LogNormal` refuses a
-  `mu + sigma**2 / 2` of 709 or more, whose mean overflows. `WarmRestart`
-  raises `ConfigError` when nothing bounds its search (`evaluations`, a
-  placement cap, or in `measured` mode seconds). The recovery matches forecasts to
-  events within the 1e-9 tolerance the runner batches them by, and
-  `RecordWriter` removes its temporary file when the header cannot be written.
+  placements, charge, outcome, estimates, and anytime curve, answers, attempts,
+  workflow response times, forecasts, and the recovery after each event, its
+  time and integrated degradation (`recovery`). `RecordWriter`, `write_records`,
+  and `read_records` keep one gzip-compressed JSON-lines file per job, written
+  atomically and read strictly, and `check_run` checks an executed schedule
+  independently of the runner. A `Trace` holds its times as floats rounded to
+  microseconds, so equal times give equal digests, whether given as `0` or
+  `0.0`. `LogNormal` refuses a `mu + sigma**2 / 2` of 709 or more, whose mean
+  overflows. `WarmRestart` raises `ConfigError` when nothing bounds its search
+  (`evaluations`, a placement cap, or in `measured` mode seconds). The recovery
+  matches forecasts to events within the 1e-9 tolerance the runner batches them
+  by, and `RecordWriter` removes its temporary file when the header cannot be
+  written.
 - `Builder.earliest` and `Builder.best` take a `not_before` time below which
   no task is placed.

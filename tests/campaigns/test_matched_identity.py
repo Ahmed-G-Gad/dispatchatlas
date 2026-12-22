@@ -5,7 +5,7 @@ matched family, random keys and job sequences, draw the same control and operato
 tests write a tiny campaign file, run it with the library's runner on the sequential backend, and
 compare the records that come back, as an analysis reads them. The variants of random sampling
 decode the same schedules in the same order, so their records agree in everything that is not the
-solver, a time, or a measure of the representation; the variants of simulated annealing start from
+solver, a time, or a measure of the representation. The variants of simulated annealing start from
 the same first schedule.
 """
 

@@ -107,7 +107,7 @@ def test_exact_median_of_odd_and_even_counts():
 
 
 def test_a_tie_of_two_exact_medians_is_an_exact_zero():
-    # The mean of the deviations of 1231 and 1233 from 1230 is that of 1232, exactly; the
+    # The mean of the deviations of 1231 and 1233 from 1230 is that of 1232, exactly. The
     # floating-point route need not land on the same float.
     first = exact_median(
         [exact_relative_deviation(1231, 1230), exact_relative_deviation(1233, 1230)]

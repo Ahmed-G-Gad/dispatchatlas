@@ -8,7 +8,7 @@ never writes to the store.
 
 A run stopped by its wall-clock limit is skipped: how far it got depends on
 the speed and load of the machine. Other runs reproduce exactly on any
-machine where the solver's arithmetic does; transcendental functions of the
+machine where the solver's arithmetic does. Transcendental functions of the
 C library may differ in their last bit between platforms, which can steer a
 stochastic search elsewhere. Each mismatch lists the outcome fields that
 differ.
@@ -254,7 +254,7 @@ def _judge(item: PlannedRun, record: RunRecord, result: Result) -> ReplayEntry:
     if not problems:
         return _entry(item, Verdict.MATCH)
     differences = _differences(record.outcome.hashed(), result.outcome.hashed())
-    return _entry(item, Verdict.MISMATCH, "; ".join(problems), differences)
+    return _entry(item, Verdict.MISMATCH, " / ".join(problems), differences)
 
 
 def _differences(recorded: dict[str, Any], replayed: dict[str, Any]) -> list[Difference]:

@@ -9,11 +9,11 @@
 
 # ---------------------------------------------------------------- identity
 schema_version = 1        # required: the file format version this release reads
-id = "reference"          # required: results go to <output>/reference/; letters,
-                          # digits, '.', '_', '-'; not part of the config hash
+id = "reference"          # required: results go to <output>/reference/. Letters,
+                          # digits, '.', '_', '-'. Not part of the config hash
 seed = 20240601           # required: root of every run seed
 replicates = 10           # runs per stochastic solver, problem, and protocol
-                          # (default 30); deterministic solvers run once
+                          # (default 30). Deterministic solvers run once
 objectives = ["makespan"]  # optional: replaces the objectives every problem
                           # declares, primary first, here those of the trial
                           # catalog's continuum problems, which declare three
@@ -32,15 +32,15 @@ seeds = [1, 2]            # one problem per generator seed
 suite = "taillard-open-shop"
 instances = ["tai4x4-1", "tai4x4-2"]
 # directory = "downloads" # file suites (OR-Library, Brandimarte, PSPLIB) read the
-                          # files you downloaded from the suite's source here;
-                          # generated suites (Taillard's) need none
+                          # files you downloaded from the suite's source here.
+                          # Generated suites (Taillard's) need none
 
 [[instances]]             # every instance of a built-in catalog
 catalog = "trial"
 seed = 0                  # root seed of the catalog's instance seeds (default 0)
 
 [[instances]]             # problems written by `dispatchatlas catalogs build`
-directory = "instances"   # or by materialize(); each file is checked against
+directory = "instances"   # or by materialize(). Each file is checked against
                           # the SHA-256 digest in the directory's manifest.json
 
 [[instances]]             # one instance file
@@ -78,7 +78,7 @@ id = "random-search"      # the baseline every search should beat
 # ---------------------------------------------------------------- protocols
 # Named stop criteria. Every solver runs under every protocol with the same
 # criteria, so each protocol is one fair comparison. Each needs a time,
-# evaluation, or iteration limit; the first criterion met ends a run.
+# evaluation, or iteration limit, and the first criterion met ends a run.
 
 [[protocols]]
 name = "evaluations-5000"
@@ -88,7 +88,7 @@ stop = { max_evaluations = 5000 }   # equal numbers of evaluated schedules
 name = "time-1s"
 stop = { time_limit = 1.0, patience = 500 }
                           # equal wall-clock seconds, and a stop after 500
-                          # iterations without improvement; also available:
+                          # iterations without improvement. Also available:
                           # max_iterations, and target (stop once the primary
                           # objective reaches this value)
 
@@ -98,45 +98,45 @@ stop = { time_limit = 1.0, patience = 500 }
 
 [execution]
 backend = "process"       # "process": supervised worker processes, with hard
-                          # time limits; "sequential": in the calling process
+                          # time limits. "sequential": in the calling process
 workers = "auto"          # worker processes, or "auto" for the processors
-                          # minus one; must be 1 for the sequential backend
+                          # minus one. Must be 1 for the sequential backend
 timeout_factor = 1.5      # kill a run timeout_factor * time_limit + grace
-                          # seconds after its solve begins; at least 1
+                          # seconds after its solve begins. At least 1
                           # (default 1.0)
 grace = 5.0               # seconds added to the hard limit (default 5.0)
 startup_limit = 120.0     # seconds a worker has, from the hand-over of a run,
-                          # to begin its solve; a slower start is a start-up
+                          # to begin its solve. A slower start is a start-up
                           # failure, which retries cover (default 120.0)
 retries = 1               # further attempts after a failure that may be
                           # transient (default 0)
-record_schedules = true   # store each run's best schedule in its record; its
+record_schedules = true   # store each run's best schedule in its record. Its
                           # digest is stored either way (default true)
 affinity = "inherit"      # "inherit": the workers run on every processor the
-                          # process may use; "pin": worker k runs on the k-th
-                          # of them; or a list of processor indices, one per
-                          # worker, such as [2, 4, 6] (default "inherit")
+                          # process may use. "pin": worker k runs on the k-th
+                          # of them. A list such as [2, 4, 6] names one
+                          # processor per worker (default "inherit")
 threads_per_worker = 1    # threads the numerical libraries of a worker may
                           # use (default 1, the only value the sequential
                           # backend accepts)
 on_changed_code = "warn"  # a session on other code than the last recorded
                           # one: "warn" names each difference and records
-                          # it; "refuse" ends the session (default "warn")
+                          # it, and "refuse" ends the session (default "warn")
 on_changed_problem = "rerun"
                           # a record made on another version of its
                           # problem: "rerun" runs its run again and keeps
-                          # the record under superseded/; "refuse" ends
+                          # the record under superseded/, and "refuse" ends
                           # the session (default "rerun")
 log_level = "inherit"     # what the session log holds beside the engine's
                           # own lines: "inherit": what the library's loggers
                           # let through, warnings unless the application
-                          # lowered a level; "info" or "debug": everything
+                          # lowered a level. "info" or "debug": everything
                           # from that level, which costs a solver that logs
                           # in its loop time inside its time limit
                           # (default "inherit")
 
 # ---------------------------------------------------------------- metadata
-# Free annotations, kept with the results; not part of the config hash.
+# Free annotations, kept with the results. Not part of the config hash.
 
 [metadata]
 purpose = "shows every key of the campaign format"

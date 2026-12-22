@@ -1,4 +1,4 @@
-"""Scatter search over task sequences (Glover 1998; Martí, Laguna and Glover 2006)."""
+"""Scatter search over task sequences (Glover 1998, and Martí, Laguna and Glover 2006)."""
 
 from __future__ import annotations
 
@@ -80,16 +80,16 @@ class ScatterSearch:
     1. **diversification**: new sequences are built position by position, each
        next item drawn among the eligible ones with probability proportional
        to ``1 / (1 + f)``, where ``f`` counts how often the item has held that
-       position in the sequences built so far;
+       position in the sequences built so far.
     2. **improvement**: the first-improvement climb of
        :meth:`~dispatchatlas.solvers.trajectory.space.SequenceSpace.climb`, which
        stops after ``max_failures`` consecutive random neighbours fail to
-       improve;
+       improve.
     3. **reference set**: ``reference_size`` solutions, the ``quality_size``
        best of the improved population and then, one at a time, the solution
-       whose smallest :func:`distance` to those already chosen is largest;
+       whose smallest :func:`distance` to those already chosen is largest.
     4. **subset generation**: every pair of reference solutions of which at
-       least one entered the set since the last round;
+       least one entered the set since the last round.
     5. **combination**: :func:`combine`, whose result is improved in turn.
 
     Each round combines the new pairs, then keeps the ``reference_size`` best
@@ -103,7 +103,7 @@ class ScatterSearch:
             rebuild the reference set.
         reference_size: Solutions in the reference set, at least 2.
         quality_size: Reference solutions chosen by quality, the rest by
-            diversity; at least 1 and at most ``reference_size``.
+            diversity. At least 1 and at most ``reference_size``.
         max_failures: Consecutive non-improving neighbours that end an improvement.
     """
 

@@ -21,7 +21,7 @@ recovery, with ``R`` held constant from one forecast to the next. It is
 ``None`` when some forecast in the window cannot predict a cohort workflow,
 because a task of it can run on no node that is up.
 
-Events at one instant share their forecasts, and so their recovery; events
+Events at one instant share their forecasts, and so their recovery. Events
 within 1e-9 of a decision point are at its instant, as in the runner. An event
 with an empty cohort, such as the first arrival, has no recovery.
 """

@@ -147,8 +147,8 @@ class FamilyRegistry:
         unknown = set(parameters) - set(info.parameters)
         if unknown:
             raise ConfigError(
-                f"family {family_id!r} has no parameters {sorted(unknown)}; "
-                f"known: {sorted(info.parameters)}"
+                f"family {family_id!r} has no parameters {sorted(unknown)}. "
+                f"Known: {sorted(info.parameters)}"
             )
         try:
             generator: Generator = factory(**parameters)
@@ -192,8 +192,8 @@ class FamilyRegistry:
             return self._entries[family_id]
         except KeyError:
             raise ConfigError(
-                f"unknown benchmark family {family_id!r}; "
-                "run 'dispatchatlas benchmarks list' to see ids"
+                f"unknown benchmark family {family_id!r}. "
+                "Run 'dispatchatlas benchmarks list' to see ids"
             ) from None
 
 

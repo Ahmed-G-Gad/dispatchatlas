@@ -10,8 +10,8 @@ greedy mapping of list scheduling, and fix modes only where that pays. Three
 moves change a solution, each keeping the sequence precedence-feasible:
 
 - **insert** moves one item to another position between its predecessors and
-  successors;
-- **swap** exchanges two items whose exchange keeps precedence;
+  successors.
+- **swap** exchanges two items whose exchange keeps precedence.
 - **mode** changes one multi-mode task's setting: an ``AUTO`` task gets a fixed
   mode other than the one it runs in, a fixed task gets ``AUTO`` or another
   fixed mode, drawn uniformly.
@@ -187,7 +187,7 @@ class SequenceSpace:
             running: The mode it runs in now.
 
         Returns:
-            For an ``AUTO`` task, every mode but the one it runs in; for a fixed
+            For an ``AUTO`` task, every mode but the one it runs in. For a fixed
             task, ``AUTO`` and every other mode.
         """
         others = [mode for mode in range(self._mode_counts[task]) if mode != running]
@@ -231,7 +231,7 @@ class SequenceSpace:
         if kind not in self._kinds:
             raise ValueError(f"the space allows no {kind} move")
         if kind == "mode":
-            if modes is None:  # pragma: no cover - flexible spaces always carry settings
+            if modes is None:  # pragma: no cover (flexible spaces always carry settings)
                 raise ValueError("a mode move needs mode settings")
             return self._mode_move(modes, running)
         if kind == "insert":
@@ -265,7 +265,7 @@ class SequenceSpace:
             return tuple(insert(sequence, move.first, move.second)), settings
         if move.kind == "swap":
             return tuple(swap(sequence, move.first, move.second)), settings
-        if settings is None:  # pragma: no cover - flexible spaces always carry settings
+        if settings is None:  # pragma: no cover (flexible spaces always carry settings)
             raise ValueError("a mode move needs mode settings")
         return tuple(sequence), (*settings[: move.first], move.second, *settings[move.first + 1 :])
 
@@ -371,7 +371,7 @@ class SequenceSpace:
 
     def _remode(self, current: Solution, task: int) -> Solution | None:
         modes = current.modes
-        if modes is None:  # pragma: no cover - called only with mode settings
+        if modes is None:  # pragma: no cover (called only with mode settings)
             return None
         best: Solution | None = None
         for setting in self.settings(task, modes[task], current.decoded.modes[task]):

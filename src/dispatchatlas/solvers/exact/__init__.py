@@ -18,10 +18,10 @@ What the contract guarantees:
   measures how far from proven the schedule is.
 - ``Status.INFEASIBLE`` only when infeasibility was proven.
 - The published schedule is the solver's own, checked with
-  :func:`~dispatchatlas.core.validation.check_schedule`; the model-based solvers
+  :func:`~dispatchatlas.core.validation.check_schedule`. The model-based solvers
   also check that its objective value equals the value the backend proved.
 - A feature or objective a solver does not model exactly raises
-  :class:`~dispatchatlas.core.errors.UnsupportedProblemError`; nothing is
+  :class:`~dispatchatlas.core.errors.UnsupportedProblemError`. Nothing is
   approximated or replaced by a neighbouring problem. Time values are scaled
   to integers exactly or refused.
 - The time limit covers model building. Threads default to one and are

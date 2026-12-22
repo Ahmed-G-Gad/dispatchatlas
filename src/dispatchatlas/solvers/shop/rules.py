@@ -15,7 +15,7 @@ operation ahead of its earlier one.
 - :class:`GtMostWorkRemaining`: the operation whose job has the most processing
   time left is scheduled. The work left counts the operation's own processing
   time and that of the job's later operations (Demirkol et al. 1998, p. 139,
-  doi:10.1016/S0377-2217(97)00019-2; Nguyen et al. 2013, p. 627,
+  doi:10.1016/S0377-2217(97)00019-2, and Nguyen et al. 2013, p. 627,
   doi:10.1109/TEVC.2012.2227326).
 
 **Ties.** The ranks must be pairwise different, so the operations are sorted by
@@ -30,7 +30,7 @@ earliest completion time.
 
 A rule is deterministic: a run builds one schedule and evaluates it once, and
 the seed has no effect. Both rules accept every feature in
-:data:`~dispatchatlas.solvers.shop.instance.JOB_SHOP_FEATURES`; the build starts
+:data:`~dispatchatlas.solvers.shop.instance.JOB_SHOP_FEATURES`. The build starts
 no operation before its release time.
 """
 
@@ -128,7 +128,7 @@ class GtMostWorkRemaining:
     the operation whose job has the most processing time left is scheduled in
     each conflict set, and evaluates it once. The work left counts the
     operation's own processing time and that of the job's later operations
-    (Demirkol et al. 1998, p. 139; Nguyen et al. 2013, p. 627), summed from the
+    (Demirkol et al. 1998, p. 139, and Nguyen et al. 2013, p. 627), summed from the
     end of the job, so it is exact for integer processing times. Operations with
     equal work left go in order of their job index, then of their operation
     index, and the same order picks the operation that fixes the machine among

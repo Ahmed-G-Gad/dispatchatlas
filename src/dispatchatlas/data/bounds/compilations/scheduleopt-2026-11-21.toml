@@ -1,9 +1,9 @@
 # ScheduleOpt JSPLib: lower and upper bounds on the optimal makespan of ta01 to ta80 and
 # dmu01 to dmu80, as the file bks.json lists them at one commit of the repository. The
-# repository states the licence CC-BY-SA-4.0; the values are credited to it.
+# repository states the licence CC-BY-SA-4.0. The values are credited to it.
 # Read from https://raw.githubusercontent.com/ScheduleOpt/benchmarks/af68a647c1d62a342b596d23dcb57011715f3ffd/jobshop/solutions/bks.json
 # (507,515 bytes, SHA-256 b1f6a9fbc38b428ff23bb71e0f8f06b330eca9c43d4997b60f6d92b322e9cec0).
-# The collection names a Taillard job shop ta01js; here it is ta01.
+# The collection names a Taillard job shop ta01js. Here it is ta01.
 
 [compilation]
 id = "scheduleopt-2026-11-21"

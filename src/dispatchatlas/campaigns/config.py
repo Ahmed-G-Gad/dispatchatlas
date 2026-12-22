@@ -3,18 +3,18 @@
 A :class:`Campaign` states what determines an experiment's results and,
 separately, how to execute it:
 
-- ``instances``: one or more instance sources, see :data:`InstanceSource`;
+- ``instances``: one or more instance sources, see :data:`InstanceSource`.
 - ``solvers``: registered solver ids with parameter values. A label tells two
   parameter settings of one solver apart, and time caps bound how long its
-  runs may take;
+  runs may take.
 - ``protocols``: named stop criteria. Every solver runs under every protocol
-  with the same criteria, so each protocol is one fair comparison;
+  with the same criteria, so each protocol is one fair comparison.
 - ``replicates``: runs per stochastic solver, problem, and protocol.
   Deterministic solvers run once, unless ``replicate_timed`` gives them every
-  replicate under a time limit or their entry states its own count;
+  replicate under a time limit or their entry states its own count.
 - ``seed``: the root of every run seed, and ``seed_namespace``, an optional
-  name that separates the seeds of campaigns that share a root;
-- ``objectives``: objectives that replace those the problems declare, if given;
+  name that separates the seeds of campaigns that share a root.
+- ``objectives``: objectives that replace those the problems declare, if given.
 - ``execution`` and ``metadata``: how to execute, and free annotations.
 
 The **config hash** identifies an experiment. It is the SHA-256 digest of the
@@ -287,7 +287,7 @@ class FamilySource:
             ``"flow-shop"``.
         seeds: Generator seeds. Each gives one problem, identified by the id
             the family assigns.
-        parameters: Family parameters; the others keep their defaults.
+        parameters: Family parameters. The others keep their defaults.
     """
 
     family: str
@@ -453,7 +453,7 @@ class SolverSpec:
         id: Id in the solver registry, for example ``"simulated-annealing"``.
         label: Name that tells this setting apart from other settings of the
             same solver. Defaults to the id.
-        parameters: Solver parameters; the others keep their defaults.
+        parameters: Solver parameters. The others keep their defaults.
         replicates: Runs of this solver per problem and protocol, whatever
             the solver declares and whatever the protocol bounds. ``None``
             leaves the count to the campaign: its ``replicates`` for a
@@ -556,7 +556,7 @@ class Protocol:
         if not self.stop.bounded:
             raise ConfigError(
                 f"protocol {self.name!r} must set time_limit, max_evaluations, or "
-                "max_iterations; without one, iterative solvers never stop"
+                "max_iterations. Without one, iterative solvers never stop"
             )
 
     def to_dict(self) -> dict[str, Any]:
@@ -575,7 +575,7 @@ class Execution:
         backend: ``"process"`` runs each run in one of ``workers`` supervised
             worker processes, which enforces hard time limits and survives a
             crashing solver. ``"sequential"`` runs in the calling process, one
-            run at a time, relying on solvers to honour their time limits; it
+            run at a time, relying on solvers to honour their time limits. It
             suits debugging and solvers that cannot be sent to another process.
         workers: Worker processes, or ``"auto"`` for the processors the
             calling process may use minus :data:`CPU_RESERVE`. Must be 1 for
@@ -615,13 +615,13 @@ class Execution:
             digest, a plugin distribution, or the git state of the
             library or of the working directory. ``"warn"`` logs a
             warning that names each difference and records them in the
-            session; ``"refuse"`` ends the session before it writes
+            session, and ``"refuse"`` ends the session before it writes
             anything. A difference of execution settings or of the machine
             is warned about and recorded under either value.
         on_changed_problem: What a session does when the directory holds
             the record of a planned run made on another version of its
             problem. ``"rerun"`` runs the run again and moves the record
-            aside when the new one is written; ``"refuse"`` ends the
+            aside when the new one is written. ``"refuse"`` ends the
             session before it moves or writes anything.
         log_level: Which records of the library's loggers the session log
             receives beside the engine's own, which it receives from the
@@ -660,7 +660,7 @@ class Execution:
             raise ConfigError(f"workers must be a positive integer or 'auto', got {self.workers!r}")
         if self.backend == "sequential" and self.workers != 1:
             raise ConfigError(
-                "the sequential backend runs one run at a time; use backend 'process' "
+                "the sequential backend runs one run at a time. Use backend 'process' "
                 "for several workers"
             )
         if self.timeout_factor is not None:
@@ -690,13 +690,13 @@ class Execution:
         if self.backend == "sequential" and self.affinity != "inherit":
             raise ConfigError(
                 "the sequential backend runs in the calling process, whose processors the "
-                "engine does not change; use affinity 'inherit', or backend 'process'"
+                "engine does not change. Use affinity 'inherit', or backend 'process'"
             )
         _check_integer(self.threads_per_worker, "threads_per_worker", 1)
         if self.backend == "sequential" and self.threads_per_worker != 1:
             raise ConfigError(
                 "the sequential backend runs in the calling process, whose thread limits the "
-                "engine does not change; leave threads_per_worker at 1 and set "
+                "engine does not change. Leave threads_per_worker at 1 and set "
                 f"{', '.join(THREAD_VARIABLES)} before Python starts, or use backend 'process'"
             )
 
@@ -731,7 +731,7 @@ class Execution:
         count = self.worker_count() if workers is None else workers
         refusal = pinning_refusal()
         if refusal is not None:
-            raise ConfigError(f"workers cannot be pinned: {refusal}; use affinity 'inherit'")
+            raise ConfigError(f"workers cannot be pinned: {refusal}. Use affinity 'inherit'")
         allowed = allowed_cpus()
         chosen: tuple[int, ...]
         if isinstance(self.affinity, str):
@@ -748,11 +748,11 @@ class Execution:
             if foreign:
                 raise ConfigError(
                     f"affinity lists processor(s) {describe_cpus(foreign)}, which this process "
-                    f"may not use; it may use {describe_cpus(allowed)}"
+                    f"may not use. It may use {describe_cpus(allowed)}"
                 )
             if count > len(chosen):
                 raise ConfigError(
-                    f"affinity lists {len(chosen)} processor(s) for {count} workers; every "
+                    f"affinity lists {len(chosen)} processor(s) for {count} workers. Every "
                     "worker needs a processor of its own"
                 )
         return chosen[:count]
@@ -793,7 +793,7 @@ class Campaign:
             problem declares. ``None`` keeps the problems' own.
         execution: How to execute. Not part of the config hash.
         metadata: Free annotations. Not part of the config hash.
-        base: Directory that relative paths in instance sources refer to;
+        base: Directory that relative paths in instance sources refer to. It is
             the directory of the campaign file when read by
             :func:`~dispatchatlas.campaigns.io.load_campaign`, else the
             working directory. Not part of the config hash.
@@ -927,6 +927,6 @@ def _unique[T: (SolverSpec, Protocol)](items: object, kind: type[T], what: str) 
         # Names become directory and file names, which may be case-insensitive.
         key = item.name.lower()
         if key in names:
-            raise ConfigError(f"two {what}s are named {item.name!r}; give each a unique name")
+            raise ConfigError(f"two {what}s are named {item.name!r}. Give each a unique name")
         names.add(key)
     return values

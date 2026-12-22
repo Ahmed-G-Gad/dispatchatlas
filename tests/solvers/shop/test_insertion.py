@@ -61,14 +61,14 @@ EXAMPLE_ORDERS = ((0, 5, 11), (8, 2, 6), (4, 9, 3), (1, 10, 7))
 # job, then operation: j1-o2 (4), j0-o0 (3), then j0-o1, j0-o2, j1-o0 (2), then j1-o1 (1), that is
 # the tasks 5, 0, 1, 2, 3, 4. Each step lists the machine orders before it, the task, and the cost
 # of each position, which is the head, the time and the tail of the task there. The graph holds
-# every job arc from the start, so the heads at the first step are j0: 0, 3, 5; j1: 0, 2, 3;
-# j2: 0, 3, 5 and the tails j0: 4, 2, 0; j1: 5, 4, 0; j2: 5, 3, 0.
+# every job arc from the start, so the heads at the first step are j0: 0, 3, 5, j1: 0, 2, 3 and
+# j2: 0, 3, 5. The tails are j0: 4, 2, 0, j1: 5, 4, 0 and j2: 5, 3, 0.
 #   task 5, on m1 beside task 6: head 3, time 4, and before task 6 the tail is 3 + 5 = 8, so
 #     3 + 4 + 8 = 15, after it the tail is 0, so 3 + 4 + 0 = 7. The position after is taken.
 #   task 0: 0 + 3 + 5 = 8 before task 7, 5 + 3 + 4 = 12 after it. Before is taken.
-#   task 1: 13, 9, 11 at the three positions of m1; position 1 is taken.
+#   task 1: 13, 9, 11 at the three positions of m1. Position 1 is taken.
 #   task 2 on m2: 10 and 10, a tie, and the earlier position is taken.
-#   task 3 on m0: 12, 10, 12; position 1 is taken. Task 4 on m2: 11, 12, 15; position 0 is taken.
+#   task 3 on m0: 12, 10, 12, so position 1 is taken. Task 4 on m2: 11, 12, 15, so 0 is taken.
 SMALL_STEPS = [
     ([[7], [6], [8]], 5, {0: 15.0, 1: 7.0}),
     ([[7], [6, 5], [8]], 0, {0: 8.0, 1: 12.0}),
@@ -277,7 +277,7 @@ def test_positions_that_break_the_route_of_a_job_are_not_offered(
 def test_positions_that_close_a_cycle_through_other_machines_are_not_offered(
     orders: list[list[int]], positions: set[int]
 ) -> None:
-    # j0: a (m0), b (m1), c (m0); j1: d (m1), e (m0): the tasks 0 to 2 and 3, 4.
+    # j0: a (m0), b (m1), c (m0) and j1: d (m1), e (m0): the tasks 0 to 2 and 3, 4.
     shop = JobShop.from_problem(job_shop("cycle", [[(0, 2), (1, 2), (0, 2)], [(1, 3), (0, 1)]]))
     costs = insertion_costs(shop, orders, 4)
     assert set(costs) == positions
@@ -343,8 +343,8 @@ def test_orders_that_are_not_a_partial_schedule_of_the_job_shop_are_refused(
 
 
 def test_orders_that_close_a_cycle_with_the_jobs_are_refused() -> None:
-    # j0: a (m0) then b (m1); j1: c (m1) then d (m0); a third job to insert. The orders d, a on
-    # m0 and b, c on m1 give the cycle a, b, c, d, a.
+    # j0: a (m0) then b (m1). j1: c (m1) then d (m0). A third job is to be inserted. The
+    # orders d, a on m0 and b, c on m1 give the cycle a, b, c, d, a.
     shop = JobShop.from_problem(job_shop("cycle", [[(0, 1), (1, 1)], [(1, 1), (0, 1)], [(2, 1)]]))
     with pytest.raises(ModelError, match="the machine orders and the jobs form a cycle"):
         insertion_costs(shop, [[3, 0], [1, 2], []], 4)

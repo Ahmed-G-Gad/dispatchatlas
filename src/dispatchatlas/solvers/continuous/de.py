@@ -27,23 +27,23 @@ class DifferentialEvolution(EncodedSolver):
     from the population at the start of the generation:
 
     1. **mutation**: ``v = x_a + F (x_b - x_c)`` for three distinct members
-       ``a``, ``b``, ``c`` other than ``i``, drawn uniformly;
+       ``a``, ``b``, ``c`` other than ``i``, drawn uniformly.
     2. **binomial crossover**: the trial takes each coordinate from ``v`` with
-       probability ``CR`` and from ``x_i`` otherwise; one coordinate drawn
-       uniformly always comes from ``v``;
+       probability ``CR`` and from ``x_i`` otherwise. One coordinate drawn
+       uniformly always comes from ``v``.
     3. **selection**: the trial replaces ``x_i`` when it is no worse.
 
     On a strict box a mutated coordinate that leaves the box is moved halfway
     back to the target's coordinate, the repair of JADE (Zhang and Sanderson
-    2009); random keys need no repair. The population starts uniform in the
+    2009). Random keys need no repair. The population starts uniform in the
     box, with the seed, if any, as one member.
 
     Attributes:
         population_size: Members ``NP``, at least 4. ``None`` uses ``5 D`` for
             a ``D``-dimensional box, the lower end of the 5 D to 10 D that Storn
             and Price recommend, which leaves more generations in a budget.
-        scale_factor: Difference weight ``F``, in (0, 2]; they recommend 0.5.
-        crossover_rate: Crossover probability ``CR``, in [0, 1]; 0.1 is their
+        scale_factor: Difference weight ``F``, in (0, 2]. They recommend 0.5.
+        crossover_rate: Crossover probability ``CR``, in [0, 1]. The value 0.1 is their
             first choice, and 0.9 or 1 may speed up convergence.
     """
 

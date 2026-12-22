@@ -10,13 +10,13 @@ value, as a read-only mapping from the parameter's name to it.
 The sampling distributions are those of iterated racing (López-Ibáñez et al. 2016,
 p. 46 and footnote 2 on p. 48):
 
-- the first configurations are uniform over the space (:meth:`ParameterSpace.sample`);
+- the first configurations are uniform over the space (:meth:`ParameterSpace.sample`).
 - later configurations are drawn around a parent configuration
   (:meth:`ParameterSpace.sample_around`). A numerical parameter is drawn from a
   normal distribution truncated to its range, with the parent's value as its mean
   and the standard deviation that a :class:`SamplingModel` holds. An ordinal
   parameter is handled as the integer index of its value. A categorical parameter
-  is drawn from the discrete distribution that the model holds;
+  is drawn from the discrete distribution that the model holds.
 - an integer is drawn from the normal distribution truncated to
   ``[low, high + 1]`` and centred half a unit above the parent, and the draw is
   rounded down, so that the extreme integers keep the probability of the interior

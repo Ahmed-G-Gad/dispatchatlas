@@ -204,7 +204,7 @@ def test_run_exits_with_1_when_runs_fail(cli: Cli, tmp_path: Path) -> None:
     result = cli("campaign", "run", config, "--output", output)
     assert result.code == 1
     assert "4 planned: 2 completed, 2 failed, 0 pending" in result.out
-    assert "2 of 4 runs failed; their records are under" in result.err
+    assert "2 of 4 runs failed. Their records are under" in result.err
     assert "hint: fix the cause, then run again with --retry-failed" in result.err
     retried = cli("campaign", "run", config, "--output", output, "--retry-failed", "--json")
     assert retried.code == 1
@@ -527,9 +527,9 @@ def test_check_lists_the_first_items_and_refuses_what_is_no_directory(
         path.unlink()
     result = cli("campaign", "check", directory)
     assert result.code == 1
-    # Eight cells have a run without a record; the text names six of them.
+    # Eight cells have a run without a record, and the text names six of them.
     assert result.out.count(": 1 of 2 runs\n") + result.out.count(": 1 of 1 runs\n") == 6
-    assert "- and 2 more; --json lists every item" in result.out
+    assert "- and 2 more (--json lists every item)" in result.out
     assert len(cli("campaign", "check", directory, "--json").json()["findings"][0]["items"]) == 8
 
     absent = cli("campaign", "check", tmp_path / "absent")

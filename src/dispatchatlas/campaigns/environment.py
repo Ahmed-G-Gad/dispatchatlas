@@ -117,7 +117,7 @@ def capture_environment(
 
         ``threads`` holds the value of every variable of
         :data:`~dispatchatlas.campaigns.config.THREAD_VARIABLES` in the
-        environment of the process, ``None`` when it is not set; worker
+        environment of the process, ``None`` when it is not set. Worker
         processes start with the campaign's ``threads_per_worker`` in each
         of them instead.
 
@@ -137,7 +137,7 @@ def capture_environment(
 
         ``git`` holds the :func:`git_state` of the DispatchAtlas source
         under ``dispatchatlas`` and of the working directory under
-        ``working_directory``. Facts that cannot be determined are ``None``;
+        ``working_directory``. Facts that cannot be determined are ``None``, and
         packages that are not installed and directories that are not git
         checkouts are left out.
     """
@@ -199,13 +199,13 @@ def distribution_state(name: str, *, exclude: Sequence[str | Path] = ()) -> dict
 
     Returns:
         ``None`` when no such distribution is installed. Otherwise a
-        dictionary with ``version``; ``origin``, which is ``"vcs"`` for an
-        installation from a version-control URL, ``"archive"`` for one from
-        an archive file or URL, ``"directory"`` for one from a local
-        directory, and ``"index"`` when the installer recorded no direct
-        origin, as for a package index; ``editable``, whether the installed
-        distribution runs the files of that local directory; and
-        ``revision``: the commit a ``"vcs"`` origin names, the hash of an
+        dictionary with ``version``, ``origin``, ``editable`` and ``revision``.
+        ``origin`` is ``"vcs"`` for an installation from a version-control URL,
+        ``"archive"`` for one from an archive file or URL, ``"directory"`` for
+        one from a local directory, and ``"index"`` when the installer recorded
+        no direct origin, as for a package index. ``editable`` says whether the
+        installed distribution runs the files of that local directory.
+        ``revision`` is the commit a ``"vcs"`` origin names, the hash of an
         ``"archive"``, and the commit of an editable directory that is a git
         checkout, whose :func:`git_state` is then under ``git``. The
         revision of a copy built from a local directory is ``None``: the
@@ -326,7 +326,7 @@ def compare_trees(
     """Compare an installed copy of a package with the source tree it should match.
 
     Every file under each directory is compared by its path relative to the
-    directory and the SHA-256 digest of its content; ``__pycache__``
+    directory and the SHA-256 digest of its content. ``__pycache__``
     folders and compiled bytecode are left out, as in
     :func:`source_digest`.
 
@@ -388,7 +388,7 @@ def _library_state(package: Path) -> dict[str, Any]:
 
     ``package`` is the directory of the package that runs. The installer's
     record describes it only when the installed distribution provides that
-    directory; for any other directory the origin is ``"path"`` and the
+    directory. For any other directory the origin is ``"path"`` and the
     other facts are unknown.
     """
     unknown = {"version": None, "origin": None, "editable": None, "revision": None}
@@ -406,7 +406,7 @@ def _provides(found: Distribution, folder: Path | None, package: Path) -> bool:
     """Return whether a distribution provides the package directory ``package``.
 
     An editable distribution provides the packages under the directory it
-    was installed from, ``folder``; any other provides the package
+    was installed from, ``folder``. Any other provides the package
     directory among its installed files.
     """
     try:
@@ -500,11 +500,11 @@ def git_state(
 
     Returns:
         ``None`` when ``directory`` is not in a git checkout or git is not
-        available. Otherwise a dictionary with ``commit``; ``dirty``,
-        whether the checkout differs from the commit in a tracked file or
-        holds an untracked file that git does not ignore; ``untracked``,
-        the number of such untracked files; and ``digest``, a SHA-256
-        digest of the uncommitted changes: the status of every changed
+        available. Otherwise a dictionary with ``commit``, ``dirty``, ``untracked``
+        and ``digest``. ``dirty`` says whether the checkout differs from the
+        commit in a tracked file or holds an untracked file that git does not
+        ignore. ``untracked`` is the number of such untracked files. ``digest``
+        is a SHA-256 digest of the uncommitted changes: the status of every changed
         path, the difference of the tracked files from the commit, and the
         content of the untracked files. Two checkouts of one commit with
         different uncommitted changes therefore have different digests. The
@@ -632,12 +632,13 @@ def sample_load(seconds: float = LOAD_SAMPLE_SECONDS) -> dict[str, Any]:
         seconds: Length of the interval.
 
     Returns:
-        A JSON-ready dictionary with ``at``, the UTC time the sample began
-        in ISO 8601; ``seconds``; ``busy``, the share of the processor time
-        of the machine that was not idle over the interval, between 0 and
-        1; and ``load_average``, the one-minute load average of the system.
+        A JSON-ready dictionary with ``at``, ``seconds``, ``busy`` and
+        ``load_average``. ``at`` is the UTC time the sample began, in ISO 8601.
+        ``busy`` is the share of the processor time of the machine that was not
+        idle over the interval, between 0 and 1. ``load_average`` is the
+        one-minute load average of the system.
         ``busy`` is ``None`` where the platform does not give the processor
-        times, and no interval then passes; ``load_average`` is ``None``
+        times, and no interval then passes. ``load_average`` is ``None``
         where the platform has none.
     """
     at = datetime.now(UTC).isoformat(timespec="microseconds").replace("+00:00", "Z")
@@ -691,12 +692,12 @@ def _stat_times(line: str) -> tuple[float, float] | None:
     return values[3] + waiting, sum(values[:_STAT_FIELDS])
 
 
-def _windows_processor_times() -> tuple[float, float] | None:  # pragma: no cover - Windows only
+def _windows_processor_times() -> tuple[float, float] | None:  # pragma: no cover (Windows only)
     """Return the idle and the total processor time from ``GetSystemTimes``."""
     times: tuple[float, float] | None = None
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
-        from ctypes import wintypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
+        from ctypes import wintypes  # noqa: PLC0415 (Windows only)
 
         def ticks(value: wintypes.FILETIME) -> float:
             return float((value.dwHighDateTime << 32) | value.dwLowDateTime)
@@ -764,11 +765,11 @@ def _count(text: str | None) -> int | None:
     return int(text) if text and text.isdigit() and int(text) > 0 else None
 
 
-def _windows_cpu_model() -> str | None:  # pragma: no cover - Windows only
+def _windows_cpu_model() -> str | None:  # pragma: no cover (Windows only)
     """Return the processor name the registry holds for the first processor."""
     model: str | None = None
     if sys.platform == "win32":
-        import winreg  # noqa: PLC0415 - Windows only
+        import winreg  # noqa: PLC0415 (Windows only)
 
         key = r"HARDWARE\DESCRIPTION\System\CentralProcessor\0"
         with contextlib.suppress(OSError), winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key) as handle:
@@ -777,12 +778,12 @@ def _windows_cpu_model() -> str | None:  # pragma: no cover - Windows only
     return model
 
 
-def _windows_topology() -> tuple[int | None, int | None]:  # pragma: no cover - Windows only
+def _windows_topology() -> tuple[int | None, int | None]:  # pragma: no cover (Windows only)
     """Return the sockets and cores that ``GetLogicalProcessorInformationEx`` lists."""
     counts: list[int | None] = [None, None]
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
-        from ctypes import wintypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
+        from ctypes import wintypes  # noqa: PLC0415 (Windows only)
 
         query = ctypes.windll.kernel32.GetLogicalProcessorInformationEx
         for index, relation in enumerate((3, 0)):  # processor packages, then processor cores
@@ -834,6 +835,6 @@ def _sysctl(name: str) -> str | None:
     return completed.stdout.strip() or None
 
 
-def _windows_memory() -> int | None:  # pragma: no cover - Windows only
+def _windows_memory() -> int | None:  # pragma: no cover (Windows only)
     """Return the physical memory size from ``GlobalMemoryStatusEx``."""
     return total_memory_bytes() if sys.platform == "win32" else None

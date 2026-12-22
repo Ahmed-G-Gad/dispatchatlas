@@ -50,12 +50,12 @@ class GeneticAlgorithm:
     builds a new population:
 
     1. **elitism**: the ``elites`` best members pass unchanged, without a new
-       evaluation;
+       evaluation.
     2. **selection**: each further child has two parents, each the best of
-       ``tournament_size`` members drawn uniformly with replacement;
+       ``tournament_size`` members drawn uniformly with replacement.
     3. **crossover**: with probability ``crossover_rate``, the order crossover
        of Davis (1985) and a uniform crossover of the mode settings (see
-       :func:`recombine`); otherwise a copy of the first parent;
+       :func:`recombine`), and otherwise a copy of the first parent.
     4. **mutation**: with probability ``mutation_rate``, one random move of the
        space: an item inserted elsewhere, two items swapped, or a task's mode
        setting changed, always keeping precedence.

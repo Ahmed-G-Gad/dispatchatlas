@@ -175,7 +175,7 @@ CROWDING_POOL = [(0.0, 4.0), (1.0, 2.0), (2.0, 1.0), (4.0, 0.0), (3.0, 3.0), (4.
 
 
 def test_crowding_survival_cuts_the_last_front_by_crowding_distance() -> None:
-    # Front 1 is the first four points; B and C both have crowding 0.5 + 0.75.
+    # Front 1 is the first four points. B and C both have crowding 0.5 + 0.75.
     survivors = crowding_survival(CROWDING_POOL, 3)
     assert survivors.indices == (0, 3, 1)
     assert survivors.keys == ((0.0, -math.inf), (0.0, -math.inf), (0.0, -1.25))
@@ -230,7 +230,7 @@ def test_spea2_fitness_adds_raw_fitness_and_density() -> None:
 
 
 def test_spea2_truncation_removes_the_most_crowded_point_by_its_nearest_distances() -> None:
-    # Points 1 and 2 are nearest each other; point 1's second neighbour is nearer.
+    # Points 1 and 2 are nearest each other, and point 1's second neighbour is nearer.
     points = [(0.0, 4.0), (1.0, 3.0), (1.5, 2.5), (3.0, 1.0), (4.0, 0.0)]
     assert spea2_truncation(points, 4) == [0, 2, 3, 4]
     assert spea2_truncation(points, 2) == [0, 4]
@@ -366,7 +366,7 @@ RVEA_POINTS = [(0.0, 3.0), (0.5, 2.5), (1.0, 1.0), (2.0, 2.0), (3.0, 0.0)]
 def test_angle_penalized_distance_moves_from_convergence_to_spread() -> None:
     vectors = unit_vectors(das_dennis(2, 2))
     gammas = smallest_angles(vectors)
-    # Early, the point nearest the ideal point wins the first vector; late, the aligned one.
+    # Early, the point nearest the ideal point wins the first vector. Late, the aligned one wins.
     assert rvea_survival(RVEA_POINTS, vectors, gammas, progress=0.0) == [1, 2, 4]
     assert rvea_survival(RVEA_POINTS, vectors, gammas, progress=1.0) == [0, 2, 4]
 

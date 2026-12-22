@@ -11,7 +11,7 @@ The formats, by name:
 - ``psplib``: PSPLIB projects (``.sm``, ``.mm``), read by :func:`read_psplib`.
 
 :func:`load_instance` reads a file with the reader its extension or the
-``format`` argument selects; OR-Library files, usually ``.txt``, need
+``format`` argument selects. OR-Library files, usually ``.txt``, need
 ``format``::
 
     from dispatchatlas.benchmarks.formats import load_instance
@@ -85,16 +85,16 @@ def load_instance(path: str | Path, format: str | None = None, **options: Any) -
     name = format if format is not None else EXTENSIONS.get(file.suffix.lower())
     if name is None:
         raise ConfigError(
-            f"cannot infer the format of {file.name!r}; pass format= one of {sorted(FORMATS)}"
+            f"cannot infer the format of {file.name!r}. Pass format= one of {sorted(FORMATS)}"
         )
     reader = FORMATS.get(name)
     if reader is None:
-        raise ConfigError(f"unknown instance format {name!r}; known: {sorted(FORMATS)}")
+        raise ConfigError(f"unknown instance format {name!r}. Known: {sorted(FORMATS)}")
     accepted = set(inspect.signature(reader).parameters) - {"text"}
     unknown = set(options) - accepted
     if unknown:
         raise ConfigError(
-            f"format {name!r} does not accept {sorted(unknown)}; it accepts {sorted(accepted)}"
+            f"format {name!r} does not accept {sorted(unknown)}. It accepts {sorted(accepted)}"
         )
     if "problem_id" not in options or options["problem_id"] is None:
         options["problem_id"] = options.get("instance") or file.stem

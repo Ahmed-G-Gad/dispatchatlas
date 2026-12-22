@@ -4,15 +4,15 @@ The formulation follows Pritsker, Watters and Wolfe (1969), with modes as in
 Talbot (1982). Time is divided into periods of equal length, and a binary
 ``x[i, m, t]`` states that task ``i`` starts in mode ``m`` at period ``t``:
 
-- every task starts exactly once: ``sum over m, t of x[i, m, t] = 1``;
+- every task starts exactly once: ``sum over m, t of x[i, m, t] = 1``.
 - start and finish are linear in ``x``:
-  ``S[i] = sum t * x[i, m, t]`` and ``F[i] = sum (t + p[i, m]) * x[i, m, t]``;
-- every dependency: ``S[after] >= F[before] + lag``;
+  ``S[i] = sum t * x[i, m, t]`` and ``F[i] = sum (t + p[i, m]) * x[i, m, t]``.
+- every dependency: ``S[after] >= F[before] + lag``.
 - every resource and period: the demands of the tasks running in that period
-  sum to at most the capacity;
+  sum to at most the capacity.
 - on an exclusive resource, one where every demand is the full capacity, a
   zero-duration task started at period ``t`` excludes every task running
-  across ``t``, the instant the data model defines;
+  across ``t``, the instant the data model defines.
 - releases and hard deadlines remove the start periods that break them.
 
 **Why the periods lose no optimum.** Times are first scaled to integers
@@ -86,7 +86,7 @@ class TimeIndexedMilp:
     The solver models precedence with lags, modes, multi-resource and
     cumulative demands, zero-duration tasks as the data model defines them,
     releases, due dates, and hard deadlines, and optimises ``makespan``,
-    ``total_completion_time``, or ``total_tardiness``; other objectives,
+    ``total_completion_time``, or ``total_tardiness``. Other objectives,
     network transfers, setup times, and the permutation constraint are
     refused. Its size grows with the number of periods, so it suits problems
     with short horizons.
@@ -96,7 +96,7 @@ class TimeIndexedMilp:
     ``OPTIMAL`` means the backend proved optimality, ``FEASIBLE`` that it
     stopped earlier with a solution, ``INFEASIBLE`` that it proved no schedule
     exists, and ``UNKNOWN`` that it stopped without a solution. ``bound``
-    holds the backend's best bound when it reports one; CBC's is read from its
+    holds the backend's best bound when it reports one. CBC's is read from its
     log, where it is printed to six significant digits and so is loosened by
     one unit in the last digit. The published schedule is read from the
     backend's solution and checked with
@@ -166,7 +166,7 @@ class TimeIndexedMilp:
         if isinstance(self.threads, bool) or not isinstance(self.threads, int) or self.threads < 1:
             raise ValueError(f"threads must be a positive integer, got {self.threads!r}")
         if self.backend == "scip" and self.threads > 1:
-            raise ValueError("the scip backend runs single-threaded; use threads=1")
+            raise ValueError("the scip backend runs single-threaded. Use threads=1")
         gap = self.relative_gap
         if isinstance(gap, bool) or not isinstance(gap, (int, float)) or math.isnan(gap):
             raise ValueError(f"relative_gap must be a number, got {gap!r}")
@@ -183,7 +183,7 @@ class TimeIndexedMilp:
         Args:
             problem: The problem.
             stop: Stop criteria. Only the time limit applies.
-            seed: Ignored; the backends run deterministically.
+            seed: Ignored, because the backends run deterministically.
 
         Returns:
             The result with the backend's schedule, status, and bound.
@@ -312,7 +312,7 @@ class TimeIndexedMilp:
 
 def _import_pulp() -> Any:
     try:
-        import pulp  # noqa: PLC0415 - optional dependency
+        import pulp  # noqa: PLC0415 (optional dependency)
     except ImportError as error:
         raise MissingDependencyError("pulp", "exact", "The milp solver") from error
     return pulp
@@ -353,7 +353,7 @@ def _horizon(problem: Problem, objective: str, scale: int, heuristic: Schedule |
     return min(horizon, math.ceil(limit * scale - 1e-9))
 
 
-class _OutOfTime(Exception):  # noqa: N818 - a control-flow signal, not an error
+class _OutOfTime(Exception):  # noqa: N818 (a control-flow signal, not an error)
     """Raised while building the model when the time limit passes."""
 
 
@@ -394,7 +394,7 @@ class _TimeIndexedModel:
     def _variable(self, name: str, low: float, high: float | None, category: str = "") -> Any:
         """Create a variable of the model, continuous unless a category is given.
 
-        PuLP 3.3.1 and later create variables through the problem; earlier
+        PuLP 3.3.1 and later create variables through the problem, and earlier
         releases through the variable class.
         """
         category = category or self.pulp.LpContinuous
@@ -636,7 +636,7 @@ def _cbc_path(pulp: Any) -> str:
     """
     candidates: list[str | None] = [shutil.which("cbc")]
     try:
-        from pulp.apis import coin_api  # noqa: PLC0415 - optional dependency
+        from pulp.apis import coin_api  # noqa: PLC0415 (optional dependency)
 
         candidates.insert(0, pulp.COIN_CMD.executableExtension(coin_api.pulp_cbc_path))
     except (ImportError, AttributeError):
@@ -671,7 +671,7 @@ def _solve_cbc(
     No starting solution is passed: the CBC 2.10.3 binary bundled with PuLP
     crashes when a time limit expires while it processes one. The thread
     count is passed only above one, because any thread option switches that
-    binary to its threaded code, which can stall for seconds; without it CBC
+    binary to its threaded code, which can stall for seconds. Without it CBC
     runs its serial code.
     """
     handle, log = tempfile.mkstemp(prefix="dispatchatlas-cbc-", suffix=".log")
@@ -696,7 +696,7 @@ def _solve_cbc(
     wall = _CBC_WALL.search(text)
     finished = limit is None or (wall is not None and float(wall.group(1)) < limit)
     return _Outcome(
-        raw=_cbc_verdict(text) or f"{pulp.LpStatus[lp.status]}; {pulp.LpSolution[lp.sol_status]}",
+        raw=_cbc_verdict(text) or f"{pulp.LpStatus[lp.status]}, {pulp.LpSolution[lp.sol_status]}",
         solution=solution,
         proven=lp.sol_status == pulp.LpSolutionOptimal,
         infeasible=lp.status == pulp.LpStatusInfeasible and finished,
@@ -731,7 +731,7 @@ def _cbc_bound(log: str) -> float | None:
 
 def _solve_highs(pulp: Any, lp: Any, limit: float | None, threads: int, gap: float) -> _Outcome:
     """Solve with HiGHS in process and read its model status and information."""
-    import highspy  # noqa: PLC0415 - optional dependency
+    import highspy  # noqa: PLC0415 (optional dependency)
 
     solver = pulp.HiGHS(msg=False, timeLimit=limit, gapRel=gap, threads=threads)
     lp.solve(solver)
@@ -772,7 +772,7 @@ def _solve_gurobi(pulp: Any, lp: Any, limit: float | None, threads: int, gap: fl
     The gap is passed as Gurobi's ``MIPGap`` parameter directly, because PuLP
     skips a zero gap and Gurobi's default gap is not zero.
     """
-    import gurobipy  # noqa: PLC0415 - optional dependency
+    import gurobipy  # noqa: PLC0415 (optional dependency)
 
     options: dict[str, Any] = {"MIPGap": gap, "Threads": threads}
     # A managed environment starts silent and is released by close().
@@ -804,7 +804,7 @@ def _solve_gurobi(pulp: Any, lp: Any, limit: float | None, threads: int, gap: fl
 
 def _solve_scip(pulp: Any, lp: Any, limit: float | None, threads: int, gap: float) -> _Outcome:
     """Solve with SCIP in process and read its status, solutions, and dual bound."""
-    del threads  # SCIP runs single-threaded; the solver refuses threads > 1.
+    del threads  # SCIP runs single-threaded, and the solver refuses threads > 1.
     solver = pulp.SCIP_PY(msg=False, timeLimit=limit, gapRel=gap)
     lp.solve(solver)
     model = lp.solverModel

@@ -28,8 +28,8 @@ random search, which lets the builder choose modes too.
 
 **Budget.** Each decoded vector costs one evaluation of the run's budget, the
 initial population included, and one iteration applies the update rule to the
-whole population. Most methods evaluate one vector per member and iteration;
-teaching-learning-based optimization and the marine predators algorithm
+whole population. Most methods evaluate one vector per member and iteration.
+Teaching-learning-based optimization and the marine predators algorithm
 evaluate two, the artificial bee colony two plus one per restart, cuckoo search
 one plus one per replaced member, and Harris hawks optimization one or two. The
 rules that the papers schedule over an iteration budget use the fraction of
@@ -52,7 +52,7 @@ algorithms reuse the concepts of particle swarm optimization under new names
 Kůdela (2022,
 2023) shows that many recent methods contain operators biased towards the
 centre of the search space, which flatters them on benchmarks with the optimum
-there; nine of the methods here (grey wolf, whale, sine cosine, arithmetic,
+there. Nine of the methods here (grey wolf, whale, sine cosine, arithmetic,
 Harris hawks, teaching-learning, salp swarm, marine predators, and Jaya) are
 among those found biased. Niu, Niu, Liu and Chang (2019) show the defect for the
 grey wolf optimizer, Castelli, Manzoni, Mariot, Nobile and Tangherloni (2022)
@@ -60,7 +60,7 @@ review the salp swarm algorithm, Črepinšek, Liu and Mernik (2012) correct the
 published account of teaching-learning-based optimization, and Gauci, Dodd and
 Groß (2012) show that the pull between two members in the gravitational search
 algorithm does not depend on their distance, unlike the law of gravity. These
-findings concern continuous benchmark functions; how the
+findings concern continuous benchmark functions. How the
 biases carry over to the rank-based decode used here has not been measured.
 """
 

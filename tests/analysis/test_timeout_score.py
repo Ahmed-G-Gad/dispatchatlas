@@ -72,7 +72,7 @@ PROBLEMS = tuple(f"p{index}" for index in range(1, 7))
 
 
 def _killed_dataset() -> Dataset:
-    """Solver ``a`` completes; ``b`` fails in a different way on every problem."""
+    """Solver ``a`` completes, and ``b`` fails in a different way on every problem."""
     dataset = make_dataset(
         {
             "a": {problem: [20.0, 20.0] for problem in PROBLEMS},
@@ -151,7 +151,7 @@ def test_run_scores_use_the_incumbent_only_when_asked() -> None:
 
 def test_an_incumbent_found_after_the_time_limit_is_never_a_score() -> None:
     dataset = _killed_dataset()
-    # On p2 the run held 14 at its time limit and found 8 afterwards; on p3 it found 7 afterwards.
+    # On p2 the run held 14 at its time limit and found 8 afterwards. On p3 it found 7 afterwards.
     assert run_scores(dataset.cell("b", "p2", "p"), "makespan", "min", "incumbent") == [10.0, 14.0]
     assert run_scores(dataset.cell("b", "p3", "p"), "makespan", "min", "incumbent") == [
         10.0,
@@ -166,21 +166,21 @@ def test_the_summary_scores_killed_runs_as_the_worst_value_by_default() -> None:
     assert {cell.succeeded for cell in summary.cells if cell.solver == "b"} == {1}
     limitations = {item.topic: item.message for item in summary.limitations}
     assert limitations["failures"] == (
-        "6 runs failed and 0 completed without a feasible schedule; each counts as the worst "
+        "6 runs failed and 0 completed without a feasible schedule. Each counts as the worst "
         "value. The failed runs by solver and by the kind of error of their last attempt: "
         "b 1 startup, 5 timeout. What each kind means: timeout: the engine killed the worker at "
-        "the hard limit of the run; startup: the engine killed a worker that had not begun the "
+        "the hard limit of the run / startup: the engine killed a worker that had not begun the "
         "solve at the start-up limit."
     )
     assert limitations["startup"] == (
         "1 of the failed runs ended at the start-up limit: their worker did not begin the "
         "solve in time, which says nothing about their solver. They count as the worst value "
-        "until another attempt completes; running the campaign again with retry_failed "
+        "until another attempt completes. Running the campaign again with retry_failed "
         "(--retry-failed on the command line) gives them one."
     )
     assert limitations["timeouts"] == (
         "5 runs were killed at their hard limit and never completed, 2 of them holding a "
-        "feasible incumbent when their time limit passed; with timeout_score 'worst' each "
+        "feasible incumbent when their time limit passed. With timeout_score 'worst' each "
         "counts as the worst value. 2 of the killed runs reported an incumbent after their "
         "time limit, which no score uses."
     )
@@ -196,14 +196,14 @@ def test_the_summary_scores_killed_runs_by_their_incumbent_when_asked() -> None:
     assert (cells["p1"].succeeded, cells["p1"].mean, cells["p1"].best) == (1, 10.0, 10.0)
     limitations = {item.topic: item.message for item in summary.limitations}
     assert limitations["failures"].startswith(
-        "6 runs failed and 0 completed without a feasible schedule; each counts as the worst "
+        "6 runs failed and 0 completed without a feasible schedule. Each counts as the worst "
         "value, except 2 killed runs scored by their incumbent. The failed runs by solver and "
         "by the kind of error of their last attempt: b 1 startup, 5 timeout."
     )
     assert limitations["startup"].startswith("1 of the failed runs ended at the start-up limit")
     assert limitations["timeouts"] == (
         "5 runs were killed at their hard limit and never completed, 2 of them holding a "
-        "feasible incumbent when their time limit passed; with timeout_score 'incumbent' a "
+        "feasible incumbent when their time limit passed. With timeout_score 'incumbent' a "
         "run holding one is scored by it, a value its solver reported and no schedule "
         "confirms, and the others count as the worst value. 2 of the killed runs reported an "
         "incumbent after their time limit, which no score uses."
@@ -302,7 +302,7 @@ def test_a_run_that_searched_past_its_time_limit_is_scored_by_what_it_held_at_th
     tmp_path: Path,
 ) -> None:
     # Both solvers evaluate the same two orders, the worse one first. One evaluates both at
-    # once and returns, within the time limit of 1 s; the other finds the better one only
+    # once and returns, within the time limit of 1 s. The other finds the better one only
     # at 1.5 s, ignores its limit, and is killed.
     campaign = tiny_campaign(
         solvers=(

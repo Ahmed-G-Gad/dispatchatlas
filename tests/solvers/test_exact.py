@@ -345,7 +345,7 @@ def assert_matches(problem: Problem, result, reference) -> None:
 
 
 def lag_problem() -> Problem:
-    """One machine; ``b`` waits 4 after ``a``; ``c`` fills the gap. Optimum 9."""
+    """One machine. ``b`` waits 4 after ``a``, and ``c`` fills the gap. Optimum 9."""
     return Problem(
         "lags",
         tasks=(Task.on("a", "m", 2), Task.on("b", "m", 3), Task.on("c", "m", 1)),
@@ -373,7 +373,7 @@ def mode_problem() -> Problem:
 
 
 def pool_problem() -> Problem:
-    """Two 2-unit tasks cannot share a 3-unit pool; the 1-unit task runs beside both.
+    """Two 2-unit tasks cannot share a 3-unit pool. The 1-unit task runs beside both.
 
     Optimum 6.
     """
@@ -403,7 +403,7 @@ def network_problem() -> Problem:
 
 
 def tardiness_problem() -> Problem:
-    """Shortest-due-first leaves ``a`` 2 late; the other order leaves ``b`` 4 late."""
+    """Shortest-due-first leaves ``a`` 2 late, and the other order leaves ``b`` 4 late."""
     return Problem(
         "tardiness",
         tasks=(Task.on("a", "m", 4, due=4), Task.on("b", "m", 2, due=2)),
@@ -422,7 +422,7 @@ def infeasible_problem() -> Problem:
 
 
 def setup_problem() -> Problem:
-    """Starting with ``a`` gives makespan 8; starting with ``b`` gives 9."""
+    """Starting with ``a`` gives makespan 8, and starting with ``b`` gives 9."""
     return Problem(
         "setups",
         tasks=(Task.on("a", "m", 2), Task.on("b", "m", 2)),
@@ -445,7 +445,7 @@ def instant_problem(at: float, *, shared: bool = False) -> Problem:
 
 
 def johnson_problem() -> Problem:
-    """Two-machine flow shop; Johnson's rule gives the optimal makespan 12."""
+    """Two-machine flow shop. Johnson's rule gives the optimal makespan 12."""
     times = {"j1": (3, 6), "j2": (5, 2), "j3": (1, 2)}
     tasks = []
     dependencies = []
@@ -667,7 +667,7 @@ def test_cpsat_proves_the_orb07_optimum_despite_its_zero_processing_time():
     problem = job_shop("orb07", ORB07)
     instant = problem.task("j9o9")
     assert instant.modes[0].duration == 0.0
-    # One worker proves it in seconds; the limit only guards a stalled run.
+    # One worker proves it in seconds. The limit only guards a stalled run.
     result = CpSat().solve(problem, StopCriteria(time_limit=600.0))
     assert result.status is Status.OPTIMAL
     assert result.value == pytest.approx(397.0)
@@ -832,7 +832,7 @@ def test_exact_result_carries_the_bounds_it_is_given():
     ids=lambda problem: problem.id,
 )
 def test_cpsat_bounds_over_time_never_fall_and_end_at_the_bound(problem):
-    from ortools.sat.python import cp_model  # noqa: PLC0415 - needs the ortools package
+    from ortools.sat.python import cp_model  # noqa: PLC0415 (needs the ortools package)
 
     result = CpSat(threads=1).solve(problem, GENEROUS)
     assert result.status is Status.OPTIMAL
@@ -862,7 +862,7 @@ def test_cpsat_falls_back_to_the_bound_of_each_solution_without_a_bound_callback
 @pytest.mark.exact
 @requires_ortools
 def test_cpsat_sets_a_bound_callback_only_on_a_solver_that_has_one():
-    from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 - needs the ortools package
+    from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 (needs the ortools package)
 
     monitor = _cpsat._Monitor(_cpsat.ModelObjective(0, 0, 1), COMPLETE, Clock(None))
 
@@ -883,7 +883,7 @@ def test_cpsat_sets_a_bound_callback_only_on_a_solver_that_has_one():
 @pytest.mark.exact
 @requires_ortools
 def test_the_cpsat_monitor_records_only_the_finite_bounds_that_rise():
-    from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 - needs the ortools package
+    from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 (needs the ortools package)
 
     monitor = _cpsat._Monitor(_cpsat.ModelObjective(0, 5, 10), COMPLETE, Clock(None))
     for bound in (-math.inf, math.nan, 10.0, 10.0, 8.0, 15.0, math.inf):
@@ -898,7 +898,7 @@ def test_the_cpsat_monitor_records_only_the_finite_bounds_that_rise():
 @pytest.mark.exact
 @requires_ortools
 def test_the_cpsat_monitor_keeps_its_bounds_in_order_under_concurrent_callbacks():
-    from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 - needs the ortools package
+    from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 (needs the ortools package)
 
     monitor = _cpsat._Monitor(_cpsat.ModelObjective(0, 0, 1), COMPLETE, Clock(None))
     bounds = [float(bound) for bound in range(1, 2001)]
@@ -927,7 +927,7 @@ def test_the_cpsat_monitor_keeps_its_bounds_in_order_under_concurrent_callbacks(
 @pytest.mark.exact
 @requires_ortools
 def test_the_bounds_of_a_run_end_at_the_bound_it_proved():
-    from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 - needs the ortools package
+    from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 (needs the ortools package)
 
     rising = (BoundPoint(0.1, 3.0), BoundPoint(0.2, 4.0))
     # The last callback already reported the proven bound.
@@ -952,7 +952,7 @@ def test_cpsat_bounds_end_at_the_bound_of_a_run_stopped_after_one_solution():
 @pytest.mark.exact
 @requires_ortools
 def test_cpsat_records_the_bound_of_a_run_that_found_no_schedule(monkeypatch):
-    from ortools.sat.python import cp_model  # noqa: PLC0415 - needs the ortools package
+    from ortools.sat.python import cp_model  # noqa: PLC0415 (needs the ortools package)
 
     class Starved(cp_model.CpSolver):  # type: ignore[misc, unused-ignore]
         """A solver whose deterministic time is spent before it finds a solution."""
@@ -1044,10 +1044,10 @@ def test_milp_never_claims_optimality_under_a_short_time_limit():
 
 def scripted_cbc(monkeypatch, status: int, sol_status: int, log: str) -> None:
     """Make PuLP's CBC command solve for real but report a scripted verdict and log."""
-    import pulp  # noqa: PLC0415 - optional dependency
+    import pulp  # noqa: PLC0415 (optional dependency)
 
     class Scripted(pulp.COIN_CMD):  # type: ignore[misc]  # PuLP ships no type hints
-        def actualSolve(self, lp, **kwargs):  # noqa: N802 - PuLP's hook name
+        def actualSolve(self, lp, **kwargs):  # noqa: N802 (PuLP's hook name)
             super().actualSolve(lp, **kwargs)
             Path(self.optionsDict["logPath"]).write_text(log, encoding="utf-8")
             lp.assignStatus(status, sol_status)
@@ -1059,7 +1059,7 @@ def scripted_cbc(monkeypatch, status: int, sol_status: int, log: str) -> None:
 @pytest.mark.exact
 @requires_pulp
 def test_milp_reads_a_time_limited_cbc_incumbent_as_feasible(monkeypatch):
-    import pulp  # noqa: PLC0415 - optional dependency
+    import pulp  # noqa: PLC0415 (optional dependency)
 
     # PuLP maps CBC's "Stopped on time - objective value" to LpStatusOptimal.
     log = (
@@ -1083,7 +1083,7 @@ def test_milp_reads_a_time_limited_cbc_incumbent_as_feasible(monkeypatch):
 @requires_pulp
 @pytest.mark.parametrize(("wall", "expected"), [(0.15, Status.INFEASIBLE), (99.0, Status.UNKNOWN)])
 def test_milp_trusts_cbc_infeasibility_only_before_its_time_limit(monkeypatch, wall, expected):
-    import pulp  # noqa: PLC0415 - optional dependency
+    import pulp  # noqa: PLC0415 (optional dependency)
 
     # CBC reports an interrupted preprocessing in the words of a genuine proof.
     log = (

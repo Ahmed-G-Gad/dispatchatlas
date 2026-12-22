@@ -298,7 +298,7 @@ def test_leaving_the_block_normally_completes_and_other_errors_propagate() -> No
 
 
 def _check_trace(trace: tuple[TracePoint, ...], sign: float) -> None:
-    """Check a trace; ``sign`` is 1 for a minimised objective and -1 for a maximised one."""
+    """Check a trace. ``sign`` is 1 for a minimised objective and -1 for a maximised one."""
     for earlier, later in pairwise(trace):
         assert later.elapsed >= earlier.elapsed
         assert later.evaluations >= earlier.evaluations

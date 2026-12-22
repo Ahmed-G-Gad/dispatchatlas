@@ -47,7 +47,7 @@ def narrow(dataset: Dataset, config: AnalysisConfig) -> tuple[Dataset, str]:
         names = [protocol.name for protocol in dataset.protocols]
         if len(names) != 1:
             raise ConfigError(
-                f"the campaign has {len(names)} protocols ({', '.join(names)}); choose one"
+                f"the campaign has {len(names)} protocols ({', '.join(names)}). Choose one"
             )
         protocol = names[0]
     else:
@@ -74,8 +74,8 @@ def resolve_scope(dataset: Dataset, config: AnalysisConfig) -> Scope:
         primaries = sorted({problem.objectives[0] for problem in narrowed.problems})
         if len(primaries) != 1:
             raise ConfigError(
-                f"the problems have different primary objectives ({', '.join(primaries)}); "
-                "choose one"
+                f"the problems have different primary objectives ({', '.join(primaries)}). "
+                "Choose one"
             )
         objective = primaries[0]
     for problem in narrowed.problems:
@@ -87,7 +87,7 @@ def resolve_scope(dataset: Dataset, config: AnalysisConfig) -> Scope:
         try:
             sense = check_sense(get_objective(objective).sense)
         except ModelError as error:
-            raise ConfigError(f"{error}; give its sense, 'min' or 'max'") from error
+            raise ConfigError(f"{error}. Give its sense, 'min' or 'max'") from error
     return Scope(narrowed, protocol, objective, sense)
 
 

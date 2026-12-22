@@ -132,7 +132,7 @@ def instance_metadata(generator: Any, seed: object) -> dict[str, Scalar]:
     """Return the metadata of one instance: its parameters and its seed.
 
     Every dataclass field that is not ``None`` is recorded under its name.
-    Tuples and lists become comma-separated strings; other values must be
+    Tuples and lists become comma-separated strings. Other values must be
     scalars. The seed is recorded under ``"seed"``.
 
     Raises:
@@ -205,7 +205,7 @@ def check_bool(name: str, value: object) -> bool:
     """Return ``value`` if it is a ``bool``.
 
     Raises:
-        ValueError: If ``value`` is not a ``bool``; ``0`` and ``1`` are refused.
+        ValueError: If ``value`` is not a ``bool``. The values ``0`` and ``1`` are refused.
     """
     if not isinstance(value, bool):
         raise ValueError(f"{name} must be true or false, got {value!r}")
@@ -301,7 +301,7 @@ def check_objectives(
     needing = sorted(DUE_DATE_OBJECTIVES.intersection(result))
     if needing and not due_dates:
         remedy = no_due_dates if due_parameter is None else f"set {due_parameter} to generate them"
-        raise ValueError(f"objectives {needing} need due dates; {remedy}")
+        raise ValueError(f"objectives {needing} need due dates ({remedy})")
     return result
 
 
@@ -370,12 +370,12 @@ def eligible_nodes(platform: object, tiers: object) -> tuple[Resource, ...]:
         the platform for ``None``.
 
     Raises:
-        ValueError: If ``platform`` is not a platform; if ``tiers`` is a
+        ValueError: If ``platform`` is not a platform, if ``tiers`` is a
             string, is not a sequence of strings, repeats a name, or names a
-            tier without a node; if no node is left; or if a node has less
+            tier without a node, if no node is left, or if a node has less
             than one core.
     """
-    from dispatchatlas.benchmarks.continuum.platform import Platform  # noqa: PLC0415 - circular
+    from dispatchatlas.benchmarks.continuum.platform import Platform  # noqa: PLC0415 (circular)
 
     if not isinstance(platform, Platform):
         raise ValueError(f"platform must be a Platform, got {type(platform).__name__}")
@@ -389,7 +389,7 @@ def eligible_nodes(platform: object, tiers: object) -> tuple[Resource, ...]:
             or not isinstance(tiers, Sequence)
             or not all(isinstance(tier, str) for tier in tiers)
         ):
-            hint = "; write one tier as a list of one name" if isinstance(tiers, str) else ""
+            hint = ". Write one tier as a list of one name" if isinstance(tiers, str) else ""
             raise ValueError(f"tiers must be a sequence of tier names, got {tiers!r}{hint}")
         chosen = list(tiers)
         if len(set(chosen)) != len(chosen):

@@ -1,7 +1,7 @@
 """Figure data: the outcome policy, the profiles, ranks, surfaces, and the drawing kernel.
 
 The factories at the top build run and failure records without running a
-solver, so every test states its data; ``test_figures_render`` reuses them.
+solver, so every test states its data. ``test_figures_render`` reuses them.
 """
 
 from __future__ import annotations

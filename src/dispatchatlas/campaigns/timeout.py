@@ -149,7 +149,7 @@ def contain(process: BaseProcess) -> int | None:
         job, error = _new_job(process.pid)
         if job is None:
             _LOG.warning(
-                "worker process %d is in no job object (%s); a kill reaches the worker but "
+                "worker process %d is in no job object (%s). A kill reaches the worker but "
                 "not the processes a solver starts",
                 process.pid,
                 error,
@@ -173,7 +173,7 @@ def kill(process: BaseProcess, job: int | None = None, *, wait: float = 5.0) -> 
         _end_job(job, terminate=True)
     if process.pid is not None and sys.platform != "win32":
         # Before the worker has called detach(), no group has its pid, and
-        # the call fails harmlessly; the direct kill below covers that case.
+        # the call fails harmlessly. The direct kill below covers that case.
         with contextlib.suppress(ProcessLookupError, PermissionError):
             os.killpg(process.pid, signal.SIGKILL)
     if process.is_alive():
@@ -192,7 +192,7 @@ def release(job: int | None) -> None:
 
 
 def _new_job(pid: int) -> tuple[int | None, str | None]:
-    """Create a kill-on-close job holding process ``pid``; return its handle, or the error.
+    """Create a kill-on-close job holding process ``pid`` and return its handle, or the error.
 
     The job-object primitives live in :mod:`dispatchatlas.processes.groups`.
     """

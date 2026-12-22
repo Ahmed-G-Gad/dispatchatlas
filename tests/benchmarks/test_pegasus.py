@@ -296,7 +296,7 @@ def test_long_malformed_numbers_are_refused_in_linear_time_and_quoted_in_part(tm
         with pytest.raises(SerializationError) as caught:
             read_pegasus_dax(path, PLATFORM)
         # A pattern that tries every way of sharing the digits between two of its parts
-        # needs minutes for one such value; a linear one needs a fraction of a second.
+        # needs minutes for one such value. A linear one needs a fraction of a second.
         assert time.perf_counter() - started < 30.0
         assert str(caught.value) == (
             f"{path}: runtime of job 'ID00001' must be a number, "

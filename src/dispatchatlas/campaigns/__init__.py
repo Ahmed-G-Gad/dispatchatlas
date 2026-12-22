@@ -13,23 +13,23 @@ stores one JSON record per run::
 The modules, in the order a campaign meets them:
 
 - :mod:`~dispatchatlas.campaigns.config` and :mod:`~dispatchatlas.campaigns.io`:
-  the campaign and its strict TOML or JSON file, and the config hash;
+  the campaign and its strict TOML or JSON file, and the config hash.
 - :mod:`~dispatchatlas.campaigns.planning`: problems, seeds, run ids, and the
   plan, checked by :mod:`~dispatchatlas.campaigns.compatibility` and
-  :mod:`~dispatchatlas.campaigns.fairness`;
-- :mod:`~dispatchatlas.campaigns.estimation`: run counts and time bounds;
+  :mod:`~dispatchatlas.campaigns.fairness`.
+- :mod:`~dispatchatlas.campaigns.estimation`: run counts and time bounds.
 - :mod:`~dispatchatlas.campaigns.costs`: seconds per evaluation measured on run
-  records, and the budget a campaign can afford;
+  records, and the budget a campaign can afford.
 - :mod:`~dispatchatlas.campaigns.runner`, :mod:`~dispatchatlas.campaigns.backends`,
   :mod:`~dispatchatlas.campaigns.execution`,
   :mod:`~dispatchatlas.campaigns.timeout`, and
   :mod:`~dispatchatlas.campaigns.processors`: execution with retries, hard time
-  limits, resumption, and the processors the workers run on;
+  limits, resumption, and the processors the workers run on.
 - :mod:`~dispatchatlas.campaigns.records`, :mod:`~dispatchatlas.campaigns.store`,
   and :mod:`~dispatchatlas.campaigns.environment`: what is written, where, and
-  in which environment;
+  in which environment.
 - :mod:`~dispatchatlas.campaigns.checking`: the check of a campaign directory
-  before its results are used;
+  before its results are used.
 - :mod:`~dispatchatlas.campaigns.replaying`: verification that runs reproduce.
 """
 

@@ -3,7 +3,7 @@
 Two layouts cover every family except the critical-difference diagram:
 
 - :func:`xy_chart` draws series against two numeric axes, as lines, step
-  functions, scatter points, and translucent bands;
+  functions, scatter points, and translucent bands.
 - :func:`row_chart` draws one row per category, such as a solver or a
   machine, against a numeric horizontal axis, with box plots or bars.
 
@@ -159,7 +159,7 @@ def box_stats(values: Sequence[float]) -> BoxStats:
     """Return the five-number summary of at least one value.
 
     Quartiles follow the inclusive method of :func:`statistics.quantiles`,
-    type 7 in the taxonomy of Hyndman and Fan (1996); a single value is its
+    type 7 in the taxonomy of Hyndman and Fan (1996). A single value is its
     own quartiles.
 
     Raises:

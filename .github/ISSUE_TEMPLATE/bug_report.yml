@@ -23,7 +23,7 @@ body:
     id: output
     attributes:
       label: Output
-      description: The error message or traceback; run commands with --debug for a traceback.
+      description: The error message or traceback. Run commands with --debug for a traceback.
       render: text
   - type: textarea
     id: version

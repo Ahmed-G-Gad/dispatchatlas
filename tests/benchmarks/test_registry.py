@@ -26,7 +26,7 @@ from dispatchatlas.core.model import Problem, Resource, Task
 
 @dataclass(frozen=True)
 class Chain:
-    """Unit tasks on one machine; the seed sets their duration."""
+    """Unit tasks on one machine. The seed sets their duration."""
 
     size: int = 3
     label: str = "chain"
@@ -191,7 +191,7 @@ def test_create_and_generate() -> None:
     ("family", "parameters", "message"),
     [
         ("missing", {}, "unknown benchmark family 'missing'"),
-        ("toy-chain", {"colour": "red"}, "has no parameters ['colour']; known: ['label', 'size'"),
+        ("toy-chain", {"colour": "red"}, "has no parameters ['colour']. Known: ['label', 'size'"),
         ("toy-chain", {"derived": 1}, "has no parameters ['derived']"),
         ("toy-chain", {"size": 0}, "invalid parameters for family 'toy-chain': size must be"),
     ],

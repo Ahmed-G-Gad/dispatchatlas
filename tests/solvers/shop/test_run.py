@@ -182,7 +182,7 @@ def test_the_schedule_digest_hashes_the_start_times_as_little_endian_floats() ->
     packed = struct.pack("<9d", *decoded.starts)
     assert schedule_digest(decoded) == hashlib.blake2b(packed, digest_size=16).digest()
     assert len(schedule_digest(decoded)) == 16
-    # Equal schedules, from different sequences, have equal digests; others do not.
+    # Equal schedules, from different sequences, have equal digests, and others do not.
     same = decoder.decode([2, 2, 2, 1, 1, 1, 0, 0, 0])
     other = decoder.decode([0, 0, 0, 1, 1, 1, 2, 2, 2])
     assert schedule_digest(same) == schedule_digest(decoded) != schedule_digest(other)
@@ -312,7 +312,7 @@ def test_observer_time_counts_toward_neither_the_decoding_nor_the_evaluations(
     result = run.search.result()
     monkeypatch.undo()
     assert result.evaluations == 10
-    # Each decode reads the clock twice; each observation takes 1,000 seconds and
+    # Each decode reads the clock twice. Each observation takes 1,000 seconds and
     # two readings, and the measures two readings more.
     assert run.decode_seconds == 10.0
     assert run.observer_seconds == 10 * 1001.0 + 1.0

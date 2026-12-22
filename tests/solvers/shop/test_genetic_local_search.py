@@ -174,7 +174,7 @@ def test_the_counting_descent_counts_every_neighbour_it_recomputes_exactly(
             shop, machine_orders(shop, start.decoded), run, parent=start, count_neighbours=True
         )
         # The first recomputation is the position the descent starts from, which the caller
-        # counted; each other one that builds a schedule is one evaluation, and the observer
+        # counted. Each other one that builds a schedule is one evaluation, and the observer
         # sees each as a move.
         assert run.search.evaluations == sum(recomputed[1:])
         assert isinstance(run.observer, TrajectoryObserver)
@@ -309,7 +309,7 @@ def test_an_evaluation_limit_bounds_the_decodes_and_the_descents_together(
         assert 0 <= _extra(result, "descent_moves") <= descents <= evaluations - 1
         decodes = evaluations - descents
         if result.iterations:
-            # The population of 6 and the children; the last iteration may end at its decode.
+            # The population of 6 and the children. The last iteration may end at its decode.
             assert decodes in (6 + result.iterations - 1, 6 + result.iterations)
         else:
             assert decodes <= 6

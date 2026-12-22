@@ -4,7 +4,7 @@
 mark, ending in a line feed, in one write followed by a flush and an
 ``fsync``, so a crash loses at most the row being written and leaves at most
 a torn last line. :func:`read_rows` refuses such a line, with its number and
-byte offset, rather than skip it; :func:`repair_rows` moves the torn bytes
+byte offset, rather than skip it. :func:`repair_rows` moves the torn bytes
 aside so the file can be resumed. :func:`done_keys` reads back the keys the
 rows hold, through a caller's key function, for a resume.
 
@@ -62,7 +62,7 @@ def canonical_key(key: Any) -> str:
 def unwritable_field(value: Any) -> str | None:
     """Say which field of a row stops it being written as standard JSON, or ``None``.
 
-    The row is walked depth first; the first problem found is described with
+    The row is walked depth first, and the first problem found is described with
     its dotted path (``x.y``, ``items[2]``): a NaN or an infinity, which
     standard JSON cannot hold, an object key that is not a string, or a value
     of a type JSON has no form for (a set, a NumPy scalar, a date).
@@ -78,7 +78,7 @@ def _unwritable(value: Any, path: str) -> str | None:
         if math.isfinite(value):
             return None
         return (
-            f"{where} is {value!r} (NaN and infinities are not standard JSON; write null or a "
+            f"{where} is {value!r} (NaN and infinities are not standard JSON. Write null or a "
             "string)"
         )
     if isinstance(value, Mapping):
@@ -116,7 +116,7 @@ class TornRowsError(ValueError):
         self.reason = reason
         super().__init__(
             f"{path}: line {line_number} at byte {byte_offset} {reason}. A torn last line is "
-            "what a writer killed mid-row leaves; one that is not last means another writer "
+            "what a writer killed mid-row leaves. One that is not last means another writer "
             f"touched the file. To move a torn tail aside: dispatchatlas processes rows-repair "
             f"{path}"
         )
@@ -126,7 +126,7 @@ class RowWriter:
     """Appends rows to a file, one JSON object per line, with an ``fsync`` per row.
 
     Args:
-        path: The rows file; created when absent, appended to otherwise.
+        path: The rows file. It is created when absent, appended to otherwise.
         fsync: Call ``os.fsync`` after each row (default). ``False`` only
             flushes, for tests and scratch files.
 
@@ -216,10 +216,10 @@ def read_rows(path: str | Path) -> Iterator[dict[str, Any]]:
 
 
 def done_keys(path: str | Path, key_of: Callable[[Mapping[str, Any]], Any]) -> set[str]:
-    """Return the canonical keys of the rows of a file; empty when it does not exist.
+    """Return the canonical keys of the rows of a file, or none when it does not exist.
 
     Raises:
-        TornRowsError: If a line is torn (see :func:`read_rows`); no key is
+        TornRowsError: If a line is torn (see :func:`read_rows`). No key is
             returned then.
     """
     target = Path(path)
@@ -231,7 +231,7 @@ def done_keys(path: str | Path, key_of: Callable[[Mapping[str, Any]], Any]) -> s
 def duplicate_keys(path: str | Path, key_of: Callable[[Mapping[str, Any]], Any]) -> list[str]:
     """Return the canonical keys held by more than one row, in order of first sight.
 
-    A rows file written by one runner holds one row per key; a repeated key
+    A rows file written by one runner holds one row per key. A repeated key
     means two runners wrote it, or rows were copied in by hand. Empty when
     the file does not exist.
 
@@ -298,7 +298,7 @@ def count_lines(path: str | Path, *, offset: int = 0) -> tuple[int, int]:
     """Return the line feeds of a file from byte ``offset``, and the file's size.
 
     A watcher counts a growing file incrementally by passing the size it
-    got last time; a size below ``offset`` means the file was truncated. A
+    got last time. A size below ``offset`` means the file was truncated. A
     missing file counts as empty.
     """
     target = Path(path)

@@ -330,8 +330,8 @@ def test_an_elite_survives_the_tests_until_the_new_entries_have_seen_its_blocks(
     assert result.ranking == (1,)
     assert result.stop == "survivors"
     assert len(result.blocks) == 5
-    # Block 0: E, N1, N2 (E has no cost there); blocks 1-3: N1 and N2 (E's costs are known): 6;
-    # block 4: N1 alone. The elite's costs are never run again.
+    # Block 0: E, N1, N2 (E has no cost there). Blocks 1-3: N1 and N2 (E's costs are known): 6.
+    # Block 4: N1 alone. The elite's costs are never run again.
     assert [len(batch) for batch in table.batches] == [9, 1]
     assert result.runs == 10
     assert [name for name, seed in table.batches[0] if name == "E"] == ["E"]
@@ -379,7 +379,7 @@ def test_the_idle_limit_counts_the_tests_after_the_elites_lose_their_protection(
 
 def test_a_discard_resets_the_count_of_idle_tests() -> None:
     # Four candidates: D is worst everywhere, C next, in the first five blocks, so the first
-    # test (5 blocks) discards C and D; with the tied A and B left, nothing is discarded and the
+    # test (5 blocks) discards C and D. With the tied A and B left, nothing is discarded and the
     # race stops after two idle tests.
     cost = {"A": 1.0, "B": 1.0, "C": 3.0, "D": 4.0}
     result = race(
@@ -439,7 +439,7 @@ def test_a_race_never_runs_more_than_its_budget(budget: int) -> None:
 def test_a_race_that_cannot_afford_the_first_test_ends_without_one() -> None:
     table = Table(steps)
     result = race(named("A", "B", "C"), blocks(12), table, budget=17, first_test=6)
-    # Five whole blocks cost 15; the sixth would cost 18 in all.
+    # Five whole blocks cost 15, and the sixth would cost 18 in all.
     assert result.runs == 15
     assert result.stop == "budget"
     assert len(result.blocks) == 5

@@ -23,8 +23,8 @@ stores them in its record, and a campaign whose ``on_changed_code`` is
 planned run that is not the valid record of that run, such as a record made
 on another version of its problem, does not count, and its run is attempted
 again unless ``on_changed_problem`` is ``"refuse"``. The file stays where it
-is until the new record is written, and is then moved under ``superseded/``;
-a record kept there that is the valid record of a planned run again, because
+is until the new record is written, and is then moved under ``superseded/``.
+A record kept there that is the valid record of a planned run again, because
 its problem was restored, is moved back when a session starts.
 
 A session may be given a deadline, in wall seconds from its start, with the
@@ -141,7 +141,7 @@ class RunSummary:
         errors: Attempts this session that failed.
         elapsed: Wall-clock seconds of the session.
         held_back: Runs the session's deadline kept from starting, which stay
-            pending; 0 without a deadline.
+            pending. It is 0 without a deadline.
     """
 
     campaign: str
@@ -182,7 +182,7 @@ def run(
 
     Args:
         campaign: The campaign.
-        root: Output root; the results go to ``root / campaign.id``.
+        root: Output root. The results go to ``root / campaign.id``.
         registry: Solver registry. Defaults to the built-in solvers and plugins.
         families: Benchmark-family registry. Defaults to the built-in families
             and plugins.
@@ -190,7 +190,7 @@ def run(
         retry_failed: Give every run that failures settled one more attempt.
         max_runs: Attempt at most this many pending runs in this session.
         deadline_seconds: Wall seconds from the start of this call after which no run
-            starts; ``None``, the default, sets none. A run whose stop criteria set a
+            starts. ``None``, the default, sets none. A run whose stop criteria set a
             time limit (its protocol's, or the cap of its solver) starts only if the
             time elapsed plus that limit is at most the deadline. A run without one,
             which stops on evaluations or iterations alone, has no known end and starts
@@ -223,7 +223,7 @@ def run(
             campaign's ``on_changed_code`` is ``"refuse"`` and the code
             differs from that of the last recorded session, or its
             ``on_changed_problem`` is ``"refuse"`` and the directory holds a
-            record made on another version of a planned run's problem; such
+            record made on another version of a planned run's problem. Such
             a refusal moves no file and writes no session record. Also if a
             file that is not the valid record of a run cannot be moved under
             ``superseded/`` when the new record of the run is to be written,
@@ -320,8 +320,8 @@ def run(
             )
             if deadline is not None:
                 _LOG.info(
-                    "campaign %s, session %d: deadline of %g s from the start of the session; "
-                    "a run with a time limit starts only if the limit ends before it, a run "
+                    "campaign %s, session %d: deadline of %g s from the start of the session. "
+                    "A run with a time limit starts only if the limit ends before it, a run "
                     "without one only while it has not passed",
                     campaign.id,
                     record.session,
@@ -399,7 +399,7 @@ def session_changes(
     say what a session does about a difference, and the resolved worker
     count is compared when both sessions state the same ``workers``. The
     environments are compared value by value. A value the earlier record
-    does not state is not compared; a package, a plugin, or a git checkout
+    does not state is not compared. A package, a plugin, or a git checkout
     that only one session has is a difference. The load of the machine is no
     part of the environment and is not compared.
 
@@ -412,12 +412,12 @@ def session_changes(
             records it.
 
     Returns:
-        One document per difference, with ``field``, a dotted path under
-        ``execution`` or ``environment`` or the name ``workers``; ``kind``,
-        which is ``"execution"``, ``"code"`` for the Python version, the
-        packages, the library, the plugins, and the git states, or
-        ``"machine"`` for the rest of the environment; and the values
-        ``earlier`` and ``now``.
+        One document per difference, with ``field``, ``kind`` and the values
+        ``earlier`` and ``now``. ``field`` is a dotted path under ``execution``
+        or ``environment``, or the name ``workers``. ``kind`` is
+        ``"execution"``, ``"code"`` for the Python version, the packages, the
+        library, the plugins, and the git states, or ``"machine"`` for the rest
+        of the environment.
     """
     changes: list[dict[str, Any]] = []
     before, now = previous.execution.to_dict(), execution.to_dict()
@@ -501,7 +501,7 @@ def overridden(
         backend: Another backend, or ``None`` to keep the campaign's.
         workers: Another worker count or ``"auto"``, or ``None``.
         affinity: Another ``affinity``: ``"inherit"``, ``"pin"``, or
-            processor indices; or ``None``.
+            processor indices, or ``None``.
 
     Raises:
         ConfigError: If the resulting settings are invalid.
@@ -536,7 +536,7 @@ class _Deadline:
     Args:
         begun: The reading of ``clock`` at the start of the session.
         seconds: Seconds from ``begun`` to the deadline, positive and finite.
-        clock: The clock, in seconds; the monotonic performance counter by default.
+        clock: The clock, in seconds. It is the monotonic performance counter by default.
 
     Raises:
         ConfigError: If ``seconds`` is not a positive finite number.
@@ -558,7 +558,7 @@ class _Deadline:
         self._clock = clock
 
     def admits(self, task: Task) -> bool:
-        """Return whether ``task`` may start now; a task that may not is counted as held back."""
+        """Return whether ``task`` may start now. A task that may not is counted as held back."""
         now = self._clock()
         limit = task.stop.time_limit
         fits = now < self._at if limit is None else now + limit <= self._at
@@ -735,13 +735,13 @@ def _compare(
     if code and execution.on_changed_code == "refuse":
         raise ConfigError(
             f"{store.directory}: the code differs from that of session {previous.session} "
-            f"({_named(code)}), and on_changed_code is 'refuse'; run on the code of that "
+            f"({_named(code)}), and on_changed_code is 'refuse'. Run on the code of that "
             "session, set on_changed_code to 'warn' to resume on this code, or give the "
             "campaign another id"
         )
     if changes:
         _LOG.warning(
-            "campaign %s: session %d differs from session %d: %s; every record keeps the "
+            "campaign %s: session %d differs from session %d: %s. Every record keeps the "
             "session that made it, whose record states what it ran on",
             campaign,
             session,
@@ -769,11 +769,11 @@ def _differences(
 
 def _named(changes: Sequence[Mapping[str, Any]]) -> str:
     """Name the first differences of a list, each with both values."""
-    shown = "; ".join(
+    shown = " / ".join(
         f"{item['field']} {_brief(item['earlier'])} -> {_brief(item['now'])}"
         for item in changes[:_NAMED]
     )
-    more = f"; and {len(changes) - _NAMED} more" if len(changes) > _NAMED else ""
+    more = f" / and {len(changes) - _NAMED} more" if len(changes) > _NAMED else ""
     return f"{shown}{more}"
 
 
@@ -795,7 +795,7 @@ def _warn_about_timing(
 
     Args:
         prepared: The prepared plan.
-        execution: The execution settings in force.
+        execution: The execution settings that apply.
         workers: Number of workers.
         cpus: The processor each worker is pinned to, or ``None`` when the
             workers share the processors this process may use.
@@ -806,8 +806,8 @@ def _warn_about_timing(
     names = ", ".join(timed)
     if execution.backend == "sequential":
         _LOG.warning(
-            "protocols %s set time limits, which the sequential backend cannot enforce; "
-            "solvers must honour them",
+            "protocols %s set time limits, which the sequential backend cannot enforce. "
+            "Solvers must honour them",
             names,
         )
         unset = [name for name in THREAD_VARIABLES if not os.environ.get(name)]
@@ -815,7 +815,7 @@ def _warn_about_timing(
             _LOG.warning(
                 "protocols %s set time limits and the sequential backend runs in this "
                 "process, where %s set(s) no thread limit, so a numerical library may use "
-                "every processor; set the variable(s) before Python starts, or use the "
+                "every processor. Set the variable(s) before Python starts, or use the "
                 "process backend",
                 names,
                 ", ".join(unset),
@@ -835,7 +835,7 @@ def _warn_about_timing(
     if affinity_cpus() is None:
         _LOG.warning(
             "the processors this process may use cannot be read, so all %d of the machine "
-            "are counted; if the process is confined to fewer, the wall-clock budgets of "
+            "are counted. If the process is confined to fewer, the wall-clock budgets of "
             "protocols %s buy less processor time than the worker count suggests",
             processors,
             names,

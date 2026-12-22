@@ -17,8 +17,8 @@ first and equal scores by position. The next population has the three parts of
 :class:`~dispatchatlas.solvers.population.brkga.Brkga`, whose
 :meth:`~dispatchatlas.solvers.population.brkga.Brkga.partition` sizes them:
 
-1. the **elite**, the best chromosomes, copied with their schedules and never decoded again;
-2. **mutants**, new chromosomes drawn like the initial ones;
+1. the **elite**, the best chromosomes, copied with their schedules and never decoded again.
+2. **mutants**, new chromosomes drawn like the initial ones.
 3. **offspring** for the remaining places, each crossing an elite parent drawn uniformly from
    the elite with a non-elite parent drawn uniformly from the others: each key comes from the
    elite parent with probability ``inheritance``
@@ -30,7 +30,7 @@ mutant or an offspring, is improved. The machine orders of its schedule go to
 operations of the blocks of a critical path while a swap lowers the makespan. The schedule of
 the orders it ends in, a semi-active one, becomes the chromosome's schedule, and its score
 ranks the chromosome. A descent steers by the makespan, so under another objective it can end
-in a schedule of a worse score; the chromosome then keeps the schedule it decoded to.
+in a schedule of a worse score. The chromosome then keeps the schedule it decoded to.
 
 **Write-back.** With ``write_back``, :func:`adjust_keys` rearranges the keys of an improved
 chromosome so that they sort into the job sequence of the improved schedule, its operations by
@@ -50,7 +50,7 @@ the work between two of those checks of its limit. The result's extras add ``dec
 ``descent_moves``, ``elite_members`` and ``mutant_members``.
 
 **Streams.** The operator stream draws the whole initial population before any other draw,
-then the mutants and the crossings of each generation; the control stream draws the parents of
+then the mutants and the crossings of each generation. The control stream draws the parents of
 each generation. The descent and the write-back draw nothing. A shop of one job has a single
 job sequence, which the run evaluates once before it stops.
 """
@@ -193,14 +193,14 @@ class ShopBrkga:
     """A biased random-key genetic algorithm on the job shop, with local search and write-back.
 
     The module describes the method. The run draws ``population_size`` chromosomes, decodes
-    them in order, and then breeds generation after generation until a stop criterion fires; an
+    them in order, and then breeds generation after generation until a stop criterion fires. An
     iteration is a generation, and the initial population is not one. The result is the
     incumbent of the run's search, the best schedule any decode or any swap of the descent
     built, by the problem's objective.
 
     **The parts of a generation.** The elite holds ``elite_count`` chromosomes, or the
     ``elite_fraction`` of the population, and the mutants ``mutant_count`` or
-    ``mutant_fraction`` likewise. Give at most one of a count and a fraction for each part; a
+    ``mutant_fraction`` likewise. Give at most one of a count and a fraction for each part. A
     part with neither holds 10 chromosomes. A count is used as given and refused when the
     population cannot hold it and leave a place for an offspring. A fraction is rounded by
     :meth:`~dispatchatlas.solvers.population.brkga.Brkga.partition`, which keeps at least one
@@ -212,7 +212,7 @@ class ShopBrkga:
     population of at least 150 with an inheritance of 0.85 (Gonçalves and Resende 2014,
     Table 2). The checks of the fractions and of the inheritance are those of
     :class:`~dispatchatlas.solvers.population.brkga.Brkga`, which refuses none of these values,
-    so none of them is widened; counts are added. The defaults are the settings of the second
+    so none of them is widened. Counts are added. The defaults are the settings of the second
     source at its least population.
 
     Attributes:
@@ -393,7 +393,7 @@ class ShopBrkga:
         parent: Evaluated[Keys] | None,
         tally: _Tally,
     ) -> Evaluated[Keys]:
-        """Decode a chromosome and, with the local search, improve it; the result ranks it."""
+        """Decode a chromosome and, with the local search, improve it. The result ranks it."""
         decoded = run.evaluate(keys, parent)
         return self._improve(run, decoded, tally) if self.local_search else decoded
 

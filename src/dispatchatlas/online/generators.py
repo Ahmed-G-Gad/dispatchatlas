@@ -19,7 +19,7 @@ Availability, :func:`availability_events`: each node alternates between an
 up time drawn from a time-to-failure distribution and a down time drawn from
 a time-to-repair distribution, an alternating renewal process
 (:class:`AlternatingRenewal`). :class:`Exponential`, :class:`Weibull` and
-:class:`LogNormal` distributions are provided; any object with ``sample``
+:class:`LogNormal` distributions are provided, and any object with ``sample``
 and ``describe`` methods can stand in for them, so a published availability
 model plugs in the same way.
 """
@@ -119,7 +119,7 @@ class Weibull:
     """Weibull durations with a shape and a scale.
 
     The mean is ``scale * Gamma(1 + 1 / shape)``. A shape below 1 gives a
-    falling hazard, as measured for the failures of many clusters; a shape of
+    falling hazard, as measured for the failures of many clusters. A shape of
     1 is the exponential distribution.
     """
 
@@ -150,7 +150,7 @@ class LogNormal:
 
     ``mu`` and ``sigma`` are the mean and standard deviation of the underlying
     normal distribution of the logarithm, the parameterisation of the fits of
-    the Failure Trace Archive. ``mu`` may be negative; ``sigma`` must be
+    the Failure Trace Archive. ``mu`` may be negative. ``sigma`` must be
     positive, and ``mu + sigma**2 / 2`` must stay below 709, so that the mean,
     ``exp(mu + sigma**2 / 2)``, is a finite float. The distribution is
     heavy-tailed, as measured for the repair times of many clusters.

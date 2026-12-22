@@ -147,7 +147,7 @@ class Suite:
         """Return one instance of the suite.
 
         Args:
-            instance: Instance name; case does not matter.
+            instance: Instance name. Case does not matter.
             directory: Directory holding the downloaded files, searched
                 recursively. Required for file suites, ignored otherwise.
 
@@ -160,8 +160,8 @@ class Suite:
         if name is None:
             first, last = self.instances[0], self.instances[-1]
             raise ConfigError(
-                f"suite {self.id!r} has no instance {instance!r}; "
-                f"its {len(self.instances)} instances run from {first} to {last}"
+                f"suite {self.id!r} has no instance {instance!r}. "
+                f"Its {len(self.instances)} instances run from {first} to {last}"
             )
         if self.offline:
             return self.loader(name, None)
@@ -191,7 +191,7 @@ def suite(suite_id: str) -> Suite:
     try:
         return registry[suite_id]
     except KeyError:
-        raise ConfigError(f"unknown suite {suite_id!r}; known: {sorted(registry)}") from None
+        raise ConfigError(f"unknown suite {suite_id!r}. Known: {sorted(registry)}") from None
 
 
 def load(suite_id: str, instance: str, directory: str | Path | None = None) -> Problem:
@@ -211,7 +211,7 @@ def _generated(
 
 def _find(directory: Path | None, file_name: str) -> str:
     """Return the text of the one file called ``file_name`` (any case) under ``directory``."""
-    if directory is None:  # pragma: no cover - Suite.load passes a directory
+    if directory is None:  # pragma: no cover (Suite.load passes a directory)
         raise ConfigError("a file suite needs a directory")
     wanted = file_name.lower()
     matches = sorted(
@@ -372,7 +372,7 @@ def _registry() -> Mapping[str, Suite]:
             loader=partial(_orlib_file, file_name="flowshop1.txt", read=read_orlib_flow_shop),
             files="flowshop1.txt",
             notes="31 permutation flow shops in one file: car1-8, hel1-2, and the "
-            "odd-numbered reC01-41; each even-numbered reC instance reverses the "
+            "odd-numbered reC01-41. Each even-numbered reC instance reverses the "
             "machine order of the preceding one.",
         ),
         Suite(

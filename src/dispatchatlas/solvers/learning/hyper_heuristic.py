@@ -5,7 +5,7 @@ schedules (Burke et al. 2013). This one evolves priority rules, the expression
 trees of :mod:`~dispatchatlas.solvers.learning.trees`, by genetic programming
 (Koza 1992), and scores each rule by the schedule it builds on the problem:
 
-- **Decoding.** A rule gives every task a priority; a priority that is not a
+- **Decoding.** A rule gives every task a priority, and a priority that is not a
   number counts as minus infinity. The list schedule takes, at each step, the
   eligible task of highest priority (:func:`pick`): priorities within
   :data:`TIE_TOLERANCE` of the highest tie, and ties go to the shortest task,
@@ -200,7 +200,7 @@ class GpHyperHeuristic:
             depth, 3.
         crossover_rate: Probability that a child is a subtree crossover.
         mutation_rate: Probability that a child is a subtree mutation. With
-            ``crossover_rate`` it sums to at most 1; the rest is copying.
+            ``crossover_rate`` it sums to at most 1, and the rest is copying.
         tournament_size: Members drawn, with replacement, per tournament.
         elites: Best members carried into the next generation, fewer than
             ``population``.

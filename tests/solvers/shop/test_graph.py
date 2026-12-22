@@ -29,7 +29,7 @@ from dispatchatlas.solvers.shop.instance import JobShop
 from tests.helpers import small_job_shop
 from tests.solvers.shop.instances import random_job_shop, random_sequences, ta01
 
-# The small job shop under job 2 first, then job 1, then job 0; see test_decoding.py.
+# The small job shop under job 2 first, then job 1, then job 0 (see test_decoding.py).
 LAST_JOB_FIRST = [2, 2, 2, 1, 1, 1, 0, 0, 0]
 
 

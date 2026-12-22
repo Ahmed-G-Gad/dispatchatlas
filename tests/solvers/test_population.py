@@ -287,7 +287,7 @@ def test_distance_sums_position_gaps_and_mode_differences():
     space = space_for(tiny_multi_mode_problem())
     first = space.evaluate([0, 1, 2, 3, 4], (AUTO, AUTO, 0, AUTO, 0))
     second = space.evaluate([1, 0, 4, 3, 2], (AUTO, 1, 0, AUTO, 0))
-    # Positions differ by 1, 1, 2, 0, 2; one mode setting differs.
+    # Positions differ by 1, 1, 2, 0, 2, and one mode setting differs.
     assert distance(first, second) == 7
     assert distance(second, first) == 7
     assert distance(first, first) == 0
@@ -376,7 +376,7 @@ class Mask(random.Random):
 def test_crossover_exchanges_masked_tasks_and_repairs_the_duplicate():
     levels = [0, 0, 0, 1, 1]
     one, two = exchange_crossover([0, 1, 2, 3, 4], [2, 0, 1, 4, 3], levels, Mask([1, 0, 0, 0, 0]))
-    # Position 0 exchanges 0 and 2; each child's other copy takes the task given away.
+    # Position 0 exchanges 0 and 2. Each child's other copy takes the task given away.
     assert one == [2, 1, 0, 3, 4]
     assert two == [0, 2, 1, 4, 3]
     same = exchange_crossover([0, 1, 2, 3, 4], [2, 0, 1, 4, 3], levels, Mask([0] * 5))

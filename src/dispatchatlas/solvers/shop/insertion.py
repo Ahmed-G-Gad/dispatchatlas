@@ -36,9 +36,10 @@ longest path out of it, each without the operation's own ``t`` (p. 195).
 not treat it:
 
 - Ties are broken by lowest index: between jobs of equal total processing time,
-  the lower job index is inserted first; between operations of equal processing
-  time, the lower job index and then the lower operation index; between
-  positions of equal cost, the earliest position in the machine's order.
+  the lower job index is inserted first. Between operations of equal processing
+  time, the lower job index is inserted first, and then the lower operation
+  index. Between positions of equal cost, the earliest position in the machine's
+  order is taken.
 - The schedule returned is the semi-active schedule of the final machine orders:
   every operation starts at its head, so its makespan is the length of the
   critical path of the graph, which the paper takes as the makespan of a
@@ -52,11 +53,11 @@ not treat it:
   placed on each machine in their route order, and a position is feasible only
   where the job's route is kept.
 - The cost is the longest path, the paper's makespan criterion, whatever
-  objective the problem scores; the evaluator scores the schedule returned.
+  objective the problem scores. The evaluator scores the schedule returned.
 
 **Evaluations.** A run evaluates one schedule, the one it returns, through the
 search. The cost of a position is a path length in the partial graph, not a
-schedule, so it is not an evaluation; the extras of the result record how many
+schedule, so it is not an evaluation. The extras of the result record how many
 position costs were computed. Each insertion makes a pass over the graph, so a
 run takes time proportional to the square of the number of operations.
 """
@@ -263,7 +264,7 @@ def _insert(shop: JobShop) -> tuple[Decoded, int]:
         orders[shop.machine[task]].insert(position, task)
         computed += len(costs)
     paths = heads_tails(shop, orders)
-    if paths is None:  # pragma: no cover - every inserted position keeps the graph acyclic
+    if paths is None:  # pragma: no cover (every inserted position keeps the graph acyclic)
         raise SolverError("the insertion left a cycle in the machine orders")
     return decoded_from_heads(shop, paths[0]), computed
 

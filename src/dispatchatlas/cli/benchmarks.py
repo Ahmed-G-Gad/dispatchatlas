@@ -68,7 +68,7 @@ def register(commands: Commands) -> None:
         type=assignment,
         action="append",
         metavar="KEY=VALUE",
-        help="set a family parameter; the value is read as JSON when it parses, else as text",
+        help="set a family parameter. The value is read as JSON when it parses, else as text",
     )
     generate.add_argument("--output", metavar="FILE", help="write the problem to this file")
 

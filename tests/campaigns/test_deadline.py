@@ -1,4 +1,4 @@
-"""A session deadline: no run starts that cannot end before it; the runs held back stay pending."""
+"""A session deadline: no run starts that cannot end before it, and held runs stay pending."""
 
 from __future__ import annotations
 

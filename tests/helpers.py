@@ -29,8 +29,8 @@ def chain_problem() -> Problem:
 def small_job_shop() -> Problem:
     """Three jobs on three machines, each job a chain through every machine once.
 
-    Job ``j0`` visits machines ``m0``, ``m1``, ``m2`` for 3, 2, and 2; ``j1``
-    visits ``m0``, ``m2``, ``m1`` for 2, 1, and 4; ``j2`` visits ``m1``,
+    Job ``j0`` visits machines ``m0``, ``m1``, ``m2`` for 3, 2, and 2. ``j1``
+    visits ``m0``, ``m2``, ``m1`` for 2, 1, and 4. ``j2`` visits ``m1``,
     ``m0``, ``m2`` for 3, 2, and 3. The machines have 7, 9, and 6 units of
     work and the longest job takes 8, yet the optimal makespan is 11.
     """

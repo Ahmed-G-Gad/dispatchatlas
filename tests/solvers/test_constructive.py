@@ -264,7 +264,7 @@ def test_auto_settings_give_the_builder_choice_around_fixed_modes():
     problem = unrelated_three_by_two()
     items = Items(problem, jobs=False)
     search = Search(problem, StopCriteria(), 0, Neh.info)
-    # t1 fixed on m1; t0 and t2 then finish earliest on m0.
+    # With t1 fixed on m1, t0 and t2 then finish earliest on m0.
     _, decoded = score_sequence(search, items, [0, 1, 2], (AUTO, 1, AUTO), complete=True)
     assert decoded.modes == (0, 1, 0)
     _, decoded = score_sequence(search, items, [0, 1, 2], complete=True)
@@ -331,9 +331,9 @@ def test_max_min_on_the_hand_example():
 
 
 def test_sufferage_on_the_hand_example():
-    # Pass 1: t0 claims m0 (sufferage 4 - 2 = 2); t1 wants m0 with sufferage
-    # 1 < 2 and waits; t2 wants m0 with sufferage 6 > 2 and takes it. t2 on m0 [0, 3].
-    # Pass 2: t0 claims m1 (5 vs 4, sufferage 1); t1 wants m1 (8 vs 6, sufferage
+    # Pass 1: t0 claims m0 (sufferage 4 - 2 = 2). t1 wants m0 with sufferage
+    # 1 < 2 and waits. t2 wants m0 with sufferage 6 > 2 and takes it. t2 on m0 [0, 3].
+    # Pass 2: t0 claims m1 (5 vs 4, sufferage 1). t1 wants m1 (8 vs 6, sufferage
     # 2 > 1) and takes it. t1 on m1 [0, 6].
     # Pass 3: t0 on m0 [3, 5].
     result = Sufferage().solve(unrelated_three_by_two(), StopCriteria())
@@ -359,8 +359,8 @@ def test_mapping_heuristics_refuse_permutation_problems(solver_id):
 
 
 def test_makespan_blame_spares_tasks_with_slack():
-    # a -> b -> c and d, all of length 1 on one machine. Earliest finishes 1, 2, 3, 1;
-    # successor chains 2, 1, 0, 0; the critical-path bound is 3.
+    # a -> b -> c and d, all of length 1 on one machine. Earliest finishes 1, 2, 3, 1,
+    # successor chains 2, 1, 0, 0, and the critical-path bound is 3.
     problem = chain_with_side_task()
     ends = [1.0, 3.0, 4.0, 2.0]  # order a, d, b, c
     assert task_blame(problem, "makespan")(ends) == [0.0, 1.0, 1.0, 0.0]
@@ -378,7 +378,7 @@ def test_due_date_blame_is_the_avoidable_weighted_tardiness():
         resources=(Resource("m"),),
         objectives=("total_tardiness",),
     )
-    # x can never finish before 2, one unit late; in [z, y, x] it ends at 6.
+    # x can never finish before 2, one unit late. In [z, y, x] it ends at 6.
     assert task_blame(problem, "total_tardiness")([6.0, 4.0, 3.0]) == [8.0, 0.0, 0.0]
 
 
@@ -435,7 +435,7 @@ def test_tree_search_enumerates_small_problems_and_stops():
 def test_tree_search_respects_precedence_between_items():
     problem = chain_with_side_task()  # orders: dabc, adbc, abdc, abcd
     result = MonteCarloTreeSearch().solve(problem, StopCriteria(max_evaluations=100))
-    # Prefixes a, d; ab, ad, da; abc, abd, adb, dab; and the four orders.
+    # The prefixes are a, d, then ab, ad, da, then abc, abd, adb, dab, and then the four orders.
     assert result.evaluations == 2 + 3 + 4 + 4
     assert result.stop_reason is StopReason.COMPLETED
     assert result.value == 4.0

@@ -58,7 +58,7 @@ from dispatchatlas.core.errors import ConfigError
 
 __all__ = ["register"]
 
-_RESUME = "records written so far are kept; run the same command again to resume"
+_RESUME = "records written so far are kept. Run the same command again to resume"
 
 _SHOWN = 6
 """Names a summary line lists before it abbreviates."""
@@ -95,7 +95,7 @@ def register(commands: Commands) -> None:
         "--runs",
         action="store_true",
         help="list every planned run with its id, problem, solver, protocol, replicate, and "
-        "seed, as 'campaign run' would write them to plan.json; with --json, 'runs' is then "
+        "seed, as 'campaign run' would write them to plan.json. With --json, 'runs' is then "
         "that list in place of its length",
     )
     estimated = add_command(
@@ -149,7 +149,7 @@ def register(commands: Commands) -> None:
         help="start no run that cannot end within SECONDS wall seconds of the session's "
         "start: a run with a time limit (the protocol's or its solver's cap) starts only if "
         "the limit ends before the deadline, a run without one only while the deadline has "
-        "not passed; the runs held back stay pending for the next session. The limit alone "
+        "not passed. The runs held back stay pending for the next session. The limit alone "
         "is counted, so leave a margin for start-up and overshoot",
     )
     checked = add_command(
@@ -188,7 +188,7 @@ def register(commands: Commands) -> None:
         "--no-replan",
         action="store_true",
         help="do not derive the plan again from the stored campaign, which loads every "
-        "problem; the plan file is then compared with the last session's digest only",
+        "problem. The plan file is then compared with the last session's digest only",
     )
     replayed = add_command(
         group,
@@ -208,7 +208,7 @@ def register(commands: Commands) -> None:
         "--run",
         action="append",
         metavar="ID",
-        help="replay this run only; repeat for several (default: every completed run)",
+        help="replay this run only. Repeat for several (default: every completed run)",
     )
     _add_execution(replayed)
     _add_affinity(replayed)
@@ -236,7 +236,7 @@ def _add_affinity(parser: argparse.ArgumentParser) -> None:
         type=affinity,
         metavar="WHERE",
         help="processors of the workers: 'inherit' for those of this process, 'pin' for one "
-        "of them each, or indices such as 0,2,4 (default: the campaign's setting; "
+        "of them each, or indices such as 0,2,4 (default: the campaign's setting, and "
         "--backend sequential implies 'inherit')",
     )
 
@@ -275,7 +275,7 @@ def _validate(arguments: argparse.Namespace) -> int:
             ("runs", len(planned.runs)),
             ("excluded", _count(len(planned.exclusions), "problem and solver pair")),
             ("caveats", "\n".join(_caveat(item) for item in planned.caveats) or "none"),
-            ("fair", "yes" if fairness["fair"] else "no: " + "; ".join(fairness["issues"])),
+            ("fair", "yes" if fairness["fair"] else "no: " + " / ".join(fairness["issues"])),
             (
                 "notes",
                 "\n".join([*fairness["notes"], *fairness["conditional_notes"]]) or "none",
@@ -471,7 +471,7 @@ def _run(arguments: argparse.Namespace) -> int:
         emit_fields(fields)
     if summary.failed:
         raise CommandError(
-            f"{summary.failed} of {summary.planned} runs failed; their records are under "
+            f"{summary.failed} of {summary.planned} runs failed. Their records are under "
             f"{summary.directory / FAILURES}",
             hint="fix the cause, then run again with --retry-failed",
         )
@@ -523,7 +523,7 @@ def _check(arguments: argparse.Namespace) -> int:
     if blocking:
         raise CommandError(
             f"{_count(blocking, 'blocking finding')} in {directory}",
-            hint="the results are not ready to be used; a run without a record gets one when "
+            hint="the results are not ready to be used. A run without a record gets one when "
             f"'{PROG} campaign run' is run again with the same file and output",
         )
     return 0
@@ -548,7 +548,7 @@ def _check_rows(report: CheckReport) -> list[tuple[str, object]]:
         lines = [f"{finding.code}{under}: {finding.message}"]
         lines += [f"- {item}" for item in finding.items[:_SHOWN]]
         if len(finding.items) > _SHOWN:
-            lines.append(f"- and {len(finding.items) - _SHOWN} more; --json lists every item")
+            lines.append(f"- and {len(finding.items) - _SHOWN} more (--json lists every item)")
         rows.append((finding.severity, "\n".join(lines)))
     return rows
 

@@ -14,10 +14,10 @@
   planning it commits where :class:`~dispatchatlas.solvers.rules.Heft` plans.
 - :class:`WarmRestart`: re-runs a registered static solver at every decision
   point under the budget, on the :class:`~dispatchatlas.online.planning.Residual`
-  problem, and keeps the plan in force unless the solver's plan is strictly
+  problem, and keeps the current plan unless the solver's plan is strictly
   better. The library's solvers take no initial solution, so the warm start
   is the incumbent the solver must beat: the better of the greedy plan and the
-  plan in force before the event.
+  plan that was current before the event.
 """
 
 from __future__ import annotations
@@ -64,7 +64,7 @@ class EventHeft:
     the nodes of the platform, up or down
     (:attr:`~dispatchatlas.online.planning.PlanningContext.upward_ranks`). A
     pass costs one placement per allowed mode of each task to plan, as the
-    greedy plan does; under a budget that cannot pay for it, the pass overruns.
+    greedy plan does. Under a budget that cannot pay for it, the pass overruns.
     """
 
     @property
@@ -86,15 +86,15 @@ class EventHeft:
 
 @dataclass(frozen=True)
 class WarmRestart:
-    """Re-run a static solver from the plan in force, under the pass's budget.
+    """Re-run a static solver from the current plan, under the pass's budget.
 
     A pass computes the greedy plan, then, budget permitting, evaluates the
-    plan in force before the event (repaired: tasks it did not hold, or held
-    on a node now down, take their earliest-finishing node), and keeps the
+    plan that was current before the event (repaired: tasks it did not hold,
+    or held on a node now down, take their earliest-finishing node), and keeps the
     better as the incumbent. It then runs the solver on the residual problem.
     Each of the solver's evaluations is charged as one decode of the residual
     problem in which every task tries every one of its modes, an upper bound
-    on the builder's work; the evaluations it may make are what the budget
+    on the builder's work. The evaluations it may make are what the budget
     leaves after reserving one evaluation of its result. In ``measured`` mode
     the solver's time limit is the seconds the budget leaves. The solver's
     plan, its tasks ordered by their start in its schedule, replaces the
@@ -115,7 +115,7 @@ class WarmRestart:
             for the time-limit-and-stall protocol.
         evaluations: Most evaluations the solver may make in one pass, within
             the budget. 0 never runs it: the pass seeds and never searches.
-        reuse: Also evaluate the plan in force as a candidate incumbent.
+        reuse: Also evaluate the current plan as a candidate incumbent.
     """
 
     solver: str
@@ -147,7 +147,7 @@ class WarmRestart:
         }
 
     def plan(self, context: PlanningContext) -> Plan | None:
-        """Seed, reuse the plan in force, then re-run the solver; return the best plan."""
+        """Seed, reuse the current plan, then re-run the solver, and return the best plan."""
         plan, estimate = context.seed_plan()
         if not context.tasks or (self.evaluations == 0 and not self.reuse):
             return plan

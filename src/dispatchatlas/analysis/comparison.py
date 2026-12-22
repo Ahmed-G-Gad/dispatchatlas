@@ -54,7 +54,7 @@ def compare_to_baselines(
     if settings.correction == "shaffer":
         raise ConfigError(
             "Shaffer's correction applies to all pairwise comparisons, not to comparisons "
-            "with a focal solver; choose Holm's, Hochberg's, or Finner's correction"
+            "with a focal solver. Choose Holm's, Hochberg's, or Finner's correction"
         )
     available = [
         entry.name
@@ -106,4 +106,4 @@ def compare_to_baselines(
 
 
 def _missing(what: str, name: str, known: Sequence[str]) -> str:
-    return f"unknown {what} {name!r}; the analysed solvers are: {', '.join(known)}"
+    return f"unknown {what} {name!r}. The analysed solvers are: {', '.join(known)}"

@@ -85,15 +85,15 @@ class JobShop:
         which its builders do not model:
 
         - ``"lags"``: the builders start an operation as soon as its job
-          predecessor completes, so a lag would be ignored;
+          predecessor completes, so a lag would be ignored.
         - ``"deadline"``: the builders ignore deadlines, so a schedule could
-          miss one;
+          miss one.
         - ``"setups"`` and ``"network"``: the builders add no setup or transfer
-          time between operations;
+          time between operations.
         - ``"permutation"``: the builders let each machine order the jobs in its
-          own way;
+          own way.
         - ``"cumulative"``: the view's machines have capacity 1, as in a job
-          shop;
+          shop.
         - ``"modes"`` and ``"multi-resource"``: a problem with either lacks the
           shape, which gives every task one mode on one machine.
 

@@ -174,7 +174,7 @@ def test_every_core_minimises_the_sphere(name):
 def test_cores_reach_documented_tolerances_on_harder_functions(
     optimizer, function, bound, tolerance
 ):
-    # Rastrigin has a local minimum in every unit cell; Rosenbrock a curved valley.
+    # Rastrigin has a local minimum in every unit cell, and Rosenbrock a curved valley.
     # The swarm and DE only enter the valley within this budget.
     stop = StopCriteria(max_evaluations=10_000)
     assert median_value(optimizer, function, Box.cube(5, -bound, bound), stop) < tolerance
@@ -560,7 +560,7 @@ def test_builder_modes_run_every_task_in_its_earliest_finishing_mode(solver_id):
 )
 def test_beats_random_search_at_equal_evaluations(solver_id, budget):
     # CLPSO keeps its swarm diverse and converges slowly by design, so it gets
-    # a longer budget; random search gets the same one.
+    # a longer budget, and random search gets the same one.
     problem = weighted_tardiness(7, 25)
     stop = StopCriteria(max_evaluations=budget)
     baseline = REGISTRY.create("random-search").solve(problem, stop, seed=3)
@@ -571,7 +571,7 @@ def test_beats_random_search_at_equal_evaluations(solver_id, budget):
 
 @pytest.mark.parametrize("solver_id", VECTOR_METHODS)
 def test_builder_modes_beat_random_search_on_a_multi_mode_problem(solver_id):
-    # Random search lets the builder choose modes as well; with mode keys the
+    # Random search lets the builder choose modes as well. With mode keys the
     # vector methods would also have to learn a machine for every task.
     problem = two_machine_tardiness(3, 30)
     stop = StopCriteria(max_evaluations=2000)

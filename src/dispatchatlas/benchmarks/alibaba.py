@@ -4,7 +4,7 @@ The Alibaba cluster trace ``cluster-trace-v2018`` (Alibaba Group 2018) records
 eight days of a production cluster of about 4000 machines that runs online
 services and batch jobs side by side (Guo et al. 2019). Its table
 ``batch_task.csv`` has one row per task of a batch job, and the task names
-encode the dependencies inside each job; Tian, Zheng and Wang (2019)
+encode the dependencies inside each job. Tian, Zheng and Wang (2019)
 characterise the resulting graphs. :func:`iter_alibaba_batch` reads the table
 as a stream and yields one problem per job on a
 :class:`~dispatchatlas.benchmarks.continuum.platform.Platform`:
@@ -26,7 +26,7 @@ Each row has nine comma-separated fields, listed in :data:`COLUMNS`:
 ``start_time``, ``end_time``, ``plan_cpu`` (100 for one core), and
 ``plan_mem`` (memory normalised to the range 0 to 100). ``instance_num``,
 ``start_time``, and ``end_time`` are integers, written as at most 18 ASCII
-digits after an optional minus sign; the times count seconds from the start
+digits after an optional minus sign. The times count seconds from the start
 of the trace. ``plan_cpu`` and ``plan_mem`` are finite decimal numbers,
 written in ASCII digits with an optional minus sign, fraction, and exponent.
 A numeric field may be empty, which stands for a missing value: the trace
@@ -442,13 +442,13 @@ def _check_statuses(value: object) -> frozenset[str]:
             repeated, or not of :data:`STATUSES`.
     """
     if isinstance(value, str | bytes | bytearray) or not isinstance(value, Sequence) or not value:
-        hint = "; write one status as a list of one name" if isinstance(value, str) else ""
+        hint = ". Write one status as a list of one name" if isinstance(value, str) else ""
         raise ValueError(
             f"statuses must be a non-empty sequence of task statuses, got {value!r}{hint}"
         )
     for name in value:
         if not isinstance(name, str) or name not in STATUSES:
-            raise ValueError(f"unknown status {name!r}; statuses: {', '.join(STATUSES)}")
+            raise ValueError(f"unknown status {name!r}. Statuses: {', '.join(STATUSES)}")
     if len(set(value)) != len(value):
         raise ValueError(f"statuses repeat a name: {list(value)}")
     return frozenset(value)
@@ -503,7 +503,7 @@ def _lines(source: str | os.PathLike[str] | Iterable[str]) -> Generator[str, Non
         with Path(source).open(encoding="utf-8", newline="") as handle:
             yield from handle
     else:
-        for line in source:  # noqa: UP028 - yield from would close the caller's source
+        for line in source:  # noqa: UP028 (yield from would close the caller's source)
             yield line
 
 
@@ -590,7 +590,7 @@ def _jobs(lines: Iterable[str]) -> Iterator[tuple[str, list[_Row]]]:
                 column, text = ("job_name", job) if _plain(name) else ("task_name", name)
                 raise SerializationError(
                     f"row {number}: {column} {_shown(text)} has a quote or a character outside "
-                    "printable ASCII; the table is UTF-8 text without quoted fields"
+                    "printable ASCII. The table is UTF-8 text without quoted fields"
                 )
             try:
                 row = _Row(
@@ -724,10 +724,10 @@ def _inspect(
 
     Returns:
         The index in :data:`SKIP_REASONS` of the first reason to skip the job,
-        or ``_READABLE``; and, for a readable job, its dependencies as sorted
-        pairs of row positions, the work of each row's task under ``rule``,
-        and the earliest start time. Core-seconds that are too large for a
-        floating-point number are infinite.
+        or ``_READABLE``. For a readable job, the tuple also holds its
+        dependencies as sorted pairs of row positions, the work of each row's
+        task under ``rule``, and the earliest start time. Core-seconds that are
+        too large for a floating-point number are infinite.
     """
     found = _READABLE
     arrival = 0

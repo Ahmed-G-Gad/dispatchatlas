@@ -15,14 +15,14 @@ updates:
     groups:
       python:
         patterns: ["*"]
-    # pyproject.toml caps these two extras; raising a cap waits for the exact-solver tests.
+    # pyproject.toml caps these two extras, and raising a cap waits for the exact-solver tests.
     ignore:
       - dependency-name: pulp
         versions: [">=4"]
       - dependency-name: highspy
         versions: [">=1.14"]
       # No CI job installs the gurobi extra, and Gurobi 14 refuses a licence issued for
-      # version 13; taking it waits for a run of the Gurobi backend's tests under a
+      # version 13. Taking it waits for a run of the Gurobi backend's tests under a
       # version 14 licence.
       - dependency-name: gurobipy
         versions: [">=14"]

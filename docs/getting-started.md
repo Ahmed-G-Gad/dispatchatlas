@@ -38,7 +38,7 @@ The optional extras add solver backends:
 | `exact` | OR-Tools, PuLP | the `cp-sat` and `milp` solvers (CBC backend) and `restricted-neighbourhood-search` |
 | `highs` | highspy | the `highs` backend of `milp`, with `exact` |
 | `scip` | PySCIPOpt | the `scip` backend of `milp`, with `exact` |
-| `gurobi` | gurobipy | the `gurobi` backend of `milp`, with `exact`; needs a Gurobi licence beyond small models |
+| `gurobi` | gurobipy | the `gurobi` backend of `milp`, with `exact`. It needs a Gurobi licence beyond small models |
 | `all` | `exact`, `highs`, `scip` | every open-source backend |
 
 With OR-Tools 9.15, the `exact` extra installs on Python 3.12 to 3.14.
@@ -84,7 +84,7 @@ feasible 361.0 2000 evaluation-limit
 
 The result holds the schedule, the value of every objective of the problem,
 why the run stopped, and how many schedules it evaluated. `check_schedule`
-lists the constraints a schedule breaks, none here; it does not share code
+lists the constraints a schedule breaks, none here. It does not share code
 with the solvers, so it is an independent check of their output. Running the
 same call again gives the same schedule.
 
@@ -139,7 +139,7 @@ generated flow shops, each run limited to 1000 evaluated schedules:
 --8<-- "examples/campaigns/quickstart.toml"
 ```
 
-`neh` is deterministic and runs once per problem; the two stochastic solvers
+`neh` is deterministic and runs once per problem. The two stochastic solvers
 run five replicates each, with the same five seeds per problem. Count the runs
 first, then run them:
 

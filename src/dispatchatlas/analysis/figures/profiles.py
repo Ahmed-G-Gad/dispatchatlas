@@ -4,9 +4,9 @@ Three views of how often each solver reaches good results over a common
 problem set, each a step function from 0 to 1:
 
 - the **performance profile** of Dolan and Moré (2002): the share of problems
-  on which a solver's value is within a factor ``tau`` of the best solver's;
+  on which a solver's value is within a factor ``tau`` of the best solver's.
 - the **data profile** of Moré and Wild (2009): the share of problems a
-  solver solves to accuracy ``tau`` within a budget of evaluations;
+  solver solves to accuracy ``tau`` within a budget of evaluations.
 - the **runtime distribution** of Hansen et al. (2022): the share of
   (problem, quality target) pairs a solver's runs reach within a budget.
 
@@ -60,8 +60,8 @@ PROFILE_THRESHOLDS: tuple[float, ...] = (1.0, 1.05, 1.1, 1.25, 1.5, 2.0)
 """Ratio thresholds at which :meth:`PerformanceProfile.at` reads the profiles by default."""
 
 GOULD_SCOTT_CAVEAT = (
-    "Caveat: profiles rank each solver only against the per-problem best; "
-    "the relative order of non-best solvers is not implied (Gould & Scott 2016)."
+    "Caveat: profiles rank each solver only against the per-problem best. "
+    "The relative order of non-best solvers is not implied (Gould & Scott 2016)."
 )
 """The caution of Gould and Scott (2016), shown on profiles of more than two solvers."""
 
@@ -82,8 +82,8 @@ class ProfileCurve:
 
     Attributes:
         solver: Solver name.
-        ratios: One ratio per problem of the profile, ascending; infinite
-            where the solver failed.
+        ratios: One ratio per problem of the profile, ascending. A ratio is
+            infinite where the solver failed.
     """
 
     solver: str
@@ -202,7 +202,7 @@ def plot_performance_profile(
 
     Args:
         profile: The profiles.
-        labels: Display names of solvers; a solver without one shows its name.
+        labels: Display names of solvers. A solver without one shows its name.
         theme: The appearance.
 
     Returns:
@@ -237,7 +237,7 @@ def plot_performance_profile(
     measure = profile.objective or "value"
     notes = [
         f"Each solver's {measure} on a problem is that of its "
-        f"{_AGGREGATED[profile.aggregation]}; a failed run counts as infinitely bad, so it never "
+        f"{_AGGREGATED[profile.aggregation]}. A failed run counts as infinitely bad, so it never "
         "comes within any ratio (Dolan and Mor\u00e9 2002).",
     ]
     if profile.excluded:
@@ -247,7 +247,7 @@ def plot_performance_profile(
         )
     if len(profile.curves) > 2:
         notes.append(GOULD_SCOTT_CAVEAT)
-    readings = "; ".join(
+    readings = " / ".join(
         f"{label_for(solver, labels)} " + ", ".join(f"{share:.2f}" for share in shares)
         for solver, shares in profile.at().items()
     )
@@ -271,14 +271,15 @@ class DataCurve:
     Attributes:
         solver: Solver name.
         budgets: One budget per problem of the profile, ascending, in the
-            profile's unit; infinite where the solver never solves it.
+            profile's unit. A budget is infinite where the solver never
+            solves it.
     """
 
     solver: str
     budgets: tuple[float, ...]
 
     def share(self, kappa: float) -> float:
-        """Return the share of problems solved within budget ``kappa``; failures never count."""
+        """Return the share of problems solved within budget ``kappa``. Failures never count."""
         if not self.budgets:
             return 0.0
         hits = sum(1 for budget in self.budgets if math.isfinite(budget) and budget <= kappa)
@@ -342,13 +343,13 @@ def data_profile(
     over its trace and its final value. A run solves the problem at the
     first feasible trace point whose best value so far passes the inclusive
     convergence test ``f <= f_L + tau (f_0 - f_L)``, where ``f_0`` is the
-    run's first feasible value (mirrored for a maximised objective); its
+    run's first feasible value (mirrored for a maximised objective). Its
     budget is the number of evaluations recorded at that point. A run that
     never passes the test, or did not succeed, never solves the problem. A
     solver's budget on a problem is that of its median run, the lower of
     the two middle runs for an even count, or of its best run. Budgets are
     divided by ``n_p + 1``, where ``n_p`` is the problem's number of tasks,
-    as Moré and Wild divide by the dimension plus one; a problem of unknown
+    as Moré and Wild divide by the dimension plus one. A problem of unknown
     size keeps undivided budgets. A solver the plan excludes from a problem
     never solves it.
 
@@ -433,7 +434,7 @@ def plot_data_profile(
 
     Args:
         profile: The profiles.
-        labels: Display names of solvers; a solver without one shows its name.
+        labels: Display names of solvers. A solver without one shows its name.
         theme: The appearance.
 
     Returns:
@@ -467,13 +468,13 @@ def plot_data_profile(
     notes = [
         f"A problem is solved at the first evaluation whose best value comes within "
         f"\u03c4 = {profile.accuracy:g} of the gap between the run's first value and the "
-        "best value any run found (Mor\u00e9 and Wild 2009); failed runs never solve it.",
+        "best value any run found (Mor\u00e9 and Wild 2009). Failed runs never solve it.",
         f"Each solver's budget on a problem is that of its {_AGGREGATED[profile.aggregation]}.",
     ]
     description = (
         f"Data profiles of {len(profile.curves)} solvers over {len(profile.problems)} "
         "problems. Problems solved: "
-        + "; ".join(
+        + ", ".join(
             f"{label_for(curve.solver, labels)} {curve.solved} of {curve.cells}"
             for curve in profile.curves
         )
@@ -614,7 +615,7 @@ def plot_runtime_distribution(
 
     Args:
         distribution: The distributions.
-        labels: Display names of solvers; a solver without one shows its name.
+        labels: Display names of solvers. A solver without one shows its name.
         theme: The appearance.
 
     Returns:
@@ -646,14 +647,14 @@ def plot_runtime_distribution(
     percents = ", ".join(f"{100.0 * level:g}%" for level in distribution.targets)
     notes = [
         f"Targets on each problem: the best value any run found plus {percents} of the gap to "
-        "the worst first value of a run; every problem weighs equally, and failed runs reach "
+        "the worst first value of a run. Every problem weighs equally, and failed runs reach "
         "no target (Hansen et al. 2022).",
     ]
     description = (
         f"Runtime distributions of {len(distribution.curves)} solvers over "
         f"{len(distribution.problems)} problems and {len(distribution.targets)} targets. "
         "Share of pairs reached by the end: "
-        + "; ".join(
+        + ", ".join(
             f"{label_for(curve.solver, labels)} {curve.final:.2f}" for curve in distribution.curves
         )
         + ". "

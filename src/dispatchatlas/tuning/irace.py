@@ -41,7 +41,7 @@ seed and the same costs give the same configurations.
 
 Not implemented are the conditional parameters (p. 47), the initial configurations
 (p. 49), and the forbidden configurations (pp. 49-50) of the irace package, its paired
-t-test as an alternative test (p. 47), and its parallel evaluation (p. 49); the
+t-test as an alternative test (p. 47), and its parallel evaluation (p. 49). The
 caller's ``run_batch`` decides how a batch of experiments runs.
 """
 
@@ -169,7 +169,7 @@ def candidate_count(
     (p. 47), and the term ``min(5, j)`` stops the fall after the fifth. In the first
     race, with no elites and no instances seen, it reduces to
     ``floor(B_1 / (first_test + each_test))`` (pp. 46-47). The paper writes the elites of the
-    race as ``N_j^elite``; here they are the elites that enter it.
+    race as ``N_j^elite``. Here they are the elites that enter it.
 
     Args:
         budget: The runs of the race, ``B_j``.
@@ -234,10 +234,10 @@ def narrow_model(
     - the standard deviation of every numerical parameter is multiplied by
       ``(1 / new) ** (1 / N_param)`` (equation 2, p. 47), so that the volume of the
       sampling region shrinks by a constant factor that is larger the more new
-      candidates are drawn;
+      candidates are drawn.
     - the probability of every level of a categorical parameter is multiplied by
       ``1 - (j - 1) / N_iter``, and the level that the parent has gains
-      ``(j - 1) / N_iter`` (equations 3 and 4, p. 48);
+      ``(j - 1) / N_iter`` (equations 3 and 4, p. 48).
     - then no probability stays above ``0.2 ** (1 / N_param)`` (equation 6, p. 49),
       which is the elitist variant's guard against too fast a convergence, and the
       probabilities are normalised.
@@ -287,7 +287,7 @@ def restart_model(space: ParameterSpace, model: SamplingModel, *, new: int) -> S
 
     - each probability ``p`` of a categorical parameter becomes
       ``0.9 p + 0.1 max(P)``, for ``max(P)`` the largest probability of the parameter,
-      and the probabilities are normalised;
+      and the probabilities are normalised.
     - the standard deviation of a numerical parameter, an ordinal one in indices,
       goes back two races, with the value it had in the second race as its ceiling:
       ``min(s * new ** (2 / N_param), (range / 2) * (1 / new) ** (1 / N_param))``,
@@ -352,7 +352,7 @@ class TuningResult[I]:
 class IteratedRacing:
     """The elitist iterated racing of irace, with a budget of runs and a seed.
 
-    Calling :meth:`tune` configures a solver on a set of instances; the module
+    Calling :meth:`tune` configures a solver on a set of instances. The module
     description gives the algorithm. The settings other than ``space``, ``budget`` and
     ``seed`` are those of irace as the paper prints them, each with the page, or the
     library's own choice where the paper prints none.
@@ -362,24 +362,24 @@ class IteratedRacing:
         budget: The most experiments to run, ``B`` (López-Ibáñez et al. 2016, p. 46), at
             least 1. An experiment is the application of a configuration to an instance.
         seed: The seed from which every random draw is derived, not negative.
-        first_test: Instances evaluated before the first test, ``T_first``; the default
-            is 5 (pp. 49, 53), and at least 2.
-        each_test: Instances between two tests, ``T_each``; the default is 1 (p. 47).
-        alpha: The level of the Friedman test and of Conover's comparisons; the default
+        first_test: Instances evaluated before the first test, ``T_first``, at least 2.
+            The default is 5 (pp. 49, 53).
+        each_test: Instances between two tests, ``T_each``. The default is 1 (p. 47).
+        alpha: The level of the Friedman test and of Conover's comparisons. The default
             is 0.05 (p. 47).
         new_instances: New instances at the front of every race after the first,
-            ``T_new``; the default is 1 (pp. 49, 53).
+            ``T_new``. The default is 1 (pp. 49, 53).
         idle_tests: A race ends after this many consecutive tests that discard nobody,
-            ``T_max``; the default is 2 (p. 49).
+            ``T_max``. The default is 2 (p. 49).
         min_survivors: The fewest survivors, ``N_min``. A race ends once this few
             remain, and at most this many elites go on. ``None``, the default, takes
             :func:`default_survivors`, the library's choice, since the paper prints no
             default.
-        iterations: The planned number of races, ``N_iter``; ``None``, the default,
+        iterations: The planned number of races, ``N_iter``. ``None``, the default,
             takes :func:`default_iterations` (p. 46).
         sample_instances: Whether the instances come in a random order, a new one for each
             pass through the set (the ``sampleInstances`` option, p. 56). The paper does not
-            print its default; the library's choice is ``True``. With ``False`` they come
+            print its default. The library's choice is ``True``. With ``False`` they come
             in the order given, which lets a caller arrange them in blocks of one instance
             per class, as the paper advises for classes (p. 47).
     """
@@ -451,8 +451,8 @@ class IteratedRacing:
 
         Raises:
             ConfigError: If there is no instance, or the budget affords the first race no
-                more than ``N_min`` configurations, which a race could not narrow down;
-                the paper warns that a budget that is too small gives a configuration no
+                more than ``N_min`` configurations, which a race could not narrow down.
+                The paper warns that a budget that is too small gives a configuration no
                 better than a random one (p. 55).
         """
         if len(instances) == 0:
@@ -484,7 +484,7 @@ class IteratedRacing:
             if iteration == 1 and count <= keep:
                 raise ConfigError(
                     f"a budget of {self.budget} runs affords the first race {count} "
-                    f"configurations, no more than the {keep} survivors; raise the budget"
+                    f"configurations, no more than the {keep} survivors. Raise the budget"
                 )
             if iteration > 1 and count <= len(elites):
                 break

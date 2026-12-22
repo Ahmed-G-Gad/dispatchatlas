@@ -135,7 +135,7 @@ def critical_blocks(
     operation of lowest task index among those that complete at the makespan.
     Each operation on it is preceded by its machine predecessor when that one
     completes exactly at the operation's head, and otherwise by its job
-    predecessor when that one does; the path starts at an operation whose head
+    predecessor when that one does. The path starts at an operation whose head
     no predecessor sets, which starts at its release time. A block is a maximal
     run of consecutive operations on the path that machine arcs join, so
     consecutive operations of a block follow each other on their machine, and

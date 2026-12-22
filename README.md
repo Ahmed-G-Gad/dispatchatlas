@@ -40,7 +40,7 @@ Optional extras add solver backends:
 | `exact` | OR-Tools, PuLP | the `cp-sat` and `milp` solvers (CBC backend) and `restricted-neighbourhood-search` |
 | `highs` | highspy | the `highs` backend of `milp`, with `exact` |
 | `scip` | PySCIPOpt | the `scip` backend of `milp`, with `exact` |
-| `gurobi` | gurobipy | the `gurobi` backend of `milp`, with `exact`; needs a Gurobi licence beyond small models |
+| `gurobi` | gurobipy | the `gurobi` backend of `milp`, with `exact`. It needs a Gurobi licence beyond small models |
 | `all` | `exact`, `highs`, `scip` | every open-source backend |
 
 With OR-Tools 9.15, the `exact` extra installs on Python 3.12 to 3.14.
@@ -105,33 +105,34 @@ explains its options with `--help`.
 ## Features
 
 - **One data model.** Tasks run in one of several modes, each with its own
-  duration and resource demands; resources have any capacity; dependencies
-  carry time lags and data transfers priced by a network; tasks have release
-  times, due dates, and hard deadlines; machines can have sequence-dependent
-  setup times; problems can require a permutation schedule. Every problem is
+  duration and resource demands. Resources have any capacity. Dependencies
+  carry time lags and data transfers priced by a network. Tasks have release
+  times, due dates, and hard deadlines, and machines can have sequence-dependent
+  setup times. Problems can require a permutation schedule. Every problem is
   validated when it is built, and `check_schedule` checks any schedule
   against every constraint, independently of the solvers.
 - **13 benchmark families**: flow, job, open, flexible job, and hybrid flow
   shops, and job shops drawn by Taillard's generator from seeds he did not
-  publish; unrelated parallel machines with setups; single-mode and multi-mode
-  resource-constrained projects; random task graphs on heterogeneous
-  processors; and request offloading, workflows, and stream pipelines on an
-  edge-fog-cloud continuum.
+  publish. The other families cover unrelated parallel machines with setups,
+  single-mode and multi-mode resource-constrained projects, and random task
+  graphs on heterogeneous processors. They also cover request offloading,
+  workflows, and stream pipelines on an edge-fog-cloud continuum.
 - **11 published suites**: Taillard's flow, job, and open shops, rebuilt
   offline from their published seeds, the job shops of Demirkol, Mehta and
   Uzsoy, which ship with the package, and the OR-Library job and flow shops,
   Brandimarte's flexible job shops, and PSPLIB J30 to J120, read from the files
-  you download. Readers for the OR-Library, FJS, PSPLIB, WfCommons, and Pegasus
-  DAX formats, and a streaming reader for the batch jobs of the Alibaba 2018
-  cluster trace; instance catalogs written to disk with SHA-256 manifests;
-  descriptive features of every instance.
-- **82 solvers**: dispatching rules and list heuristics such as HEFT;
-  constructive heuristics such as NEH and beam search; local search from hill
-  climbing and simulated annealing to tabu search, iterated greedy, and ALNS;
-  genetic, memetic, and ant colony algorithms, BRKGA, differential evolution,
-  CMA-ES, and particle swarms; multi-objective algorithms including NSGA-II,
-  NSGA-III, MOEA/D, and SMS-EMOA; learning methods and hyper-heuristics; exact
-  CP-SAT, time-indexed MILP, and enumeration solvers; and a matheuristic. Nine
+  you download. The library also reads the OR-Library, FJS, PSPLIB, WfCommons,
+  and Pegasus DAX formats, and streams the batch jobs of the Alibaba 2018
+  cluster trace. It writes instance catalogs to disk with SHA-256 manifests and
+  computes descriptive features of every instance.
+- **82 solvers**, among them dispatching rules, list heuristics such as HEFT,
+  and constructive heuristics such as NEH and beam search. Local search ranges from
+  hill climbing and simulated annealing to tabu search, iterated greedy, and
+  ALNS. Population methods include genetic, memetic, and ant colony
+  algorithms, BRKGA, differential evolution, CMA-ES, and particle swarms.
+  Multi-objective algorithms include NSGA-II, NSGA-III, MOEA/D, and SMS-EMOA.
+  The registry also holds learning methods, hyper-heuristics, exact CP-SAT,
+  time-indexed MILP, and enumeration solvers, and a matheuristic. Nine
   work on job shops only: random sampling, simulated annealing, a steady-state
   genetic algorithm, and a particle swarm, each written once for random keys and
   for job sequences and run on common random numbers, and, as context, a tabu
@@ -142,11 +143,11 @@ explains its options with `--help`.
   response time, total tardiness, maximum lateness, tardy tasks, energy, and
   cost. A plugin can register more.
 - **Online scheduling**: workflows that arrive over time and nodes that fail
-  and recover, as seeded traces; planners charged for their computation in
+  and recover, as seeded traces. Planners are charged for their computation in
   simulated time, deterministically by counted placements or by measured wall
-  time; the greedy online earliest-finish reference and the warm restart of
-  any solver; every raw record of a run, with response times and the recovery
-  after each event, in one compressed file per job.
+  time. The greedy online earliest-finish reference and the warm restart of any
+  solver are included. Every raw record of a run, with response times and the
+  recovery after each event, goes into one compressed file per job.
 - **Campaigns** described in TOML or JSON: every solver on every problem under
   every stopping protocol, paired seeds, worker processes with hard time
   limits and retries, one JSON record per run, resumption, and replay.
@@ -165,7 +166,7 @@ explains its options with `--help`.
 ## Citing
 
 If you use DispatchAtlas in your research, please cite the version you used.
-The citation metadata is in [CITATION.cff](https://github.com/ahmed-g-gad/dispatchatlas/blob/main/CITATION.cff); GitHub renders it as
+The citation metadata is in [CITATION.cff](https://github.com/ahmed-g-gad/dispatchatlas/blob/main/CITATION.cff). GitHub renders it as
 APA and BibTeX under "Cite this repository", and the
 [Citing page](https://dispatchatlas.ahmedgad.com/citing/) of the documentation
 gives a BibTeX entry. Please also cite the methods you compare: the command

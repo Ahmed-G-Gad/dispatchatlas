@@ -63,16 +63,17 @@ class SignedRankInterval:
     Attributes:
         shift: The Hodges-Lehmann shift, the median of the Walsh averages.
         low: The least shift that the one-sided test with the alternative ``"greater"`` retains,
-            a Walsh average; ``-inf`` when that test cannot reject at the level
+            a Walsh average. It is ``-inf`` when that test cannot reject at the level
             ``(1 - confidence) / 2`` whatever the shift, as with a handful of pairs.
         high: The greatest shift that the one-sided test with the alternative ``"less"``
-            retains, a Walsh average; ``inf`` when that test cannot reject. Tied differences can
-            leave no shift that both tests retain, and ``low`` is then at least ``high``.
+            retains, a Walsh average. It is ``inf`` when that test cannot reject. Tied
+            differences can leave no shift that both tests retain, and ``low`` is then at least
+            ``high``.
         confidence: The confidence level asked for, strictly between 0 and 1.
         coverage: The coverage the interval attains: 1 minus the p-values of the two tests at
             the nearest shifts that they reject, those just outside ``low`` and ``high``. For
             differences that do not tie, and have distinct Walsh averages, it is the exact
-            coverage and at least ``confidence``; it is 0 when no shift is retained by both
+            coverage and at least ``confidence``. It is 0 when no shift is retained by both
             tests. See :func:`signed_rank_interval`.
         zero_method: How the tests treat a shifted difference of zero, ``"pratt"`` or
             ``"wilcox"``.
@@ -140,7 +141,7 @@ def pooled_median(samples: Iterable[ArrayLike]) -> float:
     samples' medians, so a larger sample weighs more.
 
     Args:
-        samples: One or more arrays of numbers; together they hold at least one value.
+        samples: One or more arrays of numbers. Together they hold at least one value.
 
     Returns:
         The median of the pooled values.
@@ -252,7 +253,7 @@ def signed_rank_interval(
     differences produce, put several of them on one side of a gap and lower the p-values, so they
     raise the coverage. With tied differences, or with zeros that Pratt's treatment ranks, the
     null given the ranks depends on the shift, and the coverage is conditional on the ranks in
-    those two gaps; it is 0 when tied differences leave no shift that both tests retain. Above
+    those two gaps. It is 0 when tied differences leave no shift that both tests retain. Above
     :data:`~dispatchatlas.analysis.stats.nonparametric.WILCOXON_EXACT_LIMIT` non-zero pairs the
     p-values are the normal approximation's, unless ``exact`` asks for the exact null at any
     size. When even the most extreme sample cannot give a p-value below ``alpha``, the test never

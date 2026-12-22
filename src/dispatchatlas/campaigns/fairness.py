@@ -2,16 +2,16 @@
 
 Solvers are compared fairly when, under each protocol, every one of them runs
 with identical stop criteria on the same problems with the same seeds. The
-planner builds runs that way; :func:`assess` checks it on the finished plan
+planner builds runs that way, and :func:`assess` checks it on the finished plan
 instead of assuming it, so the claim can also be re-checked from a stored
 ``plan.json``:
 
-- every protocol bounds the run with a time, evaluation, or iteration limit;
+- every protocol bounds the run with a time, evaluation, or iteration limit.
 - every run refers to one of the plan's protocols, so all runs under a
-  protocol share its stop criteria;
+  protocol share its stop criteria.
 - every solver has its full set of replicates under every protocol on every
   problem it is not excluded from (exclusions are recorded with their reason,
-  see :mod:`~dispatchatlas.campaigns.compatibility`);
+  see :mod:`~dispatchatlas.campaigns.compatibility`).
 - all runs of one problem and replicate share one seed, so results are paired
   across solvers and protocols.
 
@@ -19,7 +19,7 @@ A protocol's **parities** name the budgets it equalises, read off its stop
 criteria: ``equal-wall-clock`` (``time_limit``), ``equal-evaluations``
 (``max_evaluations``), ``equal-iterations`` (``max_iterations``), and
 ``fixed-target`` (``target``). Wall-clock budgets depend on the speed and load
-of the machine, and runs they stop cannot be replayed; an iteration means a
+of the machine, and runs they stop cannot be replayed. An iteration means a
 different amount of work in different solvers.
 
 The assessment also carries **notes**: facts that break none of these rules
@@ -29,7 +29,7 @@ a plan. Both concern protocols with a time limit:
 - solvers whose ``threads`` parameters differ are noted, because equal
   wall-clock budgets then buy unequal processor time. Each solver counts with
   the value its plan entry records, which is the one its instance holds, the
-  default included; a solver without such a parameter counts as one thread;
+  default included. A solver without such a parameter counts as one thread.
 - solvers declared deterministic that run once are noted when the campaign
   has more replicates, because the result of a run that the clock ends
   depends on the speed and load of the machine and one run does not show by
@@ -256,7 +256,8 @@ def notes(
             f"protocol {protocol.name!r} sets a time limit and gives one run per problem to "
             f"the iterative solvers declared deterministic ({', '.join(single)}): a run that "
             "the time limit ends depends on the speed and load of the machine, and one run "
-            "does not show by how much; replicate_timed = true gives them every replicate"
+            "does not show by how much. Setting replicate_timed = true gives them every "
+            "replicate"
         )
     return tuple(found)
 
@@ -268,7 +269,7 @@ def conditional_notes(
 
     A solver declared deterministic that is not iterative ends when its
     algorithm does. A constructive rule never reads the clock, and an exact
-    solver can be ended by its time limit; the plan cannot tell the two
+    solver can be ended by its time limit. The plan cannot tell the two
     apart, so what it says about them holds only for a run that the time
     limit ends. :func:`assess_outcomes` finds those runs among the records.
 
@@ -294,7 +295,7 @@ def conditional_notes(
         f"solvers declared deterministic that are not iterative ({', '.join(single)}): the "
         "result of such a run depends on the speed and load of the machine only if the time "
         "limit ends it, as it can end the run of an exact solver, and one run does not show by "
-        "how much; replicate_timed = true gives them every replicate",
+        "how much. Setting replicate_timed = true gives them every replicate",
     )
 
 
@@ -375,7 +376,7 @@ class Outcomes:
     Attributes:
         protocols: The outcomes under each protocol, in plan order.
         overrun_tolerance: Share of a time limit by which a run may exceed
-            it without counting as over; the clock margin of
+            it without counting as over. The clock margin of
             :func:`~dispatchatlas.campaigns.execution.overran` applies
             beside it.
         records: How many records counted: those of runs of the plan.

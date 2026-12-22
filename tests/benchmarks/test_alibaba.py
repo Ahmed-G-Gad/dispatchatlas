@@ -39,8 +39,8 @@ from dispatchatlas.solvers.scheduling import Decoder
 PLATFORM = three_tier_platform(devices=1, edge=1, fog=1, cloud=1)
 
 # Hand-written rows. Job j_1 has the graph of the example in the documentation
-# of the trace, with its rows out of task order; j_2 has independent tasks, one
-# of them with a span of zero; j_3 has a single task.
+# of the trace, with its rows out of task order. j_2 has independent tasks, one
+# of them with a span of zero, and j_3 has a single task.
 LINES = [
     "M5_3_4,2,j_1,1,Terminated,160,200,100,0.5",
     "M1,4,j_1,1,Terminated,100,120,50,0.25",
@@ -948,10 +948,10 @@ def test_invalid_arguments_are_refused_before_the_source_is_read(options):
 
 
 def test_a_string_is_refused_for_tiers_and_statuses():
-    message = "tiers must be a sequence of tier names, got 'cloud'; write one tier as a list"
+    message = "tiers must be a sequence of tier names, got 'cloud'. Write one tier as a list"
     with pytest.raises(ConfigError, match=message):
         iter_alibaba_batch(LINES, PLATFORM, tiers="cloud")
-    message = "statuses must be a non-empty sequence of task statuses, got 'Terminated'; write"
+    message = "statuses must be a non-empty sequence of task statuses, got 'Terminated'. Write"
     with pytest.raises(ConfigError, match=message):
         iter_alibaba_batch(LINES, PLATFORM, statuses="Terminated")
 

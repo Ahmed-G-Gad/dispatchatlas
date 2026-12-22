@@ -15,7 +15,7 @@ A trace is serialisable and carries a content hash, :attr:`Trace.digest`, the
 SHA-256 digest of its canonical JSON document, which run records cite instead
 of repeating the workflows.
 
-Events are ordered by time; at one instant repairs come before failures and
+Events are ordered by time. At one instant repairs come before failures and
 failures before arrivals, then by subject (node or workflow id). Events at
 one instant form one decision point of the runner.
 """
@@ -87,7 +87,7 @@ class Workflow:
 
     Task modes name the resources of the platform the workflow will run on.
     A task's ``release``, ``due``, and ``deadline`` are offsets from the
-    workflow's arrival; the release is usually 0. Its ``group`` is replaced by
+    workflow's arrival, and the release is usually 0. Its ``group`` is replaced by
     the workflow id when the runner builds its problem. Task ids must be unique
     across every workflow of a trace.
 
@@ -344,7 +344,7 @@ class Trace:
 def workflows_from_problem(problem: Problem) -> list[tuple[Workflow, float]]:
     """Split a static problem into workflows with their submit times.
 
-    Each group of the problem becomes a workflow named after the group; a task
+    Each group of the problem becomes a workflow named after the group, and a task
     without a group becomes a workflow of its own, named after the task. A
     workflow's submit time is the earliest release of its tasks, and each
     task's release, due date, and deadline become offsets from that time. Dependencies between two

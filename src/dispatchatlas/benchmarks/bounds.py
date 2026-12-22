@@ -72,10 +72,10 @@ def load_bounds(suite_id: str) -> Mapping[str, Bound]:
     prints, with the table and page. The file is checked as a whole, and is refused when:
 
     - a table has a key that the format does not know, or names an instance that the suite
-      does not have;
-    - a source is not a key of the bibliography, or an instance has fewer than two sources;
-    - a lower bound is above its upper bound;
-    - ``optimal`` is not true exactly when the two bounds are equal;
+      does not have,
+    - a source is not a key of the bibliography, or an instance has fewer than two sources,
+    - a lower bound is above its upper bound,
+    - ``optimal`` is not true exactly when the two bounds are equal, or
     - the upper bound is not the smallest value that its sources print, or the lower bound is
       not the largest.
 
@@ -140,7 +140,7 @@ def _read(suite_id: str) -> Mapping[str, Bound]:
             if item.name.endswith(".toml")
         )
         raise ConfigError(
-            f"no reference bounds are recorded for suite {suite_id!r}; recorded: {recorded}"
+            f"no reference bounds are recorded for suite {suite_id!r}. Recorded: {recorded}"
         )
     try:
         document = tomllib.loads(path.read_text(encoding="utf-8"))
@@ -161,7 +161,7 @@ def _parse(
     for name, table in document.items():
         if name not in instances or not isinstance(table, Mapping):
             raise ConfigError(
-                f"bounds of suite {suite_id!r}: unknown key {name!r}; the keys of the file are "
+                f"bounds of suite {suite_id!r}: unknown key {name!r}. The keys of the file are "
                 "the instances of the suite"
             )
         parsed[name] = _bound(f"bounds of suite {suite_id!r}, instance {name!r}", table, known)
@@ -187,7 +187,7 @@ def _bound(where: str, table: Mapping[str, Any], known: Mapping[str, object]) ->
             raise ConfigError(f"{where}: unknown key {source!r}")
         if source not in known:
             raise ConfigError(
-                f"{where}: unknown source {source!r}; a source is a key of the bibliography"
+                f"{where}: unknown source {source!r}. A source is a key of the bibliography"
             )
         listed_uppers, listed_lower = _printed(f"{where}, source {source!r}", source, fields)
         uppers.extend(listed_uppers)
@@ -199,7 +199,7 @@ def _bound(where: str, table: Mapping[str, Any], known: Mapping[str, object]) ->
     if optimal != (upper == lower):
         raise ConfigError(
             f"{where}: optimal is {'true' if optimal else 'false'}, but the upper bound is "
-            f"{upper:g} and the lower bound {lower:g}; an instance is optimal when they are equal"
+            f"{upper:g} and the lower bound {lower:g}. An instance is optimal when they are equal"
         )
     smallest = min(item.value for item in uppers)
     if upper != smallest:

@@ -1,7 +1,7 @@
 """Hybrid solvers: heuristic search around exact subproblem solves.
 
 ``restricted-neighbourhood-search`` improves one schedule by large neighbourhood
-search (Shaw 1998; Pisinger and Ropke 2010) whose neighbourhoods are solved
+search (Shaw 1998, Pisinger and Ropke 2010) whose neighbourhoods are solved
 exactly. Each iteration takes the items of the incumbent schedule, tasks or, in
 permutation problems, jobs, in order of their first start, and frees a window
 of ``window`` consecutive ones at a random place. Every other task keeps its
@@ -79,9 +79,9 @@ class Window:
 def _load_cpsat() -> tuple[ModuleType, ModuleType]:
     """Import OR-Tools CP-SAT and the interval model, or explain what is missing."""
     try:
-        from ortools.sat.python import cp_model  # noqa: PLC0415 - optional dependency
+        from ortools.sat.python import cp_model  # noqa: PLC0415 (optional dependency)
 
-        from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 - loads OR-Tools
+        from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 (loads OR-Tools)
     except ModuleNotFoundError as error:
         if (error.name or "").partition(".")[0] != "ortools":
             raise

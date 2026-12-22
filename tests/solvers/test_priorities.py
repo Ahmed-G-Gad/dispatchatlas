@@ -55,7 +55,7 @@ def test_effective_due_dates_inherit_the_earliest_due_date_of_the_group() -> Non
 
 
 def _branching() -> Problem:
-    """``a`` (3 or 4) -> ``b`` (2, lag 1) -> ``c`` (4); ``a`` -> ``d`` (1); ``x`` elsewhere."""
+    """``a`` (3 or 4) -> ``b`` (2, lag 1) -> ``c`` (4), ``a`` -> ``d`` (1), and ``x`` elsewhere."""
     return Problem(
         "branching",
         tasks=(
@@ -71,13 +71,13 @@ def _branching() -> Problem:
 
 
 def test_longest_tails_follow_the_critical_path() -> None:
-    # c = 4, b = 2 + 4, d = 1, a = 3 + max(1 + 6, 1); x stands alone.
+    # c = 4, b = 2 + 4, d = 1, a = 3 + max(1 + 6, 1). x stands alone.
     assert longest_tails(_branching()) == [10.0, 6.0, 4.0, 1.0, 7.0]
     assert longest_tails(chain_problem()) == [5.0, 2.0, 4.0]
 
 
 def test_remaining_group_work_sums_the_group_from_the_task_on() -> None:
-    # a's group work is a, b, and c; d belongs to another group; x to none.
+    # a's group work is a, b, and c. d belongs to another group, and x to none.
     assert remaining_group_work(_branching()) == [9.0, 6.0, 4.0, 1.0, 7.0]
 
 
@@ -125,7 +125,7 @@ def test_upward_ranks_by_hand() -> None:
 def test_heft_reproduces_the_published_example() -> None:
     # Topcuoglu, Hariri and Wu (2002): the sample graph of Fig. 3, its upward
     # ranks (Table 1), the scheduling order and length 80 (p. 264), and the
-    # schedule of Fig. 4a. n3 and n4 tie at 80; the task index puts n3 first,
+    # schedule of Fig. 4a. n3 and n4 tie at 80. The task index puts n3 first,
     # as the paper's order does.
     trace = Trace.of([Arrival(0.0, topcuoglu_graph())])
     problem = online_problem(ThreeProcessors(), trace)

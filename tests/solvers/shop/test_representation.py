@@ -36,7 +36,7 @@ def _small() -> JobShop:
 
 
 def _uneven() -> JobShop:
-    """Three jobs of one, two and four operations; the last revisits machine m0 at once."""
+    """Three jobs of one, two and four operations. The last revisits machine m0 at once."""
     routes = {"a": ("m0",), "b": ("m1", "m0"), "c": ("m0", "m0", "m1", "m0")}
     tasks: list[Task] = []
     dependencies: list[Dependency] = []
@@ -201,7 +201,7 @@ def test_mixed_moves_draw_swaps_and_inserts_alike() -> None:
     swaps = 0
     for _ in range(DRAWS):
         changed = np.flatnonzero(representation.move(sequence, rng) != sequence)
-        # A swap changes two positions; an insert does so only when it equals a
+        # A swap changes two positions. An insert does so only when it equals a
         # swap, which few inserts of ta01 do.
         swaps += changed.size == 2
     assert 0.45 * DRAWS < swaps < 0.6 * DRAWS

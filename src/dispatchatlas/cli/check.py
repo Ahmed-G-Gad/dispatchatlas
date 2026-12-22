@@ -121,7 +121,7 @@ def _read_schedule(path: Path) -> tuple[Schedule, str, str | None]:
         record = RunRecord.from_dict(document)
         if record.schedule is None:
             raise SerializationError(
-                f"{path}: the run record holds no schedule; its campaign did not record them"
+                f"{path}: the run record holds no schedule. Its campaign did not record them"
             )
         return record.schedule, "run record", record.problem.id
     raise SerializationError(

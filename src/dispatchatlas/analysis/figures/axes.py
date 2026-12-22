@@ -33,7 +33,7 @@ class Axis:
         label: Axis title.
         low: Value at the start of the axis.
         high: Value at the end of the axis, above ``low``.
-        log: Whether the scale is logarithmic; then ``low`` is positive.
+        log: Whether the scale is logarithmic, in which case ``low`` is positive.
         ticks: Tick positions within ``[low, high]``, ascending.
         labels: The label of each tick.
     """
@@ -86,10 +86,10 @@ def numeric_axis(
 
     Args:
         label: Axis title.
-        values: Data values; infinite and NaN values are ignored.
+        values: Data values. Infinite and NaN values are ignored.
         low: Fixed lower end. Without one, the range extends to a nice value.
         high: Fixed upper end.
-        log: Use a logarithmic scale; non-positive values are then ignored.
+        log: Use a logarithmic scale. Non-positive values are then ignored.
         ticks: About how many ticks a linear axis gets.
 
     Returns:
@@ -164,13 +164,13 @@ def tick_labels(ticks: Sequence[float], step: float | None = None) -> tuple[str,
     """Return the labels of an axis's ticks, all in one style.
 
     Ticks are written in exponent form, such as ``2e-5`` or ``1.5e6``, when
-    any of them is at least ``1e5`` or, other than zero, below ``1e-4``;
+    any of them is at least ``1e5`` or, other than zero, below ``1e-4``, and
     otherwise as plain decimals.
 
     Args:
         ticks: The tick values.
         step: Distance between neighbouring ticks of a linear axis, which
-            fixes the number of decimals; without it each value is written
+            fixes the number of decimals. Without it each value is written
             with the digits it needs.
     """
     magnitudes = [abs(tick) for tick in ticks if tick != 0.0]
@@ -184,7 +184,7 @@ def format_tick(value: float, step: float | None = None, *, exponent: bool = Fal
     Args:
         value: The tick value.
         step: Distance between neighbouring ticks of a linear axis, which
-            fixes the number of decimals; without it the value is written
+            fixes the number of decimals. Without it the value is written
             with the digits it needs, up to six decimals.
         exponent: Write the value in exponent form, such as ``1.5e6``.
     """

@@ -34,7 +34,7 @@ def test_solvers_list_filters_by_family(cli: Cli) -> None:
     assert {item["family"] for item in exact} == {"exact"}
     unknown = cli("solvers", "list", "--family", "alchemy")
     assert unknown.code == 1
-    assert "unknown solver family 'alchemy'; known: " in unknown.err
+    assert "unknown solver family 'alchemy'. Known: " in unknown.err
 
 
 def test_solvers_show_gives_parameters_features_and_citations(cli: Cli) -> None:
@@ -188,7 +188,7 @@ def test_catalogs_list_and_show(cli: Cli) -> None:
     assert "jobs=4 machines=3" in shown.out
     unknown = cli("catalogs", "show", "nope")
     assert unknown.code == 1
-    assert "unknown catalog 'nope'; known: trial" in unknown.err
+    assert "unknown catalog 'nope'. Known: trial" in unknown.err
 
 
 def test_catalogs_build_writes_a_verified_directory(cli: Cli, tmp_path: Path) -> None:

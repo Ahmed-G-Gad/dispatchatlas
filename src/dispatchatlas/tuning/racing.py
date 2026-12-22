@@ -5,7 +5,7 @@ one instance after another. After the first ``first_test`` instances, and then
 after every ``each_test`` instances, a statistical test discards the candidates that
 perform worse than another one, and the race goes on with the survivors until few
 remain, the budget is spent, or the instances end (López-Ibáñez et al. 2016,
-pp. 46-47; Birattari et al. 2002). The defaults are those of irace: five instances
+pp. 46-47, Birattari et al. 2002). The defaults are those of irace: five instances
 before the first test (p. 49), then one test per instance (p. 47).
 
 The test is that of F-Race (López-Ibáñez et al. 2016, p. 47). The Friedman test ranks
@@ -33,7 +33,7 @@ An elitist race (López-Ibáñez et al. 2016, p. 49) starts from elite configura
 that carry the costs they already have on earlier instances. Those costs are not
 run again, and an elite is not discarded before the instances it already has costs
 on are used up, that is, before the new candidates have been evaluated on as many
-instances as the elites were; after that, any configuration may be discarded.
+instances as the elites were. After that, any configuration may be discarded.
 """
 
 from __future__ import annotations
@@ -160,10 +160,10 @@ class Comparison:
             them when several share it.
         df: The degrees of freedom of the comparisons, ``(b - 1) (k - 1)``.
         scale: The standard error of the difference of two rank sums,
-            ``sqrt(2 (b A - sum(R^2)) / df)``; zero when every block ranks the
+            ``sqrt(2 (b A - sum(R^2)) / df)``. It is zero when every block ranks the
             candidates alike.
         p_values: The two-sided p-value of each candidate against the best, from the
-            Student t tail of ``(R_j - R_best) / scale``; 1 for the best itself, and
+            Student t tail of ``(R_j - R_best) / scale``. It is 1 for the best itself, and
             0 for any difference when ``scale`` is zero.
         discarded: The indices of the candidates whose p-value is below ``alpha``,
             when the Friedman test rejects at ``alpha``, and none otherwise.
@@ -191,7 +191,7 @@ class RaceResult[I]:
             their ranks over the blocks the race evaluated, which every survivor has
             costs on, and an earlier entry first among equal sums, so an elite comes
             before a candidate.
-        rank_sums: The rank sum of each survivor, in the order of ``ranking``; all 0
+        rank_sums: The rank sum of each survivor, in the order of ``ranking``. All are 0
             when no block was evaluated.
         entries: Every entry after the race, eliminated ones included, with its costs
             from before the race and from the race.
@@ -221,7 +221,7 @@ def compare_with_best(costs: Sequence[Sequence[float]], alpha: float = 0.05) -> 
     Friedman test is :func:`~dispatchatlas.analysis.stats.nonparametric.friedman_test`.
     When it rejects at ``alpha``, every candidate is compared with the one that has the
     smallest rank sum, and those whose two-sided p-value is below ``alpha`` are
-    discarded (Conover 1999; López-Ibáñez et al. 2016, p. 47). There is no correction
+    discarded (Conover 1999, López-Ibáñez et al. 2016, p. 47). There is no correction
     for multiple comparisons, as in irace.
 
     Args:
@@ -293,14 +293,14 @@ def race[I](
     those it discards (López-Ibáñez et al. 2016, p. 46-47).
 
     The race counts runs. It starts a block only when the budget that is left covers
-    the experiments of every survivor on it (p. 47), so ``budget`` is never exceeded;
-    the blocks of a step that the budget covers are run, and the race then ends
+    the experiments of every survivor on it (p. 47), so ``budget`` is never exceeded.
+    The blocks of a step that the budget covers are run, and the race then ends
     without a test unless the step is complete.
 
     Elites (p. 49) are entries that arrive with costs. Their costs are used as they
     are, and are not run again. The elites cannot be discarded by a test before the
     last block on which any elite has a cost, because up to there the candidates have
-    not been evaluated on as many blocks as the elites; if the caller puts the new
+    not been evaluated on as many blocks as the elites. If the caller puts the new
     blocks first and the elites' blocks after them, this is the protection of
     ``T_new + e`` blocks that the paper gives. From that block on, any entry may be
     discarded, and ``idle_tests`` consecutive tests that discard nobody end the race.
@@ -318,14 +318,14 @@ def race[I](
         first_test: The blocks evaluated before the first test, at least 2, because the
             Friedman test needs two blocks. The default is 5 (López-Ibáñez et al. 2016,
             p. 49).
-        each_test: The blocks between two tests after the first, at least 1; the default
+        each_test: The blocks between two tests after the first, at least 1. The default
             is 1 (p. 47).
-        alpha: The level of the tests; the default is 0.05 (p. 47).
+        alpha: The level of the tests. The default is 0.05 (p. 47).
         elites: Entries that carry costs from earlier races.
         min_survivors: The race ends when at most this many entries remain after a test
             (p. 47), at least 1.
         idle_tests: End the race after this many consecutive tests that discard nobody,
-            counted once the elites are no longer protected (p. 49); ``None`` for no such
+            counted once the elites are no longer protected (p. 49), or ``None`` for no such
             limit. The default of irace is 2.
 
     Returns:

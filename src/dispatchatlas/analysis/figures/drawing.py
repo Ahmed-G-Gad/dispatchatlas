@@ -9,7 +9,7 @@ SVG and TikZ versions of a figure share every coordinate.
 
 Numbers are written with at most two decimals and no trailing zeros
 (:func:`number`), so a figure's bytes depend on its data only. Text widths
-are estimated from the character count (:func:`text_width`); the estimate is
+are estimated from the character count (:func:`text_width`). The estimate is
 generous, so labels fit in either format.
 """
 
@@ -219,13 +219,13 @@ class Figure:
 
     def svg(self) -> str:
         """Return the figure as a standalone SVG document."""
-        from dispatchatlas.analysis.figures.svg import to_svg  # noqa: PLC0415 - avoids a cycle
+        from dispatchatlas.analysis.figures.svg import to_svg  # noqa: PLC0415 (avoids a cycle)
 
         return to_svg(self)
 
     def tex(self) -> str:
         """Return the figure as a standalone LaTeX document holding one TikZ picture."""
-        from dispatchatlas.analysis.figures.tex import to_tex  # noqa: PLC0415 - avoids a cycle
+        from dispatchatlas.analysis.figures.tex import to_tex  # noqa: PLC0415 (avoids a cycle)
 
         return to_tex(self)
 
@@ -239,7 +239,7 @@ class Figure:
             return self.svg()
         if fmt == "tex":
             return self.tex()
-        raise ValueError(f"unknown figure format {fmt!r}; use 'svg' or 'tex'")
+        raise ValueError(f"unknown figure format {fmt!r}. Use 'svg' or 'tex'")
 
 
 def number(value: float) -> str:

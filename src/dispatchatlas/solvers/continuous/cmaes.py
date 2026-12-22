@@ -26,13 +26,13 @@ class Strategy:
     Hansen, Müller and Koumoutsakos (2003):
 
     - ``mu = floor(lambda / 2)`` parents with weights proportional to
-      ``ln((lambda + 1) / 2) - ln i``, summing to 1;
-    - ``mu_eff = 1 / sum(w_i^2)``;
+      ``ln((lambda + 1) / 2) - ln i``, summing to 1.
+    - ``mu_eff = 1 / sum(w_i^2)``.
     - ``c_sigma = (mu_eff + 2) / (n + mu_eff + 5)`` and
-      ``d_sigma = 1 + 2 max(0, sqrt((mu_eff - 1) / (n + 1)) - 1) + c_sigma``;
-    - ``c_c = (4 + mu_eff / n) / (n + 4 + 2 mu_eff / n)``;
+      ``d_sigma = 1 + 2 max(0, sqrt((mu_eff - 1) / (n + 1)) - 1) + c_sigma``.
+    - ``c_c = (4 + mu_eff / n) / (n + 4 + 2 mu_eff / n)``.
     - ``c_1 = 2 / ((n + 1.3)^2 + mu_eff)`` and
-      ``c_mu = min(1 - c_1, 2 (mu_eff - 2 + 1 / mu_eff) / ((n + 2)^2 + mu_eff))``;
+      ``c_mu = min(1 - c_1, 2 (mu_eff - 2 + 1 / mu_eff) / ((n + 2)^2 + mu_eff))``.
     - ``chi_n = sqrt(n) (1 - 1 / (4 n) + 1 / (21 n^2))``, the expected length of
       a standard normal vector.
 
@@ -64,7 +64,7 @@ class Strategy:
 
     @classmethod
     def default(cls, dimension: int, offspring: int | None = None) -> Strategy:
-        """Return the constants for ``dimension``; ``lambda`` defaults to ``4 + floor(3 ln n)``."""
+        """Return the constants for ``dimension``. ``lambda`` defaults to ``4 + floor(3 ln n)``."""
         n = float(dimension)
         lam = offspring if offspring is not None else 4 + int(3 * math.log(n))
         mu = lam // 2
@@ -88,13 +88,13 @@ class CmaEs(EncodedSolver):
     ``y_k ~ N(0, C)`` and ranks them by fitness. Then:
 
     1. the mean moves to the weighted mean of the ``mu`` best points,
-       ``m' = m + sigma y_w`` with ``y_w = sum(w_i y_{i:lambda})``;
+       ``m' = m + sigma y_w`` with ``y_w = sum(w_i y_{i:lambda})``.
     2. the conjugate evolution path ``p_sigma`` accumulates
        ``C^{-1/2} y_w`` and the step size follows its length:
        ``sigma' = sigma exp((c_sigma / d_sigma) (|p_sigma| / chi_n - 1))``
-       (cumulative step-size adaptation);
+       (cumulative step-size adaptation).
     3. the evolution path ``p_c`` accumulates ``y_w``, except while
-       ``|p_sigma|`` is too long, the ``h_sigma`` stall of the tutorial;
+       ``|p_sigma|`` is too long, the ``h_sigma`` stall of the tutorial.
     4. the covariance combines a rank-one update with ``p_c`` and the rank-mu
        update of Hansen, Müller and Koumoutsakos (2003) with the selected steps:
        ``C' = (1 - c_1 - c_mu) C + c_1 (p_c p_c^T + delta C) + c_mu sum(w_i y_i y_i^T)``,

@@ -75,7 +75,7 @@ class VariableNeighbourhoodSearch:
     Neighbourhood ``N_k`` holds the solutions ``k`` random moves away. Each
     iteration shakes the current local optimum to a random point of ``N_k``,
     climbs from it, and moves there when the result is strictly better,
-    returning to ``k = 1``; otherwise ``k`` grows by one, wrapping to 1 after
+    returning to ``k = 1``. Otherwise ``k`` grows by one, wrapping to 1 after
     ``max_neighbourhood``.
 
     Attributes:

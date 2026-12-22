@@ -209,7 +209,7 @@ def test_process_workers_warm_up_a_solver_before_the_start_of_its_solve(
     # Each of the two workers paid two seconds for its first run, before the instant its
     # hard limit, its wall time, and its solver's clock count from. A run charged
     # with them would last that long at least, and would find its first incumbent
-    # after them; half of them is the margin of a slow machine. The solver that returns
+    # after them, and half of them is the margin of a slow machine. The solver that returns
     # late stands for such a machine: its runs pass their limit by more than the
     # engine lets pass without a note, and are charged with no warm-up for it.
     for record in records:

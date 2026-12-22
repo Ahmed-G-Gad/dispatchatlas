@@ -9,7 +9,7 @@ the run's seed with :func:`~dispatchatlas.core.seeds.derive_seed`, each created
 once and held for the run:
 
 - :attr:`ShopRun.control`, the **control stream**, for the family's control
-  logic: selection, replacement, acceptance, and the ties they break;
+  logic: selection, replacement, acceptance, and the ties they break.
 - :attr:`ShopRun.operators`, the **operator stream**, for the representation's
   operators: random solutions, moves, and recombination.
 
@@ -32,15 +32,15 @@ order through the precedence repair all the same.
 **Measures.** :meth:`ShopRun.finish` writes into the extras of the result:
 
 - ``first_schedule_digest``: the :func:`schedule_digest` of the first schedule
-  evaluated, in hexadecimal;
+  evaluated, in hexadecimal.
 - ``decode_seconds``: the time spent computing job sequences and building
-  schedules, outside calibration;
-- ``observer_seconds``: the time the observer took, which no evaluation counts;
+  schedules, outside calibration.
+- ``observer_seconds``: the time the observer took, which no evaluation counts.
 - ``calibration_seconds`` and ``calibration_evaluations``: the time and the
-  evaluations of the run's :meth:`ShopRun.calibration` blocks;
+  evaluations of the run's :meth:`ShopRun.calibration` blocks.
 - ``decode_share``: ``decode_seconds`` over the run's elapsed time less
-  ``observer_seconds`` and ``calibration_seconds``;
-- ``repairs``: the decodes through the precedence repair, which is 0;
+  ``observer_seconds`` and ``calibration_seconds``.
+- ``repairs``: the decodes through the precedence repair, which is 0.
 - the observer's own measures, such as those of
   :class:`~dispatchatlas.solvers.shop.observers.TrajectoryObserver`.
 """

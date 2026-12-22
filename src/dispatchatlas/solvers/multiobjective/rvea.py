@@ -88,10 +88,10 @@ class Rvea(MultiObjectiveEvolution):
     evolutionary algorithm that keeps the better of parent and child.
 
     Attributes:
-        alpha: Rate at which the angle penalty grows with the budget used; 2 in
+        alpha: Rate at which the angle penalty grows with the budget used. It is 2 in
             the paper.
         adaptation_frequency: Fraction of the budget between vector
-            adaptations; 0.1 in the paper.
+            adaptations. It is 0.1 in the paper.
     """
 
     alpha: float = 2.0

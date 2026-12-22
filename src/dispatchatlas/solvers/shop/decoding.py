@@ -411,7 +411,7 @@ class JobSequenceDecoder:
 
     def __init__(self, shop: JobShop, builder: BuilderName) -> None:
         if builder not in BUILDERS:
-            raise ValueError(f"unknown builder {builder!r}; expected one of {list(BUILDERS)}")
+            raise ValueError(f"unknown builder {builder!r}. Expected one of {list(BUILDERS)}")
         self.shop = shop
         self.builder = builder
 

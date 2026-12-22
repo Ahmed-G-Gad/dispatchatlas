@@ -25,7 +25,7 @@ writes and another reads when the two are not declared parent and child. The
 machines, core counts, memory, and start times that an execution records are
 not read.
 
-The reader consumes a few fields and checks each of them; anything missing
+The reader consumes a few fields and checks each of them. Anything missing
 or malformed raises :class:`~dispatchatlas.core.errors.SerializationError`
 naming the field, and naming the file when the instance is read from one:
 
@@ -53,8 +53,8 @@ Supported ``schemaVersion`` values and the fields read:
   ``files[]`` entries with ``name``, ``sizeInBytes``, and ``link``
   (``"input"`` or ``"output"``).
 - ``1.5`` and ``1.6``: ``workflow.specification.tasks[]`` with ``id``,
-  ``parents``, ``children``, ``inputFiles``, and ``outputFiles``;
-  ``workflow.specification.files[]`` with ``id`` and ``sizeInBytes``; and
+  ``parents``, ``children``, ``inputFiles``, and ``outputFiles``,
+  ``workflow.specification.files[]`` with ``id`` and ``sizeInBytes``, and
   ``workflow.execution.tasks[]`` with ``id`` and ``runtimeInSeconds``.
 
 The lists of parents, children, and files are optional in every version: a

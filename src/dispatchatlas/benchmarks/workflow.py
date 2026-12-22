@@ -13,12 +13,12 @@ The generator draws, in this order:
    ``sqrt(v) / shape``.
 2. One width per level from ``U(0, 2 shape sqrt(v))``, mean
    ``shape * sqrt(v)``. The paper does not say how the widths are made to add
-   up to ``v``; here they are rescaled, largest remainder first, so they sum to
+   up to ``v``. Here they are rescaled, largest remainder first, so they sum to
    exactly ``v`` with at least one task per level.
 3. For every task outside the last level, an out-degree from
    ``randint(1, 2 out_degree - 1)``, mean ``out_degree``, and that many
    distinct successors drawn uniformly from the next level, or the whole next
-   level when it is narrower. The paper leaves the choice of successors open;
+   level when it is narrower. The paper leaves the choice of successors open, and
    joining consecutive levels only keeps the height equal to the length of
    the longest dependency chain. A task that still has no parent then
    receives one, drawn uniformly from the level above.
@@ -100,7 +100,7 @@ def layered_graph(rng: random.Random, tasks: int, shape: float, out_degree: int)
         rng: Source of every random draw.
         tasks: Number of tasks, at least 1.
         shape: Shape parameter. Values above 1 give short, wide graphs with
-            much parallelism; values below 1 give long, narrow ones.
+            much parallelism, and values below 1 give long, narrow ones.
         out_degree: Mean number of successors of a task, at least 1.
 
     Returns:
@@ -161,7 +161,7 @@ class RandomTaskGraph:
 
     The draws follow the module description, in its order. The defaults of
     ``tasks``, ``shape``, ``out_degree``, ``ccr``, and ``heterogeneity`` come
-    from the parameter sets of the paper; those of ``processors`` and
+    from the parameter sets of the paper. Those of ``processors`` and
     ``mean_duration``, which the paper does not fix, are illustrative.
 
     Attributes:

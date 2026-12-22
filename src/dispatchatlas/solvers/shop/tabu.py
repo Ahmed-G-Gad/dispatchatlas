@@ -122,12 +122,12 @@ def n5_moves(
     :data:`Move`. The rule, which the library reads from the paper:
 
     - the swap of the first two operations of a block is a move unless the block is
-      the first block of the path;
+      the first block of the path.
     - the swap of the last two operations of a block is a move unless the block is
-      the last block of the path;
+      the last block of the path.
     - a block of two operations has one swap, which is both its first pair and its
       last pair, and which a move keeps when either rule keeps it, so the first
-      block of two keeps it as its last pair and the last block of two as its first;
+      block of two keeps it as its last pair and the last block of two as its first.
     - a path of one block has no move.
 
     The first pair of the first block and the last pair of the last block are
@@ -136,7 +136,7 @@ def n5_moves(
     last operation and enters the last block by its first. With release times a
     swap of the excluded pairs can shorten it, and the neighbourhood still leaves
     them out. A swap of two operations that the same job also joins is left out as
-    well, since it would close a cycle; it arises only in a job that returns to a
+    well, since it would close a cycle. It arises only in a job that returns to a
     machine at once.
 
     Args:
@@ -185,7 +185,7 @@ def n7_moves(
     path of one block has none, so the N5 moves are among the N7 moves.
 
     The moves are not checked for cycles here, which needs the heads of the new
-    orders; the search keeps only the moves that leave the graph acyclic.
+    orders. The search keeps only the moves that leave the graph acyclic.
 
     Certainty: moderate, about 60 percent. The set is rebuilt from the published
     description of N6 and N7 without the papers at hand. The two insertion kinds and
@@ -285,7 +285,7 @@ def swap_estimate(
     Args:
         shop: The job shop.
         order: The machine order that holds ``u`` and ``v``.
-        place: The place of ``u`` in ``order``; ``v`` is at ``place + 1``.
+        place: The place of ``u`` in ``order``, and ``v`` is at ``place + 1``.
         heads: The heads of the operations before the swap, as
             :func:`~dispatchatlas.solvers.shop.graph.heads_tails` returns them.
         tails: The tails of the operations before the swap.
@@ -355,7 +355,7 @@ def critical_block_descent(
     through the run's search, which updates the incumbent and the trace with it, and the
     observer sees it as a move of the orders the step starts from. The swap a step
     applies is the counted neighbour of the lowest makespan, which is not counted again.
-    The swaps it applies are the same as without the option; only the counting differs.
+    The swaps it applies are the same as without the option. Only the counting differs.
     The estimates are not counted, and neither is a swap whose exact heads reveal a
     cycle, which builds no schedule. A run at its budget raises
     :class:`~dispatchatlas.solvers.search.Exhausted` from the first neighbour the descent
@@ -365,7 +365,7 @@ def critical_block_descent(
         shop: The job shop.
         orders: The machine orders to improve, as
             :func:`~dispatchatlas.solvers.shop.graph.machine_orders` returns them.
-        run: The run whose search counts the evaluations; it must belong to ``shop``.
+        run: The run whose search counts the evaluations. It must belong to ``shop``.
         parent: The evaluation that ``orders`` come from, which the observer compares
             the first applied swap, or every neighbour of the first step, with, or
             ``None``.
@@ -636,7 +636,7 @@ class ShopTabuSearch:
     that objective. The result's extras add ``moves``, the moves applied,
     ``restarts``, ``aspirations``, the tabu moves that aspiration admitted and
     applied, and ``forced_moves``, the moves applied because every move was tabu.
-    The run's ``decode_seconds`` counts the schedules built from heads; the
+    The run's ``decode_seconds`` counts the schedules built from heads. The
     estimates, the exact recomputation of the heads of a move and the scoring of
     the moves of N7 are search time. A shop of one job has one schedule, which the
     run evaluates once.
@@ -646,13 +646,13 @@ class ShopTabuSearch:
             one critical path, ranked by their estimates (:func:`n5_moves`), or
             ``"n7"``, which adds insertions and scores every move exactly
             (:func:`n7_moves`).
-        tenure_low: The least tenure of a tabu entry, in moves; 8 by default.
-        tenure_high: The greatest tenure; 12 by default. Each applied move draws its
+        tenure_low: The least tenure of a tabu entry, in moves. It is 8 by default.
+        tenure_high: The greatest tenure. It is 12 by default. Each applied move draws its
             tenure uniformly from ``tenure_low`` to ``tenure_high``, both included.
         max_stagnation: The moves without a new best makespan after which the walk
-            restarts from the best orders; 200 by default.
+            restarts from the best orders. It is 200 by default.
         restart_swaps: The random swaps on a critical path that a restart applies to
-            the best orders; 3 by default. When no swap exists, the restart evaluates a
+            the best orders. It is 3 by default. When no swap exists, the restart evaluates a
             random job sequence instead.
     """
 
@@ -677,7 +677,7 @@ class ShopTabuSearch:
     def __post_init__(self) -> None:
         if self.neighbourhood not in NEIGHBOURHOODS:
             raise ValueError(
-                f"unknown neighbourhood {self.neighbourhood!r}; expected one of "
+                f"unknown neighbourhood {self.neighbourhood!r}. Expected one of "
                 f"{list(NEIGHBOURHOODS)}"
             )
         _check_integer("tenure_low", self.tenure_low, 1)

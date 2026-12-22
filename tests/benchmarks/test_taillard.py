@@ -319,7 +319,7 @@ def test_every_published_job_shop_has_a_stored_route_digest():
 
 def test_the_stored_route_digests_are_those_of_the_routes_the_generator_draws():
     # The oracle reads the generator's matrices and no problem, so it is independent of the
-    # builder and of the digest function; the check of every rebuilt problem against these
+    # builder and of the digest function. The check of every rebuilt problem against these
     # entries is made by test_the_published_job_shops_keep_their_routes.
     for name, stored in JOB_SHOP_ROUTE_DIGESTS.items():
         assert _oracle(name) == stored, name

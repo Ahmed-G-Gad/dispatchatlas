@@ -3,18 +3,18 @@
 :class:`EncodedSolver` is the base of every solver that searches a real vector
 space: the continuous methods of this package and the random-key population
 methods of :mod:`dispatchatlas.solvers.population`. A subclass implements
-``optimize(run, rng)`` on any :class:`~dispatchatlas.solvers.continuous.core.Run`;
+``optimize(run, rng)`` on any :class:`~dispatchatlas.solvers.continuous.core.Run`, and
 the base class supplies :meth:`EncodedSolver.solve`, which hands the method a
 :class:`ScheduleRun`:
 
 - vectors decode through :class:`~dispatchatlas.solvers.encoding.VectorEncoding`
   with the random-key rule of Bean (1994): tasks run in ascending order of their
-  keys, as far as precedence allows; each multi-mode task either has one more
+  keys, as far as precedence allows. Each multi-mode task either has one more
   key that selects its mode or runs in the mode the schedule builder finds
-  earliest-finishing (see :attr:`EncodedSolver.modes`);
+  earliest-finishing (see :attr:`EncodedSolver.modes`).
 - every fitness call is one evaluation of the run's
   :class:`~dispatchatlas.solvers.search.Search`, so each method honours every
-  stop criterion and reports exact counts;
+  stop criterion and reports exact counts.
 - the search box is the unit cube, marked non-strict because every real vector
   decodes: methods designed for unbounded spaces leave it freely.
 """

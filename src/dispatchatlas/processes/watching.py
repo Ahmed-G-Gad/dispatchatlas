@@ -15,7 +15,7 @@ From the command line::
 prints :func:`format_status` once per poll and appends it to ``--status``,
 and stops after the first poll that finds the runner gone unless ``--keep``.
 Where :func:`~dispatchatlas.processes.snapshots.snapshot` is unsupported
-(macOS), the process counts are zero; whether the runner is alive is still
+(macOS), the process counts are zero. Whether the runner is alive is still
 probed directly (:func:`~dispatchatlas.processes.snapshots.is_running`).
 """
 
@@ -96,8 +96,8 @@ def watch(
         rows: Its rows file, counted incrementally.
         cpus: The processors the run owns.
         interval: Seconds between polls.
-        until: Stop after this many polls; ``None`` for no limit.
-        keep: Keep polling after the runner is gone; by default the
+        until: Stop after this many polls, or ``None`` for no limit.
+        keep: Keep polling after the runner is gone. By default the
             iterator stops after the first status that finds it gone.
     """
     watched = tuple(cpus)
@@ -145,7 +145,7 @@ def _interpreter_ancestors(pid: int, listed: Sequence[ProcessInfo]) -> set[int]:
 
     With a virtual environment's launcher executable on Windows, the parent
     of an interpreter is a launcher named like an interpreter, which shares
-    its mask; it is part of the process watched, not a foreign one. An
+    its mask. It is part of the process watched, not a foreign one. An
     interpreter is told by its name or its executable, as in
     :func:`~dispatchatlas.processes.snapshots.interpreters_on`.
     """
@@ -172,7 +172,7 @@ def _interpreter_ancestors(pid: int, listed: Sequence[ProcessInfo]) -> set[int]:
 
 
 def format_status(status: Status) -> str:
-    """Return a status as one line, fields in a fixed order; ``RUNNER-DEAD`` first when gone."""
+    """Return a status as one line, fields in a fixed order, ``RUNNER-DEAD`` first when gone."""
     memory = (
         "unknown"
         if status.available_memory_bytes is None
@@ -190,10 +190,10 @@ def format_status(status: Status) -> str:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run the command-line entry; see the module docstring."""
+    """Run the command-line entry. See the module docstring."""
     parser = argparse.ArgumentParser(
         prog="python -m dispatchatlas.processes.watching",
-        description="Report a runner's state once per interval; never restart anything.",
+        description="Report a runner's state once per interval and never restart anything.",
     )
     parser.add_argument("--pid", type=int, required=True, help="the runner's process id")
     parser.add_argument("--rows", required=True, help="the runner's rows file")
@@ -225,7 +225,7 @@ def run_watch(
     status: str | Path | None,
     keep: bool,
 ) -> int:
-    """Print and append status lines until the watch ends; 1 when the runner is gone."""
+    """Print and append status lines until the watch ends. Return 1 when the runner is gone."""
     last: Status | None = None
     for last in watch(pid, rows=rows, cpus=cpus, interval=interval, keep=keep):
         line = format_status(last)

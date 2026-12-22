@@ -9,7 +9,7 @@ needs a stop criterion, yet each honours the criteria it is given:
 - ``beam-search`` (Ow and Morton 1988) keeps the best few partial schedules,
   extends each by one eligible item, and ranks the extensions by a look-ahead:
   the score of the complete schedule a priority rule makes of each.
-- ``min-min`` and ``max-min`` (Ibarra and Kim 1977; Braun et al. 2001) place, among
+- ``min-min`` and ``max-min`` (Ibarra and Kim 1977, Braun et al. 2001) place, among
   the eligible tasks, the one whose earliest completion time is smallest, resp.
   largest, in the mode that achieves it.
 - ``sufferage`` (Maheswaran et al. 1999) gives each resource, in passes, to the
@@ -118,7 +118,7 @@ class Items:
         if members is None or graph is None:
             members = [[task] for task in range(problem.size)]
             graph = _item_graph(problem, members)
-            if graph is None:  # pragma: no cover - problems are acyclic by construction
+            if graph is None:  # pragma: no cover (problems are acyclic by construction)
                 raise ValueError(f"problem {problem.id!r} has a dependency cycle")
         predecessors, successors, topological = graph
         self.jobs = len(members) < problem.size
@@ -371,7 +371,7 @@ def insert_best(
         scored = score_sequence(search, items, candidate, modes, complete=complete)
         if best is None or scored[0] < best[1][0]:
             best = (candidate, scored)
-    if best is None:  # pragma: no cover - a feasible sequence always has a position
+    if best is None:  # pragma: no cover (a feasible sequence always has a position)
         raise ValueError("no feasible insertion position")
     return best
 
@@ -382,7 +382,7 @@ def neh(
     """Build a sequence with the NEH insertion procedure of Nawaz, Enscore and Ham (1983).
 
     Items are taken in decreasing order of total work, ties by index, repaired
-    so that each follows its ancestors. The first is the initial sequence; each
+    so that each follows its ancestors. The first is the initial sequence, and each
     further item is inserted at the best feasible position of the sequence built
     so far, judged on the partial schedule. The priority order itself is first
     evaluated as a complete candidate, so a run stopped during the insertions
@@ -407,7 +407,7 @@ def neh(
         sequence, scored = insert_best(
             search, items, sequence, item, modes, complete=step == items.count
         )
-    if scored is None:  # pragma: no cover - the last insertion is always scored
+    if scored is None:  # pragma: no cover (the last insertion is always scored)
         raise ValueError("the complete NEH sequence was not scored")
     return sequence, scored[0], scored[1]
 
@@ -432,7 +432,7 @@ class Neh:
     """The NEH insertion heuristic of Nawaz, Enscore and Ham (1983).
 
     Grouped problems insert whole jobs, as in the permutation flow shop the
-    heuristic was designed for; other problems insert single tasks. The builder
+    heuristic was designed for. Other problems insert single tasks. The builder
     picks each task's earliest-finishing mode.
     """
 
@@ -475,7 +475,7 @@ class BeamSearch:
     upward rank of HEFT (for a job, its highest task rank). Every extension is
     scored by a look-ahead: the complete schedule obtained by appending the
     remaining items in priority order. The ``width`` best extensions form the
-    next level; extensions that yield an identical partial schedule count once.
+    next level. Extensions that yield an identical partial schedule count once.
     One level is one iteration, so iteration and evaluation limits truncate the
     search, which then returns the best look-ahead found. The root look-ahead is
     the priority rule's own schedule, so the result is never worse than it.
@@ -609,7 +609,7 @@ def _mapping_info(solver_id: str, name: str, summary: str, *references: str) -> 
 
 @dataclass(frozen=True)
 class MinMin:
-    """The min-min mapping heuristic (Ibarra and Kim 1977; Braun et al. 2001).
+    """The min-min mapping heuristic (Ibarra and Kim 1977, Braun et al. 2001).
 
     Among the eligible tasks, whose predecessors are all placed, each step places
     the task with the smallest earliest completion time over its modes, in the
@@ -635,7 +635,7 @@ class MinMin:
 
 @dataclass(frozen=True)
 class MaxMin:
-    """The max-min mapping heuristic (Ibarra and Kim 1977; Braun et al. 2001).
+    """The max-min mapping heuristic (Ibarra and Kim 1977, Braun et al. 2001).
 
     Like :class:`MinMin`, but each step places the eligible task whose earliest
     completion time is *largest*, so long tasks claim their best resources
@@ -666,7 +666,7 @@ class Sufferage:
     Tasks are mapped in passes. In a pass, the eligible tasks are visited in
     index order. A task's sufferage is its second-best completion time over its
     modes minus its best, or zero with a single mode. The task tentatively
-    claims the resources of its best mode; if another task of the pass already
+    claims the resources of its best mode. If another task of the pass already
     holds one of them, the newcomer takes them over only when its sufferage is
     larger than every holder's, and the displaced tasks wait for the next pass.
     At the end of the pass the claims are placed. Resources play the role of the
@@ -730,12 +730,12 @@ def task_blame(problem: Problem, objective: str) -> Callable[[Sequence[float]], 
 
     - for makespan and energy, whose time-dependent part is the makespan, the
       end of schedule that the task's finish forces, its finish plus the
-      shortest chain of successors after it; the least cost is the
-      critical-path lower bound of the makespan, so tasks with slack get none;
+      shortest chain of successors after it. The least cost is the
+      critical-path lower bound of the makespan, so tasks with slack get none.
     - for the due-date objectives, the task's weighted tardiness against its
-      due date, or its group's; the least cost is the tardiness of its earliest
-      possible finish;
-    - for any other objective, the task's weighted completion time; the least
+      due date, or its group's. The least cost is the tardiness of its earliest
+      possible finish.
+    - for any other objective, the task's weighted completion time. The least
       cost is its earliest possible finish.
 
     Earliest finishes and successor chains use each task's shortest mode, its
@@ -797,9 +797,9 @@ class SqueakyWheel:
     Each iteration is one construct, analyse, prioritise cycle:
 
     1. **construct**: decode the priority sequence of items, each task in its
-       earliest-finishing mode;
+       earliest-finishing mode.
     2. **analyse**: blame every item for its excess cost in that schedule (see
-       :func:`task_blame`; an item's blame is its highest task blame);
+       :func:`task_blame`). An item's blame is its highest task blame.
     3. **prioritise**: move every blamed item forward by ``step`` times the
        number of items times its blame over the highest blame, less a random
        jitter of up to ``jitter`` positions, and repair precedence.
@@ -884,7 +884,7 @@ class SqueakyWheel:
 
 def register(registry: SolverRegistry) -> None:
     """Add the constructive heuristics to ``registry``."""
-    from dispatchatlas.solvers.tree_search import (  # noqa: PLC0415 - it imports this module
+    from dispatchatlas.solvers.tree_search import (  # noqa: PLC0415 (it imports this module)
         MonteCarloTreeSearch,
     )
 

@@ -37,23 +37,23 @@ HAND_COMPUTED = [
     #   j1-o1 [2, 3) is the only task on m2 that can start before C* = 3, which j2-o0 also attains.
     #   j2-o0 [0, 3), the only task on m1 that can start before C* = 3.
     #   m0 at C* = 5: j0-o0 (3) and j2-o1 (2) can start before it, and j2-o1 goes, [3, 5).
-    #   j1-o2 [3, 7); then j0-o0 and j2-o2 both complete at 8 and j0-o0 ranks first, [5, 8);
-    #   then j2-o2 [5, 8), j0-o1 [8, 10), j0-o2 [10, 12).
+    #   j1-o2 [3, 7). Then j0-o0 and j2-o2 both complete at 8 and j0-o0 ranks first, [5, 8).
+    #   Then j2-o2 [5, 8), j0-o1 [8, 10), j0-o2 [10, 12).
     pytest.param(
         GtShortestProcessingTime,
         (5, 8, 10, 0, 2, 3, 0, 3, 5),
         12,
         id="shortest-processing-time",
     ),
-    # Most work remaining counts the task's own time: j0-o0 7, j0-o1 4, j0-o2 2; j1-o0 7,
-    # j1-o1 5, j1-o2 4; j2-o0 8, j2-o1 5, j2-o2 3. The ranks sort by (minus the work, job,
+    # Most work remaining counts the task's own time: j0-o0 7, j0-o1 4, j0-o2 2. j1-o0 7,
+    # j1-o1 5, j1-o2 4. j2-o0 8, j2-o1 5, j2-o2 3. The ranks sort by (minus the work, job,
     # operation).
     #   m0 at the start: j0-o0 and j1-o0 can start before C* = 2 and have 7 left each, and
     #   the lower job goes: j0-o0 [0, 3). Then j2-o0 [0, 3).
-    #   j0-o1, j1-o0 and j2-o1 all complete at 5; j1-o0 ranks first, so m0 is the machine
-    #   and the conflict set {j1-o0, j2-o1} gives j1-o0 [3, 5); then j0-o1 [3, 5).
-    #   j1-o1 [5, 6); j2-o1 [5, 7); on m2 at C* = 8, j0-o2 (2 left) and j2-o2 (3 left) can
-    #   both start before it, and j2-o2 goes, [7, 10); then j1-o2 [6, 10) and j0-o2 [10, 12).
+    #   j0-o1, j1-o0 and j2-o1 all complete at 5. j1-o0 ranks first, so m0 is the machine
+    #   and the conflict set {j1-o0, j2-o1} gives j1-o0 [3, 5). Then j0-o1 [3, 5).
+    #   j1-o1 [5, 6) and j2-o1 [5, 7). On m2 at C* = 8, j0-o2 (2 left) and j2-o2 (3 left) can
+    #   both start before it, and j2-o2 goes, [7, 10). Then j1-o2 [6, 10) and j0-o2 [10, 12).
     pytest.param(
         GtMostWorkRemaining,
         (0, 3, 10, 3, 5, 6, 0, 5, 7),
@@ -141,10 +141,10 @@ def test_each_rule_gives_its_hand_computed_schedule_of_the_small_job_shop(
 
 
 def test_the_rules_choose_different_operations_when_their_values_differ() -> None:
-    # j0 is a long task on m0 and then a short one on m1; j1 is the other way round. At the
+    # j0 is a long task on m0 and then a short one on m1. j1 is the other way round. At the
     # start j0-o0 (5) and j1-o0 (1) can both start before C* = 1. Shortest processing time takes
     # j1-o0. Most work remaining counts the operation's own time: j0 has 5 + 1 = 6 left and j1 has
-    # 1 + 3 = 4, so j0-o0 goes first, although it completes last; leaving the operation's own
+    # 1 + 3 = 4, so j0-o0 goes first, although it completes last. Leaving the operation's own
     # time out would give 1 against 3, and the other order.
     problem = job_shop("own-time", [[(0, 5), (1, 1)], [(0, 1), (1, 3)]])
     shortest = GtShortestProcessingTime().solve(problem, StopCriteria())
@@ -167,7 +167,7 @@ def test_equal_values_go_by_job_index(rule: Rule) -> None:
 def test_a_rule_chooses_only_among_the_operations_that_can_start_before_c_star(
     rule: Rule,
 ) -> None:
-    # j0-o0 (2) is released at 5, on m0, and its job has 12 left; j1-o0 (3) is on m0 too. Both
+    # j0-o0 (2) is released at 5, on m0, and its job has 12 left, and j1-o0 (3) is on m0 too. Both
     # rules rank j0-o0 first, yet j1-o0 completes first, at 3, and j0-o0 cannot start before
     # then, so only j1-o0 is in the conflict set. Choosing j0-o0 would start j1-o0 at 7.
     problem = job_shop("release", [[(0, 2), (1, 10)], [(0, 3)]], **{"j0-o0": 5})

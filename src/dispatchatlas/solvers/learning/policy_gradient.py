@@ -11,7 +11,7 @@ estimator of Williams (1992):
    over the task's modes, the release time, the slack, and the number of direct
    successors. The slack is the due date from
    :func:`~dispatchatlas.solvers.learning.common.due_dates` minus the release
-   time minus the shortest duration; tasks without a due date use the problem's
+   time minus the shortest duration. Tasks without a due date use the problem's
    horizon, the latest release plus the sum of the shortest durations. Every
    column except the constant is divided by its largest absolute value over
    the tasks, so the weights are comparable. The constant shifts every

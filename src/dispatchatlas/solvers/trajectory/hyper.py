@@ -6,10 +6,11 @@ solutions (Burke et al. 2013). At each step it chooses one of several
 move-acceptance rule decide whether the result becomes the current solution.
 Here:
 
-- The low-level heuristics are ``insert``, ``swap``, and ``mode``, each one random
-  move of that kind (see :class:`~dispatchatlas.solvers.trajectory.space.SequenceSpace`);
+- Three of the low-level heuristics are ``insert``, ``swap``, and ``mode``, each one
+  random move of that kind (see
+  :class:`~dispatchatlas.solvers.trajectory.space.SequenceSpace`). The others are
   ``ruin_recreate``, which removes a few random items and reinserts each at its
-  best position (see :func:`~dispatchatlas.solvers.trajectory.greedy.rebuild`);
+  best position (see :func:`~dispatchatlas.solvers.trajectory.greedy.rebuild`),
   and ``reinsert``, which moves one random item to its best position when that
   improves the solution. Only those the problem allows take part.
 - The heuristic is chosen by reinforcement learning with bounded scores

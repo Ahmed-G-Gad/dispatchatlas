@@ -15,11 +15,11 @@ Methods subclass :class:`SwarmMethod` and implement only
 - member updates: :meth:`Swarm.replace` moves a member whatever the new score,
   :meth:`Swarm.offer` only when the new vector is better (or, on request, no
   worse), and :meth:`Swarm.evaluate` with :meth:`Swarm.accept` handle trial
-  vectors that are compared before one is kept;
+  vectors that are compared before one is kept.
 - memories: :attr:`Swarm.best` and :meth:`Swarm.elite` hold the best vectors ever
   evaluated, :attr:`Swarm.velocity` a momentum per member, and
-  :attr:`Swarm.trials` how many proposals in a row failed to replace each member;
-- schedules: :attr:`Swarm.progress`, the fraction of the budget used;
+  :attr:`Swarm.trials` how many proposals in a row failed to replace each member.
+- schedules: :attr:`Swarm.progress`, the fraction of the budget used.
 - numerics: :func:`levy`, :func:`distance`, :func:`distances`, :func:`centroid`,
   and :func:`magnitudes`.
 
@@ -150,7 +150,7 @@ def levy(rng: np.random.Generator, size: int, beta: float = 1.5) -> Vector:
     deviation :func:`mantegna_sigma` and ``v`` standard normal, the first stage
     of Mantegna's (1994) algorithm and the form the cited papers use. The steps
     are symmetric about zero and their tails follow the Lévy-stable law of
-    index ``beta`` and unit scale; for ``beta = 1`` they are exactly standard
+    index ``beta`` and unit scale. For ``beta = 1`` they are exactly standard
     Cauchy. Callers multiply by their paper's step scale. A ``v`` of exactly
     zero is replaced by the smallest positive float, so the step is huge but
     finite.

@@ -70,7 +70,7 @@ class CatalogEntry:
 
     Attributes:
         family: Id of a registered benchmark family.
-        parameters: Parameter values passed to the family; the others keep
+        parameters: Parameter values passed to the family. The others keep
             their defaults.
         instances: Number of instances to generate.
         name: Name of the entry, unique in its catalog and used in instance
@@ -240,7 +240,7 @@ def build_catalog(
     Instance ``i`` of an entry uses the seed
     ``derive_seed(seed, "<catalog>/<entry>", i)`` and gets the id
     ``<entry>-<i>``. Its metadata records that seed under ``seed``, as the
-    built-in families do; for a family that records none, it is added, at
+    built-in families do. For a family that records none, the seed is added, at
     the price of validating the problem a second time.
 
     Args:
@@ -262,7 +262,7 @@ def build_catalog(
         raise ConfigError(f"invalid catalog seed: {error}") from error
     if isinstance(catalog, str):
         if catalog not in _CATALOGS:
-            raise ConfigError(f"unknown catalog {catalog!r}; known: {', '.join(_CATALOGS)}")
+            raise ConfigError(f"unknown catalog {catalog!r}. Known: {', '.join(_CATALOGS)}")
         catalog = _CATALOGS[catalog]
     registry = registry if registry is not None else default_registry()
     problems: list[Problem] = []
@@ -301,7 +301,7 @@ def materialize(
         directory: Target directory. Created when missing.
         overwrite: Allow a non-empty directory. The manifest is replaced and
             JSON files in ``problems/`` that the new set does not contain are
-            removed; other files are left alone.
+            removed. Other files are left alone.
 
     Returns:
         The directory.
@@ -321,7 +321,7 @@ def materialize(
     folder = root / _PROBLEMS
     if root.exists() and any(root.iterdir()):
         if not overwrite:
-            raise SerializationError(f"{root} is not empty; pass overwrite=True to replace it")
+            raise SerializationError(f"{root} is not empty. Pass overwrite=True to replace it")
         if folder.is_dir():
             keep = {f"{problem_id}.json" for problem_id in ids}
             for stale in sorted(folder.glob("*.json")):
@@ -373,8 +373,8 @@ def load_directory(directory: str | Path, *, verify: bool = True) -> list[Proble
         raise SerializationError(f"{path} is not a {MANIFEST_FORMAT} manifest")
     if manifest.get("version") != _MANIFEST_VERSION:
         raise SerializationError(
-            f"unsupported manifest version {manifest.get('version')!r}; "
-            f"this release reads version {_MANIFEST_VERSION}"
+            f"unsupported manifest version {manifest.get('version')!r}. "
+            f"This release reads version {_MANIFEST_VERSION}"
         )
     entries = manifest.get("problems")
     if not isinstance(entries, list):

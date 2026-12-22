@@ -2,13 +2,13 @@
 
 A record file is gzip-compressed UTF-8 text. Its first line is a header, a
 JSON object with ``format`` ``dispatchatlas.online-records``, ``version``, and
-whatever the job adds (its configuration, the digests of its traces); every
+whatever the job adds (its configuration, the digests of its traces). Every
 further line is one run, an :meth:`~dispatchatlas.online.runner.OnlineResult.to_dict`
 document. Every line ends with a line feed.
 
 :class:`RecordWriter` writes the file to a temporary name beside the target
 and renames it into place when the job closes it, so a reader never sees a
-partial file at the target. Each run is flushed as it is written; a job that
+partial file at the target. Each run is flushed as it is written. A job that
 fails with an exception closes the temporary file, which keeps the runs it
 had finished, and leaves it in place.
 :func:`read_records` refuses a file whose stream or last line is cut, or
@@ -51,7 +51,7 @@ def _line(document: Mapping[str, Any]) -> bytes:
 
 
 class RecordWriter:
-    """Writes one record file atomically; use it as a context manager.
+    """Writes one record file atomically. Use it as a context manager.
 
     Args:
         path: The record file to create. It replaces an existing file only

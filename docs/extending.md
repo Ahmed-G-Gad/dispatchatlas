@@ -26,25 +26,25 @@ The pieces, in the order a reader meets them:
   invalid values with `ValueError`, which the registry reports as a
   `ConfigError` naming the solver. The registry reads the parameters and their
   defaults from the fields.
-- **Metadata**: `id` is kebab case and unique; `family` is one of the
-  standard families, or a kebab-case family of your own; `summary` states the
-  mechanism in one sentence; `references` holds bibliography keys, DOIs, or
+- **Metadata**: `id` is kebab case and unique. `family` is one of the
+  standard families, or a kebab-case family of your own. `summary` states the
+  mechanism in one sentence, and `references` holds bibliography keys, DOIs, or
   URLs. `stochastic`, `iterative`, and `multi_objective` default to true,
   true, and false. `supports` lists the problem features the solver models
   correctly, every feature by default, since the shared schedule builder
-  handles them all; campaigns never pair the solver with a problem that has
+  handles them all. Campaigns never pair the solver with a problem that has
   another. `requires` names the extras the solver needs.
 - **The search.** `Search(problem, stop, seed, info)` checks the problem's
   features and the stop criteria, owns the random generator `search.rng`, and
   keeps the best schedule. Inside `with search:`, `search.next_iteration()`
   starts each iteration and `search.evaluate(order)` decodes and scores each
-  candidate; either raises when a stop criterion fires, and leaving the `with`
+  candidate. Either raises when a stop criterion fires, and leaving the `with`
   block ends the run there. `search.result()` builds the result, with exact
   counts and the trace. A solver written this way honours every stop
   criterion without code of its own.
 
 A candidate is a task order, which the builder repairs to respect the
-dependencies, and optionally a mode for each task; `modes=None` lets the
+dependencies, and optionally a mode for each task. `modes=None` lets the
 builder give each task its earliest-finishing mode. The building blocks are
 documented in the [solver framework](api/solvers.md):
 `dispatchatlas.solvers.operators` holds moves and crossovers on orders and
@@ -56,7 +56,7 @@ constructive heuristic built task by task with the builder of
 A solver that does not search over orders, such as one that calls an
 external optimiser, implements `solve` itself. It must then honour every
 criterion it is given, return a `SolveResult` whose `objectives` come from
-`dispatchatlas.core.evaluate`, and set `status` from what it knows; check its
+`dispatchatlas.core.evaluate`, and set `status` from what it knows. Check its
 schedules with `check_schedule` in its tests.
 
 Two things decide what a time limit means for a solver in a campaign:
@@ -74,7 +74,7 @@ Two things decide what a time limit means for a solver in a campaign:
   start of the attempt, not from its own creation. A solver that runs
   several searches in turn, or gives one a share of its time limit, wraps
   each in `with clock_origin():` so that the search counts from its own
-  start; otherwise the limit of a later search has passed before it begins.
+  start. Otherwise the limit of a later search has passed before it begins.
   The engine notes a run that stops for its time limit well before the limit.
 
 ### Registering it in your code

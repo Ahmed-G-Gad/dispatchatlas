@@ -1,4 +1,4 @@
-"""Problem shapes: which problems are job shops, and how a solver requires a shape."""
+"""Forms of a problem: which problems are job shops, and how a solver requires a form."""
 
 from __future__ import annotations
 

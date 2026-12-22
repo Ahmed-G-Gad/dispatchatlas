@@ -48,7 +48,7 @@ def test_a12_orients_by_sense_and_counts_ties_as_half():
 
 def test_cohens_d_hand_value_and_orientation():
     left, right = [1.0, 2.0, 3.0], [4.0, 5.0, 6.0]
-    # Means differ by 3; the pooled standard deviation is 1.
+    # Means differ by 3, and the pooled standard deviation is 1.
     assert cohens_d(left, right) == pytest.approx(3.0)
     assert cohens_d(left, right, "max") == pytest.approx(-3.0)
     assert cohens_d([2.0, 2.0], [2.0, 2.0]) == 0.0

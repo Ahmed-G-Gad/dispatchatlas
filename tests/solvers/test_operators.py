@@ -133,7 +133,7 @@ def test_random_topological_orders_reach_every_linear_extension() -> None:
 def test_order_crossover_by_hand() -> None:
     first = [0, 1, 2, 3, 4, 5, 6, 7]
     second = [7, 6, 5, 4, 3, 2, 1, 0]
-    # The slice 2..4 comes from the first parent; the rest follows the second
+    # The slice 2..4 comes from the first parent. The rest follows the second
     # parent's order, starting after the slice and wrapping around.
     assert order_crossover(first, second, _Scripted([4, 2])) == [6, 5, 2, 3, 4, 1, 0, 7]
     assert order_crossover(first, second, _Scripted([0, 7])) == first

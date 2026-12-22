@@ -7,14 +7,14 @@ arguments in a fresh child process started with the running interpreter
 line of a rows file (:class:`~dispatchatlas.processes.rows.RowWriter`),
 written by the runner alone.
 
-- **Processors.** The run owns a set of processors; worker slot ``i`` owns
+- **Processors.** The run owns a set of processors, and worker slot ``i`` owns
   processor ``cpus[i]``. The runner pins itself to the whole set, creates each
   child while confined to the slot's processor, so the child (and a launcher
   executable in front of the interpreter) starts there, and the child then
   pins itself and reads its mask back: a mismatch is a failure, not a row.
 - **Groups.** Each slot has a kill-on-close process group
   (:class:`~dispatchatlas.processes.groups.ProcessGroup`) that the child also
-  joins by name; whatever a call leaves running ends when the call ends, and
+  joins by name. Whatever a call leaves running ends when the call ends, and
   every child ends when the runner dies.
 - **Resume.** The rows file is the record of what is done: calls whose key
   (read back through ``key_of``) has a row are skipped. A torn last line, a
@@ -27,7 +27,7 @@ written by the runner alone.
   the next invocation unless ``skip_failed``. After ``max_failures`` failures
   the run stops at once and raises :class:`CallsStoppedError`.
 - **Load.** Every row records the number of slots, how many were busy when
-  its call started, and the least that were busy during its life; ``ballast``
+  its call started, and the least that were busy during its life. ``ballast``
   keeps idle slots busy with discarded repeat calls until the last real call
   ends.
 
@@ -40,7 +40,7 @@ uses the file), and ``<stem>.report.json``. On a file system that does not
 implement the lock call, such as Lustre mounted without flock, the lock is
 ``<stem>.lock.excl`` instead: created exclusively with the host, process id,
 and time of the runner, and removed when the runner leaves. A runner that was
-killed leaves it behind; the next run reports it as stale when it names a
+killed leaves it behind. The next run reports it as stale when it names a
 process of this host that no longer exists, and never removes it.
 """
 
@@ -122,7 +122,7 @@ class Call:
             list of keys. The row the call returns must give it back through
             the runner's ``key_of``.
         target: ``"package.module:function"``, importable in the child.
-        arguments: Keyword arguments of the function; JSON-able.
+        arguments: Keyword arguments of the function. They are JSON-able.
         timeout_seconds: Wall-clock limit of the child, ``None`` for the
             runner's default.
         label: Free text for logs.
@@ -195,10 +195,10 @@ class CallError:
             child (``PinningRefused``, ``GroupRefused``, ``TargetNotFound``,
             ``RowNotMapping``, ``RowNotSerializable``, ``BadDocument``), or
             the runner's (``ProcessDied``, ``Timeout``, ``KeyMismatch``,
-            ``RowRefused``, ``StartFailed``, ``AttendFailed``); without
+            ``RowRefused``, ``StartFailed``, ``AttendFailed``), without
             caller-named tokens.
         message: The message, without file paths or caller-named tokens.
-        returncode: The child's exit code; negative for a POSIX signal.
+        returncode: The child's exit code, which is negative for a POSIX signal.
         last_line: Whether the child wrote its reply line.
         facts: The call's facts, as far as known.
         cpu: The slot's processor.
@@ -301,7 +301,7 @@ class CallsStoppedError(DispatchAtlasError):
     def __init__(self, report: CallReport) -> None:
         super().__init__(
             f"the run stopped ({report.stopped}) after {report.failures} failure(s) and "
-            f"{report.rows_written} row(s); the errors are in {report.errors}"
+            f"{report.rows_written} row(s). The errors are in {report.errors}"
         )
         self.report = report
 
@@ -312,9 +312,9 @@ def interleaved(
     """Return the calls in a seeded random order, optionally class by class.
 
     Args:
-        calls: The calls; not changed.
+        calls: The calls. They are not changed.
         seed: Seed of the shuffle.
-        classes: Gives each call a class; calls are ordered by class (lower
+        classes: Gives each call a class. Calls are ordered by class (lower
             first) and shuffled within each class.
     """
     generator = random.Random(seed)
@@ -405,38 +405,38 @@ def run_calls(
     Args:
         calls: The calls, in the order to start them (see
             :func:`interleaved`). Keys must be distinct.
-        rows: The rows file; appended to, and read first for a resume.
-        key_of: Gives a row's key; it must equal the call's key for the row
+        rows: The rows file. It is appended to, and read first for a resume.
+        key_of: Gives a row's key. It must equal the call's key for the row
             the call returns (after ``finish`` and ``stamp``).
         cpus: The run's processors: indices, a mask, or text for
             :func:`~dispatchatlas.processes.affinity.parse_cpus`. Each must
             be one the calling process may use. With ``pin=False`` only
             their number matters.
-        workers: Worker slots, at most ``len(cpus)``; slot ``i`` owns
+        workers: Worker slots, at most ``len(cpus)``. Slot ``i`` owns
             ``cpus[i]``. Defaults to ``len(cpus)``.
         pin: Pin the runner to the whole set and each child to its slot's
             processor. Refused where the platform cannot pin.
-        stamp: Constant fields added to every row, such as provenance; a
+        stamp: Constant fields added to every row, such as provenance. A
             field the row already has is a ``RowRefused`` failure. A resume
             whose stamp differs from the first invocation's is refused
             unless ``allow_changed_run``.
         finish: Turns the function's row and the call's facts into the row
-            written; by default the facts go under ``row["run"]``.
+            written. By default the facts go under ``row["run"]``.
         max_failures: Failed attempts of real calls after which the run
-            stops at once; 0 for no limit.
+            stops at once. Use 0 for no limit.
         skip_failed: Skip calls with an earlier error record instead of
             retrying them.
         ballast: ``True`` to keep idle slots busy with repeats of ``calls``
-            in a seeded order, or the calls to repeat, in the order given;
-            their rows are discarded and their facts go to the ballast
+            in a seeded order, or the calls to repeat, in the order given.
+            Their rows are discarded and their facts go to the ballast
             sidecar. Ballast stops after three ballast calls in a row fail.
-        ballast_seed: Seed of the order of ``ballast=True``; by default one
+        ballast_seed: Seed of the order of ``ballast=True``. It is by default one
             derived from the rows file's name.
         allow_changed_run: Resume although the stamp, the number of workers,
             or the processors differ from those of the file's first
             invocation (recorded in ``<rows stem>.runs.jsonl``, or, for a
             file without it, the stamp fields of its rows).
-        python: The interpreter of the children; ``sys.executable`` by
+        python: The interpreter of the children, ``sys.executable`` by
             default.
         entry: Arguments after the interpreter that run
             :func:`~dispatchatlas.processes.child.child_main`.
@@ -447,7 +447,7 @@ def run_calls(
         clean_tokens: Words removed from error messages, ignoring case.
         timeout_seconds: Default wall-clock limit of a child.
         progress_every: Log a progress line every this many rows.
-        log: Logger for progress; this module's by default.
+        log: Logger for progress. It is this module's by default.
 
     Returns:
         The report, also written to ``<rows stem>.report.json``.
@@ -462,10 +462,10 @@ def run_calls(
             do what they ask (nothing is read or started then), if another
             runner holds the rows file, if the file holds a key twice, or
             if the run differs from the file's first invocation (see
-            ``allow_changed_run``); nothing is started then.
+            ``allow_changed_run``). Nothing is started then.
         TornRowsError: If the rows file or the errors sidecar ends in a
-            torn line; nothing is started then.
-        CallsStoppedError: When ``max_failures`` is reached; every child has
+            torn line. Nothing is started then.
+        CallsStoppedError: When ``max_failures`` is reached. Every child has
             ended and the report is written.
         KeyboardInterrupt: After every child has ended and the report is
             written with ``stopped="interrupted"``.
@@ -635,7 +635,7 @@ def _held(path: Path, rows: Path) -> Iterator[None]:
 
     The lock is the operating system's on ``<rows stem>.lock`` (``msvcrt.locking`` on
     Windows, ``flock`` elsewhere), so it ends with the process that holds it and a killed
-    runner leaves no stale lock; the file's text only says who holds it. A file system
+    runner leaves no stale lock, and the file's text only says who holds it. A file system
     that does not implement the call, such as Lustre mounted without flock, answers it
     with ``ENOSYS``, ``ENOTSUP`` or ``EOPNOTSUPP``, and the lock is then the file
     ``<rows stem>.lock.excl``, created exclusively (``O_CREAT | O_EXCL``) with the host
@@ -645,8 +645,8 @@ def _held(path: Path, rows: Path) -> Iterator[None]:
     different ones of one rows file do not exclude each other.
 
     A runner that is killed leaves ``.lock.excl`` behind. A run that finds it written on
-    this host by a process that no longer exists refuses to start and names the file; the
-    library never removes it, whoever runs the calls does, after checking that no runner
+    this host by a process that no longer exists refuses to start and names the file. The
+    library never removes it, but whoever runs the calls does, after checking that no runner
     works on the rows. A file written on another host, or one that holds no readable
     owner, counts as held, because this host cannot tell.
     """
@@ -658,8 +658,8 @@ def _held(path: Path, rows: Path) -> Iterator[None]:
             stream.seek(0)
             holder = stream.read(400).decode("utf-8", errors="replace").strip()
             raise ConfigError(
-                f"{rows} is in use by another runner ({holder or 'holder unknown'}); "
-                "a rows file has one runner at a time"
+                f"{rows} is in use by another runner ({holder or 'holder unknown'}). "
+                "A rows file has one runner at a time"
             )
         if outcome is _Lock.UNSUPPORTED:
             with _exclusive_file(path.with_name(path.name + _EXCLUSIVE_SUFFIX), rows):
@@ -703,7 +703,7 @@ def _try_lock(stream: IO[bytes]) -> _Lock:
     """
     try:
         if sys.platform == "win32":
-            import msvcrt  # noqa: PLC0415 - Windows only
+            import msvcrt  # noqa: PLC0415 (Windows only)
 
             stream.seek(_LOCK_OFFSET)
             try:
@@ -711,7 +711,7 @@ def _try_lock(stream: IO[bytes]) -> _Lock:
             finally:
                 stream.seek(0)
         else:
-            import fcntl  # noqa: PLC0415 - POSIX only
+            import fcntl  # noqa: PLC0415 (POSIX only)
 
             fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError as error:
@@ -794,11 +794,11 @@ def _refusal(rows: Path, path: Path) -> str:
     who = f"process {pid} on {host}, since {since}"
     if host != socket.gethostname():
         return (
-            f"{rows} is in use by another runner ({who}); this host cannot tell whether it "
+            f"{rows} is in use by another runner ({who}). This host cannot tell whether it "
             f"still runs. If it is gone, remove the lock file {path}"
         )
     if _alive(pid):
-        return f"{rows} is in use by another runner ({who}); a rows file has one runner at a time"
+        return f"{rows} is in use by another runner ({who}). A rows file has one runner at a time"
     return (
         f"the lock file {path} is stale: it was taken by {who}, and that process no longer "
         "runs. Remove the file and run again"
@@ -809,7 +809,7 @@ def _release(path: Path, owner: bytes) -> None:
     """Remove the lock file ``path`` if it still holds ``owner``, the text this process wrote."""
     try:
         if path.read_bytes() != owner:
-            _LOG.warning("the lock file %s was replaced while the run went on; it stays", path)
+            _LOG.warning("the lock file %s was replaced while the run went on, and it stays", path)
             return
         path.unlink()
     except OSError as error:
@@ -824,8 +824,8 @@ def _alive(pid: int) -> bool:
     caller may not signal, still exists.
     """
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
-        from ctypes import wintypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
+        from ctypes import wintypes  # noqa: PLC0415 (Windows only)
 
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
         kernel32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
@@ -860,7 +860,7 @@ def _check_rows(rows: Path, key_of: Callable[[Mapping[str, Any]], Any]) -> None:
     if repeated:
         shown = ", ".join(repeated[:10]) + (" and more" if len(repeated) > 10 else "")
         raise ConfigError(
-            f"{rows} holds more than one row for {len(repeated)} key(s): {shown}; a rows file "
+            f"{rows} holds more than one row for {len(repeated)} key(s): {shown}. A rows file "
             "has one row per key, so two runners wrote it or rows were copied in. Move the "
             "extra rows aside before resuming"
         )
@@ -895,7 +895,7 @@ def _check_same_run(record: Mapping[str, Any], runs: Path, rows: Path) -> None:
             changes.append(f"stamp {name}: {old!r} in the rows, {stamp[name]!r} now")
     if changes:
         raise ConfigError(
-            f"{rows} was begun by a different run: " + "; ".join(changes) + ". Resume with the "
+            f"{rows} was begun by a different run: " + " / ".join(changes) + ". Resume with the "
             "same stamp, workers, and processors, start a new rows file, or pass "
             "allow_changed_run=True to mix them knowingly"
         )
@@ -977,7 +977,7 @@ def _run(
             log=logger,
         )
         logger.info(
-            "running %d call(s) on %d slot(s); %d done before, %d skipped after failures",
+            "running %d call(s) on %d slot(s), %d done before, %d skipped after failures",
             len(pending),
             count,
             done_before,
@@ -1007,7 +1007,7 @@ def _run(
         "%d row(s) written, %d failure(s)%s",
         report.rows_written,
         report.failures,
-        "" if stopped is None else f"; stopped: {stopped}",
+        "" if stopped is None else f", stopped: {stopped}",
     )
     if stopped is not None:
         raise CallsStoppedError(report)
@@ -1043,7 +1043,7 @@ def _slot_cpus(
         return chosen, [None] * count
     refusal = pinning_refusal_text()
     if refusal is not None:
-        raise ConfigError(f"cannot pin the run's processes: {refusal}; pass pin=False")
+        raise ConfigError(f"cannot pin the run's processes: {refusal}. Pass pin=False")
     allowed = current_cpus()
     if allowed is not None:
         outside = sorted(set(chosen) - set(allowed))
@@ -1069,7 +1069,7 @@ def _utc_now() -> str:
 
 @dataclass
 class _State:
-    """The runner's bookkeeping; :meth:`run` is the main loop."""
+    """The runner's bookkeeping. :meth:`run` is the main loop."""
 
     calls: deque[tuple[Call, str]]
     repeats: Iterator[Call] | None
@@ -1100,7 +1100,7 @@ class _State:
     stderr: IO[bytes] | None = None
 
     def run(self) -> str | None:
-        """Run until every call is done; return why the run stopped early, or ``None``."""
+        """Run until every call is done and return why the run stopped early, or ``None``."""
         self.children_log.parent.mkdir(parents=True, exist_ok=True)
         self.stderr = self.children_log.open("ab")
         self._fill()
@@ -1194,7 +1194,7 @@ class _State:
             running.start_error = f"{type(error).__name__}: {error}"
             if process is not None:  # started (suspended on Windows), then the restore failed
                 _discard(process)
-            self.events.put(slot)  # the slot frees at once; the failure is recorded then
+            self.events.put(slot)  # the slot frees at once, and the failure is recorded then
             return running
         running.process = process
         refused = group.assign_process(process)
@@ -1518,8 +1518,8 @@ def _await_child(running: _Running, process: subprocess.Popen[bytes], group: Pro
 def _wait_unreaped(process: subprocess.Popen[bytes]) -> None:
     """Wait for a child to end without reaping it, where the platform allows (POSIX).
 
-    ``os.waitid`` with ``WNOWAIT`` where it exists; a kqueue process-exit
-    event where it does not (macOS before Python 3.13); otherwise a plain
+    ``os.waitid`` with ``WNOWAIT`` where it exists, a kqueue process-exit
+    event where it does not (macOS before Python 3.13), and otherwise a plain
     wait, which reaps.
     """
     waitid = getattr(os, "waitid", None)

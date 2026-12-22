@@ -33,8 +33,8 @@ def register(commands: Commands) -> None:
         "version",
         _show,
         "Show the versions of DispatchAtlas, Python, and the optional backends.",
-        description="Show the versions of DispatchAtlas, Python, and the dependencies; which "
-        "optional backends are installed, with the extra that provides each; and the "
+        description="Show the versions of DispatchAtlas, Python, and the dependencies. Show which "
+        "optional backends are installed, with the extra that provides each, and the "
         "installed solver and benchmark plugins.",
     )
 

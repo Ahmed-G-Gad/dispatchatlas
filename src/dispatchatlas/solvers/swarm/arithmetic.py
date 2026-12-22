@@ -1,19 +1,19 @@
 """Arithmetic Optimization Algorithm (Abualigah, Diabat, Mirjalili, Abd Elaziz and Gandomi 2021).
 
 Each iteration resamples every component of every vector around the matching
-component ``b`` of the best vector found so far; the member's own position
+component ``b`` of the best vector found so far. The member's own position
 plays no part. With ``w = (UB - LB) mu + LB``, which is ``mu`` in the unit
 hypercube, a component becomes
 
 - when a uniform draw exceeds ``MOA`` (Eq. 3): ``b / (MOP + eps) * w`` or
-  ``b * MOP * w``, with equal probability;
+  ``b * MOP * w``, with equal probability.
 - otherwise (Eq. 5): ``b - MOP * w`` or ``b + MOP * w``, with equal probability.
 
 ``MOA = MOA_min + (t/T) (MOA_max - MOA_min)`` rises linearly (Eq. 2), so the
 wide multiplicative moves give way to additive ones, and
 ``MOP = 1 - (t/T)^(1/alpha)`` falls from 1 to 0 (Eq. 4), so the additive steps
 shrink. The constants are the paper's: ``alpha = 5`` and ``mu = 0.5`` (its
-Table 1) and ``MOA`` rising from 0.2 to 0.9 (its Section 2.5); ``eps`` is the
+Table 1) and ``MOA`` rising from 0.2 to 0.9 (its Section 2.5). The value ``eps`` is the
 machine epsilon. The new vectors replace the old ones whatever their scores.
 """
 

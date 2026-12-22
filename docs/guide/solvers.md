@@ -46,7 +46,7 @@ dispatchatlas solve problem.json --solver tabu-search --set tenure=10 --max-eval
 A solver refuses a problem with a feature it does not model, such as setup
 times for a solver that ignores them, or without a shape it requires (see
 [Job-shop methods](#job-shop-methods)), with an `UnsupportedProblemError`
-before it starts; `info.accepts(problem)` tells in advance.
+before it starts. `info.accepts(problem)` tells in advance.
 
 ## Solver families
 
@@ -97,7 +97,7 @@ assert result.bounds[-1].value == result.bound
 
 ## Stop criteria
 
-`StopCriteria` holds five criteria; the first one met ends the run:
+`StopCriteria` holds five criteria, and the first one met ends the run:
 
 | Criterion | Stops the run |
 | --- | --- |
@@ -130,9 +130,9 @@ schedule found, and the trace. Every candidate schedule a solver scores goes
 through it, and counts as one **evaluation**:
 
 - `Search.evaluate(order, modes)` decodes a task order into a schedule with
-  the shared builder and scores it;
+  the shared builder and scores it.
 - `Search.submit(decoded)` scores a schedule a constructive heuristic built
-  task by task;
+  task by task.
 - `Search.probe(order, modes)` scores a partial or tentative order, for
   example an insertion position, without making it the best schedule.
 
@@ -156,8 +156,8 @@ limit that kills a run that overruns (see [Campaigns](campaigns.md#execution)).
 
 A solver counts its `elapsed` time and its time limit from the instant it
 creates its clock: for an order-based solver, after it has built its
-evaluator; for `cp-sat`, `milp`, and `restricted-neighbourhood-search`, after
-the backend is imported. A caller that wants one origin for every solver sets
+evaluator, and for `cp-sat`, `milp`, and `restricted-neighbourhood-search`,
+after the backend is imported. A caller that wants one origin for every solver sets
 it with `clock_origin` of
 [`dispatchatlas.core.clock`](../api/core.md), and the clocks created inside
 the block start there. A campaign does so at the start of every attempt, so
@@ -177,13 +177,13 @@ Solvers compare schedules by a lexicographic score: first the total overrun
 of hard deadlines, then the primary objective in minimisation form. A schedule
 that meets every deadline always beats one that does not
 ([details](model.md#how-solvers-compare-schedules)). The best schedule of a
-run is the one with the smallest score; the result reports it with the status
+run is the one with the smallest score. The result reports it with the status
 `feasible`, or `violated` if even the best one overruns a deadline.
 
 Multi-objective solvers keep, in addition, an archive of every non-dominated
 feasible schedule they evaluate, over all the problem's objectives in
 minimisation form, and return it as the front. Single-objective solvers
-optimise the primary objective only; the result still reports every
+optimise the primary objective only. The result still reports every
 objective's value.
 
 ## Determinism and seeds
@@ -256,7 +256,7 @@ feature the solver does not model is: the solver raises
 `UnsupportedProblemError` before it starts, with the missing shape among the
 names it gives, and a campaign excludes the pairing and records why.
 `solvers list`, `solvers show`, and the catalogue state the shape. Release
-times, due dates, and groups are accepted; lags, deadlines, setup times, a
+times, due dates, and groups are accepted. Lags, deadlines, setup times, a
 network, and permutation schedules are refused, since the builders model none
 of them.
 
@@ -281,11 +281,11 @@ both reach one **builder** through the job sequence, named by the parameter
 `builder`:
 
 - `"semi-active"`: each operation, in sequence order, starts as early as its job
-  predecessor, its machine, and its release time allow; none fills an idle
-  interval left earlier on its machine;
+  predecessor, its machine, and its release time allow. None fills an idle
+  interval left earlier on its machine.
 - `"active"`, the default: the procedure of Giffler and Thompson, which
   schedules, among the operations that can start before the earliest completion
-  time, the one that comes first in the sequence;
+  time, the one that comes first in the sequence.
 - `"non-delay"`: the same procedure, scheduling at each step the operation that
   can start earliest, so no machine idles while an operation that needs it is
   ready.
@@ -294,7 +294,7 @@ No builder repairs a sequence. A run that decoded an order through the
 precedence repair all the same raises `SolverError`, and every result states
 `repairs`, 0, among its extras.
 
-### Matched families
+### Families with two representations
 
 The control logic of a family is written once and runs unchanged on either
 representation: for annealing, the walk, the calibration of its temperatures,
@@ -305,7 +305,7 @@ genotype and its operators only:
   sorted into a job sequence, so both variants draw the same job sequence.
 - Every move changes the genotype. One key redrawn answers an insert
   (`key_move="redraw"` and `sequence_move="insert"`, the defaults), and two keys
-  perturbed by the step `key_step` answer a swap (`"perturb"` and `"swap"`);
+  perturbed by the step `key_step` answer a swap (`"perturb"` and `"swap"`).
   `calibrate_step` of `dispatchatlas.solvers.shop.distance` sets the step at
   which the median distance of the keys' move equals the swap's.
 - Recombination takes each key, or each position of the child, from the fitter
@@ -364,11 +364,11 @@ it makes the same decisions as one without. It adds to the extras of the result:
 
 - `revisit_share`, the share of evaluations that rebuild a schedule evaluated
   before, and `unchanged_move_share`, the share of moves whose schedule is
-  their parent's;
+  their parent's.
 - `phenotype_distance_mean` and `phenotype_distance_median`, the Kendall tau
   distance between the machine orders of a move and of its parent, which counts
   the pairs of operations on one machine that the two schedules process in
-  different orders;
+  different orders.
 - the counts these are taken over, `observed_evaluations`, `observed_moves`, and
   `measured_moves`, and the time the observer took, `observer_seconds`.
 
@@ -395,10 +395,10 @@ the local search together. The extras add `descent_evaluations` and
 `descent_moves`. The option is off by default, and a run without it is the
 plain algorithm.
 
-### Context methods
+### Published comparison methods
 
-Five solvers stand beside the families, as context for what the families
-reach. None is a matched pair.
+Five solvers from publications stand beside the families, so that a study can
+compare what the families reach. None has two representations.
 
 - `shop-tabu-search` searches the machine orders of a schedule. It applies the
   best admissible move of the blocks of a critical path, the swaps at their

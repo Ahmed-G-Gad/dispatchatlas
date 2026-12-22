@@ -22,8 +22,8 @@ class Brkga(EncodedSolver):
     ranks the population and builds the next one from three parts:
 
     1. the **elite**, the ``elite_fraction`` best members, copied unchanged and
-       never evaluated again;
-    2. **mutants**, ``mutant_fraction`` of new uniform random chromosomes;
+       never evaluated again.
+    2. **mutants**, ``mutant_fraction`` of new uniform random chromosomes.
     3. **offspring** for the remaining places, each crossing a parent drawn
        uniformly from the elite with one drawn uniformly from the non-elite
        members: every key comes from the elite parent with probability

@@ -27,7 +27,7 @@ manifest of their digests.
 ## File formats
 
 `load_instance` and `dispatchatlas solve --format` read these formats.
-OR-Library files hold many instances; name one with `instance`.
+OR-Library files hold many instances. Name one with `instance`.
 
 <!-- dispatchatlas:formats -->
 

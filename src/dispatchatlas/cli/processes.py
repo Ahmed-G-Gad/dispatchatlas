@@ -1,4 +1,4 @@
-"""``dispatchatlas processes``: launch, watch, list, and end processes; check rows files."""
+"""``dispatchatlas processes``: launch, watch, list, and end processes, and check rows files."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def register(commands: Commands) -> None:
     group = add_group(
         commands,
         "processes",
-        "Launch, watch, list, and end processes; check and repair rows files.",
+        "Launch, watch, list, and end processes, and check and repair rows files.",
         "Tools for long runs of calls in pinned child processes: start a command detached "
         "from this shell, watch a runner, list processes with their affinity masks, end "
         "processes on request, and check or repair a rows file.",
@@ -54,7 +54,7 @@ def register(commands: Commands) -> None:
         group,
         "watch",
         _watch,
-        "Print a status line about a runner once per interval; never restart anything.",
+        "Print a status line about a runner once per interval and never restart anything.",
         epilog="examples:\n"
         f"  {PROG} processes watch --pid 4242 --rows rows.jsonl --cpus 0-7 --status status.log",
     )
@@ -207,7 +207,7 @@ def _rows_check(arguments: argparse.Namespace) -> int:
             )
             return 1
         raise CommandError(
-            f"{path}: line {error.line_number} at byte {error.byte_offset} {error.reason}; "
+            f"{path}: line {error.line_number} at byte {error.byte_offset} {error.reason}. "
             f"{count} complete row(s) before it",
             hint=f"'{PROG} processes rows-repair {path}' moves a torn last line aside",
         ) from None
@@ -232,7 +232,7 @@ def _rows_repair(arguments: argparse.Namespace) -> int:
         print(f"nothing to repair: {report.kept_lines} complete line(s)")
     else:
         print(
-            f"moved {report.removed_bytes} byte(s) to {report.aside}; "
-            f"{report.kept_lines} complete line(s) kept"
+            f"moved {report.removed_bytes} byte(s) to {report.aside} and "
+            f"kept {report.kept_lines} complete line(s)"
         )
     return 0

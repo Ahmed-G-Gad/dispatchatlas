@@ -369,7 +369,7 @@ def test_a_new_job_makes_the_run_of_calls_check_the_rows_before_it_replays_them(
 
 
 def _uninterrupted(folder: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[TuningResult[int], int]:
-    """Tune without a kill, in a rows file of its own; return the result and the runs it made."""
+    """Tune without a kill, in a rows file of its own. Return the result and the runs it made."""
     fake = _Calls()
     monkeypatch.setattr(batch_module, "run_calls", fake)
     result = _tune(_batch(folder / "whole.jsonl"))

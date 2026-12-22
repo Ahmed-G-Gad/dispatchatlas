@@ -10,7 +10,7 @@ all implement the same definitions. The classes live in
 ## Elements
 
 - A **resource** (`Resource`) has a capacity: the units available at any
-  instant. A machine is a resource of capacity 1; a compute node with eight
+  instant. A machine is a resource of capacity 1, and a compute node with eight
   cores is a resource of capacity 8.
 - A **task** (`Task`) runs exactly once, in one of its **modes** (`Mode`). A
   mode fixes the duration and the units of each resource the task holds for
@@ -25,7 +25,7 @@ all implement the same definitions. The classes live in
   objectives, and the optional network, setup times, and permutation
   constraint.
 - A **schedule** (`Schedule`) assigns every task a mode, a start, and an end
-  (`Assignment`). It records decisions only; whether they respect the problem
+  (`Assignment`). It records decisions only. Whether they respect the problem
   is checked separately.
 
 A problem validates its whole structure when it is built and raises
@@ -108,7 +108,7 @@ is the resource it names in `location`, by default the one resource it
 demands. The network joins **endpoints**: a resource's `tier`, such as
 `"edge"` or `"cloud"`, or the resource's own id when it has no tier. The link
 between the endpoints of the two locations gives the transfer time
-`latency + data / bandwidth`; a link from an endpoint to itself prices
+`latency + data / bandwidth`. A link from an endpoint to itself prices
 transfers between two resources of the same tier. Two tasks on the same
 resource exchange data instantly. The problem refuses to build when a
 dependency that carries data can join two endpoints without a link.
@@ -140,7 +140,7 @@ families place it.
 ## Setup times
 
 `SetupTimes` maps `(machine, previous, following)` to the idle time the
-machine needs after finishing `previous` before it can start `following`;
+machine needs after finishing `previous` before it can start `following`.
 `previous = None` gives the setup before the first task on the machine.
 Missing entries mean no setup. Setup times apply to machines of capacity 1
 that every task holds whole. The sequence of a machine is its tasks ordered by
@@ -162,7 +162,7 @@ appear in either order.
 
 The structural features a problem exhibits are computed from its content
 (`Problem.features`). Each solver declares the features it models
-(`SolverInfo.supports`); a solver refuses a problem with a feature outside that
+(`SolverInfo.supports`). A solver refuses a problem with a feature outside that
 set by raising `UnsupportedProblemError`, and a campaign never pairs the two.
 
 <!-- dispatchatlas:problem-features -->
@@ -170,9 +170,9 @@ set by raising `UnsupportedProblemError`, and a campaign never pairs the two.
 ## Objectives
 
 A problem lists the names of its objectives, primary first. Single-objective
-solvers optimise the primary one; multi-objective solvers optimise all of them.
-Objectives are looked up by name in a registry, which plugins can extend (see
-[Extending](../extending.md#objectives)).
+solvers optimise the primary one, and multi-objective solvers optimise all of
+them. Objectives are looked up by name in a registry, which plugins can extend
+(see [Extending](../extending.md#objectives)).
 
 <!-- dispatchatlas:objectives -->
 
@@ -220,9 +220,9 @@ candidate may overrun them.
 Candidates are therefore compared by a lexicographic **score** of two numbers,
 smaller being better:
 
-1. the total time by which tasks overrun their hard deadlines, zero for a
-   feasible schedule;
-2. the primary objective, negated when it is maximised.
+1. The total time by which tasks overrun their hard deadlines, zero for a
+   feasible schedule.
+2. The primary objective, negated when it is maximised.
 
 Any schedule that meets every deadline beats any schedule that does not, and
 among schedules with equal overrun, the better objective wins. For example,

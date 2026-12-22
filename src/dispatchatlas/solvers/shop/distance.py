@@ -16,7 +16,7 @@ distance zero, whichever slots of a job hold which of its keys.
 random solutions. :func:`calibrate_step` sets the step of the keys' perturbation
 of two keys so that its median distance equals the median distance of the job
 sequences' swap, so that the two representations of a family move by steps of
-the same median size; the keys' other move, one key redrawn, goes as far as an
+the same median size. The keys' other move, one key redrawn, goes as far as an
 insert without a step to set. Both draw from streams derived from their own
 seed, never from those of a run.
 """
@@ -273,7 +273,7 @@ def calibrate_step(
         else:
             high = middle
     raise ValueError(
-        f"no step gives a median within {tolerance} of {target_median}; the closest, "
+        f"no step gives a median within {tolerance} of {target_median}. The closest, "
         f"step {closest[1]!r}, gives one {closest[0]} away"
     )
 

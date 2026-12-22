@@ -2,7 +2,7 @@
 
 Every command writes its result to standard output, as text or, with
 ``--json``, as one JSON document, and writes log messages and errors to
-standard error. Errors are one line with a recovery hint; ``--debug`` adds
+standard error. Errors are one line with a recovery hint, and ``--debug`` adds
 the traceback.
 """
 
@@ -413,14 +413,14 @@ def read_problem(
             )
         if source == "-":
             if format_name is not None:
-                raise UsageError("standard input must hold a problem document; drop --format")
+                raise UsageError("standard input must hold a problem document. Drop --format")
             return loads_problem(sys.stdin.read())
         return load_problem(existing_file(source))
     path = existing_file(source)
     if format_name is None and path.suffix.lower() not in EXTENSIONS:
         raise CommandError(
             f"cannot tell the format of {path.name} from its extension",
-            hint=f"pass --format, one of {', '.join(sorted(FORMATS))}; problem documents "
+            hint=f"pass --format, one of {', '.join(sorted(FORMATS))}. Problem documents "
             "end in .json",
         )
     options = {} if instance is None else {"instance": instance}
@@ -506,7 +506,7 @@ def seconds(value: float) -> str:
 
 
 def emit_fields(rows: Iterable[tuple[str, object]]) -> None:
-    """Print labelled values in two aligned columns; multi-line values stay aligned."""
+    """Print labelled values in two aligned columns. Multi-line values stay aligned."""
     items = [(label, text(value)) for label, value in rows]
     width = max((len(label) for label, _ in items), default=0)
     for label, value in items:
@@ -621,9 +621,9 @@ def _hint(error: BaseException, command: str) -> str | None:
     if isinstance(error, UnsupportedProblemError):
         return f"'{PROG} solvers show ID' lists the problem features a solver models"
     if isinstance(error, SolverError):
-        return f"check the solver's parameters and limits; '{PROG} solvers show ID' describes them"
+        return f"check the solver's parameters and limits. '{PROG} solvers show ID' describes them"
     if isinstance(error, ModelError):
-        return "correct the problem; every defect found is listed above"
+        return "correct the problem. Every defect found is listed above"
     if isinstance(error, SerializationError):
         return "check that the file is a DispatchAtlas document of the kind the command expects"
     if isinstance(error, ConfigError):

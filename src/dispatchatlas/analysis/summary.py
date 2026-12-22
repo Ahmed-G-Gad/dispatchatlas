@@ -1,7 +1,7 @@
 """The statistical comparison of the solvers of a campaign, under one protocol.
 
 :func:`summarize` follows the non-parametric protocol for comparing
-algorithms over several problems (Demšar 2006; Derrac et al. 2011):
+algorithms over several problems (Demšar 2006, Derrac et al. 2011):
 
 1. **Cells.** The replicates of each solver on each problem become one
    *score*, the configured statistic (mean or median) of the planned runs,
@@ -101,7 +101,7 @@ def summarize(dataset: Dataset, config: AnalysisConfig | None = None) -> Summary
     Args:
         dataset: The campaign's runs, from
             :func:`~dispatchatlas.analysis.dataset.load_dataset`.
-        config: The analysis settings; the defaults analyse the only
+        config: The analysis settings. The defaults analyse the only
             protocol on the primary objective.
 
     Returns:
@@ -221,7 +221,7 @@ def _omnibus(
             Limitation(
                 "omnibus",
                 f"The Friedman test needs at least two problems that every solver is planned "
-                f"on; there are {len(blocks)}, so no omnibus or post-hoc test is run.",
+                f"on. There are {len(blocks)}, so no omnibus or post-hoc test is run.",
             )
         )
         return None
@@ -341,13 +341,13 @@ def _pairwise(
         limitations.append(
             Limitation(
                 "pairwise",
-                "These solvers share no problem and are not compared: " + "; ".join(unpaired) + ".",
+                "These solvers share no problem and are not compared: " + ", ".join(unpaired) + ".",
             )
         )
         if config.correction == "shaffer":
             raise ConfigError(
                 "Shaffer's correction needs every pair of solvers compared, but some share no "
-                "problem; choose Holm's or Finner's correction"
+                "problem. Choose Holm's or Finner's correction"
             )
     adjusted = adjust_p_values(
         [row.p_value for row in rows],
@@ -476,7 +476,7 @@ def _design_limitations(
         found.append(
             Limitation(
                 "campaign",
-                f"{counts['missing']} of {planned} planned runs have no record yet; they count "
+                f"{counts['missing']} of {planned} planned runs have no record yet. They count "
                 "as failures. Their cells of solver and problem, each with its number of such "
                 f"runs: {named}.",
             )
@@ -499,7 +499,7 @@ def _design_limitations(
             Limitation(
                 "failures",
                 f"{counts['failed']} runs failed and {counts['infeasible']} completed without a "
-                f"feasible schedule; each counts as the worst value{exception}.{breakdown}",
+                f"feasible schedule. Each counts as the worst value{exception}.{breakdown}",
             )
         )
     unstarted = sum(1 for run in scope.dataset.runs if run.unstarted)
@@ -509,7 +509,7 @@ def _design_limitations(
                 "startup",
                 f"{unstarted} of the failed runs ended at the start-up limit: their worker did "
                 "not begin the solve in time, which says nothing about their solver. They "
-                "count as the worst value until another attempt completes; running the "
+                "count as the worst value until another attempt completes. Running the "
                 "campaign again with retry_failed (--retry-failed on the command line) gives "
                 "them one.",
             )
@@ -526,8 +526,8 @@ def _design_limitations(
             Limitation(
                 "timeouts",
                 f"{len(killed)} runs were killed at their hard limit and never completed, "
-                f"{holding} of them holding a feasible incumbent when their time limit passed; "
-                f"with timeout_score '{config.timeout_score}' {scored}. {late} of the killed "
+                f"{holding} of them holding a feasible incumbent when their time limit passed. "
+                f"With timeout_score '{config.timeout_score}' {scored}. {late} of the killed "
                 "runs reported an incumbent after their time limit, which no score uses.",
             )
         )
@@ -557,7 +557,7 @@ def _design_limitations(
             Limitation(
                 "pairwise",
                 f"{len(short)} of {len(pairwise)} pairwise comparisons rest on fewer than {floor} "
-                f"shared problems (the fewest is {fewest}); with so few pairs no two-sided "
+                f"shared problems (the fewest is {fewest}). With so few pairs no two-sided "
                 f"Wilcoxon test can reach p <= {config.alpha:g}, whatever the difference.",
             )
         )
@@ -607,7 +607,7 @@ analysed solvers and problems and with the settings of the analysis.
 def _shown(items: Sequence[str]) -> str:
     """Join the first items of a list, and count the others."""
     more = len(items) - _ITEMS_SHOWN
-    return "; ".join(items[:_ITEMS_SHOWN]) + (f"; and {more} more" if more > 0 else "")
+    return " / ".join(items[:_ITEMS_SHOWN]) + (f" / and {more} more" if more > 0 else "")
 
 
 def _check_limitations(scope: Scope) -> list[Limitation]:
@@ -625,7 +625,7 @@ def _check_limitations(scope: Scope) -> list[Limitation]:
     Two findings are carried without the items that the analysis names in
     a limitation of its own, and are left out when no item remains: of the
     cells with a record for only some of their runs, the cells with a run
-    without a record, which the limitation ``campaign`` names; and of the
+    without a record, which the limitation ``campaign`` names, and of the
     solvers without a record, those whose every run failed, which the
     limitation ``failures`` counts by solver.
     """
@@ -700,14 +700,14 @@ def _failure_kinds(dataset: Dataset) -> tuple[str, str]:
             counts.setdefault(run.solver, Counter())[run.failures[-1].error.kind.value] += 1
     if not counts:
         return "", ""
-    breakdown = "; ".join(
+    breakdown = " / ".join(
         f"{entry.name} "
         + ", ".join(f"{number} {kind}" for kind, number in sorted(counts[entry.name].items()))
         for entry in dataset.solvers
         if entry.name in counts
     )
     present = {kind for counter in counts.values() for kind in counter}
-    meanings = "; ".join(
+    meanings = " / ".join(
         f"{kind}: {meaning}" for kind, meaning in _FAILURE_KINDS.items() if kind in present
     )
     return breakdown, f"What each kind means: {meanings}."
@@ -733,7 +733,7 @@ def _fairness_limitations(scope: Scope, outcomes: ProtocolOutcomes) -> list[Limi
         Limitation("plan", note[0].upper() + note[1:] + ".")
         for note in fairness.notes(scope.dataset.plan, protocol, selected)
     )
-    cut = "; ".join(
+    cut = " / ".join(
         f"{name} " + ", ".join(f"{count} {reason}" for reason, count in reasons.items())
         for name, reasons in outcomes.unreplicated.items()
         if name in selected
@@ -745,12 +745,12 @@ def _fairness_limitations(scope: Scope, outcomes: ProtocolOutcomes) -> list[Limi
                 f"Under protocol {scope.protocol}, the time limit ended completed runs of "
                 f"solvers declared deterministic that run once per problem: {cut}. A run that "
                 "the time limit ends depends on the speed and load of the machine, and one run "
-                "does not show by how much; replicate_timed = true in the campaign file gives "
-                "such a solver every replicate.",
+                "does not show by how much. Setting replicate_timed = true in the campaign file "
+                "gives such a solver every replicate.",
             )
         )
     if outcomes.divergent:
-        counted = "; ".join(
+        counted = " / ".join(
             f"{name} " + ", ".join(f"{count} {reason}" for reason, count in reasons.items())
             for name, reasons in outcomes.stop_reasons.items()
         )
@@ -760,7 +760,7 @@ def _fairness_limitations(scope: Scope, outcomes: ProtocolOutcomes) -> list[Limi
                 f"Under protocol {scope.protocol}, the completed runs of the iterative solvers "
                 f"ended for different reasons: {counted}. Runs that ended for different "
                 "reasons did not spend the same budget, in one solver or across several, so "
-                "the protocol did not bound them alike; their results are compared as they "
+                "the protocol did not bound them alike. Their results are compared as they "
                 "are.",
             )
         )
@@ -800,7 +800,7 @@ def _time_limitations(
                 "budget",
                 f"Under protocol {scope.protocol}, whose time limit is {limit:g} s, completed "
                 f"runs took more wall time than the limit with overrun_tolerance "
-                f"{config.overrun_tolerance:g} allows: " + "; ".join(late) + ". These runs "
+                f"{config.overrun_tolerance:g} allows: " + ", ".join(late) + ". These runs "
                 "searched for longer than the protocol states, and their results are compared "
                 "as they are.",
             )
@@ -881,7 +881,7 @@ def _time_limitations(
             Limitation(
                 "timing",
                 f"{opening} Over the {len(timed)} completed runs that lasted at least half of "
-                "the time limit, " + "; ".join(parts) + ".",
+                "the time limit, " + ". Over the same runs, ".join(parts) + ".",
             )
         )
     return found

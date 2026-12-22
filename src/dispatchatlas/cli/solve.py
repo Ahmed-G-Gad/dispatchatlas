@@ -59,7 +59,7 @@ def register(commands: Commands) -> None:
         type=assignment,
         action="append",
         metavar="KEY=VALUE",
-        help="set a solver parameter; the value is read as JSON when it parses, else as text",
+        help="set a solver parameter. The value is read as JSON when it parses, else as text",
     )
     limits = parser.add_argument_group(
         "stop criteria", "The first criterion met ends the run. Iterative solvers need a limit."
@@ -205,6 +205,6 @@ def _verdict(result: SolveResult, violations: Sequence[Violation]) -> None:
         raise CommandError(
             f"the schedule of {result.solver} breaks constraints its status "
             f"{result.status.value!r} does not admit: {', '.join(unexpected)}",
-            hint="this is a defect of the solver; please report it with the result document "
+            hint="this is a defect of the solver. Please report it with the result document "
             "that --output writes",
         )

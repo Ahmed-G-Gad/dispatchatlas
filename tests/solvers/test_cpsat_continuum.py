@@ -145,7 +145,7 @@ def test_cpsat_matches_brute_force_on_generated_workflows(seed, applications, ta
 
 
 def test_cpsat_charges_the_transfer_only_between_different_nodes():
-    # Both tasks on the unary edge node finish at 4; moving b to the cloud pays 5 first.
+    # Both tasks on the unary edge node finish at 4. Moving b to the cloud pays 5 first.
     problem = Problem(
         "colocation",
         tasks=(
@@ -178,7 +178,7 @@ def test_cpsat_runs_one_worker_by_default_and_is_deterministic():
 
 @pytest.mark.parametrize("applications", [5, 10])
 def test_cpsat_builds_the_model_of_50_and_100_task_workflows(applications):
-    from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 - loads OR-Tools
+    from dispatchatlas.solvers.exact import _cpsat  # noqa: PLC0415 (loads OR-Tools)
 
     problem = large_workflows(applications).generate(1)
     assert problem.size == applications * 10

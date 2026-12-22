@@ -30,7 +30,7 @@ def peak_memory_bytes() -> int | None:
     if sys.platform == "win32":
         peak = _windows_peak()
     elif sys.platform == "darwin":
-        import resource  # noqa: PLC0415 - POSIX only
+        import resource  # noqa: PLC0415 (POSIX only)
 
         peak = int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)  # bytes on macOS
     else:
@@ -75,10 +75,10 @@ def _proc_field(path: Path, field: str) -> int | None:
     return None
 
 
-def _windows_status() -> Any:  # pragma: no cover - Windows only
+def _windows_status() -> Any:  # pragma: no cover (Windows only)
     """Return the ``MEMORYSTATUSEX`` of the machine, or ``None``."""
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
 
         class _Status(ctypes.Structure):
             _fields_ = (
@@ -101,11 +101,11 @@ def _windows_status() -> Any:  # pragma: no cover - Windows only
     return None
 
 
-def _windows_peak() -> int | None:  # pragma: no cover - Windows only
+def _windows_peak() -> int | None:  # pragma: no cover (Windows only)
     """Return ``PeakWorkingSetSize`` of the calling process, or ``None``."""
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
-        from ctypes import wintypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
+        from ctypes import wintypes  # noqa: PLC0415 (Windows only)
 
         class _Counters(ctypes.Structure):
             _fields_ = (

@@ -17,10 +17,10 @@ appends one row for each to a rows file.
   with the canonical digest of the configuration (:func:`configuration_digest`). The
   row records the ``configuration``, the ``instance`` and the ``seed``, then the
   ``cost``, the primary objective of the best schedule, which is ``None`` when the
-  run found none and is read back as ``math.inf``; the ``status``; the
-  ``evaluations``; the ``stop_reason``; the ``wall_seconds`` of the solve; the
+  run found none and is read back as ``math.inf``, the ``status``, the
+  ``evaluations``, the ``stop_reason``, the ``wall_seconds`` of the solve, the
   ``first_schedule_digest`` and the ``repairs`` that the solver reports among the
-  extras of its result, ``None`` when it reports none; the fields of the ``stamp``;
+  extras of its result, ``None`` when it reports none, the fields of the ``stamp``,
   and, under ``run``, the facts of the call (processor, process, load, memory).
 - **Resume.** The rows file is the record of what is done. Each call of the batch
   reads it, returns the recorded cost of every experiment that has a row, and runs
@@ -54,7 +54,7 @@ appends one row for each to a rows file.
   are kept busy with repeats of the experiments of the batch, whose rows are discarded,
   until the last real experiment ends, so that the time of an experiment is never
   measured on a half-idle node. A calibration job that measures the cost of an
-  evaluation passes it; a tuning run need not.
+  evaluation passes it, but a tuning run need not.
 """
 
 from __future__ import annotations
@@ -152,7 +152,7 @@ def run_experiment(
     instance: Any,
     seed: int,
 ) -> dict[str, Any]:
-    """Run one experiment and return its row; the function a child process calls.
+    """Run one experiment and return its row. A child process calls this function.
 
     Args:
         key: The key of the experiment (:func:`experiment_key`), returned in the row.
@@ -208,7 +208,7 @@ class ExperimentsFailedError(DispatchAtlasError):
 
     def __init__(self, missing: Sequence[str], total: int, errors: Path) -> None:
         super().__init__(
-            f"{len(missing)} of {total} experiment(s) of the batch have no row; the errors "
+            f"{len(missing)} of {total} experiment(s) of the batch have no row. The errors "
             f"are in {errors}. Fix the cause and run the job again: it resumes from the rows"
         )
         self.missing = tuple(missing)
@@ -369,7 +369,7 @@ def process_run_batch(
             keeps the cost of an experiment independent of the speed of the machine.
         cpus: The processors of the run: indices, a mask, or text for
             :func:`~dispatchatlas.processes.affinity.parse_cpus`.
-        workers: Worker slots, at most the number of ``cpus``; by default all of them.
+        workers: Worker slots, at most the number of ``cpus``. The default is all of them.
         pin: Pin each child to the processor of its slot, as
             :func:`~dispatchatlas.processes.calls.run_calls` does.
         stamp: Constant fields added to every row, such as the revision of the code.
@@ -382,15 +382,15 @@ def process_run_batch(
             of the experiments of the batch, whose rows are discarded, until the last
             real experiment ends. For a calibration job, so that no cost is measured on
             a node that is half idle.
-        ballast_seed: The seed of the order of the repeats; by default one derived from
+        ballast_seed: The seed of the order of the repeats. It is by default one derived from
             the name of the rows file.
         allow_changed_run: Resume although the stamp, the workers, or the processors
             differ from the first invocation's. Rows made under other stop criteria or
             factories are then taken for these, so use it knowingly.
-        max_failures: Failed runs after which the batch stops at once; 1 by default,
-            since a failed run ends the tuning, and 0 for no limit.
-        timeout_seconds: Wall-clock limit of a child; ``None`` for none.
-        python: The interpreter of the children; the running one by default.
+        max_failures: Failed runs after which the batch stops at once. The default is 1,
+            since a failed run ends the tuning. Use 0 for no limit.
+        timeout_seconds: Wall-clock limit of a child, or ``None`` for none.
+        python: The interpreter of the children. It is the running one by default.
         environment: Variables added to the environment of the children.
         cwd: Working directory of the children.
         clean_tokens: Words removed from the error messages of the sidecar.

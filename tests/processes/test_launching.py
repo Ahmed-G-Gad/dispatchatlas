@@ -81,7 +81,7 @@ def test_a_detached_command_reads_no_input_although_its_launcher_has_some(tmp_pa
     )
     launcher = subprocess.Popen([sys.executable, "-c", script], stdin=subprocess.PIPE, cwd=ROOT)
     try:
-        # The launcher's input stays open; a command that inherited it would wait.
+        # The launcher's input stays open, and a command that inherited it would wait.
         assert _log_holds(log, "eof ''", within=60)
     finally:
         if launcher.stdin is not None:

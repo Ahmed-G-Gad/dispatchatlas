@@ -6,7 +6,7 @@ and runs unchanged on either representation, which its ``representation``
 parameter names (:data:`REPRESENTATIONS`):
 
 - ``"keys"``: random keys,
-  :class:`~dispatchatlas.solvers.shop.representation.KeyRepresentation`;
+  :class:`~dispatchatlas.solvers.shop.representation.KeyRepresentation`.
 - ``"sequence"``: job sequences,
   :class:`~dispatchatlas.solvers.shop.representation.SequenceRepresentation`.
 
@@ -15,20 +15,20 @@ differ in the genotype and its operators only. Every family of the package keeps
 them in step by the same rules:
 
 - it searches through a :class:`~dispatchatlas.solvers.shop.run.ShopRun`, whose
-  control and operator streams depend on the seed alone;
+  control and operator streams depend on the seed alone.
 - its first evaluation is a random solution, drawn with
   :meth:`~dispatchatlas.solvers.shop.representation.Representation.initial`
   from the operator stream before any other draw from it, so both
-  representations start from the same schedule;
+  representations start from the same schedule.
 - its control logic draws from the control stream a number of times that no
   outcome decides, such as one uniform number for every acceptance test whether
   or not the move worsens, so both runs read the same control numbers at the
-  same step;
+  same step.
 - its observer draws from no stream, and its ``distance_every`` parameter, which
   sets how many moves the observer takes to measure the phenotype distance of one,
-  changes no decision of the search;
+  changes no decision of the search.
 - it calls :meth:`~dispatchatlas.solvers.shop.run.ShopRun.finish` once its search
-  is exhausted, which refuses a run that repaired a sequence;
+  is exhausted, which refuses a run that repaired a sequence.
 - a job shop of one job has a single job sequence, which the family evaluates
   before it stops.
 
@@ -160,4 +160,4 @@ def check_moves(key_move: object, key_step: object, sequence_move: object) -> No
 
 def _unknown(what: str, value: object, known: tuple[str, ...]) -> str:
     """Return the message that refuses an unknown name."""
-    return f"unknown {what} {value!r}; expected one of {list(known)}"
+    return f"unknown {what} {value!r}. Expected one of {list(known)}"

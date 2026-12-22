@@ -108,14 +108,14 @@ class SemiGreedyGeneticAlgorithm:
     is:
 
     1. **start**: ``population_size`` orders drawn by
-       :func:`semi_greedy_order` with the upward ranks of HEFT as weights;
+       :func:`semi_greedy_order` with the upward ranks of HEFT as weights.
     2. **selection**: each parent is the better of two members drawn uniformly
-       with replacement, one of the two at random on a tie;
+       with replacement, one of the two at random on a tie.
     3. **crossover**: with probability ``crossover_rate``, two parents give two
-       children by :func:`exchange_crossover`, otherwise the children copy them;
+       children by :func:`exchange_crossover`, otherwise the children copy them.
     4. **mutation**: with probability ``mutation_rate`` per child, one
        :func:`exchange_mutation`, which changes nothing when the two tasks
-       drawn lie on different levels;
+       drawn lie on different levels.
     5. **survival**: the best ``population_size`` of the members and the
        ``offspring_size`` children form the next population, members before
        children on ties.
@@ -127,20 +127,20 @@ class SemiGreedyGeneticAlgorithm:
     problem's primary objective, so it differs from the source as follows:
 
     - a task goes to the mode that finishes it first, where the source takes
-      the lowest weighted sum of normalised finish time and normalised energy;
+      the lowest weighted sum of normalised finish time and normalised energy.
     - selection and survival read the objective, which is what non-dominated
-      rank reduces to with one objective, and use no crowding distance;
+      rank reduces to with one objective, and use no crowding distance.
     - the builder may fill an idle gap on a resource, as it does for every
       solver of this package, where the source starts a task after the last one
       on its machine.
 
     The source leaves three points open, settled here as follows:
 
-    - it gives no crossover probability; its pseudocode always crosses, so
-      ``crossover_rate`` defaults to 1;
-    - its number of children per generation is ambiguous; ``offspring_size``
-      defaults to ``population_size``, as in NSGA-II (Deb et al. 2002);
-    - its formula for the roulette wheel does not define a probability; the
+    - it gives no crossover probability. Its pseudocode always crosses, so
+      ``crossover_rate`` defaults to 1.
+    - its number of children per generation is ambiguous. ``offspring_size``
+      defaults to ``population_size``, as in NSGA-II (Deb et al. 2002).
+    - its formula for the roulette wheel does not define a probability. The
       wheel here is proportional to the upward rank.
 
     Attributes:

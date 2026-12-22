@@ -41,7 +41,7 @@ times. If no draw succeeds, the last one is kept, with the limits of step 3
 relaxed for the activities that needed it.
 
 **Requests.** As in ProGen, every activity first requests one resource drawn
-uniformly; then (activity, resource) pairs not yet requested are drawn
+uniformly. Then (activity, resource) pairs not yet requested are drawn
 uniformly, without replacement, until ``ceil(RF * J * K)`` pairs are requested.
 
 **Differences from ProGen.** ProGen draws the numbers of start and finish
@@ -50,7 +50,7 @@ count within a tolerance of the target. Here the numbers are fixed, step 3
 runs from the last activity back to the first, which gives the late
 activities, with few later activities to choose from, the first choice and so
 fails far less often, and the arc count must match the target. ProGen lets the
-minimum and maximum number of requests per activity vary; here they are one
+minimum and maximum number of requests per activity vary. Here they are one
 and ``K``. There are no dummy source and sink activities and no nonrenewable
 resources. :class:`MultiModeRcpsp` lists its own differences.
 
@@ -267,8 +267,8 @@ class MultiModeRcpsp:
     one requested resource strictly decreases, and the demands on the others
     never increase, so no mode is at least as long and as demanding as another.
 
-    Draws, in order: the network; the number of modes and their distinct
-    durations, activity by activity; the requests; then, activity by activity,
+    Draws, in order: the network, the number of modes and their distinct
+    durations (activity by activity), the requests, and then, activity by activity,
     the resource whose demand strictly decreases, and the demands of each
     requested resource in resource order, drawn distinct for that resource and
     freely for the others, and sorted from largest to smallest.
@@ -437,7 +437,7 @@ def _id_prefix(generator: Rcpsp | MultiModeRcpsp) -> str:
 
 
 def _network(rng: random.Random, generator: Rcpsp | MultiModeRcpsp) -> list[tuple[int, int]]:
-    """Draw networks until one meets its limits and arc target; see the module docstring."""
+    """Draw networks until one meets its limits and arc target (see the module docstring)."""
     count = generator.activities
     target = ceil_tolerant(generator.network_complexity * (count + 2))
     target -= generator.start_activities + generator.finish_activities
@@ -452,7 +452,7 @@ def _network(rng: random.Random, generator: Rcpsp | MultiModeRcpsp) -> list[tupl
 def _draw_network(
     rng: random.Random, generator: Rcpsp | MultiModeRcpsp, target: int
 ) -> tuple[list[tuple[int, int]], bool]:
-    """Draw one network; return its arcs and whether steps 2 and 3 kept every limit."""
+    """Draw one network. Return its arcs and whether steps 2 and 3 kept every limit."""
     count = generator.activities
     starts = generator.start_activities
     first_finish = count - generator.finish_activities

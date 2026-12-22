@@ -108,7 +108,7 @@ class FirstChoice(FixedRandom):
 
 
 def contended() -> Problem:
-    """One machine and three tasks; the late-released one makes the order matter.
+    """One machine and three tasks. The late-released one makes the order matter.
 
     The long task first gives makespan 6. Both unit tasks first strand the
     machine until the release at 3 and give makespan 8, the schedule of the
@@ -382,7 +382,7 @@ def test_the_rules_pick_by_duration_due_date_and_dynamic_slack():
     builder = Decoder(problem).builder()
     eligible = [0, 1, 2]
     picks = [rules.choose(rule, eligible, builder)[0] for rule in range(len(RULES))]
-    # Shortest b, longest c, earliest due b; slack a 9-2, b 3-1, c 8-7.
+    # Shortest b, longest c, earliest due b. Slack: a 9-2, b 3-1, c 8-7.
     assert picks == [1, 2, 1, 2]
     builder.place(2, 0, 4.0)
     # With c on [4, 7], b (slack 3 - 1) comes before a (slack 9 - 2) at time 0.
@@ -403,7 +403,7 @@ def test_the_slack_rule_counts_the_path_after_the_task():
         resources=(Resource("m"), Resource("n")),
         dependencies=(Dependency("a", "tail"),),
     )
-    # Slack of a: 12 - 2 - 7 = 3; of b: 6 - 1 = 5.
+    # Slack of a: 12 - 2 - 7 = 3. Slack of b: 6 - 1 = 5.
     task, _, _ = DispatchRules(problem).choose(3, [0, 1], Decoder(problem).builder())
     assert task == 0
 
@@ -525,7 +525,7 @@ def test_the_policy_gradient_step_on_a_two_action_toy(temperature):
     policy = LinearPolicy(problem, temperature)
     order, gradient = policy.rollout(FixedRandom(0.1))  # uniform policy: draws "quick"
     assert order == [0, 1]
-    # First step: phi(quick) - (phi(quick) + phi(slow)) / 2; the second step has
+    # First step: phi(quick) - (phi(quick) + phi(slow)) / 2. The second step has
     # one candidate and adds nothing.
     expected = [0.0, -1.0 / 3.0, 0.0, 1.0 / 3.0, 0.0]
     assert gradient == pytest.approx([value / temperature for value in expected])

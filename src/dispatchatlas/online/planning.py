@@ -18,7 +18,7 @@ results describe. In both modes a dispatcher's answer costs
 **Budget.** A :class:`Budget` caps a pass by placements, by charged seconds,
 or both. The context refuses an evaluation that would exceed the placement
 cap, or, in ``counted`` mode, the seconds, by raising
-:class:`BudgetExhausted`; a planner checks :attr:`PlanningContext.remaining`
+:class:`BudgetExhausted`. A planner checks :attr:`PlanningContext.remaining`
 first. A pass that lets the exception escape, or whose measured time
 exceeds the seconds, **overruns**: it loses its window, nothing it computed
 is adopted, and the pass is recorded with the whole budget as its charge.
@@ -69,7 +69,7 @@ __all__ = [
 ]
 
 
-class BudgetExhausted(Exception):  # noqa: N818 - it signals an end, not an error
+class BudgetExhausted(Exception):  # noqa: N818 (it signals an end, not an error)
     """Raised by a :class:`PlanningContext` asked to exceed the budget of its pass."""
 
 
@@ -77,8 +77,8 @@ class PassOutcome(StrEnum):
     """What became of a planning pass.
 
     - ``adopted``: its plan took effect when its charged time had elapsed.
-    - ``overtaken``: an event came first; it adopted nothing.
-    - ``overrun``: it exceeded its budget; it adopted nothing. A pass row's
+    - ``overtaken``: an event came first, and it adopted nothing.
+    - ``overrun``: it exceeded its budget and adopted nothing. A pass row's
       ``over_budget`` keeps this verdict when an event later overtakes the pass.
     - ``declined``: the planner returned no plan.
     """
@@ -97,7 +97,7 @@ class PlanningClock:
     """How planning time is charged in simulated time.
 
     Attributes:
-        mode: ``"counted"`` charges a pass ``placements / rate``;
+        mode: ``"counted"`` charges a pass ``placements / rate``, and
             ``"measured"`` charges its wall time.
         rate: Placements per second. Infinite makes counted planning, and
             every dispatcher's answer, free.
@@ -119,7 +119,7 @@ class PlanningClock:
         return 0.0 if math.isinf(self.rate) else placements / self.rate
 
     def to_dict(self) -> dict[str, Scalar]:
-        """Return the clock as a record entry; an infinite rate is written as ``"inf"``."""
+        """Return the clock as a record entry. An infinite rate is written as ``"inf"``."""
         return {"mode": self.mode, "rate": "inf" if math.isinf(self.rate) else self.rate}
 
 
@@ -190,14 +190,14 @@ class Estimate:
         value: Mean predicted response time over the predictable arrived
             workflows, ``None`` when none is predictable.
         finishes: Predicted finish of each unfinished arrived workflow, by
-            workflow index; ``None`` for one with an unplaceable task.
+            workflow index. It is ``None`` for one with an unplaceable task.
     """
 
     value: float | None
     finishes: Mapping[int, float | None] = field(default_factory=dict)
 
     def better_than(self, other: Estimate | None) -> bool:
-        """Whether this estimate is strictly lower; any value beats ``None``."""
+        """Whether this estimate is strictly lower. Any value beats ``None``."""
         if self.value is None:
             return False
         return other is None or other.value is None or self.value < other.value - 1e-9
@@ -211,7 +211,7 @@ class Residual:
     their release raised to the decision time, and, as **frozen** tasks, every
     running task and every finished predecessor of a task to plan. A running
     task becomes a single-mode task on its node for its remaining time,
-    released at the decision time; a finished predecessor becomes a
+    released at the decision time. A finished predecessor becomes a
     zero-duration task that holds nothing, located on its node and released at
     its finish, so its dependencies keep their lags and transfers. A solver
     that models hard deadlines also gets each running task's finish as its
@@ -265,7 +265,7 @@ class Planner(Protocol):
 class PlanningContext:
     """What a planner sees and may do during one pass.
 
-    The runner creates one per pass; a planner never builds one.
+    The runner creates one per pass, and a planner never builds one.
 
     Attributes:
         index: Number of the pass in the run, from 0.
@@ -276,9 +276,9 @@ class PlanningContext:
             and whose uncommitted predecessors are all to be planned too.
         budget: The budget of the pass.
         clock: The planning clock of the run.
-        previous: The plan in force before the decision point, cut to
+        previous: The plan that was current before the decision point, cut to
             ``tasks``, with a negative mode for a task it did not hold or held
-            on a node now down, or ``None`` if no plan was in force.
+            on a node now down, or ``None`` if no plan was current.
         rng: Random generator of the pass, seeded from the run's seed and the
             pass index.
         seed: Seed of the pass, for a solver the planner runs.
@@ -439,7 +439,7 @@ class PlanningContext:
         return self.decode(plan)[1]
 
     def decode(self, plan: Plan) -> tuple[Plan, Estimate]:
-        """Build ``plan`` as :meth:`evaluate` does; return the plan as built, and its estimate.
+        """Build ``plan`` as :meth:`evaluate` does and return the plan as built, and its estimate.
 
         The plan as built lists the tasks in the order the serial scheme placed
         them, each with the mode it took: a negative entry of ``plan`` becomes

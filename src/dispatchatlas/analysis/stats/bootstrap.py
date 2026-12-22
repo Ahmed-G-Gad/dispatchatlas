@@ -14,7 +14,7 @@ deviations ``d``, and reads the quantiles at
 ``Phi(z0 + (z0 + z) / (1 - a (z0 + z)))`` for ``z = Phi^-1(alpha/2)`` and
 ``Phi^-1(1 - alpha/2)``, clamped to ``[1e-9, 1 - 1e-9]``. When every replicate
 lies on one side of the estimate, ``z0`` is infinite and the interval falls
-back to the percentile one; the same happens when ``1 - a (z0 + z)`` is not
+back to the percentile one. The same happens when ``1 - a (z0 + z)`` is not
 positive, where the correction is undefined. A sample of one value, or zero
 resamples, gives the degenerate interval at the estimate.
 
@@ -183,7 +183,7 @@ def _evaluator(
         function = statistic
         return lambda stack: np.array([float(function(rows)) for rows in stack])
     raise ConfigError(
-        f"statistic {statistic!r} needs one number per observation; pass a function for rows"
+        f"statistic {statistic!r} needs one number per observation. Pass a function for rows"
     )
 
 

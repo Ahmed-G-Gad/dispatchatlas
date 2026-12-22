@@ -88,7 +88,7 @@ class Reference:
         report, has no common structure and becomes the ``howpublished``
         field of a ``@misc``. Authors become ``Surname, Initials`` names
         joined by ``and``, with a surname of several words braced so BibTeX
-        keeps it whole; a list ending in ``(eds.)`` becomes the ``editor``
+        keeps it whole. A list ending in ``(eds.)`` becomes the ``editor``
         field. The title is braced to keep its capitalisation, and the LaTeX
         special characters of the text fields are escaped.
         """

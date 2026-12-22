@@ -1,6 +1,6 @@
 """Equivalence tests: SciPy reference values, the interval rule, the four outcomes, and refusals.
 
-The reference values were computed once with SciPy 1.18.1 and pasted here; neither the library nor
+The reference values were computed once with SciPy 1.18.1 and pasted here. Neither the library nor
 these tests import SciPy: ``scipy.stats.ttest_1samp`` against the bounds with the alternatives
 ``"greater"`` and ``"less"``, ``scipy.stats.t.interval`` for the interval, and
 ``scipy.stats.wilcoxon`` with ``method="exact"`` on the differences shifted by each bound. The
@@ -209,7 +209,7 @@ def test_tost_paired_t_matches_scipy(differences, margin, alpha, mean, p_lower, 
 @pytest.mark.parametrize(("differences", "margin", "p_lower", "p_upper"), TOST_RANK)
 def test_tost_signed_rank_matches_scipy(differences, margin, p_lower, p_upper, zero_method):
     # These differences hit no bound, so the shifted ones have no zeros and the two treatments of
-    # zeros agree; None leaves the default.
+    # zeros agree. None leaves the default.
     options = {} if zero_method is None else {"zero_method": zero_method}
     result = tost_signed_rank(differences, margin, **options)
     assert type(result) is TostSignedRankResult
@@ -343,7 +343,7 @@ def test_tost_signed_rank_is_the_pair_of_one_sided_wilcoxon_tests_of_the_shifted
 
 def test_a_difference_on_a_bound_is_a_zero_of_that_one_sided_test():
     # With margin 0.5, the first difference shifted by +0.5 and the second shifted by -0.5 are
-    # zeros of the lower and the upper test. Wilcoxon's treatment drops each before ranking;
+    # zeros of the lower and the upper test. Wilcoxon's treatment drops each before ranking.
     # Pratt's ranks it first, and drops its rank from the sums.
     differences = [-0.5, 0.5, 0.1, 0.2, -0.1, 0.3, 0.05, 0.4]
     without_lower = [value + 0.5 for value in differences[1:]]

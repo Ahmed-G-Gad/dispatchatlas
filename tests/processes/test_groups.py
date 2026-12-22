@@ -174,7 +174,7 @@ def test_a_suspended_child_is_assigned_and_resumed_through_its_own_handle(
             return getattr(self._library, name)
 
         @staticmethod
-        def OpenProcess(*arguments: Any) -> int:  # noqa: N802 - the Windows function's name
+        def OpenProcess(*arguments: Any) -> int:  # noqa: N802 (the Windows function's name)
             return 0
 
     monkeypatch.setattr(groups, "_kernel32", NoOpening)

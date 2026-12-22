@@ -21,7 +21,7 @@ began. ``eps`` is the machine epsilon.
 overshoot the bounds many times over and the folding back into the hypercube
 scatters the vectors almost at random. Because ``x_j - x_i`` is not normalised,
 the division by ``R_ij`` cancels its length, so the pull of a member does not
-depend on its distance, as Gauci, Dodd and Groß (2012) point out; the physical
+depend on its distance, as Gauci, Dodd and Groß (2012) point out. The physical
 law the method is named after would make it fall with the squared distance.
 """
 

@@ -2,7 +2,7 @@
 
 ``FT06`` is the 6 x 6 job shop of Fisher and Thompson (1963) and ``ORB07`` a
 10 x 10 job shop of Applegate and Cook (1991), copied from OR-Library's
-``jobshop1.txt``; ``HEL1`` and ``HEL2`` are the flow shops of Heller (1960),
+``jobshop1.txt``. ``HEL1`` and ``HEL2`` are the flow shops of Heller (1960),
 copied from OR-Library's ``flowshop1.txt`` (Beasley 1990). Every other text is
 written for these tests in the layout of its format.
 """

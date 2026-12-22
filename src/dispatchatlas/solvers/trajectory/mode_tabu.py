@@ -184,7 +184,7 @@ class ModeAssignmentTabu:
         stale = 0
         while True:
             search.next_iteration()
-            if search.best is None:  # pragma: no cover - the start was evaluated
+            if search.best is None:  # pragma: no cover (the start was evaluated)
                 raise ValueError("mode-assignment tabu search needs an evaluated start")
             best = search.best.score
             neighbours = []

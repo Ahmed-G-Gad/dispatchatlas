@@ -989,7 +989,7 @@ class SessionRecord:
         started: UTC start time in ISO 8601.
         finished: UTC end time, or ``None`` while running or after a crash.
         status: How the session ended.
-        execution: The execution settings in force.
+        execution: The execution settings that apply.
         workers: Number of workers, with ``"auto"`` resolved.
         environment: The environment, as
             :func:`~dispatchatlas.campaigns.environment.capture_environment`
@@ -1222,12 +1222,12 @@ def _list(value: object, what: str) -> list[Any]:
 
 
 def _run_documents(value: object, key: str) -> tuple[Mapping[str, Any], ...]:
-    """Read the runs a session record lists under ``key``; an absent list is empty."""
+    """Read the runs a session record lists under ``key``. An absent list is empty."""
     return _documents(value, key, ("run_id",))
 
 
 def _documents(value: object, key: str, texts: tuple[str, ...]) -> tuple[Mapping[str, Any], ...]:
-    """Read the objects a session record lists under ``key``; an absent list is empty.
+    """Read the objects a session record lists under ``key``. An absent list is empty.
 
     Each object must hold a string under every key of ``texts``.
     """

@@ -252,7 +252,7 @@ def test_session_records_without_a_start_up_limit_still_load() -> None:
 def _alive(pid: int) -> bool:
     """Return whether a process with this pid is running."""
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
 
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
         kernel32.OpenProcess.argtypes = [ctypes.c_ulong, ctypes.c_int, ctypes.c_ulong]

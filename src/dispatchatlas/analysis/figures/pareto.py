@@ -5,11 +5,11 @@ good in both objectives. With several replicates, a solver's front is a
 summary attainment surface (Fonseca and Fleming 1996): the boundary of the
 vectors attained in at least ``k`` of its planned runs. The median surface,
 ``k`` the smallest integer of at least half the runs, shows what a typical
-run achieves; the best surface, ``k = 1``, is the non-dominated set of all
+run achieves. The best surface, ``k = 1``, is the non-dominated set of all
 the solver's solutions. A failed run attains nothing, so failures pull the
 median surface back without being dropped.
 
-A multi-objective solver contributes its recorded front; any other solver
+A multi-objective solver contributes its recorded front. Any other solver
 contributes the objective vector of its best schedule. Problems with exactly
 two objectives get a figure each.
 """
@@ -78,14 +78,14 @@ def attainment_surface(runs: Sequence[Sequence[Point]], level: int) -> tuple[Poi
     """Return the corners of the ``level``-th summary attainment surface of point sets.
 
     Args:
-        runs: The solutions of each run, as minimisation vectors; an empty
+        runs: The solutions of each run, as minimisation vectors. An empty
             set is a run that attained nothing.
         level: How many runs must attain a vector, from 1.
 
     Returns:
         The corners, ascending in the first coordinate and strictly
-        descending in the second; empty when fewer than ``level`` runs
-        attain anything.
+        descending in the second. The list is empty when fewer than ``level``
+        runs attain anything.
     """
     ordered = [sorted(points) for points in runs]
     if level < 1 or level > len(ordered):
@@ -167,7 +167,7 @@ def plot_pareto_fronts(
 
     Args:
         fronts: The surfaces of one problem.
-        labels: Display names of solvers; a solver without one shows its name.
+        labels: Display names of solvers. A solver without one shows its name.
         theme: The appearance.
 
     Returns:
@@ -214,12 +214,12 @@ def plot_pareto_fronts(
     )
     notes = [
         f"Each staircase bounds the objective vectors a solver {which} (Fonseca and Fleming "
-        "1996); markers are its corners, and failed runs attain nothing.",
+        "1996). Markers are its corners, and failed runs attain nothing.",
     ]
     description = (
         f"Attainment surfaces of {len(fronts.surfaces)} solvers on problem {fronts.problem}, "
         f"objectives {fronts.objectives[0]} and {fronts.objectives[1]}. Corners: "
-        + "; ".join(
+        + ", ".join(
             f"{label_for(surface.solver, labels)} {len(surface.points)}"
             for surface in fronts.surfaces
         )

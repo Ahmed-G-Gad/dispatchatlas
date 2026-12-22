@@ -20,7 +20,7 @@ Typical use inside a solver::
         return search.result()
 
 ``evaluate`` and ``next_iteration`` raise :class:`Exhausted` when a stop
-criterion fires; leaving the ``with`` block swallows it. Constructive solvers
+criterion fires, and leaving the ``with`` block swallows it. Constructive solvers
 that build a schedule task by task hand it to :meth:`Search.submit` instead of
 decoding its order again. A solver whose builder is costly hands the builder
 itself to :meth:`Search.assess_built`, which calls it only when the budget
@@ -65,7 +65,7 @@ if TYPE_CHECKING:
 __all__ = ["Candidate", "Exhausted", "Improvement", "Listener", "Search", "listening"]
 
 
-class Exhausted(Exception):  # noqa: N818 - it signals an end, not an error
+class Exhausted(Exception):  # noqa: N818 (it signals an end, not an error)
     """Raised by :class:`Search` when a stop criterion fires."""
 
     def __init__(self, reason: StopReason) -> None:
@@ -343,7 +343,7 @@ class Search:
         the result instead of decoding its order again. The schedule counts as
         one evaluation and updates the incumbent, the trace, and the archive
         exactly as :meth:`assess` does. The builder keeps capacities,
-        precedence, and setup times; a solver that accepts permutation
+        precedence, and setup times. A solver that accepts permutation
         problems must also place the tasks of each group together, as the
         decoder does.
 

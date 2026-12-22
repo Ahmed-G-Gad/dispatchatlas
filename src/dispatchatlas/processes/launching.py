@@ -4,7 +4,7 @@
 standard input, its output appended to a log file, in a process group of its
 own, and does not wait for it. On Windows it first asks to leave the job
 object of the calling process (``CREATE_BREAKAWAY_FROM_JOB``), which an agent
-session or a CI step may hold with kill-on-close; where the job forbids
+session or a CI step may hold with kill-on-close. Where the job forbids
 that, it starts the command inside the job and says so, since the command
 then ends with the job. On POSIX systems the command starts a new session.
 
@@ -39,7 +39,7 @@ class Launched:
 
     Attributes:
         pid: Id of the started process.
-        breakaway: Whether it left the job object of the caller (Windows);
+        breakaway: Whether it left the job object of the caller (Windows).
             ``False`` on Windows means it ends with that job. Always ``True``
             on POSIX systems, where no job holds it.
         log: The log file its output is appended to.
@@ -60,8 +60,8 @@ def launch_detached(
     """Start ``command`` detached from the caller and return without waiting.
 
     The command gets the caller's environment with ``PYTHONUNBUFFERED=1``
-    and ``PYTHONIOENCODING=utf-8`` added, then ``environment``; standard
-    input from the null device; standard output and error appended to
+    and ``PYTHONIOENCODING=utf-8`` added, then ``environment``. Its standard
+    input comes from the null device, and standard output and error are appended to
     ``log``, which is created with its folder when absent.
 
     Raises:
@@ -110,7 +110,7 @@ def launch_detached(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run the command-line entry; see the module docstring."""
+    """Run the command-line entry. See the module docstring."""
     parser = argparse.ArgumentParser(
         prog="python -m dispatchatlas.processes.launching",
         description="Start a command detached from this shell, its output appended to a log.",

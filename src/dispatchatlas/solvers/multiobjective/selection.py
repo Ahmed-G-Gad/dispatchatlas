@@ -3,22 +3,22 @@
 Every function here is pure and works on objective vectors in minimisation
 form, as :meth:`~dispatchatlas.solvers.search.Search.vector` returns them.
 Functions that break ties at random take the run's generator. The solvers in
-this package call them on the feasible members of a population; infeasible
+this package call them on the feasible members of a population. Infeasible
 members are ranked by deadline overrun before any of these rules applies.
 
 Contents, by method:
 
 - shared: ideal and nadir points, range normalisation, and the Das and Dennis
-  (1998) points of the unit simplex;
-- NSGA-II: survival by non-dominated fronts and crowding distance;
-- NSGA-III: hyperplane normalisation and niching around reference points;
+  (1998) points of the unit simplex.
+- NSGA-II: survival by non-dominated fronts and crowding distance.
+- NSGA-III: hyperplane normalisation and niching around reference points.
 - SPEA2: strength fitness with nearest-neighbour density, and archive
-  truncation;
-- IBEA: additive epsilon indicator fitness and its update on removal;
+  truncation.
+- IBEA: additive epsilon indicator fitness and its update on removal.
 - SMS-EMOA: exact hypervolume contributions and the choice of the member to
-  discard;
-- MOEA/D: the Tchebycheff scalarisation and weight neighbourhoods;
-- RVEA: angle-penalised distance and reference-vector adaptation;
+  discard.
+- MOEA/D: the Tchebycheff scalarisation and weight neighbourhoods.
+- RVEA: angle-penalised distance and reference-vector adaptation.
 - AGE-MOEA-II: estimation of the front's curvature, geodesic distances, and
   survival scores.
 """
@@ -350,8 +350,8 @@ def niching_survival(
     point, at the smallest perpendicular distance. The niche count of a
     reference point is the number of kept points associated with it. Points
     of the last front are then added one at a time: a reference point with
-    the smallest niche count is drawn at random; if no remaining point of the
-    last front is associated with it, it leaves the competition; otherwise it
+    the smallest niche count is drawn at random. If no remaining point of the
+    last front is associated with it, it leaves the competition. Otherwise it
     receives the associated point nearest its line when its count is zero,
     and a random associated point otherwise.
 
@@ -416,8 +416,8 @@ def spea2_fitness(points: Sequence[Vector], k: int | None = None) -> list[float]
     """Return the SPEA2 fitness of every point: raw fitness plus density.
 
     Zitzler, Laumanns and Thiele (2001). The strength of a point is the number
-    of points it dominates; its raw fitness is the sum of the strengths of the
-    points that dominate it, zero for a non-dominated point; its density is
+    of points it dominates. Its raw fitness is the sum of the strengths of the
+    points that dominate it, zero for a non-dominated point. Its density is
     ``1 / (sigma + 2)``, where ``sigma`` is the Euclidean distance to its k-th
     nearest neighbour. Smaller is better, and exactly the non-dominated points
     score below 1.
@@ -450,7 +450,7 @@ def spea2_truncation(points: Sequence[Vector], size: int) -> list[int]:
     """Return the indices left after SPEA2's archive truncation.
 
     Points are removed one at a time until ``size`` remain. The removed point
-    has the smallest distance to its nearest remaining neighbour; ties are
+    has the smallest distance to its nearest remaining neighbour. Ties are
     decided by the second-nearest distance, then the third, and so on, which
     is the lexicographic order of the sorted distance lists
     (Zitzler, Laumanns and Thiele 2001). Complete ties go to the lowest index.
@@ -476,7 +476,7 @@ def spea2_survival(points: Sequence[Vector], size: int) -> Survivors:
     """Select ``size`` points by the SPEA2 environmental selection.
 
     Every non-dominated point is kept. A shortfall is filled with the
-    dominated points of smallest fitness; a surplus is removed by
+    dominated points of smallest fitness, and a surplus is removed by
     :func:`spea2_truncation`. Objectives are first scaled to the range of the
     pool, so that distances, and with them the density and the truncation, do
     not depend on the objectives' units. Each survivor's key is its fitness.
@@ -540,7 +540,7 @@ def ibea_survival(points: Sequence[Vector], size: int, kappa: float = IBEA_KAPPA
 
     The point of smallest fitness (:func:`ibea_fitness`) is removed, and every
     remaining point ``x`` gains ``exp(-I(removed, x) / (c * kappa))``, which
-    is exactly its fitness without the removed point; this repeats until
+    is exactly its fitness without the removed point. This repeats until
     ``size`` points remain (Zitzler and Künzli 2004). Ties go to the lowest
     index. Each survivor's key is its negated final fitness.
 
@@ -572,7 +572,7 @@ def hypervolume_contributions(points: Sequence[Vector], reference: Vector) -> li
     the box bounded by ``reference``: the hypervolume of the set minus the
     hypervolume of the set without it. Points outside the box, dominated
     points, and repeated points contribute nothing. Two and three objectives
-    use exact sweeps; more objectives take differences of
+    use exact sweeps, and more objectives take differences of
     :func:`dispatchatlas.core.pareto.hypervolume`.
 
     Args:
@@ -829,7 +829,7 @@ def rvea_survival(
     ``(1 + M * progress ** alpha * theta / gamma) * |f'|`` survives, where
     ``M`` is the number of objectives and ``gamma`` the vector's
     :func:`smallest_angles` entry. Early in a run the penalty is small and the
-    point closest to the ideal point wins, which favours convergence; late in
+    point closest to the ideal point wins, which favours convergence. Late in
     the run the angle dominates, which spreads the points along the vectors.
     With ``violations``, a group keeps its feasible point of smallest distance
     or, if it has none, its point of smallest violation.
@@ -1024,7 +1024,7 @@ def age_survival(points: Sequence[Vector], size: int) -> Survivors:
     """Select ``size`` points by the environmental selection of AGE-MOEA-II.
 
     Whole non-dominated fronts are kept in rank order. The first front is
-    scored by :func:`age_scores`; every later front by its proximity
+    scored by :func:`age_scores`, and every later front by its proximity
     ``1 / |f - z|_p``, the inverse ``p``-norm distance to the ideal point of
     the pool in the objectives' own units, as in the author's implementation.
     The front that does not fit is cut by decreasing score, ties in front

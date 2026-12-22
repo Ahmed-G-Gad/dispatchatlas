@@ -3,7 +3,7 @@
 PSPLIB (Kolisch and Sprecher 1997) files list the jobs with their modes,
 successors, durations, and requests, then the resource availabilities. Job 1
 and the last job are a dummy source and sink with zero duration and no
-requests; the reader drops them, so ``J30`` instances have 30 tasks. Tasks keep
+requests. The reader drops them, so ``J30`` instances have 30 tasks. Tasks keep
 their PSPLIB job numbers (``a02`` to ``a31`` in ``J30``) and renewable
 resources their numbers (``r1``, ``r2``, ...).
 
@@ -96,7 +96,7 @@ def read_psplib(
     if binding and not ignore_nonrenewable:
         raise ModelError(
             f"{problem_id}: {len(binding)} nonrenewable resources can constrain the modes, "
-            "and the model has none; pass ignore_nonrenewable=True to drop them"
+            "and the model has none. Pass ignore_nonrenewable=True to drop them"
         )
     modes: list[list[tuple[float, Sequence[float]]]] = [
         [(float(duration), [float(demands[k]) for k in renewable]) for duration, demands in options]

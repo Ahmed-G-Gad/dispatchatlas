@@ -13,7 +13,7 @@ A diagram can be built from values computed elsewhere, such as the
 the procedure of :func:`~dispatchatlas.analysis.summary.summarize` with the
 default :class:`~dispatchatlas.analysis.config.AnalysisConfig`: each cell
 scores the mean (or configured statistic) of its planned runs, a failure
-counting as the worst value; the complete blocks are ranked; the omnibus
+counting as the worst value. The complete blocks are ranked, and the omnibus
 test gates the Nemenyi test, whose critical values come from the statistics
 package.
 """
@@ -85,7 +85,7 @@ def cliques(
     """Return the maximal groups of rank-ordered solvers within the critical difference.
 
     A group is a run of consecutive solvers in rank order whose first and
-    last ranks differ by at most ``critical_difference``; a group contained
+    last ranks differ by at most ``critical_difference``. A group contained
     in another is not returned, and neither are groups of one.
     """
     ordered = sorted(ranks, key=lambda item: (item[1], item[0]))
@@ -238,13 +238,13 @@ def plot_critical_difference(
     """Draw a critical-difference diagram.
 
     The better half of the solvers is labelled on the left, the other half
-    on the right, each label joined to the solver's rank by a line; groups
+    on the right, each label joined to the solver's rank by a line. Groups
     that the Nemenyi test does not separate are joined by thick bars under
     the axis.
 
     Args:
         diagram: Ranks, critical difference, and groups.
-        labels: Display names of solvers; a solver without one shows its name.
+        labels: Display names of solvers. A solver without one shows its name.
         theme: The appearance.
 
     Returns:
@@ -332,9 +332,9 @@ def plot_critical_difference(
     bottom = first_row + (max(len(left_group), len(right_group)) - 1) * _ROW + size
     ranked = f"Average ranks of {diagram.objective}" if diagram.objective else "Average ranks"
     notes = [
-        f"{ranked} over {diagram.blocks} problems every solver is planned on; rank 1 is best."
+        f"{ranked} over {diagram.blocks} problems every solver is planned on. Rank 1 is best."
         if diagram.blocks
-        else f"{ranked}; rank 1 is best.",
+        else f"{ranked}. Rank 1 is best.",
     ]
     if diagram.critical_difference is not None:
         notes.append(
@@ -346,7 +346,7 @@ def plot_critical_difference(
     bottom = draw_notes(shapes, notes, bottom + 6.0, active)
     description = (
         "Average ranks: "
-        + "; ".join(f"{label_for(solver, labels)} {rank:.2f}" for solver, rank in diagram.ranks)
+        + ", ".join(f"{label_for(solver, labels)} {rank:.2f}" for solver, rank in diagram.ranks)
         + ". "
         + " ".join(notes)
     )

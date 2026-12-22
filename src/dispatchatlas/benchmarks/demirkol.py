@@ -22,7 +22,7 @@ for its shape (each job visits each machine once, with a positive integer proces
 and against :data:`JOB_SHOP_ROUTE_DIGESTS`, so a damaged or edited file is refused.
 
 The problems follow the conventions of :mod:`dispatchatlas.benchmarks.shop`, so machine ``0``
-is resource ``m00``. :func:`demirkol_job_shop` builds one; the suite ``"demirkol-job-shop"``
+is resource ``m00``. :func:`demirkol_job_shop` builds one, and the suite ``"demirkol-job-shop"``
 (:mod:`dispatchatlas.benchmarks.suites`) lists all of them.
 """
 
@@ -124,7 +124,7 @@ def _name(instance: str | int) -> str:
         number = int(match.group(1)) if match else None
     if number is None or not 1 <= number <= 80:
         raise ConfigError(
-            f"unknown Demirkol instance {instance!r}; use dmu01 to dmu80 or a number from 1 to 80"
+            f"unknown Demirkol instance {instance!r}. Use dmu01 to dmu80 or a number from 1 to 80"
         )
     return f"dmu{number:02d}"
 

@@ -60,7 +60,7 @@ def adjust_p_values(
         keys: For pairwise comparisons, the two group names of each
             hypothesis. They break ties between equal p-values and, for
             Shaffer's correction, give the number of groups.
-        groups: For Shaffer's correction, the number of groups ``k``; the
+        groups: For Shaffer's correction, the number of groups ``k``. The
             family must hold all ``k (k - 1) / 2`` pairs. Defaults to the
             number of distinct names in ``keys``.
 
@@ -73,7 +73,7 @@ def adjust_p_values(
     if keys is not None and len(keys) != len(values):
         raise ConfigError("give one key per p-value")
     if method not in CORRECTIONS:
-        raise ConfigError(f"unknown correction {method!r}; choose one of {list(CORRECTIONS)}")
+        raise ConfigError(f"unknown correction {method!r}. Choose one of {list(CORRECTIONS)}")
     total = len(values)
     if method == "none" or total == 0:
         return tuple(values)
@@ -133,7 +133,7 @@ def _shaffer_groups(total: int, keys: Sequence[tuple[str, str]] | None, groups: 
     if total != math.comb(groups, 2):
         raise ConfigError(
             f"Shaffer's correction needs all {math.comb(groups, 2)} pairs of {groups} groups, "
-            f"got {total}; use Holm's or Finner's correction for a partial family"
+            f"got {total}. Use Holm's or Finner's correction for a partial family"
         )
     return groups
 

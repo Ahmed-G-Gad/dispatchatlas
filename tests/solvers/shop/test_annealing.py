@@ -86,7 +86,7 @@ def test_both_annealing_variants_start_from_the_same_schedule(
     keys_run, sequence_run = recording.runs()
     assert keys_run[0].digest == sequence_run[0].digest
     assert keys.extras["first_schedule_digest"] == keys_run[0].digest.hex()
-    # The calibration's random solutions are the same in both; only their moves differ.
+    # The calibration's random solutions are the same in both, and only their moves differ.
     calibration = slice(1, 1 + 2 * samples, 2)
     assert [e.digest for e in keys_run[calibration]] == [
         e.digest for e in sequence_run[calibration]
@@ -138,7 +138,7 @@ def test_every_annealing_run_ends_at_its_evaluation_limit(evaluations: int) -> N
 @pytest.mark.parametrize("make", PROBLEMS)
 def test_the_last_move_is_decided_at_the_final_temperature(make: Callable[[], Problem]) -> None:
     # Twelve samples give every variant a move that changes the makespan of the 3x3 shop, so
-    # that the temperatures are positive; one redrawn key there often leaves it as it was.
+    # that the temperatures are positive. One redrawn key there often leaves it as it was.
     for builder in PAIRED_BUILDERS:
         for solver in _variants(builder, calibration_samples=12):
             result = solver.solve(make(), StopCriteria(max_evaluations=120), seed=21)

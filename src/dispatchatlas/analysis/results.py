@@ -100,7 +100,7 @@ class SolverSummary:
 
     @property
     def success_rate(self) -> float:
-        """Share of the planned runs that succeeded; 0 without planned runs."""
+        """Share of the planned runs that succeeded, or 0 without planned runs."""
         return self.succeeded / self.planned if self.planned else 0.0
 
 
@@ -296,7 +296,7 @@ class BaselineComparison:
     """One solver compared with each of several baselines.
 
     Attributes:
-        focal: The solver under study; every row has it on the left.
+        focal: The solver under study. Every row has it on the left.
         baselines: The baselines, in campaign order.
         protocol: The analysed protocol.
         objective: The analysed objective.

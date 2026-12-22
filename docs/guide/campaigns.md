@@ -37,14 +37,14 @@ JSON, `null` stands for an absent optional value.
 | Key | Required | Meaning |
 | --- | --- | --- |
 | `schema_version` | yes | the file format version, 1 |
-| `id` | yes | the campaign name; results go to `<output>/<id>/` |
+| `id` | yes | the campaign name. Results go to `<output>/<id>/` |
 | `seed` | yes | the root of every run seed, a non-negative integer |
 | `instances` | yes | one or more instance sources |
 | `solvers` | yes | one or more solvers |
 | `protocols` | yes | one or more stopping protocols |
-| `replicates` | no | runs per stochastic solver, problem, and protocol; default 30 |
-| `replicate_timed` | no | `true` gives a solver declared deterministic every replicate under a protocol that sets a time limit; default `false` |
-| `seed_namespace` | no | a name that separates the run seeds of this campaign from those of campaigns with the same `seed`; default none |
+| `replicates` | no | runs per stochastic solver, problem, and protocol. The default is 30 |
+| `replicate_timed` | no | `true` gives a solver declared deterministic every replicate under a protocol that sets a time limit. The default is `false` |
+| `seed_namespace` | no | a name that separates the run seeds of this campaign from those of campaigns with the same `seed`. The default is none |
 | `objectives` | no | objectives, primary first, that replace those every problem declares |
 | `execution` | no | how to run, see [Execution](#execution) |
 | `metadata` | no | free annotations kept with the results |
@@ -58,13 +58,13 @@ and problem ids, start with a letter or digit and hold only letters, digits,
 | Source | Keys | Problems |
 | --- | --- | --- |
 | family | `family`, `seeds`, `parameters` | one problem per seed of a registered family |
-| suite | `suite`, `instances`, `directory` | named instances of a published suite; file suites read `directory` |
+| suite | `suite`, `instances`, `directory` | named instances of a published suite. File suites read `directory` |
 | catalog | `catalog`, `seed` | every instance of a built-in catalog |
 | directory | `directory` | the problems a catalog build or `materialize` wrote, each checked against its digest |
 | file | `file`, `format` | one problem document or instance file |
 
 Every problem id must be unique across the sources. Parameters of a family
-source are the family's own; the others keep their defaults.
+source are the family's own, and the others keep their defaults.
 
 ### Solvers and protocols
 
@@ -116,7 +116,7 @@ spent fraction among the limits the setting counts:
 
 | `schedule` | Limits counted | Consequence |
 | --- | --- | --- |
-| `"deterministic"`, the default | the evaluation and iteration limits; the time limit only when it is the only limit | under an evaluation or iteration limit the schedule is the same on every machine and replays exactly, and it stops short of its end when the time limit ends the run first |
+| `"deterministic"`, the default | the evaluation and iteration limits, and the time limit only when it is the only limit | under an evaluation or iteration limit the schedule is the same on every machine and replays exactly, and it stops short of its end when the time limit ends the run first |
 | `"binding"` | every limit that is set | the schedule reaches its end at whichever limit ends the run, and under a time limit its position at a given evaluation depends on the speed and load of the machine, so no run of an iterative solver replays |
 
 With the time limit as the only limit, both settings follow the elapsed time.
@@ -148,7 +148,7 @@ identity when its files move, or live elsewhere on another machine.
 id and parameter, and expands the grid problem × solver × protocol ×
 replicate into planned runs, without running any. With `--runs` it lists every
 planned run with its id, problem, solver, protocol, replicate, and seed, the
-ones `campaign run` then writes to `plan.json`; with `--json` as well, `runs`
+ones `campaign run` then writes to `plan.json`. With `--json` as well, `runs`
 is that list in place of the number of runs.
 
 - **Replicates.** A stochastic solver runs `replicates` times per problem and
@@ -211,11 +211,11 @@ with identical stop criteria, on the same problems, with the same seeds. The
 planner builds runs that way, and the plan is then checked rather than assumed
 to be fair (`Fairness`, recorded in `plan.json`):
 
-- every protocol bounds its runs with a time, evaluation, or iteration limit;
+- every protocol bounds its runs with a time, evaluation, or iteration limit.
 - every run refers to one of the plan's protocols, so all runs under a
-  protocol share its stop criteria;
+  protocol share its stop criteria.
 - every solver has its full set of replicates under every protocol on every
-  problem it is not excluded from, and no run is planned twice;
+  problem it is not excluded from, and no run is planned twice.
 - all runs of one problem and replicate share one seed.
 
 Each protocol states the budgets it equalises, its **parities**, read off its
@@ -224,7 +224,7 @@ stop criteria: `equal-wall-clock` (`time_limit`), `equal-evaluations`
 (`target`). Equal evaluations is the budget to prefer for comparing
 algorithms: it does not depend on the machine, and runs stopped by it replay
 exactly. Wall-clock budgets depend on the speed and load of the machine, and
-runs they stop cannot be replayed; neither can any run of an iterative
+runs they stop cannot be replayed. Neither can any run of an iterative
 solver under a protocol whose only bound is its time limit, or whose
 `schedule` is `"binding"` beside a time limit. An iteration means a different
 amount of work in different solvers.
@@ -240,7 +240,7 @@ states its own `replicates`.
 
 A solver declared deterministic that is not iterative ends when its algorithm
 does. A constructive rule such as `neh` never reads the clock, and an exact
-solver such as `milp` can be ended by its time limit; the plan cannot tell
+solver such as `milp` can be ended by its time limit, and the plan cannot tell
 the two apart. Such a solver that runs once under a time limit is therefore a
 **conditional note** (`conditional_notes` in `plan.json`): it holds only if
 the time limit ends one of the solver's runs. The planner logs it as
@@ -268,7 +268,7 @@ optimality is a legitimate end. The analysis reports these as limitations
 `campaign estimate` counts the runs, by protocol and by solver, and bounds how
 long their solves can take. The solve of a run whose protocol sets
 `time_limit` takes at most its hard limit, and every attempt may take that
-long; the time a worker needs to begin a solve is not counted. A run bounded
+long. The time a worker needs to begin a solve is not counted. A run bounded
 only by evaluations or iterations has no duration bound, so those runs are
 counted apart, unless a time cap of its solver gives it a time limit. With
 `--output`, runs already completed there are left out.
@@ -293,7 +293,7 @@ of one campaign.
 - **Backends.** `process`, the default, runs each attempt in one of `workers`
   worker processes, started with the `spawn` method so that every platform
   behaves alike, and supervised by the calling process. `sequential` runs one
-  attempt after another in the calling process; it suits debugging and
+  attempt after another in the calling process. It suits debugging and
   solvers that cannot be sent to another process, but a solver that ignores
   its time limit, or a crash in native code, stops the campaign. A Python
   script that runs a campaign with the process backend must do so under
@@ -332,7 +332,7 @@ of one campaign.
   environment sets, and also when the launching script imports NumPy first.
   The sequential backend has no worker processes and leaves the environment
   of the calling process alone, so it accepts only the default
-  `threads_per_worker`; under a time limit the runner names every one of
+  `threads_per_worker`. Under a time limit the runner names every one of
   these variables that is unset, since a numerical library may then use
   every processor, and they take effect when set before Python starts. A
   solver's own `threads` parameter is separate. When a protocol sets a time
@@ -370,7 +370,7 @@ of one campaign.
   such as building its evaluator or its model, and the time limit covers
   that work too. A solver called directly, outside a campaign, counts from
   the instant it creates its clock, as
-  [`dispatchatlas.core.clock`](../api/core.md) describes; a solver from a
+  [`dispatchatlas.core.clock`](../api/core.md) describes. A solver from a
   plugin that keeps a clock of its own starts it at `clock_start()` to
   follow the same origin. The provenance of an attempt states that its
   solver was timed this way (`shared_clock`).
@@ -384,11 +384,11 @@ of one campaign.
   NumPy's random module and calls the solver's `warm_up` method, which
   `cp-sat`, `milp`, and `restricted-neighbourhood-search` use to import
   their backend. The warm-up is outside the time limit and the wall
-  time of every run; under the process backend it counts toward the
+  time of every run. Under the process backend it counts toward the
   start-up limit and is part of `waited_seconds`. A warm-up that raises
   fails the attempt as an `exception`. A solver from a plugin that pays such
   a cost inside `solve`, without a `warm_up` method, is charged for it in
-  the first run of each process; see
+  the first run of each process. See
   [Extending](../extending.md#a-solver).
 - **What the time limit cannot stop.** A solver checks its time limit
   between evaluations and never before its first one, so a run passes the
@@ -408,7 +408,7 @@ of one campaign.
   kind of its own, recoverable, and no timeout of the solver. The limit
   applies to every run of the process backend, with or without a time limit.
   With `retries = 0` a start-up failure settles its run like any other
-  failure; `--retry-failed` gives the run another attempt, and the
+  failure. `--retry-failed` gives the run another attempt, and the
   [analysis](analyzing.md#runs-failures-and-denominators) counts these runs
   apart.
 - **What a kill reaches.** A kill ends the worker and every process the
@@ -419,13 +419,13 @@ of one campaign.
   a kill reaches the worker alone. A worker also ends itself when its
   supervising process is gone, so no worker of a killed session computes
   beside a resumed one. A worker inside a native extension that keeps the
-  interpreter lock ends when the extension returns; on Windows the job
+  interpreter lock ends when the extension returns. On Windows the job
   object ends it at once.
 - **What a killed run keeps.** While a run with a hard limit executes, its
   worker forwards the incumbents of a solver that runs inside `Search`:
   every objective value, the feasibility, and the evaluations, iteration, and
   elapsed time at which the search found the incumbent. A timeout failure
-  holds two of them. `last_incumbent` is the last one the run reported; a
+  holds two of them. `last_incumbent` is the last one the run reported. A
   solver that searches past its time limit may have found it after the
   limit. `limit_incumbent` is what the run held when its time limit passed:
   the last one found within `time_limit` seconds of the start of the solve.
@@ -442,7 +442,7 @@ of one campaign.
   result of the run follows at once. Reporting costs the search about half
   a microsecond per improvement and, at most once every 0.25 seconds, one
   computation of the incumbent's objective values and one message on the
-  pipe, however often the solver improves; the measured run time of a search
+  pipe, however often the solver improves. The measured run time of a search
   whose every evaluation improves is the same with and without it, within 2
   percent. A solver that does not run inside `Search` reports nothing, and
   its timeout failure holds no incumbent. The
@@ -464,22 +464,23 @@ of one campaign.
   worker, itself included, and how long it then waited for its solve to
   begin.
 - **Notes.** What the engine notices about a completed attempt is logged as
-  a warning and stored in the run record, in `notes`; the run stays an
+  a warning and stored in the run record, in `notes`. The run stays an
   ordinary completed run. A note is kept when the solver reports an
   objective value its schedule does not give, calls an infeasible schedule
-  feasible, or returns a malformed schedule; when the wall time passes the
-  time limit by more than 5 percent of the limit and by more than 0.05
-  seconds, which the scheduler of a machine can add to any run; when the
-  solver stops for its time limit while the wall time is below the limit by
-  more than 5 percent of it and by more than 0.05 seconds, as a solver does
-  that gives a search a share of its limit counted from the start of the
-  attempt; when the elapsed time the solver reports differs from the wall
-  time the engine measured by more than 0.05 seconds and by more than 5
-  percent of that wall time; when the trace holds a negative time, times
-  that decrease, or a time more than a microsecond beyond the elapsed time
-  the solver reports; when the evaluation counts of the trace decrease; when
-  the last value of the trace differs from the value of the outcome; and
-  when an iterative solver returns a schedule and no trace. A result whose
+  feasible, or returns a malformed schedule. It is also kept when the wall
+  time passes the time limit by more than 5 percent of the limit and by more
+  than 0.05 seconds, which the scheduler of a machine can add to any run.
+  Another case is a solver that stops for its time limit while the wall time
+  is below the limit by more than 5 percent of it and by more than 0.05
+  seconds, as a solver does that gives a search a share of its limit counted
+  from the start of the attempt. A note is also kept when the elapsed time the
+  solver reports differs from the wall time the engine measured by more than
+  0.05 seconds and by more than 5 percent of that wall time. The same holds
+  when the trace holds a negative time, times that decrease, or a time more
+  than a microsecond beyond the elapsed time the solver reports, and when the
+  evaluation counts of the trace decrease. The last cases are a final trace
+  value that differs from the value of the outcome, and an iterative solver
+  that returns a schedule and no trace. A result whose
   elapsed time, or whose trace holds a time or a value, that is not a finite
   number cannot be compared or stored: the attempt fails with an
   `exception`, and the session continues.
@@ -513,40 +514,40 @@ without flock, answers the lock call with `ENOSYS`, `ENOTSUP`, or `EOPNOTSUPP`,
 and the runner then takes the file `.lock.excl` by exclusive creation
 (`O_CREAT | O_EXCL`) and removes it when it leaves. A runner that crashes leaves
 the file. The next session on the same host reports a file of a process that no
-longer exists as stale, names the file, and does not start; remove the file after
-checking that no runner works on the campaign, because the library never removes
-it. A file written on another host, or one that names no owner, counts as held.
+longer exists as stale, names the file, and does not start. Remove the file
+after checking that no runner works on the campaign, because the library never
+removes it. A file written on another host, or one that names no owner, counts
+as held.
 
 - A **run record** (`dispatchatlas.run/1`) names the run, its campaign and
-  config hash, problem id and digest, solver, protocol, replicate, and seed;
+  config hash, problem id and digest, solver, protocol, replicate, and seed. It
   holds the outcome, with the status, stop reason, objective values, bound,
   the bounds over time (`bounds`, one `[elapsed, value]` row for each
   improvement of the bound, written only when the solver reported some),
   feasibility and violation codes as checked, evaluations, iterations,
-  elapsed time, trace, and front; the best schedule as `[task, mode, start,
-  end]` rows, unless `record_schedules` is false; and the provenance of the
-  attempt: session, attempt number, worker, times, CPU seconds, peak memory,
-  hard limit, the processor the worker was pinned to (`cpu`, null when it was
-  not pinned), the runs executing when the run was handed to its worker
-  (`concurrent`), and the seconds from that hand-over to the start of the
-  solve (`waited_seconds`, null for the sequential backend), which hold the
-  start of a worker that started for the run and the warm-up of the
-  solver, and whether the solver's clocks started at the instant the wall
-  time counts from (`shared_clock`, true for an attempt whose solver
-  returned or raised, null for one the engine ended or that never reached
-  its solver). A record that lacks one of the four reads as null for it. An
-  attempt that ran under a time cap also states it (`time_cap`, in seconds);
-  the key is absent from the provenance of an attempt without one. The CPU
-  seconds are those of the executing process, with the threads the solver
-  started, and on POSIX systems those of the child processes it started and
-  waited for; on Windows the time of a child process, such as a backend
-  that runs as a program of its own, is not in them. The record also holds the
-  `notes` of the engine on the attempt, a list of sentences that is empty
-  when the engine noticed nothing; a record without the field reads as one
-  with no notes. The `elapsed` of the outcome is the solver's report, in
-  seconds since the start of the attempt, and the `wall_seconds` of the
-  provenance is the engine's own measurement from the same instant until
-  the solver returned.
+  elapsed time, trace, and front. It holds the best schedule as
+  `[task, mode, start, end]` rows, unless `record_schedules` is false. It also
+  holds the provenance of the attempt: session, attempt number, worker, times, CPU
+  seconds, peak memory, hard limit, the processor the worker was pinned to
+  (`cpu`, null when it was not pinned), the runs executing when the run was
+  handed to its worker (`concurrent`), and the seconds from that hand-over to
+  the start of the solve (`waited_seconds`, null for the sequential backend),
+  which hold the start of a worker that started for the run and the warm-up of
+  the solver, and whether the solver's clocks started at the instant the wall
+  time counts from (`shared_clock`, true for an attempt whose solver returned
+  or raised, null for one the engine ended or that never reached its solver). A
+  record that lacks one of the four reads as null for it. An attempt that ran
+  under a time cap also states it (`time_cap`, in seconds). The key is absent
+  from the provenance of an attempt without one. The CPU seconds are those of
+  the executing process, with the threads the solver started, and on POSIX
+  systems those of the child processes it started and waited for. On Windows
+  the time of a child process, such as a backend that runs as a program of its
+  own, is not in them. The record also holds the `notes` of the engine on the
+  attempt, a list of sentences that is empty when the engine noticed nothing,
+  and a record without the field reads as one with no notes. The `elapsed` of
+  the outcome is the solver's report, in seconds since the start of the
+  attempt, and the `wall_seconds` of the provenance is the engine's own
+  measurement from the same instant until the solver returned.
 - Its **result hash** is the SHA-256 of the outcome without the fields that
   measure wall time, and without the solver-specific extras. The bounds over
   time enter it by their values, not their times, and an outcome without them
@@ -568,7 +569,7 @@ it. A file written on another host, or one that names no owner, counts as held.
   well. `read_runs` refuses a record that states another value, and a
   resume runs its run again. A seed that the run had in an earlier plan of
   the directory is accepted, as the session records name it in
-  `plan_reseeded`; when a session record cannot be read, the earlier seeds
+  `plan_reseeded`. When a session record cannot be read, the earlier seeds
   are not known and the seed is not compared.
 - A **failure record** (`dispatchatlas.failure/1`) holds the error, its kind
   (`exception`, `timeout`, `startup`, `worker-exit`, or `transfer`), and
@@ -593,7 +594,7 @@ it. A file written on another host, or one that names no owner, counts as held.
   or `index`), whether it is `editable`, its `revision`, and
   `source_digest`, a SHA-256 over the files of the package. The revision is
   the commit of a checkout, the commit of the version-control URL an
-  installed copy came from, or the hash of an archive; it is null for a
+  installed copy came from, or the hash of an archive. It is null for a
   copy built from a local directory, whose record does not say which state
   was built, and the source digest identifies that copy. When the package
   that runs is not the one the installed distribution provides, such as a
@@ -606,11 +607,11 @@ it. A file written on another host, or one that names no owner, counts as held.
   is `dirty` (a tracked file differs from the commit, or there is an
   untracked file that git does not ignore), the number of `untracked`
   files, and a `digest` of the uncommitted changes, so two different sets
-  of edits of one commit have different digests; an editable plugin states
+  of edits of one commit have different digests. An editable plugin states
   the same for its checkout. The directory of the campaign is left out of
   every one of these states, so results kept inside a checkout are no
   change of its code. Untracked files enter the digest by their content up
-  to 16 MiB in all, in path order; a file past that total enters by its
+  to 16 MiB in all, in path order. A file past that total enters by its
   size and modification time, and more than 1000 untracked files enter by
   their paths only. The queries do not write to the checkout: git's index
   stays as it is. The
@@ -643,7 +644,7 @@ the millisecond, its level, and its logger:
 
 - what the engine itself logs while the session runs, from the level
   `INFO`: the start of the session, its progress, its warnings, and its
-  summary;
+  summary.
 - what the other loggers of the library let through, among them those of
   solvers and plugins that log through
   `dispatchatlas.core.logs.get_logger`: `WARNING` and higher unless the
@@ -653,7 +654,7 @@ the millisecond, its level, and its logger:
 
 The execution key `log_level` asks for more: `"info"` or `"debug"` lowers
 the library's loggers to that level for the session, in the calling process
-and in every worker; the default `"inherit"` leaves them as they are. The
+and in every worker. The default `"inherit"` leaves them as they are. The
 file is written beside whatever the application shows. Under every setting
 the lines on standard error are the same with and without it, in the calling
 process and in the workers, for the library's loggers and for the
@@ -704,7 +705,7 @@ therefore loses at most the runs that were in progress.
   an execution setting: no record, hash or session document holds it, and two
   sessions with different deadlines are not a difference between them.
 - `--workers`, `--backend`, and `--affinity` override the file's execution
-  settings; they do not change the config hash. `--affinity` takes
+  settings. They do not change the config hash. `--affinity` takes
   `inherit`, `pin`, or processor indices such as `0,2,4`. `--backend
   sequential` implies `--affinity inherit` and the default
   `threads_per_worker`. `campaign replay` takes the same three options, so a
@@ -762,9 +763,9 @@ therefore loses at most the runs that were in progress.
   session attempts the run again.
 - With the execution key `on_changed_problem = "refuse"`, a directory that
   holds a record, or the record of a failed attempt, of another version of
-  a problem is refused before anything moves; the default `"rerun"` runs
+  a problem is refused before anything moves. The default `"rerun"` runs
   the runs again. `--fresh` also discards `superseded/` and `logs/`.
-- A directory that holds results of another configuration is refused;
+- A directory that holds results of another configuration is refused.
   `--fresh` discards its records first. Give a changed experiment a new `id`
   to keep both.
 - The plan is built again in every session, and it follows more than the
@@ -802,7 +803,7 @@ not:
 - **The campaign file.** Whether `campaign.json` is there and still matches
   the config hash recorded with it.
 - **The plan.** Whether `plan.json` lists the problem, the solver, and the
-  protocol of each of its runs and names nothing twice; a plan that does not
+  protocol of each of its runs and names nothing twice. A plan that does not
   ends the check. Whether it has the campaign's config hash, and whether it
   is the plan that the stored campaign gives when it is planned again on
   this installation. Every field is compared, and each difference names its
@@ -835,16 +836,18 @@ not:
   files that cannot be read, and files that are no records.
 - **The records.** A trace that cannot be read against time, because it
   holds a negative time, times or evaluation counts that decrease, or a time
-  beyond the elapsed time of its run; a trace whose last value differs from
-  the value of the outcome; and a record of an iterative solver with a
-  schedule and no trace. The check derives these facts from each record, so
-  it covers records that hold no notes of the engine.
+  beyond the elapsed time of its run. The check also reports a trace whose
+  last value differs from the value of the outcome, and a record of an
+  iterative solver with a schedule and no trace. The check derives these
+  facts from each record, so it covers records that hold no notes of the
+  engine.
 - **The budgets.** Under each protocol, the solvers whose completed runs
   took more wall time than the time limit and the tolerance allow, with the
   largest ratio (`--overrun-tolerance`, by default the margin of the
-  engine's note on a run); hard limits that differ among the attempts, those
-  of runs under different time caps being no difference; and
-  stop reasons that differ among the runs of the iterative solvers.
+  engine's note on a run). The check also reports hard limits that differ
+  among the attempts, those of runs under different time caps being no
+  difference. It also reports stop reasons that differ among the runs of the
+  iterative solvers.
 - **The sessions.** The sessions that executed the attempts the directory
   counts are compared with each other. Each field that differs is named
   once, with its values and the sessions that have each. Differences in the
@@ -870,9 +873,9 @@ Every finding has a code, a severity, a message, the items it concerns, and,
 when it concerns the runs of one protocol, that protocol. The severities are:
 
 - **blocking**: the directory does not hold what it claims, so its results
-  are not ready to be used;
+  are not ready to be used.
 - **limitation**: the results stand, with a caveat that a report of them has
-  to state;
+  to state.
 - **note**: a fact that qualifies nothing, such as an optional field that
   the records of the directory do not state. Such a directory is checked as
   far as its files allow: records without an `identity_hash` are compared
@@ -882,13 +885,13 @@ when it concerns the runs of one protocol, that protocol. The severities are:
 The exit code is 0 when no finding is blocking, 1 when a finding is blocking
 or the path is no directory, and 2 for a command line that is not valid,
 such as a negative `--overrun-tolerance`, which is refused before anything
-is read. The text form names the first six items of a finding; `--json`
+is read. The text form names the first six items of a finding. `--json`
 prints the whole report, with `ok`, the planned runs by what the directory
 holds for them (`counts`), the number of findings of each severity
 (`severities`), and every finding with all of its items. The counts are
 empty when the check ended at the plan or at a file that could not be read.
 Planning the campaign again loads every problem, so it needs the campaign's
-instance files and solvers; `--no-replan` leaves that comparison out and
+instance files and solvers. `--no-replan` leaves that comparison out and
 says so in a note.
 
 A directory can be checked while a session of the campaign writes into it.

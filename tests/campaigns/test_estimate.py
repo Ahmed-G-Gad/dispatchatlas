@@ -50,7 +50,7 @@ def test_an_existing_store_reduces_the_remaining_runs(tmp_path: Path) -> None:
     )
     run(campaign, tmp_path, registry=REGISTRY, max_runs=5)
     result = estimate(campaign, root=tmp_path, registry=REGISTRY)
-    # Four runs per problem; the first five are the four of the first problem,
+    # Four runs per problem. The first five are the four of the first problem,
     # among them the refuser's, which its failure settles, and one of the second.
     assert (result.planned, result.completed, result.failed, result.remaining) == (8, 4, 1, 3)
     assert sum(result.by_solver.values()) == 3
@@ -93,7 +93,7 @@ def test_a_projection_is_at_most_the_time_limit_of_its_run() -> None:
     clock = Protocol("clock", StopCriteria(time_limit=2.0, max_evaluations=10))
     campaign = tiny_campaign(protocols=(clock, Protocol("evals", StopCriteria(max_evaluations=10))))
     result = estimate(campaign, registry=REGISTRY, costs=COSTS)
-    # Under the clock: 2 * min(5, 2) + 4 * min(1.25, 2) + 4 * min(2.5, 2); under the evaluations,
+    # Under the clock: 2 * min(5, 2) + 4 * min(1.25, 2) + 4 * min(2.5, 2). Under the evaluations,
     # 2 * 5 + 4 * 1.25 + 4 * 2.5.
     assert result.projected_seconds == pytest.approx((4.0 + 5.0 + 8.0) + (10.0 + 5.0 + 10.0))
 

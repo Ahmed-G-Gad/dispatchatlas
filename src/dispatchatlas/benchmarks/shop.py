@@ -473,7 +473,7 @@ class JobShop:
     """Job shops with Taillard's processing-time and routing scheme.
 
     Draws, in order, as in Taillard's generator: every processing time, job by
-    job and operation by operation; then each job's machine order, built by
+    job and operation by operation. Then comes each job's machine order, built by
     swapping position ``i`` with a uniformly drawn position ``i..m-1`` for
     ``i = 0, ..., m-1``.
 
@@ -557,7 +557,7 @@ class OpenShop:
     """Open shops with Taillard's data scheme.
 
     Draws, in order, as in Taillard's open-shop generator (the same procedure
-    as his job shops): every processing time, job by job; then a random machine
+    as his job shops): every processing time, job by job. Then comes a random machine
     permutation per job that assigns the ``i``-th time of a job to a machine.
 
     Attributes:
@@ -614,7 +614,7 @@ class FlexibleJobShop:
     """Flexible job shops in the style of Brandimarte (1993).
 
     Draws, job by job: the number of operations, uniform in
-    ``[min_operations, max_operations]``; then per operation the number of
+    ``[min_operations, max_operations]``. Then, per operation, come the number of
     eligible machines, uniform in ``[1, flexibility]``, the eligible machines
     as a uniform sample of that size, and one processing time per eligible
     machine, uniform in ``[min_time, max_time]``.
@@ -728,7 +728,7 @@ class HybridFlowShop:
     """Hybrid flow shops with identical or unrelated parallel machines per stage.
 
     Draws, in order: the number of machines of every stage, uniform in
-    ``[min_machines, max_machines]``; then job by job and stage by stage the
+    ``[min_machines, max_machines]``. Then, job by job and stage by stage, comes the
     processing time, one draw shared by the stage's machines when they are
     identical, or one draw per machine when they are unrelated.
 

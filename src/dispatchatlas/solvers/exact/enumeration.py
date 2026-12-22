@@ -16,7 +16,7 @@ objective this solver accepts is regular, never better when a task finishes
 later, so the decoded schedule is optimal as well, and it meets every hard
 deadline the optimal schedule meets. Enumerating every
 precedence-feasible order and every mode vector therefore reaches an optimal
-schedule (Kolisch 1996; Sprecher, Kolisch and Drexl 1995). The argument covers
+schedule (Kolisch 1996, and Sprecher, Kolisch and Drexl 1995). The argument covers
 release times, lags, transfer times, modes, and cumulative resources, but not
 sequence-dependent setup times, so problems with setups are refused.
 
@@ -69,7 +69,7 @@ class Enumeration:
     """Find an optimal schedule by decoding every task order and mode vector.
 
     Statuses: ``OPTIMAL`` once the enumeration is complete, with ``bound``
-    equal to the value; ``INFEASIBLE`` when it is complete and no schedule
+    equal to the value, and ``INFEASIBLE`` when it is complete and no schedule
     meets every hard deadline. A run cut short by a stop criterion reports
     the best schedule so far as ``FEASIBLE``, as ``VIOLATED`` if it misses a
     deadline, or ``UNKNOWN`` without one, never ``OPTIMAL``.
@@ -113,7 +113,7 @@ class Enumeration:
         Args:
             problem: The problem.
             stop: Optional stop criteria. Without any, the run is complete.
-            seed: Seed recorded by the search; the enumeration uses no
+            seed: Seed recorded by the search. The enumeration uses no
                 randomness.
 
         Returns:
@@ -128,8 +128,8 @@ class Enumeration:
         primary_objective(problem, OBJECTIVES, self.info.id)
         if problem.size > self.max_tasks:
             raise UnsupportedProblemError(
-                f"solver {self.info.id!r} accepts at most {self.max_tasks} tasks; "
-                f"problem {problem.id!r} has {problem.size}"
+                f"solver {self.info.id!r} accepts at most {self.max_tasks} tasks, "
+                f"and problem {problem.id!r} has {problem.size}"
             )
         if problem.permutation:
             _check_permutation(problem)
@@ -157,8 +157,8 @@ def _check_permutation(problem: Problem) -> None:
     for dependency in problem.dependencies:
         if keys[index[dependency.before]] != keys[index[dependency.after]]:
             raise UnsupportedProblemError(
-                f"dependency {dependency.before!r} -> {dependency.after!r} joins two groups; "
-                "the enumeration of group orders needs dependencies within groups"
+                f"dependency {dependency.before!r} -> {dependency.after!r} joins two groups. "
+                "The enumeration of group orders needs dependencies within groups"
             )
 
 

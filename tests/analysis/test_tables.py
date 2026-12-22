@@ -58,7 +58,7 @@ def test_a_p_value_needs_an_effect_size_and_an_interval_beside_it():
 def test_markdown_formats_values_and_keeps_notes():
     text = to_markdown(pairwise_table(_summary()))
     lines = text.splitlines()
-    assert lines[0].startswith("**Pairwise comparisons (makespan, minimised; protocol p)**")
+    assert lines[0].startswith("**Pairwise comparisons (makespan, minimised, protocol p)**")
     assert lines[2].startswith("| Solver | Against | Problems |")
     assert "| --- | --- | ---: |" in lines[3]
     assert "Holm p" in lines[2]

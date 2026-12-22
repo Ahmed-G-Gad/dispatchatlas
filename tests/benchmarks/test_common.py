@@ -182,17 +182,19 @@ def test_objective_check():
 
 def test_objective_check_words_the_missing_due_dates_for_its_caller():
     family = (
-        r"^objectives \['max_lateness', 'tardy_tasks'\] need due dates; this family generates none$"
+        r"^objectives \['max_lateness', 'tardy_tasks'\] need due dates "
+        r"\(this family generates none\)$"
     )
     with pytest.raises(ValueError, match=family):
         check_objectives(("tardy_tasks", "makespan", "max_lateness"), due_dates=False)
     reader = (
-        r"^objectives \['tardy_tasks'\] need due dates; the problems this reader builds have none$"
+        r"^objectives \['tardy_tasks'\] need due dates "
+        r"\(the problems this reader builds have none\)$"
     )
     with pytest.raises(ValueError, match=reader):
         check_objectives("tardy_tasks", due_dates=False, no_due_dates=READ_WITHOUT_DUE_DATES)
     # A parameter that adds due dates is named whatever the other wording is.
-    with pytest.raises(ValueError, match=r"need due dates; set due_factor to generate them$"):
+    with pytest.raises(ValueError, match=r"need due dates \(set due_factor to generate them\)$"):
         check_objectives(
             "tardy_tasks", due_dates=False, due_parameter="due_factor", no_due_dates="unused"
         )
@@ -289,7 +291,7 @@ def test_eligible_nodes_follow_the_tiers_and_leave_out_the_devices_by_default():
 @pytest.mark.parametrize(
     ("tiers", "message"),
     [
-        ("cloud", "tiers must be a sequence of tier names, got 'cloud'; write one tier as a list"),
+        ("cloud", "tiers must be a sequence of tier names, got 'cloud'. Write one tier as a list"),
         (b"cloud", "tiers must be a sequence of tier names, got b'cloud'$"),
         (bytearray(b""), "tiers must be a sequence of tier names"),
         (3, "tiers must be a sequence of tier names, got 3$"),
@@ -507,7 +509,7 @@ def test_long_texts_are_read_or_refused_in_time_proportional_to_their_length():
     assert decimal_number(f"1.{digits}") == 2.0
     assert decimal_number(f"1e-{digits}") == 0.0
     assert decimal_number("0." + "0" * 200_000 + "1") == 0.0
-    # Each text takes milliseconds; a check that backtracks would take minutes.
+    # Each text takes milliseconds, but a check that backtracks would take minutes.
     assert time.perf_counter() - started < 30.0
 
 

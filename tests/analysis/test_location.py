@@ -57,7 +57,7 @@ from tests.analysis.paired_differences import congruential
 #   size 6, 0.9: P(W+ <= 2) = 3/64 < 0.05 <= P(W+ <= 3) = 5/64, so r = 2, coverage 1 - 6/64.
 #   size 7, 0.9: P(W+ <= 3) = 5/128 < 0.05 <= P(W+ <= 4) = 7/128, so r = 3, coverage 1 - 10/128.
 #   size 8, 0.9: P(W+ <= 5) = 10/256 < 0.05 <= P(W+ <= 6) = 14/256, so r = 5, coverage 1 - 20/256.
-#   size 7, 0.99: P(W+ <= 0) = 1/128 > 0.005, so no shift is rejected; size 8: 1/256 < 0.005.
+#   size 7, 0.99: P(W+ <= 0) = 1/128 > 0.005, so no shift is rejected. For size 8: 1/256 < 0.005.
 # A p-value equal to alpha does not reject: at confidence 0.875 the level is exactly 1/16, which
 # is P(W+ <= 0) for a size of 4, so the interval is unbounded, and P(W+ <= 1) for a size of 5,
 # so r stays 0 as at 0.9.
@@ -407,11 +407,11 @@ def test_ties_and_zeros_have_a_hand_computed_interval():
     #   below 0: all three positive, W+ = 6 of 6: P(W >= 6) = 1/8 for "greater", 1 for "less".
     #   at 0: two zeros take the ranks 1 and 2, the 1 ranks 3 and is positive: W+ = 3 of {0, 3}:
     #     1/2 and 1.
-    #   in (0, 1/2): the magnitudes d, d, 1 - d rank 1.5, 1.5, 3 and W+ = 3; W takes 0, 1.5, 3,
+    #   in (0, 1/2): the magnitudes d, d, 1 - d rank 1.5, 1.5, 3 and W+ = 3. W takes 0, 1.5, 3,
     #     4.5, 6 with the weights 1, 2, 2, 2, 1 of 8: P(W >= 3) = P(W <= 3) = 5/8.
     #   at 1/2: the three magnitudes tie at the rank 2 and W+ = 2 of 2 Bin(3): P(W >= 2) = 7/8
     #     and P(W <= 2) = 4/8.
-    #   in (1/2, 1): the positive one ranks 1 and the others tie at 2.5; W+ = 1; W takes 0, 1,
+    #   in (1/2, 1): the positive one ranks 1 and the others tie at 2.5, so W+ = 1. W takes 0, 1,
     #     2.5, 3.5, 5, 6 with the weights 1, 1, 2, 2, 1, 1 of 8: P(W >= 1) = 7/8, P(W <= 1) = 2/8.
     #   at 1: the zero takes the rank 1 and the others tie at 2.5: W+ = 0 of {0, 2.5, 2.5, 5}: 1
     #     and 1/4.

@@ -227,7 +227,7 @@ def test_the_environment_records_the_allowed_processors_and_the_thread_variables
     monkeypatch.setenv("OMP_NUM_THREADS", "4")
     monkeypatch.delenv("MKL_NUM_THREADS", raising=False)
     environment = capture_environment()
-    # The indices where the system tells them; elsewhere none, and the count of the machine.
+    # The indices where the system tells them. Elsewhere none, and the count of the machine.
     assert environment["cpu"]["allowed"] == recorded
     assert environment["cpu"]["available"] == (
         (os.cpu_count() or 1) if recorded is None else len(recorded)

@@ -1,6 +1,6 @@
 """Tables of analysis results, rendered as Markdown, CSV, or LaTeX.
 
-A :class:`Table` holds typed columns and raw values; the renderers format
+A :class:`Table` holds typed columns and raw values, and the renderers format
 them. Markdown and LaTeX show six significant digits (three for p-values),
 an em dash for a missing value, and intervals as ``[low, high]``. CSV keeps
 full precision, writes an interval as two columns ``<key>_low`` and
@@ -331,7 +331,7 @@ def cells_table(summary: Summary) -> Table:
     )
     notes = (
         f"The score is the {summary.config.statistic} of every planned run, a run without a "
-        f"feasible result counting as the worst value{kept}; the other statistics describe "
+        f"feasible result counting as the worst value{kept}. The other statistics describe "
         "the succeeded runs.",
     )
     return Table("cells", _title("Results per problem", summary), columns, rows, notes)
@@ -431,7 +431,7 @@ def omnibus_table(summary: Summary) -> Table:
     notes: list[str] = []
     rows: tuple[tuple[Cell, ...], ...] = ()
     if omnibus is None:
-        notes.append("No omnibus test was run; see the limitations.")
+        notes.append("No omnibus test was run. See the limitations.")
     else:
         interval = (omnibus.kendalls_w_low, omnibus.kendalls_w_high)
         groups, blocks = omnibus.groups, omnibus.blocks
@@ -458,8 +458,8 @@ def omnibus_table(summary: Summary) -> Table:
         notes.append(f"{groups} solvers ranked on {blocks} problems.")
     critical = summary.critical_difference
     if critical is not None:
-        different = "; ".join(f"{a} and {b}" for a, b in critical.significant_pairs) or "none"
-        groups_text = "; ".join(", ".join(clique) for clique in critical.cliques)
+        different = ", ".join(f"{a} and {b}" for a, b in critical.significant_pairs) or "none"
+        groups_text = " / ".join(", ".join(clique) for clique in critical.cliques)
         notes.append(
             f"Nemenyi critical difference {critical.value:.4g} at alpha = {critical.alpha:g}. "
             f"Average ranks that differ by more: {different}. "
@@ -485,7 +485,7 @@ def deviation_table(
         (row.solver, row.problems, row.runs, row.planned, row.arpd, row.rpd_min, row.rpd_max)
         for row in rows
     )
-    notes = ["Deviations are averaged over the succeeded runs; positive is worse."]
+    notes = ["Deviations are averaged over the succeeded runs. Positive is worse."]
     if source:
         notes.append(f"Reference values: {source}.")
     return Table(
@@ -517,7 +517,7 @@ def indicators_table(report: IndicatorReport) -> Table:
         for row in report.rows
     )
     notes = [
-        f"The {report.statistic} over the planned runs; a run without a feasible result has "
+        f"The {report.statistic} over the planned runs. A run without a feasible result has "
         "hypervolume 0 and infinite IGD and IGD+."
     ]
     for frame in report.reference_points:
@@ -587,7 +587,7 @@ def _comparison_table(
     )
     notes = (
         "Wilcoxon signed-rank tests over the shared problems. An advantage is how much better "
-        f"the solver's score is than the other's, in units of {objective}; a win share above "
+        f"the solver's score is than the other's, in units of {objective}. A win share above "
         "0.5 and a positive advantage or d_z favour the solver. A failure makes an advantage "
         "infinite, which leaves the mean advantage and d_z undefined.",
     )
@@ -596,7 +596,7 @@ def _comparison_table(
 
 def _title(what: str, summary: Summary) -> str:
     sense = "minimised" if summary.sense == "min" else "maximised"
-    return f"{what} ({summary.objective}, {sense}; protocol {summary.protocol})"
+    return f"{what} ({summary.objective}, {sense}, protocol {summary.protocol})"
 
 
 def _percent(level: float) -> str:

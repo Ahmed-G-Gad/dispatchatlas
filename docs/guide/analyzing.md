@@ -2,7 +2,7 @@
 
 The analysis reads a campaign directory and compares its solvers over its
 problems with the non-parametric protocol for comparing algorithms (Demšar
-2006; Derrac et al. 2011). It writes every table, figure, and caveat to one
+2006 and Derrac et al. 2011). It writes every table, figure, and caveat to one
 bundle, and records its settings so that the bundle can be produced again
 from them.
 
@@ -23,10 +23,10 @@ write_bundle("results/quickstart", "results/quickstart-analysis")
 `load_dataset` returns one run for every run of the plan, in plan order,
 whether or not it completed. Each has one of four statuses:
 
-- `succeeded`: the run completed with a feasible schedule;
+- `succeeded`: the run completed with a feasible schedule.
 - `infeasible`: it completed, but its schedule breaks a constraint, such as a
-  hard deadline, or the solver returned none;
-- `failed`: every attempt of the run failed;
+  hard deadline, or the solver returned none.
+- `failed`: every attempt of the run failed.
 - `missing`: the run has no record yet.
 
 The last three count as failures and are never dropped. Success rates divide
@@ -52,7 +52,7 @@ schedule to check it against. Under either choice the limitations state how
 many runs were killed, how many of them held a feasible incumbent when their
 time limit passed, and how many reported an incumbent after it. `runs.csv`
 names the last failure of every failed run (`failure`) and what every run is
-scored by (`scored_by`: `result`, `incumbent`, or `worst`); the row of a run
+scored by (`scored_by`: `result`, `incumbent`, or `worst`). The row of a run
 scored by its incumbent holds that incumbent's objective values, and in
 `evaluations` and `elapsed` when its search found it.
 
@@ -71,7 +71,7 @@ about who ended the attempt:
 | `exception` | the solver, its warm-up, or the checks of its result raised an exception |
 | `timeout` | the engine killed the worker at the hard limit of the run |
 | `startup` | the engine killed a worker that had not begun the solve at the start-up limit |
-| `worker-exit` | the worker process ended during the run, as after a crash in the solver's native code or when memory runs out; the engine does not know the cause |
+| `worker-exit` | the worker process ended during the run, as after a crash in the solver's native code or when memory runs out. The engine does not know the cause |
 | `transfer` | the run could not be sent to a worker or rebuilt in it, as when its solver cannot be pickled |
 
 Only `timeout` and `startup` are the engine's doing. A `worker-exit` is as
@@ -90,9 +90,9 @@ time limit of its protocol. `runs.csv` holds, for every run:
 | Column | Meaning |
 | --- | --- |
 | `time_limit` | the time limit of the run's protocol, empty without one |
-| `wall_seconds` | the wall time the engine measured for the last attempt of the run, the completing one or the last failed one; `elapsed` is the solver's own report |
-| `overrun_seconds` | `wall_seconds` minus `time_limit`, negative for a run that ended early; empty for a run that did not complete |
-| `cpu_share` | the processor seconds of the completing attempt over its wall seconds: below 1 when the executing process was not computing for part of the run, above 1 when the solver ran threads; empty for a run that did not complete |
+| `wall_seconds` | the wall time the engine measured for the last attempt of the run, the completing one or the last failed one. `elapsed` is the solver's own report |
+| `overrun_seconds` | `wall_seconds` minus `time_limit`, negative for a run that ended early and empty for a run that did not complete |
+| `cpu_share` | the processor seconds of the completing attempt over its wall seconds: below 1 when the executing process was not computing for part of the run, above 1 when the solver ran threads, and empty for a run that did not complete |
 | `concurrent` | the runs executing when the attempt started, itself included |
 | `cpu` | the processor the attempt's worker was pinned to, empty when it was not pinned |
 | `attempts` | the number of the last attempt of the run |
@@ -104,8 +104,8 @@ whose kind is in the `failure` column.
 A `cpu_share` below 1 does not say why the process was not computing: it
 waited for a processor, it slept, or it left the work to another process
 whose time the record does not hold. The processor seconds are those of the
-worker process and, on POSIX systems, of the child processes it waited for;
-on Windows a solver whose backend runs as a program of its own, as `milp`
+worker process and, on POSIX systems, of the child processes it waited for.
+On Windows a solver whose backend runs as a program of its own, as `milp`
 does with CBC, shows a share near 0 while that program computes.
 
 Three limitations summarise the timing of the analysed protocol when it
@@ -115,15 +115,15 @@ seconds, with how many of its completed runs did and the largest ratio of
 wall time to limit. The rule is the one of the engine's note on a run, and
 its 0.05 seconds are the margin within which the engine's clock cannot tell
 a run from its limit. Such a
-run searched for longer than the protocol states; it is neither excluded nor
+run searched for longer than the protocol states. It is neither excluded nor
 rescored. `timing` states the load that the completed runs which lasted at
 least half of the time limit executed under: the range and median of their
 processor share, the lowest and highest median share of a solver, and the
 range and median of the number of runs executing at once. When the time
 limit is the protocol's only bound, every run has the same wall-clock time
 and searches as far as the processor time it received allows, so solvers
-whose shares differ for want of a processor were not given the same budget;
-when the protocol also bounds evaluations or iterations, that holds for the
+whose shares differ for want of a processor were not given the same budget.
+When the protocol also bounds evaluations or iterations, that holds for the
 runs the time limit stopped. Shorter runs are left out: the clock did not
 bound them, and processor time advances in steps, of about 16 milliseconds
 on Windows, so the `cpu_share` of a run shorter than a few tenths of a
@@ -143,7 +143,7 @@ differ under a time limit, and iterative solvers declared deterministic that
 run once under a time limit although the campaign has more replicates. The
 result of such a run depends on the machine wherever the time limit ends it,
 and its single run cannot show the spread that the replicates of the other
-solvers show; `replicate_timed = true` in the campaign file gives it every
+solvers show. `replicate_timed = true` in the campaign file gives it every
 replicate. A solver declared deterministic that is not iterative, such as a
 constructive rule or an exact solver, is reported the same way only when the
 time limit ended one of its completed runs, with its runs counted by stop
@@ -153,7 +153,7 @@ which the clock cannot end, is never reported.
 `stop-reasons` appears when the completed runs of the iterative solvers ended
 for more than one reason under the analysed protocol, and counts each
 solver's runs by reason, for example `hill-climbing 14 stagnation, 6
-time-limit; random-search 20 time-limit`. A run that stopped for lack of
+time-limit / random-search 20 time-limit`. A run that stopped for lack of
 improvement did not use the time or the evaluations that a run stopped at its
 limit used, so the protocol did not bound the two alike. The patience of a
 protocol counts iterations, which each solver defines, and exact solvers
@@ -248,7 +248,7 @@ comparisons only, the many-to-one family (Demšar 2006).
 With reference values for the problems, such as best-known or proven optimal
 values, the analysis reports each solver's **relative percentage deviation**,
 `100 (value - reference) / reference` for a minimised objective, averaged over
-its succeeded runs (ARPD; Vallada, Ruiz and Framinan 2015).
+its succeeded runs. This is the ARPD (Vallada, Ruiz and Framinan 2015).
 
 On problems with two or more objectives, each run's front is scored by the
 **hypervolume** it dominates up to a reference point shared by every solver
@@ -257,7 +257,7 @@ the non-dominated union of all runs. Objectives are normalised to the ideal
 and nadir of that union by default. A run without a feasible result has
 hypervolume 0 and infinite distances. A reference point derived from the data
 moves when solvers are added or removed, so hypervolumes are comparable only
-between results that share their reference points; set `reference_points` to
+between results that share their reference points. Set `reference_points` to
 fix them.
 
 ### Methods
@@ -285,10 +285,10 @@ default:
 | `interval` | `"bca"` | bootstrap interval: `"bca"` or `"percentile"` |
 | `correction` | `"holm"` | `"none"`, `"bonferroni"`, `"holm"`, `"hochberg"`, `"shaffer"`, or `"finner"` |
 | `omnibus` | `"iman-davenport"` | the test that gates the Nemenyi test, or `"friedman"` |
-| `statistic` | `"mean"` | how replicates become one score; with `"median"`, failures decide the cell only when they reach half of the runs |
+| `statistic` | `"mean"` | how replicates become one score. With `"median"`, failures decide the cell only when they reach half of the runs |
 | `timeout_score` | `"worst"` | how a run killed at its hard limit is scored: as the worst value, or with `"incumbent"` by the feasible incumbent it held when its time limit passed |
-| `overrun_tolerance` | `0.05` | share of the time limit by which the wall time of a completed run may pass the limit before the `budget` limitation names it, beside the engine's clock margin of 0.05 seconds, which always applies; nothing is excluded |
-| `replicate_floor` | none | fewest replicates per cell of a stochastic solver; smaller cells are reported, not excluded |
+| `overrun_tolerance` | `0.05` | share of the time limit by which the wall time of a completed run may pass the limit before the `budget` limitation names it, beside the engine's clock margin of 0.05 seconds, which always applies. Nothing is excluded |
+| `replicate_floor` | none | fewest replicates per cell of a stochastic solver. Smaller cells are reported, not excluded |
 | `power` | `0.8` | target power of the detectable-effect statement |
 | `references` | none | a reference value per problem, for the relative deviation |
 | `reference_source` | none | where the reference values come from, shown with the table |
@@ -371,8 +371,9 @@ The manifest records the campaign's id, config hash, seed, replicates, the
 digest of the run ids and seeds of the analysed plan (`runs_digest`), and
 run counts by status, and, when the campaign sets them, its `seed_namespace`,
 `replicate_timed`, and the solvers' own replicate counts
-(`solver_replicates`); the full settings; the DispatchAtlas version and the
-environment; for each protocol, the replicates behind each score and the
-problems behind each paired test, with the effect those tests detect; and
-the SHA-256 digest of every other file. It holds no timestamp. The bundle is
-byte-reproducible: equal inputs, settings, and software give identical files.
+(`solver_replicates`). It also holds the full settings, the DispatchAtlas
+version, the environment and, for each protocol, the replicates behind each
+score and the problems behind each paired test, with the effect those tests
+detect. Last, it holds the SHA-256 digest of every other file. It holds no
+timestamp. The bundle is byte-reproducible: equal inputs, settings, and
+software give identical files.

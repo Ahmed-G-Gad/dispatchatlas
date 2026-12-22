@@ -1,7 +1,7 @@
 """Reference values for the rank tests.
 
 The expected statistics and p-values were computed once with SciPy 1.18.1
-and pasted here; neither the library nor these tests import SciPy:
+and pasted here. Neither the library nor these tests import SciPy. The calls are
 ``scipy.stats.wilcoxon`` (``zero_method="wilcox"``, exact, or asymptotic with
 ``correction=True``, two-sided or with ``alternative="greater"`` or ``"less"``),
 ``mannwhitneyu`` (``use_continuity=True``),
@@ -718,7 +718,7 @@ def test_untied_samples_keep_the_exact_null_of_the_ranks_one_to_n():
 @pytest.mark.parametrize("size", range(26, 51))
 def test_untied_samples_of_26_to_50_pairs_take_the_exact_null(size):
     generator = random.Random(size)
-    # Magnitudes in [index, index + 1) never tie; a third of the signs are negative.
+    # Magnitudes in [index, index + 1) never tie, and a third of the signs are negative.
     differences = [
         (-1.0 if generator.random() < 0.35 else 1.0) * (index + generator.random())
         for index in range(1, size + 1)
@@ -804,7 +804,7 @@ def test_wilcoxon_normal_tail_keeps_tiny_p_values():
 
 
 def test_wilcoxon_hand_enumerated_values():
-    # Signs over ranks 1..4 give 16 equally likely sums; W- = 2 has 3 with W <= 2.
+    # Signs over ranks 1..4 give 16 equally likely sums, and W- = 2 has 3 with W <= 2.
     assert wilcoxon_signed_rank([1.0, -2.0, 3.0, 4.0]).p_value == pytest.approx(6 / 16)
     assert wilcoxon_signed_rank([-1, -2, -3, -4, -5]).p_value == pytest.approx(2 / 32)
 
@@ -1168,7 +1168,7 @@ def test_two_sided_results_are_unchanged_by_the_new_arguments(
         assert (result.alternative, result.zero_method) == ("two-sided", "wilcox")
         found = (result.statistic, result.p_value, result.pairs, result.zeros, result.method)
         # The normal approximation goes through libm's erfc, which differs in the last digits
-        # between platforms; every other method is exact arithmetic and keeps its bits.
+        # between platforms. Every other method is exact arithmetic and keeps its bits.
         wanted = pytest.approx(p_value, rel=1e-12) if method == "normal" else p_value
         assert found == (statistic, wanted, pairs, zeros, method)
 
@@ -1372,7 +1372,7 @@ def test_the_alternative_is_keyword_only_and_input_errors_still_apply():
 # on 100 and 120 integer pairs with ties and 4 and 13 zeros, and on 80 pairs of which 9 are
 # zeros and no non-zero magnitudes tie. SciPy's exact method with Pratt's zeros puts all n
 # ranks, the zeros' too, into its null instead of those of the non-zero differences, so it is
-# no reference where there are zeros; the exact tables above serve Pratt's treatment as they
+# no reference where there are zeros. The exact tables above serve Pratt's treatment as they
 # stand, since SciPy's "pratt" and "wilcox" agree where there are none.
 WILCOXON_PRATT_NORMAL = [
     (
@@ -1412,7 +1412,7 @@ def _pratt_enumeration(
 
     The result is the two-sided statistic and p-value, ``W+``, the p-values of "greater" and
     "less", and the probability of ``W+`` itself. The ranks come from midranking every magnitude,
-    the zeros' included, and the zeros' ranks are then set aside: a construction apart from the
+    the zeros' included, and the zeros' ranks are then left out: a construction apart from the
     library's lift of the ranks of the non-zero differences by the number of zeros. Only the signs
     of the non-zero differences are random.
     """
@@ -1442,10 +1442,10 @@ def test_pratt_and_wilcox_differ_on_a_hand_computed_case():
     # Differences 0, 1, -2, 3, 4, -5.
     # Wilcoxon drops the zero and ranks |1| to |5| from 1: the signs + - + + - give W+ = 8 and
     # W- = 7. Of the 32 sign assignments, 16 have a positive sum of at most 7, so the two-sided
-    # p-value is 1; 16 have a sum of at least 8, and 19 a sum of at most 8.
+    # p-value is 1. In all, 16 have a sum of at least 8, and 19 a sum of at most 8.
     # Pratt ranks the zero first, so the others hold the ranks 2 to 6: W+ = 2 + 4 + 5 = 11 and
     # W- = 3 + 6 = 9. 15 assignments have a positive sum of at most 9, so the two-sided p-value is
-    # 30 / 32; 15 have a sum of at least 11, and 20 a sum of at most 11.
+    # 30 / 32. In all, 15 have a sum of at least 11, and 20 a sum of at most 11.
     differences = [0.0, 1.0, -2.0, 3.0, 4.0, -5.0]
     expected: dict[Alternative, dict[ZeroMethod, tuple[float, float]]] = {
         "two-sided": {"wilcox": (7.0, 32 / 32), "pratt": (9.0, 30 / 32)},

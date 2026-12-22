@@ -7,12 +7,12 @@ problems. Each iteration is one playout of UCT (Kocsis and Szepesvári 2006):
 1. **selection**: from the root, while the node has no untried item, descend to
    the child with the highest UCB1 value (Auer, Cesa-Bianchi and Fischer 2002),
    ``mean reward + c · sqrt(ln N / n)`` for a node visited ``N`` times and a
-   child visited ``n`` times;
+   child visited ``n`` times.
 2. **expansion**: append one untried eligible item, drawn uniformly, as a new
-   child;
+   child.
 3. **simulation**: complete the sequence by drawing each next item uniformly
    among the eligible ones, and evaluate it, each multi-mode task in its
-   earliest-finishing mode;
+   earliest-finishing mode.
 4. **backpropagation**: add the reward to every node on the path.
 
 UCB1 needs rewards in ``[0, 1]``. The reward of a playout is the fraction of the
@@ -75,7 +75,7 @@ class MonteCarloTreeSearch:
 
     Attributes:
         exploration: The constant ``c`` of the UCB1 bound. UCB1 itself uses
-            ``√2``; rank rewards cluster around one half, so the mean rewards
+            ``√2``. Rank rewards cluster around one half, so the mean rewards
             of siblings differ little and a smaller constant lets them count.
     """
 
@@ -183,6 +183,6 @@ class MonteCarloTreeSearch:
             )
             if best is None or value > best[0]:
                 best = (value, item)
-        if best is None:  # pragma: no cover - a node with only closed children is closed
+        if best is None:  # pragma: no cover (a node with only closed children is closed)
             raise ValueError("no open child to select")
         return best[1]

@@ -37,7 +37,7 @@ def planned_population(initial: int, minimum: int, progress: float) -> int:
 
     ``round(initial + (minimum - initial) * progress)``: the size falls on a
     straight line from ``initial`` to ``minimum`` as the budget is spent.
-    Tanabe and Fukunaga (2014) key the line to the evaluations spent;
+    Tanabe and Fukunaga (2014) key the line to the evaluations spent.
     ``progress`` follows whichever limit binds.
     """
     return max(minimum, round(initial + (minimum - initial) * progress))
@@ -90,7 +90,7 @@ class SuccessMemory:
         """Fold a generation's successful trials into the slot under the cursor.
 
         A generation without success changes nothing, not even the cursor.
-        Improvements weigh the means; when they do not sum to a positive
+        Improvements weigh the means. When they do not sum to a positive
         number, the successes weigh equally.
         """
         if not rates:
@@ -134,11 +134,11 @@ class LShade(EncodedSolver):
        ``v = x_i + F (x_pbest - x_i) + F (x_r1 - x_r2)``, where ``x_pbest`` is
        drawn uniformly from the ``max(2, round(p N))`` best members, ``x_r1``
        from the population and ``x_r2`` from the population together with the
-       archive, with ``i``, ``r1``, and ``r2`` distinct positions;
+       archive, with ``i``, ``r1``, and ``r2`` distinct positions.
     2. **binomial crossover** with rate ``CR``, one uniformly drawn coordinate
-       always taken from ``v``;
+       always taken from ``v``.
     3. **repair**: a coordinate outside the box moves halfway back to that of
-       ``x_i``;
+       ``x_i``.
     4. **selection**: the trial replaces ``x_i`` when no worse. When strictly
        better, ``x_i`` enters the archive and ``(CR, F)`` counts as a success,
        weighted by the improvement (for schedules, see

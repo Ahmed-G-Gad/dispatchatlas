@@ -13,7 +13,7 @@ returns the best trade-offs it ever evaluated, not only its last population.
 Variation is the same for every method. With probability ``crossover_rate``
 a child takes the order crossover of Davis (1985) of its parents' sequences,
 repaired to respect precedence, and each task's mode from either parent with
-equal probability; otherwise it copies its first parent. With probability
+equal probability. Otherwise it copies its first parent. With probability
 ``mutation_rate`` it then moves one item to another position or swaps two
 items, again repaired, and each multi-mode task redraws its mode with
 probability ``mode_mutation`` divided by the number of such tasks. A child
@@ -82,7 +82,7 @@ class Member:
         modes: Mode index of every task.
         vector: Every problem objective in minimisation form.
         violation: Total hard-deadline overrun, zero when feasible.
-        fitness: Mating key set by the method's selection; a binary tournament
+        fitness: Mating key set by the method's selection. A binary tournament
             prefers the smaller key. It starts with the overrun, so feasible
             members always win against infeasible ones.
     """

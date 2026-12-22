@@ -19,7 +19,7 @@ the group dies.
   reaches what it started, and the child ends its group when its parent is
   gone (:func:`end_with_parent_process`).
 
-This module uses the standard library only; errors are returned as text, or
+This module uses the standard library only. Errors are returned as text, or
 raised as :class:`RuntimeError` on the child side.
 """
 
@@ -84,14 +84,14 @@ class ProcessGroup:
 
     Create it with :meth:`create`, start each member with
     :meth:`popen_options`, then :meth:`assign` it. :meth:`terminate` ends
-    every member; :meth:`close` releases the group, and on Windows ends every
+    every member. :meth:`close` releases the group, and on Windows ends every
     process still in it.
 
     Attributes:
         name: The group's name, which a child passes to :func:`join_group`.
         platform: ``"job"`` (a Windows job object), ``"session"`` (a POSIX
             session per member), or ``"none"`` (the job could not be
-            created; see ``error``).
+            created, see ``error``).
         handle: The job's handle on Windows, else ``None``.
         error: Why the group could not be created, else ``None``.
     """
@@ -112,7 +112,7 @@ class ProcessGroup:
 
     @classmethod
     def create(cls, name: str) -> ProcessGroup:
-        """Create a group; on Windows a named kill-on-close job object.
+        """Create a group. On Windows it is a named kill-on-close job object.
 
         A Windows job of the same name that already exists is refused, so a
         group never holds another owner's processes.
@@ -138,11 +138,11 @@ class ProcessGroup:
         return options
 
     def assign(self, pid: int) -> str | None:
-        """Put a started process in the group; return the error, if any.
+        """Put a started process in the group and return the error, if any.
 
         On Windows the process is resumed afterwards, whether or not it
         could join, since :meth:`popen_options` starts it suspended. On POSIX
-        systems the process must have been started with :meth:`popen_options`;
+        systems the process must have been started with :meth:`popen_options`, and
         its id is recorded as a process group id.
         """
         error: str | None = None
@@ -157,7 +157,7 @@ class ProcessGroup:
         return error
 
     def assign_process(self, process: subprocess.Popen[Any]) -> str | None:
-        """Put a process started with :meth:`popen_options` in the group; return the error.
+        """Put a process started with :meth:`popen_options` in the group and return the error.
 
         Like :meth:`assign`, but on Windows it uses the handle that
         :class:`subprocess.Popen` already holds (with full access) instead of
@@ -184,7 +184,7 @@ class ProcessGroup:
             self._members.remove(pid)
 
     def terminate(self, code: int = TERMINATED) -> None:
-        """End every process of the group; the group stays usable.
+        """End every process of the group. The group stays usable.
 
         Windows: ``TerminateJobObject``. POSIX: ``SIGKILL`` to the process
         group of every member still tracked.
@@ -234,8 +234,8 @@ def join_group(name: str) -> str:
     """
     joined = "session"
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
-        from ctypes import wintypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
+        from ctypes import wintypes  # noqa: PLC0415 (Windows only)
 
         kernel32 = _kernel32()
         job = kernel32.OpenJobObjectW(_ASSIGN_AND_QUERY, False, name)
@@ -265,7 +265,7 @@ def end_with_parent_process(runner: int | None = None) -> None:
             A parent seen now that differs while ``runner`` lives is a
             launcher in between, which is watched instead.
 
-    A daemon thread then polls the parent's id once a second; when it
+    A daemon thread then polls the parent's id once a second. When it
     changes, the parent has died, and the thread kills the process group this
     process leads, or this process alone. On Windows it does nothing: the job
     object of the group ends with the parent's handle.
@@ -284,7 +284,7 @@ def end_with_parent_process(runner: int | None = None) -> None:
 
 
 def _exists(pid: int) -> bool:
-    """Return whether a process ``pid`` exists (POSIX); one owned by another user counts."""
+    """Return whether a process ``pid`` exists (POSIX). One owned by another user counts."""
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
@@ -310,8 +310,8 @@ def _kernel32() -> Any:
     """Return ``kernel32`` with the signatures of the job functions declared, on Windows."""
     library: Any = None
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
-        from ctypes import wintypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
+        from ctypes import wintypes  # noqa: PLC0415 (Windows only)
 
         library = ctypes.WinDLL("kernel32", use_last_error=True)
         library.GetCurrentProcess.restype = wintypes.HANDLE
@@ -347,19 +347,19 @@ def _last_error() -> str:
     """Return the text of the calling thread's last Windows error."""
     text = "not a Windows system"
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
 
         text = ctypes.FormatError(ctypes.get_last_error()).strip()
     return text
 
 
 def _create_job(name: str | None) -> tuple[int | None, str | None]:
-    """Create a kill-on-close job object; return its handle, or the error."""
+    """Create a kill-on-close job object and return its handle, or the error."""
     job: int | None = None
     error: str | None = "job objects are a Windows facility"
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
-        from ctypes import wintypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
+        from ctypes import wintypes  # noqa: PLC0415 (Windows only)
 
         class BasicLimits(ctypes.Structure):
             _fields_ = (
@@ -405,7 +405,7 @@ def _create_job(name: str | None) -> tuple[int | None, str | None]:
 
 
 def _assign(job: int | None, pid: int, *, resume: bool = False) -> str | None:
-    """Put process ``pid`` in a job object, then resume it if asked; return the error, if any.
+    """Put process ``pid`` in a job object, resume it if asked, and return the error, if any.
 
     Resuming a process none of whose threads is suspended changes nothing.
     """
@@ -426,7 +426,7 @@ def _assign_handle(job: int | None, handle: int, pid: int, *, resume: bool) -> s
     """Put the process of an open ``handle`` in a job object and resume it if asked (Windows)."""
     error: str | None = "job objects are a Windows facility"
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
 
         kernel32 = _kernel32()
         error = None
@@ -443,7 +443,7 @@ def _assign_handle(job: int | None, handle: int, pid: int, *, resume: bool) -> s
 
 
 def _new_job(pid: int) -> tuple[int | None, str | None]:
-    """Create an unnamed kill-on-close job holding process ``pid``; return it, or the error."""
+    """Create an unnamed kill-on-close job holding process ``pid``. Return it, or the error."""
     job, error = _create_job(None)
     if job is None:
         return None, error

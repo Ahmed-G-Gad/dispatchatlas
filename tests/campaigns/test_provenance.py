@@ -141,7 +141,7 @@ def quiet_library() -> Iterator[logging.Logger]:
 
 
 def _write_problem(path: Path, seed: int) -> None:
-    """Write a version of the problem ``shop``; versions of different seeds differ."""
+    """Write a version of the problem ``shop``. Versions of different seeds differ."""
     document = problem_to_dict(generate("flow-shop", seed, jobs=3, machines=2))
     save_problem(problem_from_dict({**document, "id": "shop"}), path)
 

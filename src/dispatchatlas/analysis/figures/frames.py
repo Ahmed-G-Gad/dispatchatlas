@@ -5,8 +5,8 @@ one :class:`Observation` per planned run. It accepts:
 
 - an analysis :class:`~dispatchatlas.analysis.dataset.Dataset`, whose runs
   already carry their status and which also knows the runs that never
-  completed or never started;
-- a sequence of :class:`~dispatchatlas.campaigns.records.RunRecord`;
+  completed or never started.
+- a sequence of :class:`~dispatchatlas.campaigns.records.RunRecord`.
 - any object with a ``runs`` attribute holding run records and, optionally,
   a ``failures`` attribute holding
   :class:`~dispatchatlas.campaigns.records.FailureRecord` objects.
@@ -31,7 +31,7 @@ data when another objective is analysed.
 ``"median"`` takes the median run, the lower of the two middle runs for an
 even count, so that the value is one a run achieved and a cell where more
 than half the runs fail is a failure, while an even split keeps the finite
-middle run; ``"best"`` takes the best run.
+middle run. ``"best"`` takes the best run.
 
 **Progress.** The anytime figures read how the best value found improved
 during a run (:meth:`Observation.progress`): the feasible points of the
@@ -198,7 +198,7 @@ class Observations:
         return {}
 
     def cell(self, solver: str, problem: str) -> tuple[Observation, ...]:
-        """Return the runs of a solver on a problem; empty when the plan excludes the pair."""
+        """Return the runs of a solver on a problem, or none when the plan excludes the pair."""
         return self._cells.get((solver, problem), ())
 
     def primary(self, problem: str) -> str | None:
@@ -270,7 +270,7 @@ class Observations:
             ConfigError: If no run has that protocol.
         """
         if protocol not in self.protocols:
-            raise ConfigError(f"unknown protocol {protocol!r}; the runs have {self.protocols}")
+            raise ConfigError(f"unknown protocol {protocol!r}. The runs have {self.protocols}")
         runs = tuple(run for run in self.runs if run.protocol == protocol)
         return replace(self, runs=runs, protocols=(protocol,))
 
@@ -339,7 +339,7 @@ class Observations:
         """
         if len(self.protocols) > 1:
             raise ConfigError(
-                f"the runs span protocols {', '.join(self.protocols)}; select one with "
+                f"the runs span protocols {', '.join(self.protocols)}. Select one with "
                 "Observations.select"
             )
         return self
@@ -355,7 +355,7 @@ def observe(source: object) -> Observations:
 
     Returns:
         The observations. Records and failures give no missing runs, since
-        only a dataset knows the plan; a run whose attempts failed and that
+        only a dataset knows the plan. A run whose attempts failed and that
         never completed is a failed run.
 
     Raises:
@@ -373,7 +373,7 @@ def observe(source: object) -> Observations:
         return _from_records(_typed(source, RunRecord), [])
     raise TypeError(
         "figures read an analysis Dataset, a sequence of RunRecord, or an object with "
-        f"'runs' and 'failures'; got {type(source).__name__}"
+        f"'runs' and 'failures'. Got {type(source).__name__}"
     )
 
 
@@ -487,7 +487,7 @@ def objective_sense(objective: str) -> Sense:
         if objective not in _UNREGISTERED:
             _UNREGISTERED.add(objective)
             _LOG.warning(
-                "objective %r is not registered; figures assume it is minimised", objective
+                "objective %r is not registered. Figures assume it is minimised", objective
             )
         return "min"
 
@@ -499,7 +499,7 @@ def _kept(what: str, names: tuple[str, ...], wanted: Iterable[str] | None) -> tu
     for name in sorted(chosen):
         if name not in names:
             listed = ", ".join(names) if names else "none"
-            raise ConfigError(f"unknown {what} {name!r}; the runs have: {listed}")
+            raise ConfigError(f"unknown {what} {name!r}. The runs have: {listed}")
     return tuple(name for name in names if name in chosen)
 
 

@@ -1,4 +1,4 @@
-"""Kendall tau counts discordant pairs as brute force does; the step calibration hits its target."""
+"""Kendall tau counts discordant pairs as brute force does, and step calibration hits its target."""
 
 from __future__ import annotations
 
@@ -172,7 +172,7 @@ def test_move_distances_measure_every_representation_on_the_same_solutions() -> 
     assert orders.drawn == keys.drawn
     solutions = np.random.default_rng(derive_seed(5, SOLUTION_STREAM))
     assert orders.drawn[0] == SequenceRepresentation(shop).initial(solutions).tolist()
-    # The same seed gives the same distances; another seed other ones.
+    # The same seed gives the same distances, and another seed gives other ones.
     assert np.array_equal(first, move_distances(orders, samples=30, seed=5))
     assert not np.array_equal(first, move_distances(orders, samples=30, seed=6))
     assert SOLUTION_STREAM != MOVE_STREAM

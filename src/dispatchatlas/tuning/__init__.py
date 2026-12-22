@@ -16,7 +16,7 @@ Racing and iterated racing never start a solver. The caller passes ``run_batch``
 that takes the experiments of one step, each a configuration, an instance, and a seed, and
 returns their costs, so the caller decides how the runs are made and where they are
 recorded. The package depends on :mod:`dispatchatlas.core` and on the statistics of
-:mod:`dispatchatlas.analysis.stats`; the module of the batch also on
+:mod:`dispatchatlas.analysis.stats`. The module of the batch also depends on
 :mod:`dispatchatlas.processes`.
 """
 

@@ -201,7 +201,7 @@ def test_partial_decodes_add_no_phantom_transfers() -> None:
     only_a = evaluator.decoder.decode([0])
     assert evaluator.values(only_a) == {"cost": 0.0, "energy": 0.0, "makespan": 1.0}
     a_and_b = evaluator.decoder.decode([0, 1])
-    # a -> b crosses the network (10 units); a -> c has no placed successor.
+    # a -> b crosses the network (10 units). a -> c has no placed successor.
     assert evaluator.values(a_and_b) == {"cost": 2.0 + 10.0, "energy": 5.0, "makespan": 4.0}
     complete = evaluator.decoder.decode([0, 1, 2])
     assert evaluator.values(complete) == pytest.approx(

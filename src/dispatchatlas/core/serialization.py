@@ -25,7 +25,7 @@ its schedules as schedule documents and its trace as ``[elapsed, evaluations,
 iteration, value, feasible]`` rows, and, when the writer knows them, how the
 run was made: the digest of the problem, the stop criteria, the seed, and the
 solver's parameters. A result that has bounds over time also holds them under
-``bounds`` as ``[elapsed, value]`` rows; a result without them has no such key.
+``bounds`` as ``[elapsed, value]`` rows. A result without them has no such key.
 """
 
 from __future__ import annotations
@@ -284,7 +284,7 @@ def result_to_dict(
 
     Every field of the result is written, ``bounds`` only when the result has
     bounds over time. The keyword arguments record how the run was made, which
-    the result itself does not say; each is written only when given, as
+    the result itself does not say. Each is written only when given, as
     ``problem_digest``, ``stop``, ``seed``, and ``parameters``.
 
     Args:
@@ -345,7 +345,7 @@ def result_from_dict(document: Mapping[str, Any]) -> SolveResult:
     """Build a solver result from a dictionary produced by :func:`result_to_dict`.
 
     How the run was made (``problem_digest``, ``stop``, ``seed``, and
-    ``parameters``) is not part of a result; read it from the document.
+    ``parameters``) is not part of a result. Read it from the document.
 
     Raises:
         SerializationError: If the document is not a result document of a
@@ -426,8 +426,8 @@ def _require_format(document: Mapping[str, Any], expected: str) -> None:
         raise SerializationError(f"expected format {expected!r}, found {document.get('format')!r}")
     if document.get("version") != _VERSION:
         raise SerializationError(
-            f"unsupported {expected} version {document.get('version')!r}; "
-            f"this release reads version {_VERSION}"
+            f"unsupported {expected} version {document.get('version')!r}. "
+            f"This release reads version {_VERSION}"
         )
 
 

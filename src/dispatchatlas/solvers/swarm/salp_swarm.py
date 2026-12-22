@@ -12,7 +12,7 @@ Every other member then moves halfway to the member ahead of it,
 already moved one. The new vectors replace the old ones whatever their scores.
 
 The paper draws the minus sign when ``c3 < 0``, which a uniform ``c3`` never
-is; as in the authors' implementation, each sign has probability one half
+is. As in the authors' implementation, each sign has probability one half
 here. Unlike that implementation, which treats the first half of the chain as
 heads, this port follows the paper and has a single head. Castelli, Manzoni,
 Mariot, Nobile and Tangherloni (2022) review both discrepancies.

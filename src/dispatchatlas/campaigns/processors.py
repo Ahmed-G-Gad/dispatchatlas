@@ -21,7 +21,7 @@ running.
 - Elsewhere (macOS) the system offers no such call: the set cannot be read
   and pinning is refused.
 
-A set that cannot be read counts as every processor of the machine;
+A set that cannot be read counts as every processor of the machine, and
 :func:`affinity_cpus` tells a reading from that count. A limit on processor
 time, such as the CPU quota of a container, is not an affinity and is not
 seen.
@@ -125,7 +125,7 @@ def confined(cpu: int) -> Iterator[None]:
 
     A process created inside the context starts on ``cpu``, and so does every
     thread it starts, whenever it starts it. On Windows every thread of the
-    calling process is confined for the duration; elsewhere only the calling
+    calling process is confined for the duration. Elsewhere only the calling
     thread is. The caller has its earlier processors back on exit.
 
     Args:
@@ -156,7 +156,7 @@ def pin_process(pid: int, cpu: int) -> None:
     """Confine a running process to one processor.
 
     On Windows every thread of the process moves. Elsewhere the main thread
-    moves, with every thread started from then on; a thread that is already
+    moves, with every thread started from then on. A thread that is already
     running stays where it is, so use :func:`confined` to place a process
     from its start.
 
@@ -186,7 +186,7 @@ def _checked(cpu: int, what: str) -> tuple[int, ...]:
     allowed = allowed_cpus()
     if cpu not in allowed:
         raise ConfigError(
-            f"{what}: the calling process may not use it; it may use {describe_cpus(allowed)}"
+            f"{what}: the calling process may not use it. It may use {describe_cpus(allowed)}"
         )
     return allowed
 
@@ -207,5 +207,5 @@ def _windows_mask() -> int | None:
 
 
 def _windows_set(pid: int, mask: int) -> str | None:
-    """Set the affinity mask of a process; return the error, if any."""
+    """Set the affinity mask of a process and return the error, if any."""
     return _affinity._windows_set(pid, mask)

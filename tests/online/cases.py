@@ -48,7 +48,7 @@ def fork() -> Workflow:
 
 
 def fork_trace() -> Trace:
-    """The fork arrives at 0; n1 fails at 3 and is repaired at 10."""
+    """The fork arrives at 0. n1 fails at 3 and is repaired at 10."""
     return Trace.of([Arrival(0.0, fork()), Failure(3.0, "n1"), Repair(10.0, "n1")])
 
 
@@ -57,7 +57,7 @@ def continuum_case(
 ) -> tuple[Problem, Trace]:
     """A continuum workflow problem's platform and a trace of its workflows.
 
-    Arrivals are Poisson at ``load``; with ``failures`` every edge, fog, and
+    Arrivals are Poisson at ``load``. With ``failures`` every edge, fog, and
     cloud node fails and recovers until ten arrival spans, with a mean up time
     of one span and a mean outage of a fifth of it.
     """

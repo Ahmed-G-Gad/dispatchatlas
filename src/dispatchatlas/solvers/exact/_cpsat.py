@@ -90,14 +90,14 @@ class IntervalModel:
     present when the mode is chosen, so every resource constraint sees the
     chosen mode's demand. The model states:
 
-    - release times and hard deadlines as bounds on starts and ends;
+    - release times and hard deadlines as bounds on starts and ends.
     - a no-overlap constraint on each exclusive resource, one where every
       demand is the full capacity, and a cumulative constraint on every other
-      resource;
+      resource.
     - each dependency as ``start(after) >= end(before) + lag``, plus the
-      transfer time of each pair of modes, enforced when both are chosen;
+      transfer time of each pair of modes, enforced when both are chosen.
     - setup times with one circuit per machine, whose arcs choose the task
-      that directly follows another and enforce the setup between them;
+      that directly follows another and enforce the setup between them.
     - the permutation constraint with one position per group, all different:
       of two tasks of different groups on one machine, the task of the earlier
       group finishes before the other starts.

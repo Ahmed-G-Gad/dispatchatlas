@@ -11,7 +11,7 @@ Every task of a run is in one :class:`TaskStatus`:
 
 A task **commits** when it starts: from that instant its node, start, and
 finish are a reservation that nothing moves. ``running`` and ``finished``
-tasks are the committed ones; every other task is uncommitted, and only
+tasks are the committed ones. Every other task is uncommitted, and only
 uncommitted tasks are planned. A node failure ends every attempt running on
 it: the attempt is **lost**, kept in the record as an :class:`Attempt` with
 outcome ``lost``, and its task is ready again and restarts from scratch.

@@ -7,9 +7,9 @@ cores and whose ``tier`` names its layer, plus the
 :func:`three_tier_platform` builds the usual layout: devices that issue work,
 then edge, fog, and cloud nodes of growing speed and distance.
 
-Units: time in seconds; work in work units, the seconds one core of speed 1
-needs; data in megabytes; bandwidth in megabytes per second; power in watts;
-energy in joules; cost in an abstract currency. Durations are rounded to
+Units: time in seconds. Work is in work units, the seconds one core of speed 1
+needs. Data is in megabytes, bandwidth in megabytes per second, power in watts,
+energy in joules, and cost in an abstract currency. Durations are rounded to
 microseconds, and the default link parameters keep transfer times of data
 given in kilobytes to microseconds too, so models in integer time, such as
 those of the exact solvers, represent them exactly.
@@ -105,7 +105,7 @@ farthest away.
 def _join(a: str, b: str, *hops: Link) -> Link:
     """Return the link from ``a`` to ``b`` across consecutive ``hops``.
 
-    The bandwidth is the narrowest hop's; latency, energy, and cost add up.
+    The bandwidth is the narrowest hop's. Latency, energy, and cost add up.
     """
     return Link(
         a,
@@ -284,7 +284,7 @@ def three_tier_platform(
     hardware = dict(DEFAULT_NODES)
     for tier, spec in (nodes or {}).items():
         if tier not in hardware:
-            raise ConfigError(f"unknown tier {tier!r}; tiers: {', '.join(TIERS)}")
+            raise ConfigError(f"unknown tier {tier!r}. Tiers: {', '.join(TIERS)}")
         if not isinstance(spec, NodeSpec):
             raise ConfigError(f"hardware of tier {tier!r} must be a NodeSpec")
         hardware[tier] = spec

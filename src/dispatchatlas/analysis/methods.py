@@ -86,7 +86,7 @@ _METHODS: tuple[Method, ...] = (
         "Pratt's treatment of zero differences",
         "test",
         "Ranks the magnitudes of the paired differences with the zeros included, which gives "
-        "the zeros the lowest ranks, and drops the zeros' ranks from the signed-rank sums; the "
+        "the zeros the lowest ranks, and drops the zeros' ranks from the signed-rank sums. The "
         "p-value comes from the signs of the non-zero differences given their ranks.",
         (_PAIRED, "the differences are symmetric about their median"),
         ("pratt1959remarks", "wilcoxon1945individual"),
@@ -315,7 +315,7 @@ _METHODS: tuple[Method, ...] = (
         "Signed-rank interval of the shift",
         "interval",
         "The shifts that neither one-sided Wilcoxon signed-rank test of the shifted differences "
-        "rejects, found by bisection over the Walsh averages; with Pratt's treatment of zeros it "
+        "rejects, found by bisection over the Walsh averages. With Pratt's treatment of zeros it "
         "lies inside an equivalence margin exactly when the two one-sided signed-rank tests of "
         "equivalence reject.",
         (_PAIRED, "the differences are symmetric about their median"),
@@ -443,7 +443,7 @@ def implemented_methods(family: MethodFamily | None = None) -> tuple[Method, ...
         return _METHODS
     if family not in METHOD_FAMILIES:
         raise ConfigError(
-            f"unknown method family {family!r}; choose one of {list(METHOD_FAMILIES)}"
+            f"unknown method family {family!r}. Choose one of {list(METHOD_FAMILIES)}"
         )
     return tuple(item for item in _METHODS if item.family == family)
 

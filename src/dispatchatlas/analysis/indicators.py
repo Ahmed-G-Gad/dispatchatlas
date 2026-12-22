@@ -10,7 +10,7 @@ the runs of each solver:
    run's set, over all analysed solvers. Its per-objective minimum is the
    *ideal* point and its maximum the *nadir* point.
 3. With ``normalize`` (the default), every objective is rescaled so that the
-   ideal is 0 and the nadir 1; an objective on which the reference set does
+   ideal is 0 and the nadir 1. An objective on which the reference set does
    not vary is only shifted.
 4. The **reference point** is shared by every solver on the problem. It is
    the configured point, if any, or it is derived from the ideal and nadir:
@@ -22,9 +22,9 @@ the runs of each solver:
    the second rule).
 5. Each run gets the **hypervolume** of its set, the volume it dominates up
    to the reference point (Zitzler and Thiele 1999), computed exactly by
-   :func:`dispatchatlas.core.pareto.hypervolume`; the **IGD**, the mean
+   :func:`dispatchatlas.core.pareto.hypervolume`, the **IGD**, the mean
    Euclidean distance from each reference-set point to the nearest point of
-   the run's set (Coello Coello and Reyes Sierra 2004); and the **IGD+**,
+   the run's set (Coello Coello and Reyes Sierra 2004), and the **IGD+**,
    the same mean with the distance counting only the objectives in which the
    run's point is worse (Ishibuchi et al. 2015). Hypervolume is to be
    maximised, IGD and IGD+ minimised.
@@ -34,7 +34,7 @@ the runs of each solver:
 
 A reference point derived from the data moves when solvers are added or
 removed, so hypervolumes are comparable only between results that share
-their reference points; :func:`ensure_shared_reference_points` checks it.
+their reference points. :func:`ensure_shared_reference_points` checks it.
 """
 
 from __future__ import annotations
@@ -81,7 +81,7 @@ class ReferencePoint:
         point: The hypervolume reference point, in objective units and
             minimisation form.
         rule: ``"fixed"`` for a configured point, else the deriving rule.
-        parameter: The rule's margin or ``h``; ``None`` for a fixed point.
+        parameter: The rule's margin or ``h``, or ``None`` for a fixed point.
         normalized: Whether the indicators use normalised objectives.
     """
 
@@ -183,7 +183,7 @@ def igd(front: Sequence[Sequence[float]], reference_set: Sequence[Sequence[float
     """Return the inverted generational distance of a front to a reference set.
 
     The mean over reference points of the Euclidean distance to the nearest
-    front point; infinite for an empty front.
+    front point. It is infinite for an empty front.
 
     Raises:
         ConfigError: If the reference set is empty or the vectors are ragged.
@@ -302,8 +302,8 @@ def ensure_shared_reference_points(reports: Sequence[IndicatorReport]) -> None:
                 frame.normalized,
             ):
                 raise ConfigError(
-                    f"problem {frame.problem!r} is scored against different reference points; "
-                    "fix them with reference_points to compare the results"
+                    f"problem {frame.problem!r} is scored against different reference points. "
+                    "Fix them with reference_points to compare the results"
                 )
 
 
@@ -367,7 +367,7 @@ def _objective(name: str) -> Objective:
     try:
         return get_objective(name)
     except ModelError as error:
-        raise ConfigError(f"{error}; the indicators need every objective's sense") from error
+        raise ConfigError(f"{error}. The indicators need every objective's sense") from error
 
 
 def _minimised(points: Sequence[Sequence[float]], orient: Sequence[Objective]) -> list[Point]:

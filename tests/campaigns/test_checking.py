@@ -567,7 +567,7 @@ def test_derived_entries_of_the_plan_file_that_its_plan_does_not_give_are_noted(
         (
             lambda document: document["solvers"].pop(0),
             "2 runs of a solver the plan does not list (input-order): input-order on "
-            "flow-shop-3x2-1 under evals, replicate 0; input-order on flow-shop-3x2-2 under "
+            "flow-shop-3x2-1 under evals, replicate 0 / input-order on flow-shop-3x2-2 under "
             "evals, replicate 0",
         ),
         (
@@ -1007,7 +1007,7 @@ def test_budget_overruns_are_counted_by_solver_with_the_largest_ratio(
     # 5.2 s is within the tolerance of 0.05 of the limit of 5 s.
     assert finding.items == ("hc: 2 of 4 runs, the longest 1.8 times the limit",)
     assert "whose time limit is 5 s" in finding.message
-    assert "the longest took 1.8 times the limit" in finding.message
+    assert "The longest took 1.8 times the limit" in finding.message
     assert "completed runs of 1 solver took more wall time than the limit" in finding.message
     assert report.ok
     # A caller that allows more leaves the shorter overrun out, and one that

@@ -10,7 +10,7 @@ two runs of a family differ in the genotype and its operators only:
   doi:10.1287/ijoc.6.2.154): one key in [0, 1] per slot of
   :attr:`~dispatchatlas.solvers.shop.instance.JobShop.slot_job`, which
   :func:`~dispatchatlas.solvers.shop.decoding.sequence_from_keys` sorts into a
-  job sequence by ``(key, slot)``;
+  job sequence by ``(key, slot)``.
 - :class:`SequenceRepresentation` searches **job sequences** (Bierwirth 1995,
   doi:10.1007/BF01719250) themselves.
 
@@ -381,9 +381,9 @@ class KeyRepresentation(Representation[Keys]):
 
     A move picks ``key_count`` distinct slots uniformly and gives each a new key.
     ``"perturb"`` adds to each a normal step of standard deviation ``key_step``
-    and reflects the sum into [0, 1] (:func:`reflect`); ``"redraw"`` draws each
+    and reflects the sum into [0, 1] (:func:`reflect`). ``"redraw"`` draws each
     anew, uniformly in [0, 1). A proposal equal to the key it replaces is drawn
-    again, so every chosen key changes; a step too small to change a key in
+    again, so every chosen key changes. A step too small to change a key in
     floating point, after 64 proposals, moves it to the adjacent float towards
     the middle of [0, 1]. Recombination is
     :func:`parameterised_uniform_crossover`: each key of the child comes from the
@@ -411,8 +411,9 @@ class KeyRepresentation(Representation[Keys]):
         shop: The job shop.
         key_move: ``"perturb"`` or ``"redraw"``.
         key_step: The standard deviation of a perturbation, positive and finite.
-            Only ``"perturb"`` reads it; :func:`~dispatchatlas.solvers.shop.distance.calibrate_step`
-            sets it so that a key move goes as far as a move of the job sequences.
+            Only ``"perturb"`` reads it, and
+            :func:`~dispatchatlas.solvers.shop.distance.calibrate_step` sets it so that a key move
+            goes as far as a move of the job sequences.
         key_count: How many keys a move changes, from 1 to the number of slots,
             or ``None`` for the count of the kind.
 
@@ -434,7 +435,7 @@ class KeyRepresentation(Representation[Keys]):
         key_count: int | None = None,
     ) -> None:
         if key_move not in KEY_MOVES:
-            raise ValueError(f"unknown key move {key_move!r}; expected one of {list(KEY_MOVES)}")
+            raise ValueError(f"unknown key move {key_move!r}. Expected one of {list(KEY_MOVES)}")
         if not (math.isfinite(key_step) and key_step > 0.0):
             raise ValueError(f"key_step must be positive and finite, got {key_step!r}")
         if key_count is None:
@@ -571,7 +572,7 @@ class SequenceRepresentation(Representation[NDArray[np.intp]]):
     Recombination is :func:`precedence_preservative_crossover`, with
     ``crossover="ppx"``, in which each gene of the child comes from the first
     parent with probability ``inheritance``, as each key does in the keys'
-    crossover; or :func:`job_order_crossover`, with ``crossover="jox"``, in which
+    crossover. With ``crossover="jox"`` recombination is :func:`job_order_crossover`, in which
     each job keeps its positions in the first parent with that probability.
 
     A job shop of one job has a single job sequence, which no move changes:
@@ -595,11 +596,11 @@ class SequenceRepresentation(Representation[NDArray[np.intp]]):
     ) -> None:
         if move not in SEQUENCE_MOVES:
             raise ValueError(
-                f"unknown sequence move {move!r}; expected one of {list(SEQUENCE_MOVES)}"
+                f"unknown sequence move {move!r}. Expected one of {list(SEQUENCE_MOVES)}"
             )
         if crossover not in SEQUENCE_CROSSOVERS:
             raise ValueError(
-                f"unknown crossover {crossover!r}; expected one of {list(SEQUENCE_CROSSOVERS)}"
+                f"unknown crossover {crossover!r}. Expected one of {list(SEQUENCE_CROSSOVERS)}"
             )
         super().__init__(shop)
         self.move_kind: SequenceMove = move
@@ -621,7 +622,7 @@ class SequenceRepresentation(Representation[NDArray[np.intp]]):
         return sequence_from_keys(values, self.shop.slot_job)
 
     def sequence(self, genotype: NDArray[np.intp]) -> NDArray[np.intp]:
-        """Return the genotype itself; the builder checks that it is a job sequence.
+        """Return the genotype itself. The builder checks that it is a job sequence.
 
         Raises:
             ValueError: If the genotype is not a row of job indices, one per slot.
@@ -667,7 +668,7 @@ class SequenceRepresentation(Representation[NDArray[np.intp]]):
         """Return the crossover of the two parents, PPX unless ``crossover`` is ``"jox"``.
 
         With PPX each gene of the child comes from ``first`` with probability
-        ``inheritance``; with JOX each job keeps its positions in ``first`` with
+        ``inheritance``. With JOX each job keeps its positions in ``first`` with
         that probability.
         """
         if self.crossover == "jox":
@@ -676,7 +677,7 @@ class SequenceRepresentation(Representation[NDArray[np.intp]]):
 
     def follow(
         self,
-        genotype: NDArray[np.intp],  # noqa: ARG002 - a job sequence stands for itself
+        genotype: NDArray[np.intp],  # noqa: ARG002 (a job sequence stands for itself)
         sequence: JobSequence,
     ) -> NDArray[np.intp]:
         """Return a copy of ``sequence``, which is the solution that stands for it.

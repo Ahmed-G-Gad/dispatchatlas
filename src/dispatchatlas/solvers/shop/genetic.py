@@ -66,7 +66,7 @@ class ShopSteadyStateGa:
        crossover, and the last the mutation.
     2. Each tournament selects its fittest contestant: the one of the lowest score and, among
        equal scores, of the lowest population index. The fitter of the two winners is the
-       first parent and the other the second; when their scores are equal, the one of the
+       first parent and the other the second. When their scores are equal, the one of the
        lower population index is the first. A member that wins both tournaments is both
        parents.
     3. When the crossover number lies below ``crossover_rate``, the child is the
@@ -98,7 +98,7 @@ class ShopSteadyStateGa:
 
     **Mutation.** A move of random keys redraws one key (``key_move="redraw"``) or perturbs
     two keys by normal steps of standard deviation ``key_step``, reflected into [0, 1]
-    (``"perturb"``); a move of a job sequence is one insert or one swap (``sequence_move``).
+    (``"perturb"``). A move of a job sequence is one insert or one swap (``sequence_move``).
     Each key move is matched to a sequence move, as in
     :class:`~dispatchatlas.solvers.shop.annealing.ShopAnnealing`: the redrawn key to the
     insert, and the two perturbed keys to the swap, for a ``key_step`` that
@@ -125,18 +125,18 @@ class ShopSteadyStateGa:
     keeps its genotype and its decoded job sequence, and takes the improved schedule, a
     semi-active one, and its score, which rank it in the tournaments and in the replacement.
     A descent steers by the makespan, so under another objective it can end in a schedule
-    of a worse score; the individual then keeps the schedule it decoded to. A child's
+    of a worse score. The individual then keeps the schedule it decoded to. A child's
     parent for the observer is its first parent, with that parent's improved schedule.
 
     **Counting with the local search.** Every neighbour that the descent evaluates exactly
     counts as one evaluation of the run's budget, through the run's search like a decode,
-    and updates the incumbent and the trace; the observer sees it as a move of the schedule
+    and updates the incumbent and the trace. The observer sees it as a move of the schedule
     its step starts from. The swap a step applies is one of those neighbours and is not
     counted again. An evaluation limit therefore bounds the decodes and the evaluations of
     the local search together, and the incumbent is the best schedule that any decode or
     any neighbour built. The estimates that rank the swaps and end the scan of a step are
     not counted, and neither is a swap whose exact heads reveal a cycle, which builds no
-    schedule. A run can end inside a descent; the individual being improved then enters no
+    schedule. A run can end inside a descent. The individual being improved then enters no
     population. An iteration limit still counts children. The extras of the result add
     ``descent_evaluations``, the evaluations of the local search, and ``descent_moves``,
     the swaps it applied.
@@ -154,7 +154,7 @@ class ShopSteadyStateGa:
             :data:`~dispatchatlas.solvers.shop.decoding.BUILDERS`.
         population_size: The number of members, an integer of at least 2.
         tournament_size: The number of contestants of each tournament, an integer of at
-            least 1; with 1 a parent is a member drawn at random.
+            least 1. With 1 a parent is a member drawn at random.
         crossover_rate: The probability, in [0, 1], that the child is a recombination of its
             parents and not a copy of the first.
         mutation_rate: The probability, in [0, 1], that one move changes the child.
@@ -169,7 +169,7 @@ class ShopSteadyStateGa:
             every ``distance_every``-th one after it, an integer of at least 1. Its other
             measures count every evaluation, and no decision of the search depends on it.
         local_search: Improve the schedule of every evaluated genotype by the critical-block
-            descent, without changing the genotype; off by default.
+            descent, without changing the genotype. It is off by default.
     """
 
     representation: RepresentationName = "sequence"
@@ -209,8 +209,8 @@ class ShopSteadyStateGa:
         check_moves(self.key_move, self.key_step, self.sequence_move)
         if self.sequence_crossover not in SEQUENCE_CROSSOVERS:
             raise ValueError(
-                f"unknown crossover {self.sequence_crossover!r}; "
-                f"expected one of {list(SEQUENCE_CROSSOVERS)}"
+                f"unknown crossover {self.sequence_crossover!r}. "
+                f"Expected one of {list(SEQUENCE_CROSSOVERS)}"
             )
         _check_count("population_size", self.population_size, 2)
         _check_count("tournament_size", self.tournament_size, 1)

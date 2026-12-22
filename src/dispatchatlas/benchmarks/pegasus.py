@@ -31,10 +31,10 @@ The elements and attributes read:
 - Every ``child`` under the root and every ``parent`` under a child: ``ref``,
   the id of a job.
 
-Everything else is ignored: other elements, such as ``filename``,
-``argument``, and ``profile``; other attributes, such as ``version``,
-``level``, and ``cores`` of a job, ``register``, ``transfer``, ``optional``,
-and ``type`` of a file, and the counts of the root, which are not compared
+Everything else is ignored: other elements (such as ``filename``,
+``argument``, and ``profile``), other attributes (such as ``version``,
+``level``, and ``cores`` of a job, and ``register``, ``transfer``, ``optional``,
+and ``type`` of a file), and the counts of the root, which are not compared
 with the content. Every task holds one core, whatever ``cores`` says.
 
 Sizes belong to one job's listing of a file, not to the file name: one name
@@ -42,7 +42,7 @@ can be listed with different sizes by different jobs, and written by several
 jobs. The data of a dependency is therefore read on that dependency alone. For
 every file name the parent lists as written and the child lists as read, it
 takes the size the parent gives, or the size the child gives when the parent
-gives none; the sizes other jobs give for the same name play no part. A
+gives none. The sizes other jobs give for the same name play no part. A
 ``uses`` without a ``size`` is accepted, and only a file passed along a
 dependency with a size on neither end is refused. A job that lists one file
 twice with the same link must give it one size.
@@ -141,7 +141,7 @@ class _Builder(ET.TreeBuilder):
     check missed. The parser has been given the whole text by then, so the
     builder turns the reading into an error without keeping the parser from
     processing the declaration. The accelerated parser of the standard library
-    reports every declaration; the one written in Python reports only a
+    reports every declaration, but the one written in Python reports only a
     declaration with a public or system identifier.
     """
 
@@ -295,8 +295,8 @@ def _refusal(keyword: str) -> str:
     """Return the message that refuses a ``DOCTYPE`` or an ``ENTITY`` declaration."""
     declared = "a document type" if keyword == "DOCTYPE" else "an entity"
     return (
-        f"the document declares {declared} (<!{keyword}); "
-        "document type and entity declarations are refused"
+        f"the document declares {declared} (<!{keyword}). "
+        "Document type and entity declarations are refused"
     )
 
 

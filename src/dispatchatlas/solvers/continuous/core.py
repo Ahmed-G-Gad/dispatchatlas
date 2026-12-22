@@ -8,11 +8,11 @@ going until the run raises :class:`~dispatchatlas.solvers.search.Exhausted`. A
 optimiser serves two purposes:
 
 - :func:`minimize` runs it on a plain function of real vectors, which is how
-  the methods are checked on analytic test functions;
+  the methods are checked on analytic test functions.
 - :class:`~dispatchatlas.solvers.continuous.encoded.ScheduleRun` scores a vector
   by the schedule it decodes to, which is how they solve scheduling problems.
 
-Fitness values only need an order. Functions return floats; schedules return a
+Fitness values only need an order. Functions return floats, and schedules return a
 :class:`~dispatchatlas.solvers.evaluation.Score`, compared by deadline overrun
 first and objective second. Every comparison uses that order. The one method
 that weighs *how much* a candidate improved, L-SHADE, asks
@@ -130,7 +130,7 @@ class Run[F: Ordered](Protocol):
     Attributes:
         box: The search box.
         seeds: Starting points with a known fitness. Population methods place
-            them in their initial population; CMA-ES centres its first
+            them in their initial population, and CMA-ES centres its first
             distribution on the best one.
     """
 
@@ -187,7 +187,7 @@ def initial_population[F: Ordered](
 ) -> tuple[list[list[float]], list[F]]:
     """Return a population of ``size`` members and their fitness.
 
-    The run's seeds come first, without a new evaluation; uniform samples of
+    The run's seeds come first, without a new evaluation. Uniform samples of
     the box fill the remaining places, each evaluated.
     """
     members = [list(vector) for vector, _ in run.seeds[:size]]

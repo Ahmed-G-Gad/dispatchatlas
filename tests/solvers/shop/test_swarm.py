@@ -361,7 +361,7 @@ def test_the_ring_leader_is_the_best_of_a_particle_and_its_two_neighbours() -> N
     memory = _Memory[int]("ring")
     for label, value in enumerate([5.0, 3.0, 3.0, 7.0, 3.0]):
         memory.begin(_evaluated(label, value))
-    # Neighbourhoods: {4, 0, 1}, {0, 1, 2}, {1, 2, 3}, {2, 3, 4}, {3, 4, 0}; ties go to the
+    # Neighbourhoods: {4, 0, 1}, {0, 1, 2}, {1, 2, 3}, {2, 3, 4}, {3, 4, 0}. Ties go to the
     # personal best set last, and the first and the last particle are neighbours.
     assert [memory.leader_of(particle) for particle in range(5)] == [4, 2, 2, 4, 4]
     memory.record(1, _evaluated(10, 3.0))

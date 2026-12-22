@@ -108,8 +108,8 @@ class SolverRegistry:
         unknown = set(parameters) - set(info.parameters)
         if unknown:
             raise ConfigError(
-                f"solver {solver_id!r} has no parameters {sorted(unknown)}; "
-                f"known: {sorted(info.parameters)}"
+                f"solver {solver_id!r} has no parameters {sorted(unknown)}. "
+                f"Known: {sorted(info.parameters)}"
             )
         try:
             return factory(**parameters)
@@ -148,7 +148,7 @@ class SolverRegistry:
             return self._entries[solver_id]
         except KeyError:
             raise ConfigError(
-                f"unknown solver {solver_id!r}; run 'dispatchatlas solvers list' to see ids"
+                f"unknown solver {solver_id!r}. Run 'dispatchatlas solvers list' to see ids"
             ) from None
 
 

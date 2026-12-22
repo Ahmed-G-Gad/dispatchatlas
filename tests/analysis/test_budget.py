@@ -80,7 +80,7 @@ def test_the_budget_limitation_names_the_solver_that_ran_late(late_campaign: Dat
     assert "test-tardy in 2 of 2 (up to " in budget.message
     # The rule's runs usually end within microseconds, but on a loaded machine
     # their wall times, which hold the wait for a processor, can pass the
-    # limit. The expectations about them follow the wall times measured; the
+    # limit. The expectations about them follow the wall times measured. The
     # synthetic datasets below fix the rules with set times.
     walls = [
         wall
@@ -95,7 +95,7 @@ def test_the_budget_limitation_names_the_solver_that_ran_late(late_campaign: Dat
     else:
         assert "input-order" not in budget.message
     (timing,) = [item for item in summary.limitations if item.topic == "timing"]
-    # The tardy runs last at least 0.3 s; a run of the rule counts only if it
+    # The tardy runs last at least 0.3 s, and a run of the rule counts only if it
     # lasted at least half of the limit.
     timed = 2 + sum(wall >= LIMIT / 2.0 for wall in walls)
     assert f"Over the {timed} completed runs that lasted at least half" in timing.message
@@ -111,7 +111,7 @@ def _timed(
     *,
     cpu: Mapping[str, float] | None = None,
     concurrent: Mapping[str, int] | None = None,
-    stop: StopCriteria = StopCriteria(time_limit=1.0),  # noqa: B008 - immutable
+    stop: StopCriteria = StopCriteria(time_limit=1.0),  # noqa: B008 (immutable)
 ) -> Dataset:
     """Give the protocol a time limit of 1 s and each solver's runs the listed wall times."""
     protocol = Protocol("p", stop)
@@ -190,7 +190,8 @@ def test_the_timing_limitation_reports_the_processor_share_and_the_concurrency()
         "processor time it received in that time allows. Over the 8 completed runs that lasted "
         "at least half of the time limit, the processor share of a run, the processor seconds "
         "of its own process over its wall seconds, lies between 0.50 and 0.98 with median 0.74, "
-        "and its median per solver between 0.50 (b) and 0.98 (a); between 2 and 8 runs executed "
+        "and its median per solver between 0.50 (b) and 0.98 (a). Over the same runs, "
+        "between 2 and 8 runs executed "
         "at once, with median 5."
     )
     rows = _rows(dataset)
@@ -327,11 +328,11 @@ def test_the_failures_limitation_names_the_error_kinds_per_solver() -> None:
     summary = summarize(dataset)
     (failures,) = [item for item in summary.limitations if item.topic == "failures"]
     assert failures.message == (
-        "4 runs failed and 0 completed without a feasible schedule; each counts as the worst "
+        "4 runs failed and 0 completed without a feasible schedule. Each counts as the worst "
         "value. The failed runs by solver and by the kind of error of their last attempt: "
-        "a 1 exception, 2 timeout; b 1 worker-exit. What each kind means: exception: the "
-        "solver, its warm-up, or the checks of its result raised an exception; timeout: "
-        "the engine killed the worker at the hard limit of the run; worker-exit: the worker "
+        "a 1 exception, 2 timeout / b 1 worker-exit. What each kind means: exception: the "
+        "solver, its warm-up, or the checks of its result raised an exception / timeout: "
+        "the engine killed the worker at the hard limit of the run / worker-exit: the worker "
         "process ended during the run, as after a crash in native code or when memory runs "
         "out, and the engine does not know the cause."
     )
@@ -363,13 +364,13 @@ def test_the_failures_limitation_words_only_the_kinds_that_occur() -> None:
 
     only = message({"a": [ErrorKind.EXCEPTION] * 2, "b": [ErrorKind.EXCEPTION]})
     assert only.endswith(
-        "a 2 exception; b 1 exception. What each kind means: exception: the solver, its "
+        "a 2 exception / b 1 exception. What each kind means: exception: the solver, its "
         "warm-up, or the checks of its result raised an exception."
     )
     others = message({"a": [ErrorKind.STARTUP, ErrorKind.TRANSFER], "b": [ErrorKind.TRANSFER]})
     assert others.endswith(
-        "a 1 startup, 1 transfer; b 1 transfer. What each kind means: startup: the engine "
-        "killed a worker that had not begun the solve at the start-up limit; transfer: the run "
+        "a 1 startup, 1 transfer / b 1 transfer. What each kind means: startup: the engine "
+        "killed a worker that had not begun the solve at the start-up limit / transfer: the run "
         "could not be sent to a worker or rebuilt in it, as when its solver cannot be pickled."
     )
     assert "exception" not in others

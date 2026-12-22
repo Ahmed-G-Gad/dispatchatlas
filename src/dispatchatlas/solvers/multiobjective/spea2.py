@@ -50,11 +50,11 @@ class Spea2(MultiObjectiveEvolution):
     dominate it, the strength being the number of members a member dominates,
     plus a density ``1 / (sigma + 2)`` from the distance to the k-th nearest
     member, ``k`` the square root of their number. All non-dominated members
-    enter the next archive; a shortfall is filled with the dominated members of
+    enter the next archive. A shortfall is filled with the dominated members of
     best fitness, and a surplus is removed one member at a time, always the one
     closest to its nearest remaining neighbour, ties by the next nearest.
     Distances are measured after scaling each objective to the range of the
-    members, so that they do not depend on the objectives' units; the paper
+    members, so that they do not depend on the objectives' units. The paper
     uses raw objective values. Deadline overruns are handled by constrained
     domination.
 

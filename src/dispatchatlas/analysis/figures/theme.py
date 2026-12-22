@@ -2,7 +2,7 @@
 
 A :class:`Theme` fixes everything about a figure's appearance that is not
 data: the canvas width, the height of a plot area, the series palette, the
-colours of text and axes, and the type sizes. Figures are laid out in pixels;
+colours of text and axes, and the type sizes. Figures are laid out in pixels, and
 the TikZ output maps one pixel to :attr:`Theme.tex_scale` big points, so the
 two formats share one layout.
 
@@ -10,7 +10,7 @@ The series palette is the colour-universal-design palette of Okabe and Ito,
 as published by Wong (2011): eight colours that stay distinguishable under
 the common forms of colour-vision deficiency. Series beyond the eighth reuse
 a colour, so every series also gets a marker shape and, from the ninth on, a
-dash pattern; the triple (colour, marker, dash) is unique for the first 168
+dash pattern. The triple (colour, marker, dash) is unique for the first 168
 series.
 """
 

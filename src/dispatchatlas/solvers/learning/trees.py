@@ -178,7 +178,7 @@ def size(tree: Tree) -> int:
 
 
 def depth(tree: Tree) -> int:
-    """Return the depth of ``tree``; a single terminal has depth 1."""
+    """Return the depth of ``tree``. A single terminal has depth 1."""
     if isinstance(tree, str):
         return 1
     return 1 + max(depth(tree[1]), depth(tree[2]))

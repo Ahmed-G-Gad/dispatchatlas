@@ -147,7 +147,7 @@ def test_the_readers_refuse_a_source_of_another_type_in_the_same_words(source):
 
 def test_a_source_that_one_reader_accepts_is_refused_by_the_readers_that_do_not():
     # A list holds lines for iter_alibaba_batch, and a mapping is a document for
-    # read_wfcommons; neither is a path.
+    # read_wfcommons. Neither is a path.
     for name in ("read_wfcommons", "read_pegasus_dax"):
         read, accepted = SOURCES[name]
         message = f"^invalid arguments for {name}: source must be {accepted}, got list$"
@@ -195,7 +195,7 @@ def test_a_path_without_a_file_raises_the_error_of_the_operating_system(tmp_path
 
 def test_a_path_that_file_names_cannot_encode_is_refused_or_names_no_file(tmp_path):
     # Where the encoding of file names cannot express a lone surrogate, the path is
-    # refused with the other arguments; elsewhere it names a file that does not exist.
+    # refused with the other arguments. Elsewhere it names a file that does not exist.
     source = str(tmp_path / "lone\ud800.dat")
     expected: type[Exception]
     message: str | None
@@ -237,7 +237,7 @@ REFUSED: list[tuple[Any, dict[str, Any], str]] = [
     (None, {}, "^platform must be a Platform, got NoneType$"),
     ("cloud", {}, "^platform must be a Platform, got str$"),
     (PLATFORM.resources, {"tiers": ("cloud",)}, "^platform must be a Platform, got tuple$"),
-    (PLATFORM, {"tiers": "cloud"}, "^tiers must be a sequence of tier names, got 'cloud'; write"),
+    (PLATFORM, {"tiers": "cloud"}, "^tiers must be a sequence of tier names, got 'cloud'. Write"),
     (PLATFORM, {"tiers": b"cloud"}, "^tiers must be a sequence of tier names, got b'cloud'$"),
     (PLATFORM, {"tiers": {"cloud"}}, "^tiers must be a sequence of tier names"),
     (PLATFORM, {"tiers": {"cloud": 1}.keys()}, "^tiers must be a sequence of tier names"),
@@ -265,18 +265,18 @@ REFUSED: list[tuple[Any, dict[str, Any], str]] = [
     (
         PLATFORM,
         {"objectives": "total_tardiness"},
-        r"^objectives \['total_tardiness'\] need due dates; "
-        "the problems this reader builds have none$",
+        r"^objectives \['total_tardiness'\] need due dates "
+        r"\(the problems this reader builds have none\)$",
     ),
     (
         PLATFORM,
         {"objectives": ("makespan", "tardy_tasks")},
-        r"^objectives \['tardy_tasks'\] need due dates; the problems this reader builds",
+        r"^objectives \['tardy_tasks'\] need due dates \(the problems this reader builds",
     ),
     (
         PLATFORM,
         {"objectives": ["max_lateness"]},
-        r"^objectives \['max_lateness'\] need due dates; the problems this reader builds",
+        r"^objectives \['max_lateness'\] need due dates \(the problems this reader builds",
     ),
 ]
 
@@ -323,7 +323,7 @@ def test_a_reader_that_refuses_a_due_date_objective_speaks_of_its_problems(reade
         # A reader is no benchmark family, and its message names none.
         assert str(caught.value) == (
             f"invalid arguments for {name}: objectives ['max_lateness', 'total_tardiness'] "
-            "need due dates; the problems this reader builds have none"
+            "need due dates (the problems this reader builds have none)"
         )
 
 

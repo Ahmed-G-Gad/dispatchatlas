@@ -43,9 +43,9 @@ def test_untied_samples_match_the_shortcut_formula():
 
 
 def test_tied_samples_take_averaged_ranks_which_the_shortcuts_get_wrong():
-    # x = 1, 2, 2, 3 has midranks 1, 2.5, 2.5, 4; y = 1, 3, 2, 4 has ranks 1, 3, 2, 4. Both
-    # average 2.5. Deviations: x -1.5, 0, 0, 1.5; y -1.5, 0.5, -0.5, 1.5. Cross products sum
-    # to 2.25 + 2.25 = 4.5; squares sum to 4.5 for x and 5 for y; rho = 4.5 / sqrt(22.5),
+    # x = 1, 2, 2, 3 has midranks 1, 2.5, 2.5, 4. y = 1, 3, 2, 4 has ranks 1, 3, 2, 4. Both
+    # average 2.5. Deviations: x -1.5, 0, 0, 1.5 and y -1.5, 0.5, -0.5, 1.5. Cross products sum
+    # to 2.25 + 2.25 = 4.5, and squares sum to 4.5 for x and 5 for y. So rho = 4.5 / sqrt(22.5),
     # which is 3 / sqrt(10).
     first = [1.0, 2.0, 2.0, 3.0]
     second = [1.0, 3.0, 2.0, 4.0]
@@ -96,7 +96,7 @@ def test_a_constant_side_gives_no_value():
 def test_exact_fractions_are_ranked():
     first = [Fraction(100, 1230), Fraction(300, 1230), Fraction(200, 1230)]
     second = [Fraction(1, 3), Fraction(2, 3), Fraction(2, 3)]
-    # Ranks 1, 3, 2 and 1, 2.5, 2.5: deviations -1, 1, 0 and -1, 0.5, 0.5;
+    # Ranks 1, 3, 2 and 1, 2.5, 2.5: deviations -1, 1, 0 and -1, 0.5, 0.5, so
     # rho = 1.5 / sqrt(2 * 1.5) = sqrt(3) / 2.
     assert spearman_correlation(first, second) == pytest.approx(math.sqrt(3.0) / 2.0)
 

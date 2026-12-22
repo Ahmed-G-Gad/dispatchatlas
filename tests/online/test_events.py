@@ -160,7 +160,7 @@ def test_weibull_durations_have_their_mean():
 
 
 def test_rate_for_load_divides_capacity_by_mean_work():
-    # fork(): a 2, b 3, c 1 on their cheapest modes, 6 units of work; two
+    # fork(): a 2, b 3, c 1 on their cheapest modes, 6 units of work. Two
     # machines of capacity 1, so a load of 0.5 offers 0.5 * 2 / 6 per second.
     assert workflow_work(fork()) == 6.0
     resources = (Resource("n1"), Resource("n2"), Resource("unused", capacity=8))

@@ -45,8 +45,8 @@ def _attempts(result: Any) -> list[tuple[str, int, float, float, str]]:
 
 
 def test_the_fork_under_free_planning():
-    # a goes to n1 (finishes at 2, not 4). At 2, b and c fall due; b first by
-    # index: n1 and n2 both finish it at 5, the lower mode wins, n1 [2, 5); c then
+    # a goes to n1 (finishes at 2, not 4). At 2, b and c fall due, b first by
+    # index: n1 and n2 both finish it at 5, the lower mode wins, n1 [2, 5). c then
     # finishes at 6 on n1, 7 on n2: n1 [5, 6). n1 fails at 3: b is lost after 1
     # second and c's plan on n1 is withdrawn. Re-planned at 3 on n2 alone, in due
     # order: c (due since 2) [3, 8), then b (due since 3) [8, 11). By the repair at
@@ -69,10 +69,10 @@ def test_the_fork_with_one_placement_per_second_under_online_eft():
     # Pass 0 begins at 0 and costs 6 placements (2 modes x 3 tasks), 6 seconds.
     # Answering comes first: a is ranked from 0 to 2 (2 placements) and starts
     # on n1 at 2. n1 fails at 3, losing a after 1 second and overtaking pass 0.
-    # Pass 1 begins at 3 and costs 3 (n2 only); a is answered first, from 3 to 4,
-    # and starts on n2 at 4 [4, 8); pass 1 resumes at 4 and is adopted at 7: its
+    # Pass 1 begins at 3 and costs 3 (n2 only). a is answered first, from 3 to 4,
+    # and starts on n2 at 4 [4, 8). Pass 1 resumes at 4 and is adopted at 7: its
     # plan, made at 3, puts b then c on n2, placed after a: b [8, 11), c [11, 16).
-    # The repair at 10 withdraws c's plan. Pass 2 begins at 10 and costs 2; c is
+    # The repair at 10 withdraws c's plan. Pass 2 begins at 10 and costs 2, and c is
     # answered from 10 to 12 on n1, which finishes it at 13, not 17 on n2. Pass 2
     # is adopted at 14 with nothing left to place.
     result = run_online(TwoNodes(), fork_trace(), OnlineEft(), clock=SLOW)
@@ -106,7 +106,7 @@ def test_the_fork_with_one_placement_per_second_under_the_dispatcher():
     # Without a planner every task is answered when it falls due, and an answer is
     # never revised unless its node fails. a: ranked 0-2, n1 at 2, lost at 3,
     # ranked again 3-4 on n2 alone, [4, 8). At 8, b and c fall due with n1 down:
-    # b ranked 8-9, n2 [9, 12); c ranked 9-10 over n2 only, which it was charged
+    # b ranked 8-9, n2 [9, 12). c ranked 9-10 over n2 only, which it was charged
     # for, so the repair at 10 does not help it: n2 [12, 17).
     result = run_online(TwoNodes(), fork_trace(), None, clock=SLOW)
     assert _attempts(result) == [
@@ -125,7 +125,7 @@ def test_recovery_of_the_fork_after_its_failure_and_its_repair():
     # (forecasts use the dispatch rule at once). Just before the failure at 3: a
     # runs [2, 4) on n1, then b n1 [4, 7) and c n1 [7, 8): 8. Just after: a
     # restarts on n2 alone, a [3, 7), b [7, 10), c [10, 15): 15. At the adoption
-    # at 7: b [8, 11), c [11, 16): 16; 16 again just before the repair, 11 just
+    # at 7: b [8, 11), c [11, 16): 16. It is 16 again just before the repair, 11 just
     # after it (c on n1 [10, 11)), and at the adoption at 14 the workflow has
     # finished, at 13. The failure's cohort never returns within 5% of 8: it is
     # censored at the end of the run, 14, after 11 seconds, with a degradation of

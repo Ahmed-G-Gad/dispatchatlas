@@ -105,8 +105,9 @@ def upward_ranks(problem: Problem) -> list[float]:
     ``w`` is the mean duration over modes and ``c`` is the lag plus the mean
     transfer time over the pairs of modes of ``i`` and ``j`` at two different
     locations, as the paper averages the cost of an edge between processors
-    (its eq. 3); ``c`` is the lag alone when no pair is. Where links differ,
-    this is the mean of the transfer times, not the time at the mean rate.
+    (its eq. 3). The value ``c`` is the lag alone when no pair of modes is at two
+    different locations. Where links differ, this is the mean of the transfer times,
+    not the time at the mean rate.
 
     Ranks are rounded to nine decimals, the tolerance of the decoder's times,
     so equal ranks reached by different sums compare equal and the caller's
@@ -170,7 +171,7 @@ def _link_pairs(
             if count == 0:
                 continue
             link = network.link(start, end)
-            if link is None:  # pragma: no cover - rejected at construction
+            if link is None:  # pragma: no cover (rejected at construction)
                 raise ModelError(f"no network link between {start!r} and {end!r}")
             pairs[link] = pairs.get(link, 0) + count
     return pairs

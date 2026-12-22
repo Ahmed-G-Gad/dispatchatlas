@@ -133,7 +133,7 @@ def test_hypervolume_by_hand() -> None:
     assert hypervolume([(1, 1, 1)], (2, 3, 4)) == 6.0
     # Two boxes of 4 and 2 that share a unit cube.
     assert hypervolume([(0, 0, 1), (1, 1, 0)], (2, 2, 2)) == 5.0
-    # Boxes of 8 and 2 sharing 1; the third point is dominated by the first.
+    # Boxes of 8 and 2 sharing 1. The third point is dominated by the first.
     four = [(0, 0, 0, 1), (1, 1, 1, 0), (0, 1, 1, 1)]
     assert hypervolume(four, (2, 2, 2, 2)) == 9.0
 

@@ -2,7 +2,7 @@
 
 An instance is a size line ``n m`` followed by one line per job that lists the
 ``machine time`` pairs of its operations in processing order. OR-Library
-(Beasley 1990) numbers machines from 0; Taillard's generator program can also
+(Beasley 1990) numbers machines from 0. Taillard's generator program can also
 number them from 1, which ``first_machine=1`` reads. Lines before the size
 line, such as a description or the ``#`` comments of the JSPLIB collection, are
 skipped. Processing times may be zero, as in ``orb07`` and in Heller's flow
@@ -133,7 +133,7 @@ def read_orlib_flow_shop(
             numbers = [machine + shop.first_machine for machine in visited]
             raise parse_error(
                 shop.problem_id,
-                f"job {j} visits machines {numbers}; a flow shop visits them in increasing order",
+                f"job {j} visits machines {numbers}. A flow shop visits them in increasing order",
             )
     return flow_shop_problem(
         [[time for _, time in route] for route in shop.routes],
@@ -175,7 +175,7 @@ def _read(
         blocks = split_orlib(text)
         if instance not in blocks:
             known = ", ".join(blocks) if blocks else "none"
-            raise parse_error(default_id, f"no instance {instance!r}; the text holds: {known}")
+            raise parse_error(default_id, f"no instance {instance!r}. The text holds: {known}")
         text = blocks[instance]
     source = problem_id or instance or default_id
     description: list[str] = []
@@ -196,7 +196,7 @@ def _read(
         raise parse_error(source, f"the size line needs positive counts, got {jobs} x {machines}")
     expected = 2 * jobs * machines
     if len(body) != expected:
-        hint = "; read one instance at a time" if len(body) > expected else ""
+        hint = ". Read one instance at a time" if len(body) > expected else ""
         raise parse_error(
             source,
             f"expected {expected} numbers for {jobs} jobs on {machines} machines, "

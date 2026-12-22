@@ -40,7 +40,7 @@ def select_exemplars[F: Ordered](
 
     With probability ``probability`` a coordinate follows the winner of a
     tournament between two other particles drawn uniformly, the one with the
-    better best position (the first drawn on ties); otherwise it follows the
+    better best position (the first drawn on ties). Otherwise it follows the
     particle's own best. When every coordinate chose the particle itself, one
     coordinate drawn uniformly follows a tournament winner instead. Needs at
     least three particles.
@@ -84,7 +84,7 @@ class Clpso(EncodedSolver):
     back. Random keys decode anywhere, so there every particle is evaluated
     after every move.
 
-    The defaults are the published settings; Liang et al. use 10 particles for
+    The defaults are the published settings. Liang et al. use 10 particles for
     10-dimensional problems and 40 for 30-dimensional ones.
 
     Attributes:

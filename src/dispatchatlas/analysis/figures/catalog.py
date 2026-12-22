@@ -6,7 +6,7 @@ draws it from a :class:`FigureContext`: the runs of one protocol, the
 analysis settings, and the theme. :func:`render_figures` writes every figure
 whose inputs are present, in both formats, under stable file names:
 ``<name>.svg`` and ``<name>.tex``, where the name is the family id, or, for
-the Pareto fronts, ``pareto-front-<problem>``; :func:`family_of` maps a name
+the Pareto fronts, ``pareto-front-<problem>``. :func:`family_of` maps a name
 back to its family. A family whose inputs are absent, such as fronts in a
 campaign of single-objective problems, writes nothing.
 
@@ -89,7 +89,7 @@ class FigureSpec:
             inputs are absent.
         references: Bibliography keys of the methods the figures implement.
         prefix: For a family with one figure per problem, the start of
-            their file stems; empty when the stem is the id.
+            their file stems. It is empty when the stem is the id.
     """
 
     id: str
@@ -174,7 +174,7 @@ CATALOG: tuple[FigureSpec, ...] = (
         "performance-profile",
         "Performance profile",
         "For each solver, the share of problems on which its median run comes within a factor "
-        "tau of the best solver's value; failed runs never do. With more than two solvers the "
+        "tau of the best solver's value. Failed runs never do. With more than two solvers the "
         "profile compares each solver with the best one only.",
         _performance,
         ("dolan2002benchmarking", "gould2016note"),
@@ -212,7 +212,7 @@ CATALOG: tuple[FigureSpec, ...] = (
     FigureSpec(
         "critical-difference",
         "Critical-difference diagram",
-        "Average ranks over the problems every solver is planned on; solvers the Nemenyi test "
+        "Average ranks over the problems every solver is planned on. Solvers the Nemenyi test "
         "does not separate are joined by a bar.",
         _critical_difference,
         ("demsar2006statistical",),
@@ -254,7 +254,7 @@ def figure_spec(identifier: str) -> FigureSpec:
         if spec.id == identifier:
             return spec
     known = ", ".join(spec.id for spec in CATALOG)
-    raise ConfigError(f"unknown figure {identifier!r}; known: {known}")
+    raise ConfigError(f"unknown figure {identifier!r}. Known: {known}")
 
 
 def family_of(name: str) -> FigureSpec | None:
@@ -286,7 +286,7 @@ def render_figures(
 
     Returns:
         The paths written, in catalog order, then figure order, then format
-        order; empty when no figure applies.
+        order. The list is empty when no figure applies.
 
     Raises:
         ConfigError: If a format is unknown or given twice, or the settings
@@ -296,7 +296,7 @@ def render_figures(
     chosen = tuple(formats)
     for fmt in chosen:
         if fmt not in FORMATS:
-            raise ConfigError(f"unknown figure format {fmt!r}; use {', '.join(FORMATS)}")
+            raise ConfigError(f"unknown figure format {fmt!r}. Use {', '.join(FORMATS)}")
     if len(set(chosen)) != len(chosen):
         raise ConfigError(f"a figure format is given twice: {list(chosen)}")
     settings = config if config is not None else AnalysisConfig()

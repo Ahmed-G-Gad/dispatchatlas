@@ -258,7 +258,7 @@ class Plan:
         Two plans have the same digest exactly when they hold the same runs
         with the same seeds, in whatever order. A run id covers the config
         hash, the problem and its content, the solver and its parameters, the
-        protocol, and the replicate; the seed is derived by the library that
+        protocol, and the replicate. The seed is derived by the library that
         plans. The digest does not cover the solver entries: the metadata a
         solver declares can differ between two plans of one digest, and
         :meth:`Store.plan_change
@@ -540,7 +540,7 @@ def prepare(
         )
     verdict = fairness.assess(result)
     if verdict.issues:
-        raise ConfigError("the plan is not a fair comparison: " + "; ".join(verdict.issues))
+        raise ConfigError("the plan is not a fair comparison: " + " / ".join(verdict.issues))
     _report(result)
     for note in verdict.notes:
         _LOG.warning("campaign %s: %s", campaign.id, note)
@@ -668,7 +668,7 @@ def _load_problems(
         if key in seen:
             raise ConfigError(
                 f"problem id {problem.id!r} occurs more than once (instances[{seen[key]}] and "
-                f"instances[{index}]); problem ids must be unique, ignoring case"
+                f"instances[{index}]). Problem ids must be unique, ignoring case"
             )
         seen[key] = index
     return loaded

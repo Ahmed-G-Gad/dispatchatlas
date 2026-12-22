@@ -8,7 +8,7 @@ starts:
 
 with fresh uniform vectors ``r1`` and ``r2`` (Eq. 1). ``x'`` replaces ``x`` only
 if it is better, so each iteration costs one evaluation per member. The
-absolute values are the paper's; in the unit hypercube they change nothing.
+absolute values are the paper's. In the unit hypercube they change nothing.
 """
 
 from __future__ import annotations

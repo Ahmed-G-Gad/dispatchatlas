@@ -92,5 +92,5 @@ class InsertionDescent:
 
 
 def register(registry: SolverRegistry) -> None:
-    """Add the plugin's solvers to ``registry``; DispatchAtlas calls it on discovery."""
+    """Add the plugin's solvers to ``registry``. DispatchAtlas calls it on discovery."""
     registry.register(InsertionDescent)

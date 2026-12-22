@@ -11,7 +11,7 @@ stood on its date, in its own file under ``dispatchatlas/data/bounds/compilation
   update date its pages print.
 
 The two compilations stay separate. :func:`compilation_bounds` returns what one of them
-lists, with its source and date; :func:`best_known` returns, for each instance, the tighter
+lists, with its source and date. :func:`best_known` returns, for each instance, the tighter
 upper bound and the tighter lower bound of the two, each with the compilation or compilations
 that list it, so no value is attributed to a source that does not print it. These bounds are
 distinct from the values that :mod:`dispatchatlas.benchmarks.bounds` reads from two published
@@ -193,7 +193,7 @@ def best_known(suite_id: str) -> Mapping[str, BestKnown]:
         ConfigError: If the suite is not one of those covered.
     """
     if suite_id not in SUITES:
-        raise ConfigError(f"no compilations cover suite {suite_id!r}; they cover {list(SUITES)}")
+        raise ConfigError(f"no compilations cover suite {suite_id!r}. They cover {list(SUITES)}")
     return _best_known(suite_id)
 
 
@@ -279,7 +279,7 @@ def _best_known(suite_id: str) -> Mapping[str, BestKnown]:
 def _read_all_checked(compilation: str) -> tuple[Compilation, Mapping[str, CompiledBound]]:
     table = _read_all()
     if compilation not in table:
-        raise ConfigError(f"unknown compilation {compilation!r}; known: {list(table)}")
+        raise ConfigError(f"unknown compilation {compilation!r}. Known: {list(table)}")
     return table[compilation]
 
 

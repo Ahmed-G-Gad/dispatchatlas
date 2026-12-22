@@ -98,10 +98,10 @@ def register(commands: Commands) -> None:
         "--sense", choices=("min", "max"), help="default: the sense the objective declares"
     )
     chosen.add_argument(
-        "--solver", action="append", metavar="NAME", help="analyse this solver; repeat for more"
+        "--solver", action="append", metavar="NAME", help="analyse this solver. Repeat for more"
     )
     chosen.add_argument(
-        "--problem", action="append", metavar="ID", help="analyse this problem; repeat for more"
+        "--problem", action="append", metavar="ID", help="analyse this problem. Repeat for more"
     )
     statistics = parser.add_argument_group("statistics")
     statistics.add_argument(
@@ -148,7 +148,7 @@ def register(commands: Commands) -> None:
         "--baseline",
         action="append",
         metavar="NAME",
-        help="a baseline; repeat for more (default: every other solver)",
+        help="a baseline. Repeat for more (default: every other solver)",
     )
 
 
@@ -169,7 +169,7 @@ def _analysis_config(arguments: argparse.Namespace) -> AnalysisConfig:
     unknown = sorted(set(values) - known)
     if unknown:
         raise ConfigError(
-            f"unknown analysis settings {', '.join(unknown)}; known: {', '.join(sorted(known))}"
+            f"unknown analysis settings {', '.join(unknown)}. Known: {', '.join(sorted(known))}"
         )
     return AnalysisConfig(**values)
 
@@ -240,7 +240,7 @@ def _formats(argument: str) -> tuple[str, ...]:
 
 
 def _settings_file(path: Path) -> dict[str, Any]:
-    """Read analysis settings from JSON or TOML; a bundle manifest gives its ``config``."""
+    """Read analysis settings from JSON or TOML. A bundle manifest gives its ``config``."""
     raw = path.read_text(encoding="utf-8")
     toml = path.suffix.lower() == ".toml"
     try:

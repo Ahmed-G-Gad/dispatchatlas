@@ -2,7 +2,7 @@
 
 A test that finds no difference does not show that there is none: a small or
 noisy sample lacks the power to find one. An equivalence test turns the
-question round (Schuirmann 1987; Lakens 2017). The analyst fixes a margin,
+question round (Schuirmann 1987, Lakens 2017). The analyst fixes a margin,
 the largest difference too small to matter, before looking at the data, and
 the null hypothesis is that the true difference lies outside
 ``[-margin, margin]``. That null is the union of two one-sided nulls, a
@@ -127,9 +127,9 @@ def tost_paired_t(
     statistics are ``(m + margin) / se`` and ``(m - margin) / se``, read
     against a t distribution with ``n - 1`` degrees of freedom. The lower
     test rejects that the true mean is at most ``-margin`` for a large first
-    statistic, its p-value the upper tail; the upper test rejects that it is
+    statistic, its p-value the upper tail. The upper test rejects that it is
     at least ``margin`` for a small second one, its p-value the lower tail
-    (Schuirmann 1987; Lakens 2017). The procedure rejects at level ``alpha``
+    (Schuirmann 1987, Lakens 2017). The procedure rejects at level ``alpha``
     exactly when the ``(1 - 2 alpha)`` confidence interval of the mean lies
     inside ``(-margin, margin)`` (Schuirmann 1987), which is why the result
     carries the interval.
@@ -196,7 +196,7 @@ def tost_signed_rank(
     rejects that their centre is at most ``-margin``. The upper test is the
     one with the alternative ``"less"`` of the differences shifted by
     ``-margin``: it rejects that their centre is at least ``margin``
-    (Schuirmann 1987; Lakens 2017). Both use
+    (Schuirmann 1987, Lakens 2017). Both use
     :func:`~dispatchatlas.analysis.stats.nonparametric.wilcoxon_signed_rank`
     as it is, so its rules for ties and for the exact and the normal null
     distribution apply to the shifted differences, and tied magnitudes take
@@ -205,8 +205,8 @@ def tost_signed_rank(
     A zero of a test is a shifted difference equal to 0, that is a difference
     equal to its bound, ``-margin`` for the lower test and ``+margin`` for the
     upper one. With Pratt's treatment (Pratt 1959), the default, such a
-    difference is ranked with the others and its rank then leaves the sums;
-    with Wilcoxon's treatment (Wilcoxon 1945) it is dropped before ranking.
+    difference is ranked with the others and its rank then leaves the sums.
+    With Wilcoxon's treatment (Wilcoxon 1945) it is dropped before ranking.
 
     Args:
         differences: One finite difference per matched pair, at least one.

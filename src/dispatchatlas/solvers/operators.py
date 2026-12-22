@@ -94,7 +94,7 @@ def random_topological_order(problem: Problem, rng: random.Random) -> list[int]:
 def order_crossover(first: Sequence[int], second: Sequence[int], rng: random.Random) -> list[int]:
     """Order crossover (OX) of Davis (1985).
 
-    A random slice is copied from ``first``; the remaining positions receive
+    A random slice is copied from ``first``. The remaining positions receive
     the missing elements in the order they appear in ``second``, starting after
     the slice and wrapping around.
     """

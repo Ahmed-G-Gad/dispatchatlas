@@ -73,7 +73,7 @@ class Estimate:
             in all, or ``None`` when the estimate was made without a cost
             model. A run contributes its evaluation limit times the model's
             seconds per evaluation for its solver and problem, at most its
-            time limit; a run with a time limit and no evaluation limit
+            time limit. A run with a time limit and no evaluation limit
             contributes the time limit.
     """
 
@@ -201,5 +201,5 @@ def _same_configuration(directory: Path, config_hash: str) -> bool:
     """Return whether a campaign directory holds results of this configuration."""
     found = recorded_config_hash(directory)
     if found is not None and found != config_hash:
-        _LOG.warning("%s holds results of another configuration; counting none", directory)
+        _LOG.warning("%s holds results of another configuration, so none is counted", directory)
     return found == config_hash

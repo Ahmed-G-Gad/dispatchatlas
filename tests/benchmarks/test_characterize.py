@@ -33,7 +33,7 @@ def hand_problem() -> Problem:
 
 
 def test_earliest_finish_times_follow_the_relaxation():
-    # t0 finishes at 2 on m1; t1 waits for the lag on m1 (no transfer); t2 at release 2.
+    # t0 finishes at 2 on m1. t1 waits for the lag on m1 (no transfer), and t2 starts at release 2.
     assert earliest_finish_times(hand_problem()) == (2.0, 5.5, 3.0)
 
 

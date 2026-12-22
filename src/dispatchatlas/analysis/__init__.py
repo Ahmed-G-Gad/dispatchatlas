@@ -12,11 +12,11 @@ figure, and caveat to one reproducible bundle::
 The modules, from data to reports:
 
 - :mod:`~dispatchatlas.analysis.dataset`: the planned runs of a campaign and
-  what became of each; a run without a feasible result counts as a failure.
+  what became of each. A run without a feasible result counts as a failure.
 - :mod:`~dispatchatlas.analysis.config`: the settings of an analysis.
 - :mod:`~dispatchatlas.analysis.summary`, :mod:`~dispatchatlas.analysis.comparison`:
   ranks, omnibus and post-hoc tests, and paired comparisons with effect
-  sizes and intervals; one solver against baselines.
+  sizes and intervals, and one solver against baselines.
 - :mod:`~dispatchatlas.analysis.deviation`, :mod:`~dispatchatlas.analysis.indicators`:
   relative percentage deviation and multi-objective quality indicators.
 - :mod:`~dispatchatlas.analysis.stats`: the statistical kernels.

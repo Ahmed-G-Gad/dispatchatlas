@@ -603,7 +603,7 @@ def random_on_machines() -> float:
     ],
 )
 def test_builder_modes_make_the_methods_competitive_on_a_multi_mode_problem(solver_id):
-    # Random search lets the builder choose every task's machine; with mode keys
+    # Random search lets the builder choose every task's machine. With mode keys
     # the methods must also learn the machines from keys.
     builder = median_value(MACHINES, solver_id, 500, modes="builder")
     assert builder < random_on_machines()

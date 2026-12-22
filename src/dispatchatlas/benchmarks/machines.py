@@ -3,7 +3,7 @@
 Each job is a single operation that runs on exactly one of ``m`` machines, and
 its processing time depends on the machine. With sequence-dependent setups, a
 machine that finishes job ``a`` must wait ``S[k][a][b]`` before it can start
-job ``b``; the first job on a machine needs no setup. This is the
+job ``b``. The first job on a machine needs no setup. This is the
 ``R|S_ijk|Cmax`` benchmark of Vallada and Ruiz (2011): processing times
 uniform in ``[1, 99]`` and setup times uniform in ``[1, 9]``, ``[1, 49]``,
 ``[1, 99]``, or ``[1, 124]``.
@@ -12,7 +12,7 @@ Due dates follow the tardiness-factor scheme of the OR-Library
 weighted-tardiness instances (Crauwels, Potts and Van Wassenhove 1998): an
 integer drawn uniformly from ``[P (1 - TF - RDD / 2), P (1 - TF + RDD / 2)]``,
 where ``TF`` is the tardiness factor and ``RDD`` the relative range of due
-dates. On one machine ``P`` is the total processing time; here it is the mean
+dates. On one machine ``P`` is the total processing time. Here it is the mean
 machine load, the sum over jobs of their mean processing time divided by
 ``m``. Weights, when requested, are integers uniform in ``[1, 10]`` as in the
 same instances.
@@ -139,9 +139,9 @@ def parallel_machine_problem(
 class ParallelMachines:
     """Unrelated parallel machines in the style of Vallada and Ruiz (2011).
 
-    Draws, in order: the processing times job by job and machine by machine;
-    the setup times machine by machine, then by preceding job and following
-    job; the release dates; the due dates; the weights. Draws of an option that
+    Draws, in order: the processing times job by job and machine by machine,
+    the setup times (machine by machine, then by preceding job and following
+    job), the release dates, the due dates, and the weights. Draws of an option that
     is switched off are skipped.
 
     Attributes:

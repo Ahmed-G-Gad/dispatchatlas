@@ -1,15 +1,15 @@
 """Adaptive large neighbourhood search (Ropke and Pisinger 2006).
 
 Each iteration removes ``q`` items from the current solution with a **destroy**
-operator and reinserts them with a **repair** operator; ``q`` is drawn uniformly
+operator and reinserts them with a **repair** operator. The number ``q`` is drawn uniformly
 between ``min_removed`` and ``max_removed``. The operators are drawn by roulette
 wheel in proportion to their weights, destroy and repair independently.
 
 Destroy operators, on the current decoded schedule:
 
-- **random**: ``q`` items drawn uniformly;
+- **random**: ``q`` items drawn uniformly.
 - **worst**: items whose tasks waited longest after they were ready, the waiting
-  time standing in for the cost an item adds;
+  time standing in for the cost an item adds.
 - **related**: the relatedness removal of Shaw (1998): a random item, then items
   related to a random already-removed one, relatedness being closeness of start
   times plus a unit penalty when the two items share no resource.
@@ -24,7 +24,7 @@ request loses its route: every feasible position is scored with the task on
 ``AUTO``, and at the best position each other mode is scored too. The operators
 differ in which item goes next:
 
-- **greedy**: the item whose best insertion scores best goes first;
+- **greedy**: the item whose best insertion scores best goes first.
 - **regret-2**: the item that would lose most by missing its best insertion,
   the gap between its second-best and best insertion scores, goes first.
 
@@ -208,12 +208,12 @@ def _repair(
             key = (-gap if regret else 0.0, top[0], item)
             if best_key is None or key < best_key:
                 best_key, best = key, (item, top)
-        if best is None:  # pragma: no cover - some pending item has no pending ancestor
+        if best is None:  # pragma: no cover (some pending item has no pending ancestor)
             break
         item, last = best
         pending.remove(item)
         partial, modes = last[1], last[2]
-    if last is None:  # pragma: no cover - at least one item is removed
+    if last is None:  # pragma: no cover (at least one item is removed)
         return current
     return Solution(tuple(last[1]), last[2], last[0], last[3])
 
@@ -311,7 +311,7 @@ class Alns:
             low, high = min(self.min_removed, count), min(self.max_removed, count)
             while space.movable:
                 search.next_iteration()
-                if search.best is None:  # pragma: no cover - the start was evaluated
+                if search.best is None:  # pragma: no cover (the start was evaluated)
                     break
                 record = search.best.score
                 chosen = (_roulette(weights[0], rng), _roulette(weights[1], rng))

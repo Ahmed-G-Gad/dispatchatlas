@@ -76,7 +76,7 @@ def finite_or_infinite(values: Iterable[float], what: str) -> list[float]:
 def ties(left: float, right: float) -> bool:
     """Return whether two values are equal within :data:`TIE_TOLERANCE`.
 
-    Equal infinities tie; infinities of opposite sign do not.
+    Equal infinities tie, but infinities of opposite sign do not.
     """
     return math.isclose(left, right, rel_tol=TIE_TOLERANCE, abs_tol=TIE_TOLERANCE)
 

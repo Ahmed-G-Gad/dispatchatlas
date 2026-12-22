@@ -9,7 +9,7 @@ comparison that is absent is always explained.
 Caveats mark pairings that run but need care when results are compared:
 
 - a single-objective solver on a problem with several objectives optimises
-  the primary objective only; the others describe its schedule;
+  the primary objective only, and the others describe its schedule.
 - on problems with more than three objectives most solutions become mutually
   non-dominated, so a solver whose selection relies on Pareto dominance loses
   selection pressure (Deb and Jain 2014).
@@ -32,7 +32,7 @@ MANY_OBJECTIVES = 4
 """Objective count from which dominance-based selection is flagged (Deb and Jain 2014)."""
 
 _SINGLE_OBJECTIVE = (
-    "optimises only the primary objective of problems with several objectives; the other "
+    "optimises only the primary objective of problems with several objectives. The other "
     "values describe its schedule"
 )
 _MANY_OBJECTIVES = (

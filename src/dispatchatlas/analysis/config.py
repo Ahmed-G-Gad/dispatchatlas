@@ -44,7 +44,7 @@ class AnalysisConfig:
 
     Attributes:
         protocol: Protocol to analyse. ``None`` analyses the campaign's only
-            protocol; a bundle then analyses every protocol in turn.
+            protocol, and a bundle then analyses every protocol in turn.
         objective: Objective to compare solvers on. ``None`` takes the
             primary objective, which the analysed problems must share.
         sense: ``"min"`` or ``"max"``. ``None`` takes the sense the objective
@@ -64,7 +64,7 @@ class AnalysisConfig:
             runs.
         replicate_floor: Fewest replicates per cell that the design should
             have for stochastic solvers. Cells below it are reported as a
-            limitation; nothing is excluded.
+            limitation. Nothing is excluded.
         power: Target power of the detectable-effect statement.
         references: Reference value, such as a best-known objective value,
             of each problem for the relative percentage deviation.

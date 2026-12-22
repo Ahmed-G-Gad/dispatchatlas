@@ -5,16 +5,16 @@ what happened from the run's attempts and the trace's events, and reports
 every rule an execution must keep:
 
 - every attempt runs a valid mode of a task whose workflow had arrived, and
-  starts no earlier than the task's release;
+  starts no earlier than the task's release.
 - an attempt starts after every predecessor's finished attempt, plus the
-  lag and the transfer between their resources;
-- a finished attempt runs exactly its mode's duration; a lost one ends at a
-  failure of one of its resources, before its duration is out;
-- no attempt runs on a resource while it is down;
+  lag and the transfer between their resources.
+- a finished attempt runs exactly its mode's duration. A lost one ends at a
+  failure of one of its resources, before its duration is out.
+- no attempt runs on a resource while it is down.
 - at every instant the attempts on a resource, lost ones included up to
-  their loss, hold no more than its capacity;
+  their loss, hold no more than its capacity.
 - every task has at most one finished attempt, and its attempts do not
-  overlap;
+  overlap.
 - and, when every task finished, the finished attempts form a schedule that
   :func:`~dispatchatlas.core.validation.check_schedule` accepts.
 

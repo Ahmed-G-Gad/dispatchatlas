@@ -15,19 +15,19 @@ Two representations are used:
 Solver ids:
 
 - ``genetic-algorithm``, :class:`GeneticAlgorithm`: tournament selection, order
-  crossover, and insert, swap, or mode mutation (Holland 1992; Davis 1985);
+  crossover, and insert, swap, or mode mutation (Holland 1992, Davis 1985).
 - ``memetic-algorithm``, :class:`MemeticAlgorithm`: the genetic algorithm with
-  an insertion local search on every child (Moscato 1989);
+  an insertion local search on every child (Moscato 1989).
 - ``semi-greedy-genetic-algorithm``, :class:`SemiGreedyGeneticAlgorithm`: orders
   listed by precedence level, drawn at first by a roulette wheel on upward ranks,
-  with the mode left to the schedule builder (Karami, Azizi and Ahmadizar 2024);
+  with the mode left to the schedule builder (Karami, Azizi and Ahmadizar 2024).
 - ``brkga``, :class:`Brkga`: elite, mutants, and biased crossover of random-key
-  chromosomes (Gonçalves and Resende 2011);
+  chromosomes (Gonçalves and Resende 2011).
 - ``umda``, :class:`Umda`: an independent normal model per key, estimated from
-  the best members (Mühlenbein and Paaß 1996; Larrañaga and Lozano 2002);
+  the best members (Mühlenbein and Paaß 1996, Larrañaga and Lozano 2002).
 - ``scatter-search``, :class:`ScatterSearch`: a reference set of good and
-  diverse solutions, combined pairwise and improved (Glover 1998; Martí,
-  Laguna and Glover 2006);
+  diverse solutions, combined pairwise and improved (Glover 1998, and Martí,
+  Laguna and Glover 2006).
 - ``ant-colony-optimization``, :class:`AntColonyOptimization`: the MAX-MIN Ant
   System with pheromone on (task, position) pairs (Stützle and Hoos 2000).
 """

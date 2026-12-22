@@ -3,7 +3,7 @@
 :func:`features` summarises a problem as numbers that describe its size,
 structure, flexibility, resources, communication, and timing, so instance
 sets can be compared, stratified, and related to solver performance. Every
-feature is a deterministic function of the problem alone; :data:`DEFINITIONS`
+feature is a deterministic function of the problem alone, and :data:`DEFINITIONS`
 states each one.
 
 Conventions shared by the definitions:
@@ -61,15 +61,15 @@ DEFINITIONS: Mapping[str, str] = MappingProxyType(
         "schedule.",
         "ccr": "Communication-to-computation ratio: the mean over dependencies of their mean "
         "transfer time between modes on different resources, divided by the mean duration "
-        "of the tasks whose mean duration is positive; 0 without a network.",
-        "data_share": "Share of dependencies that carry data; 0 without a network.",
+        "of the tasks whose mean duration is positive. It is 0 without a network.",
+        "data_share": "Share of dependencies that carry data. It is 0 without a network.",
         "release_span": "Latest release minus earliest release.",
-        "release_spread": "Release span divided by the area bound; large values mean the "
+        "release_spread": "Release span divided by the area bound. Large values mean the "
         "work arrives thinly spread over time.",
         "due_share": "Share of tasks with a due date.",
         "due_tightness": "Mean over tasks with a due date of (due date - job release) / "
         "(earliest finish - job release), skipping tasks whose earliest finish is their "
-        "job's release; 1 means no slack.",
+        "job's release. The value 1 means no slack.",
         "deadline_share": "Share of tasks with a hard deadline.",
         "deadline_tightness": "Like due_tightness, for hard deadlines.",
     }

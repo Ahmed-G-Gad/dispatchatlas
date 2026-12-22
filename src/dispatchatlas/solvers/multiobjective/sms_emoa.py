@@ -42,7 +42,7 @@ class SmsEmoa(MultiObjectiveEvolution):
     exclusive hypervolume is smallest. The contributions are exact. The best
     member of the last front in each objective is always kept, which Emmerich,
     Beume and Naujoks (2005) note makes a reference point unnecessary with
-    two objectives; with more, the reference point lies beyond the front's
+    two objectives. With more, the reference point lies beyond the front's
     worst values by a tenth of its range. When a member misses a deadline, the
     member with the largest overrun is removed instead, the last front under
     constrained domination. ``population_size`` steps make one iteration.

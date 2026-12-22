@@ -110,7 +110,7 @@ def test_divergent_stop_reasons_are_reported() -> None:
     (message,) = _limitations(dataset)["stop-reasons"]
     assert message.startswith(
         "Under protocol p, the completed runs of the iterative solvers ended for different "
-        "reasons: a 6 stagnation; b 3 stagnation, 3 time-limit; fixed 3 evaluation-limit."
+        "reasons: a 6 stagnation / b 3 stagnation, 3 time-limit / fixed 3 evaluation-limit."
     )
     assert "did not spend the same budget" in message
 

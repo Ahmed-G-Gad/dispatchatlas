@@ -77,7 +77,7 @@ class ProcessInfo:
 
 
 def snapshot() -> tuple[ProcessInfo, ...]:
-    """Return every process of the machine, ordered by id; empty where unsupported."""
+    """Return every process of the machine, ordered by id, or none where unsupported."""
     if sys.platform == "win32":
         found = _windows_snapshot()
     elif Path("/proc/self/stat").exists():
@@ -96,8 +96,8 @@ def descendants(
     parent id, and is left out with what it created.
 
     Args:
-        pid: The root process; it is not part of the result.
-        processes: A snapshot to search; a fresh one by default.
+        pid: The root process. It is not part of the result.
+        processes: A snapshot to search. It is a fresh one by default.
     """
     listed = snapshot() if processes is None else tuple(processes)
     by_pid = {info.pid: info for info in listed}
@@ -134,13 +134,13 @@ def interpreters_on(
     interpreter's, such as ``python``, ``python3``, ``python3.13``, or
     ``pythonw``, with or without ``.exe``. The executable finds, on Linux, a
     console script such as ``pytest`` run through its ``#!`` line, which is
-    named after the script; such a script of another user is found only by a
+    named after the script. Such a script of another user is found only by a
     caller allowed to read its executable, such as root. A process whose mask
     cannot be read is left out.
 
     Args:
         cpus: Processor indices.
-        processes: A snapshot to search; a fresh one by default.
+        processes: A snapshot to search. It is a fresh one by default.
         exclude: Process ids to leave out, such as a runner and its children.
     """
     wanted = mask_of_cpus(cpus)
@@ -162,13 +162,13 @@ def is_running(pid: int) -> bool:
     A process that has ended but whose parent has not reaped it yet (a POSIX
     zombie, or a Windows process whose handle is still open) is not
     running. A zombie is told from ``/proc`` on Linux and from ``sysctl`` on
-    macOS; elsewhere it counts as running. A process the caller may not
+    macOS. Elsewhere it counts as running. A process the caller may not
     query counts as running.
     """
     running = True
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
-        from ctypes import wintypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
+        from ctypes import wintypes  # noqa: PLC0415 (Windows only)
 
         kernel32 = _kernel32()
         handle = kernel32.OpenProcess(_QUERY_LIMITED_INFORMATION, False, pid)
@@ -192,7 +192,7 @@ def is_running(pid: int) -> bool:
 
 
 def end_process(pid: int) -> str | None:
-    """End process ``pid`` at once; return the error text, or ``None``.
+    """End process ``pid`` at once and return the error text, or ``None``.
 
     Windows: ``TerminateProcess`` with exit code 1. POSIX: ``SIGKILL``.
     """
@@ -228,7 +228,7 @@ def _is_interpreter(info: ProcessInfo) -> bool:
 def _is_zombie(pid: int) -> bool:
     """Return whether process ``pid`` has ended and awaits its parent's wait (POSIX).
 
-    ``kill(pid, 0)`` succeeds on such a process, as POSIX asks; its state
+    ``kill(pid, 0)`` succeeds on such a process, as POSIX asks. Its state
     tells it apart: ``Z`` in ``/proc/<pid>/stat`` on Linux, ``SZOMB`` from
     ``sysctl`` on macOS. ``False`` where neither can be read.
     """
@@ -304,17 +304,17 @@ def _proc_mask(status: Path) -> int | None:
 # ------------------------------------------------------------------- macOS
 
 
-def _darwin_zombie(pid: int) -> bool:  # pragma: no cover - macOS only
+def _darwin_zombie(pid: int) -> bool:  # pragma: no cover (macOS only)
     """Return whether process ``pid`` is a zombie, from its ``struct kinfo_proc``.
 
     ``sysctl`` with ``kern.proc.pid.<pid>`` returns the structure of a
     zombie too. Its first member, ``struct extern_proc`` of
     ``<sys/proc.h>``, holds the state ``p_stat`` and the process id
-    ``p_pid``; a record that names another process is not trusted.
+    ``p_pid``. A record that names another process is not trusted.
     """
     zombie = False
     if sys.platform == "darwin":
-        import ctypes  # noqa: PLC0415 - macOS only
+        import ctypes  # noqa: PLC0415 (macOS only)
 
         class Head(ctypes.Structure):
             _fields_ = (
@@ -354,8 +354,8 @@ def _kernel32() -> Any:
     """Return ``kernel32`` with the signatures used here declared, on Windows."""
     library: Any = None
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
-        from ctypes import wintypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
+        from ctypes import wintypes  # noqa: PLC0415 (Windows only)
 
         library = ctypes.WinDLL("kernel32", use_last_error=True)
         library.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
@@ -392,13 +392,13 @@ def _kernel32() -> Any:
 def _last_error() -> str:
     text = "not a Windows system"
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
 
         text = ctypes.FormatError(ctypes.get_last_error()).strip()
     return text
 
 
-def _windows_snapshot() -> list[ProcessInfo]:  # pragma: no cover - Windows only
+def _windows_snapshot() -> list[ProcessInfo]:  # pragma: no cover (Windows only)
     """Read every process from a Toolhelp snapshot."""
     kernel32 = _kernel32()
     found: list[ProcessInfo] = []
@@ -417,12 +417,12 @@ def _windows_snapshot() -> list[ProcessInfo]:  # pragma: no cover - Windows only
     return found
 
 
-def _toolhelp_rows() -> list[tuple[int, int, str]]:  # pragma: no cover - Windows only
+def _toolhelp_rows() -> list[tuple[int, int, str]]:  # pragma: no cover (Windows only)
     """Return the id, parent id, and executable name of every process, from Toolhelp."""
     rows: list[tuple[int, int, str]] = []
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
-        from ctypes import wintypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
+        from ctypes import wintypes  # noqa: PLC0415 (Windows only)
 
         class Entry(ctypes.Structure):
             _fields_ = (
@@ -461,14 +461,14 @@ def _toolhelp_rows() -> list[tuple[int, int, str]]:  # pragma: no cover - Window
 
 def _windows_details(
     kernel32: Any, pid: int
-) -> tuple[str | None, int | None, str | None]:  # pragma: no cover - Windows only
+) -> tuple[str | None, int | None, str | None]:  # pragma: no cover (Windows only)
     """Return the executable, affinity mask, and start time of a process, where readable."""
     executable: str | None = None
     mask: int | None = None
     started: str | None = None
     if sys.platform == "win32" and pid != 0:
-        import ctypes  # noqa: PLC0415 - Windows only
-        from ctypes import wintypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
+        from ctypes import wintypes  # noqa: PLC0415 (Windows only)
 
         handle = kernel32.OpenProcess(_QUERY_LIMITED_INFORMATION, False, pid)
         if handle:

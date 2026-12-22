@@ -2,7 +2,7 @@
 
 The formulas of López-Ibáñez et al. (2016) are checked against arithmetic done by hand, which the
 comments show. The runs use the synthetic target of ``targets.py``, whose best configuration is
-known and whose costs are noisy; no solver runs, and each run takes a fraction of a second.
+known and whose costs are noisy. No solver runs, and each run takes a fraction of a second.
 """
 
 from __future__ import annotations
@@ -303,7 +303,7 @@ def test_tuning_needs_instances_and_a_budget_for_a_first_race() -> None:
         IteratedRacing(SPACE, 500, seed=0).tune([], Runner())
     # 4 parameters: 4 races, so 25 runs for the first, which afford 25 // 6 = 4 candidates, no
     # more than the 4 survivors a race keeps.
-    with pytest.raises(ConfigError, match="raise the budget"):
+    with pytest.raises(ConfigError, match="Raise the budget"):
         IteratedRacing(SPACE, 100, seed=0).tune(INSTANCES, Runner())
     result, _ = tune(120, 0)  # 30 // 6 = 5 candidates
     assert len(result.races[0].entries) == 5
@@ -589,7 +589,7 @@ def test_iterated_racing_finds_the_best_configuration_of_a_noisy_target() -> Non
         baseline.append(random_search(seed, budget))
         right_category += best["m"] == "b"
         # A best configuration costing 0.7 is among the best 1 % of the uniformly random ones
-        # (about 0.46) or only a little worse; the noise makes the neighbouring ordinal level of
+        # (about 0.46) or only a little worse. The noise makes the neighbouring ordinal level of
         # the best one, which costs 0.3 more, hard to rule out.
         assert true_cost(best) < 0.7
     assert right_category >= 7

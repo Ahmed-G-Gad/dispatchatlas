@@ -6,7 +6,7 @@ each depending only on packages above it in this list:
 
 | Package | Holds |
 | --- | --- |
-| [`dispatchatlas.core`](core.md) | the data model, objectives, feasibility checking, seeds, serialization, and the solver contract; no third-party dependency |
+| [`dispatchatlas.core`](core.md) | the data model, objectives, feasibility checking, seeds, serialization, and the solver contract. It has no third-party dependency |
 | [`dispatchatlas.references`](references.md) | the bibliography of the implemented methods |
 | [`dispatchatlas.benchmarks`](benchmarks.md) | benchmark families, published suites, file readers, catalogs, and instance features |
 | [`dispatchatlas.solvers`](solvers.md) | the solver registry, the search run-time, the schedule builder, and every solver |
@@ -17,7 +17,7 @@ each depending only on packages above it in this list:
 | [`dispatchatlas.cli`](references.md#dispatchatlas.cli) | the command line, a thin layer over the others |
 
 Each package re-exports its main names, so `from dispatchatlas.core import
-Problem` and `from dispatchatlas.solvers import solve` work; the reference
+Problem` and `from dispatchatlas.solvers import solve` work. The reference
 documents every name in the module that defines it. The solvers are grouped
 by kind: [heuristics and local search](solvers-heuristics.md),
 [population and swarm methods](solvers-population.md),

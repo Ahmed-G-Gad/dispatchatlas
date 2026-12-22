@@ -141,8 +141,8 @@ def test_an_error_is_one_line_with_a_hint(cli: Cli) -> None:
     assert result.code == 1
     lines = result.err.splitlines()
     assert lines[0] == (
-        "dispatchatlas: error: unknown solver 'no-such-solver'; "
-        "run 'dispatchatlas solvers list' to see ids"
+        "dispatchatlas: error: unknown solver 'no-such-solver'. "
+        "Run 'dispatchatlas solvers list' to see ids"
     )
     assert lines[1].startswith("dispatchatlas: hint: ")
     assert len(lines) == 2

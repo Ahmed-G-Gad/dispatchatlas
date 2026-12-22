@@ -8,12 +8,12 @@ population and ``y`` a uniformly drawn member, all taken at the start of the
 iteration, and fresh uniform scalars ``q``, ``r`` and ``r1`` to ``r4``:
 
 - ``|E| >= 1`` (Eq. 1): ``y - r1 |y - 2 r2 x|`` when ``q >= 0.5``, otherwise
-  ``(b - m) - r3 (LB + r4 (UB - LB))``;
+  ``(b - m) - r3 (LB + r4 (UB - LB))``.
 - ``|E| < 1`` and ``r >= 0.5``: ``(b - x) - E |J b - x|`` when ``|E| >= 0.5``
-  (Eqs. 4 and 5), otherwise ``b - E |b - x|`` (Eq. 6);
+  (Eqs. 4 and 5), otherwise ``b - E |b - x|`` (Eq. 6).
 - ``|E| < 1`` and ``r < 0.5``: two greedy trials. The first is
   ``Y = b - E |J b - c|`` with ``c = x`` when ``|E| >= 0.5`` (Eq. 7) and
-  ``c = m`` otherwise (Eq. 12); the second is ``Z = Y + s * LF``, a uniform
+  ``c = m`` otherwise (Eq. 12). The second is ``Z = Y + s * LF``, a uniform
   vector ``s`` times Lévy steps with ``beta = 1.5`` scaled by 0.01 (Eqs. 8, 9,
   and 13). The member moves to ``Y`` if it beats the member, otherwise to
   ``Z`` if that does, otherwise it stays (Eqs. 10 and 11).

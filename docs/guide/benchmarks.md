@@ -58,7 +58,7 @@ module states exactly what it draws and where it departs from its source.
 
 The continuum families model placement as a decision. A platform
 (`three_tier_platform`) holds devices that issue work and edge, fog, and cloud
-nodes of growing speed and distance; a node is a resource whose capacity is
+nodes of growing speed and distance. A node is a resource whose capacity is
 its number of cores, and a network joins the tiers. Every compute task has one
 mode per node it may run on, with duration `work / speed` on one core. Each
 application starts and ends on its device, through zero-duration source and
@@ -151,7 +151,7 @@ print(montage.id)  # Montage_25
 ```
 
 `iter_alibaba_batch` reads the batch jobs of the Alibaba 2018 cluster trace
-(Alibaba Group 2018; Guo et al. 2019), from the table `batch_task.csv` that
+(Alibaba Group 2018 and Guo et al. 2019), from the table `batch_task.csv` that
 you download from the trace's repository. It reads the table as a stream, one
 job at a time, so the table never has to fit in memory. It decodes the task
 graph of each job from its task names (Tian, Zheng and Wang 2019) and yields
@@ -288,7 +288,7 @@ the downloaded archives can be extracted as they are.
 ## File formats
 
 `load_instance(path, format=...)` reads one instance file with the reader of
-its format. The `.fjs`, `.sm`, and `.mm` extensions imply their format;
+its format. The `.fjs`, `.sm`, and `.mm` extensions imply their format.
 OR-Library files, usually `.txt`, need `format`, and files holding many
 instances need `instance`:
 
@@ -303,7 +303,7 @@ j301 = load_instance("j301_1.sm")
 Every reader builds its problem with the same builders as the generated
 families, so a read instance and a generated one have the same shape, and a
 malformed file raises `SerializationError` naming the file and the offending
-value. PSPLIB instances drop their dummy source and sink; a nonrenewable
+value. PSPLIB instances drop their dummy source and sink. A nonrenewable
 resource that can constrain a schedule is refused, since the model has
 renewable resources only.
 
@@ -315,7 +315,7 @@ from one root seed with `derive_seed` under the namespace
 `<catalog>/<entry>` and the instance index, so an instance never depends on
 the entries listed before it. `materialize` writes a set of problems as
 `problems/<id>.json` with a `manifest.json` that records each file's SHA-256
-digest, family, parameters, and seed; nothing in either depends on the clock
+digest, family, parameters, and seed. Nothing in either depends on the clock
 or the machine, so writing the same problems twice gives identical bytes.
 `load_directory` reads them back and checks every file against its digest.
 
@@ -340,7 +340,7 @@ catalog itself as a `catalog` source (see [Campaigns](campaigns.md)).
 `features(problem)` summarises a problem as numbers that describe its size,
 structure, flexibility, resources, communication, and timing, so instance sets
 can be compared, stratified, and related to solver performance. Each feature
-is a deterministic function of the problem alone; the
+is a deterministic function of the problem alone, and the
 [catalogue](../catalogue/benchmarks.md#instance-features) defines every one.
 
 ```python

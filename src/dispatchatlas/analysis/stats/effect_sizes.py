@@ -1,6 +1,6 @@
 """Effect sizes for paired and independent comparisons.
 
-A p-value says whether a difference is detectable; an effect size says how
+A p-value says whether a difference is detectable, and an effect size says how
 large it is. Every function here is oriented so that a positive direction
 favours the left (first) sample under the objective sense: an A12 above 0.5,
 a positive Cliff's delta or Cohen's d, a win share above 0.5.
@@ -97,7 +97,7 @@ def cliffs_delta(left: Iterable[float], right: Iterable[float], sense: Sense = "
     """Return Cliff's delta for two independent samples.
 
     Delta is the share of cross pairs the left sample wins minus the share it
-    loses (Cliff 1993); it equals ``2 A12 - 1``.
+    loses (Cliff 1993). It equals ``2 A12 - 1``.
 
     Returns:
         Delta in ``[-1, 1]``, positive when the left sample tends to be better.
@@ -125,7 +125,7 @@ def cohens_d(left: Iterable[float], right: Iterable[float], sense: Sense = "min"
     without the small-sample correction of Hedges' g.
 
     Returns:
-        d_s, positive when the left mean is better; 0 when both samples are
+        d_s, positive when the left mean is better, and 0 when both samples are
         constant.
 
     Raises:

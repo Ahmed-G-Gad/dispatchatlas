@@ -146,9 +146,9 @@ def test_every_ranking_of_a_shop_with_operations_that_take_no_time_matches_the_t
 @pytest.mark.parametrize(
     ("ranks", "placed"),
     [
-        # a0 comes before b0, so m0 is the machine; c0 comes first there.
+        # a0 comes before b0, so m0 is the machine, and c0 comes first there.
         ([2, 3, 0, 1], (2, 3, 0, 1)),
-        # b0 comes before a0, so m1 is the machine; d0 comes first there.
+        # b0 comes before a0, so m1 is the machine, and d0 comes first there.
         ([3, 2, 0, 1], (3, 2, 1, 0)),
         # Only the order of the ranks counts: these are those of the first case, spread out.
         ([20, 30, -5, 10], (2, 3, 0, 1)),
@@ -172,7 +172,7 @@ def test_the_operation_of_lowest_rank_fixes_the_machine(
 def test_the_non_delay_builder_breaks_ties_of_the_earliest_start_by_rank(
     ranks: list[int], placed: tuple[int, ...]
 ) -> None:
-    # Every operation can start at 0; after c0 and d0, a0 and b0 can both start at 3.
+    # Every operation can start at 0. After c0 and d0, a0 and b0 can both start at 3.
     decoded = giffler_thompson_ranked(_four_jobs(), ranks, non_delay=True)
     assert decoded.sequence == placed
     assert decoded.starts == (3.0, 3.0, 0.0, 0.0)

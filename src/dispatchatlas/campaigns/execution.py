@@ -7,11 +7,11 @@ schedule is feasible, and :func:`~dispatchatlas.core.objectives.evaluate`
 recomputes every objective from the schedule. It returns plain data, a
 :class:`Completion` or a :class:`Failure`, which crosses process boundaries.
 
-Measurements cover the solve alone: wall time with :func:`time.perf_counter`;
+Measurements cover the solve alone: wall time with :func:`time.perf_counter`,
 CPU time of the executing process with :func:`time.process_time`, which
 includes any threads the solver starts, plus, on POSIX systems, the CPU time
 of the child processes the solver started and waited for, from
-:func:`os.times`; and, on Linux, the peak resident memory of the process
+:func:`os.times`, and, on Linux, the peak resident memory of the process
 during the solve, read from ``/proc/self/status`` after resetting it through
 ``/proc/self/clear_refs``. On Windows the CPU time of a child process, such
 as a backend that runs as a program of its own, is not in the measurement.
@@ -514,21 +514,21 @@ def observations(
 
     - ``overrun``: the wall time the engine measured passes the time limit
       by more than :data:`OVERRUN_MARGIN` of the limit and by more than
-      :data:`CLOCK_MARGIN_SECONDS`;
+      :data:`CLOCK_MARGIN_SECONDS`.
     - ``early-stop``: the solver stopped for its time limit while that wall
       time is below the limit by more than :data:`CLOCK_MARGIN_SECONDS` and
       by more than :data:`CLOCK_MARGIN_SHARE` of the limit, as when a solver
       gives a search a share of its limit that counts from the start of the
-      attempt;
+      attempt.
     - ``elapsed``: the elapsed time the solver reports differs from that
       wall time by more than :data:`CLOCK_MARGIN_SECONDS` and by more than
-      :data:`CLOCK_MARGIN_SHARE` of it;
+      :data:`CLOCK_MARGIN_SHARE` of it.
     - ``trace-time``: the trace holds a negative time, times that decrease,
       or a time beyond the elapsed time the solver reports, one fact for
-      each of the three;
-    - ``trace-evaluations``: the evaluation counts of the trace decrease;
+      each of the three.
+    - ``trace-evaluations``: the evaluation counts of the trace decrease.
     - ``trace-value``: the last value of the trace differs from the value of
-      the outcome;
+      the outcome.
     - ``no-trace``: an iterative solver returned a schedule and no trace.
 
     The facts follow from the outcome, the stop criteria, and the wall time
@@ -542,7 +542,7 @@ def observations(
 
     Returns:
         Pairs of a kind, one of :data:`OBSERVATION_KINDS`, and the fact in
-        words; empty when nothing is found.
+        words. The list is empty when nothing is found.
     """
     found: list[tuple[str, str]] = []
     limit = stop.time_limit
@@ -654,7 +654,7 @@ def engine_failure(
 ) -> Failure:
     """Return the failure of an attempt that the engine, not the solver, ended.
 
-    Timeouts and failed transfers are terminal; a worker that dies, and one
+    Timeouts and failed transfers are terminal. A worker that dies, and one
     that does not begin the solve within the start-up limit, are recoverable.
     """
     recoverable = kind in (ErrorKind.WORKER_EXIT, ErrorKind.STARTUP)
@@ -735,7 +735,7 @@ def _cpu_seconds() -> float:
 
 
 def _peak_rss_resettable() -> bool:
-    """Reset the peak resident memory of this process; return whether it worked."""
+    """Reset the peak resident memory of this process and return whether it worked."""
     try:
         _CLEAR_REFS.write_text("5", encoding="ascii")
     except OSError:

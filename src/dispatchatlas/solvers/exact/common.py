@@ -246,8 +246,8 @@ def primary_objective(problem: Problem, supported: Collection[str], solver_id: s
     name = problem.objectives[0]
     if name not in supported:
         raise UnsupportedProblemError(
-            f"solver {solver_id!r} cannot optimise objective {name!r}; "
-            f"it models {sorted(supported)}"
+            f"solver {solver_id!r} cannot optimise objective {name!r}. "
+            f"It models {sorted(supported)}"
         )
     if not is_built_in(name):
         raise UnsupportedProblemError(
@@ -367,7 +367,7 @@ def exact_result(
     else:
         violations = check_schedule(problem, schedule)
         if violations:
-            details = "; ".join(violation.message for violation in violations[:3])
+            details = " / ".join(violation.message for violation in violations[:3])
             raise SolverError(f"solver {info.id!r} produced an infeasible schedule: {details}")
         values = evaluate(problem, schedule)
     return SolveResult(

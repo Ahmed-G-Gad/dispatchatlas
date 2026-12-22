@@ -187,7 +187,7 @@ class _Profile:
                 probe += 1
             if conflict < 0:
                 return time
-            # The conflicting segment ends at the next breakpoint; the last
+            # The conflicting segment ends at the next breakpoint. The last
             # segment is always empty, so a later start always exists.
             time = times[conflict + 1]
 
@@ -246,7 +246,7 @@ class Decoder:
                 location = resource_index[mode.location] if mode.location is not None else -1
                 options.append((mode.duration, demands, location))
             self.modes.append(options)
-        # Exclusive resources use the fast interval structure; the rest use a
+        # Exclusive resources use the fast interval structure, and the rest use a
         # capacity profile. Machines with setup times, and every exclusive
         # resource when insertion is off, append only.
         exclusive = problem.exclusive_resources

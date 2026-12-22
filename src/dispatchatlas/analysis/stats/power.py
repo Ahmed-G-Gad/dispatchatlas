@@ -145,7 +145,7 @@ def attainable_floor(alpha: float = 0.05) -> int:
 
     With ``n`` pairs the smallest attainable p-value is ``2 / 2^n``, reached
     when every difference has the same sign. At ``alpha = 0.05`` the floor
-    is 6 pairs (``2 / 64 = 0.031``); 5 pairs cannot go below 0.0625.
+    is 6 pairs (``2 / 64 = 0.031``), and 5 pairs cannot go below 0.0625.
 
     Raises:
         ConfigError: If ``alpha`` is not strictly between 0 and 1.
@@ -223,8 +223,8 @@ def detectable_effect_size(
     if _rejection_threshold(pairs, alpha) is None:
         raise ConfigError(
             f"with {pairs} pairs the smallest two-sided Wilcoxon p-value is "
-            f"{2.0 / 2.0**pairs:.4g}, above alpha = {alpha:g}: no effect is detectable; "
-            f"at least {attainable_floor(alpha)} pairs are needed"
+            f"{2.0 / 2.0**pairs:.4g}, above alpha = {alpha:g}: no effect is detectable. "
+            f"At least {attainable_floor(alpha)} pairs are needed"
         )
 
     def simulated(effect: float) -> float:
@@ -319,7 +319,7 @@ def paired_campaign_power(
     with independent standard normal ``z`` and ``z'`` for every run. The
     instance's run-to-run standard deviation is
     ``s_i = sd exp(sd_spread N - sd_spread^2 / 2)``, lognormal with mean
-    ``sd``; its true difference is ``delta_i = shift + heterogeneity N'``;
+    ``sd``. The instance's true difference is ``delta_i = shift + heterogeneity N'``,
     and the first variant's distance from the reference is
     ``g_i = distance s_i``. Each run's value is the integer nearest to
     ``U_i (1 + deviation / 100)``, halves rounded to even, so the values lie
@@ -334,7 +334,7 @@ def paired_campaign_power(
 
     - the one-sided test of a difference,
       :func:`~dispatchatlas.analysis.stats.nonparametric.wilcoxon_signed_rank`
-      with the alternative ``"greater"``;
+      with the alternative ``"greater"``.
     - the two one-sided tests of equivalence within ``margin``,
       :func:`~dispatchatlas.analysis.stats.equivalence.tost_signed_rank`.
 
@@ -353,7 +353,7 @@ def paired_campaign_power(
 
     Args:
         references: One positive integer reference per instance, such as the
-            best-known makespan; their number is the number of instances.
+            best-known makespan. Their number is the number of instances.
         shift: Mean of the true per-instance differences, in percent.
         sd: Mean run-to-run standard deviation, in percent, at least 0.
         margin: Equivalence margin and bar of support, in percent, positive.

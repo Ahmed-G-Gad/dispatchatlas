@@ -4,19 +4,19 @@ Eight published methods share one evolutionary loop and differ only in their
 selection:
 
 - ``nsga-ii``, :class:`Nsga2`: non-dominated fronts and crowding distance
-  (Deb, Pratap, Agarwal and Meyarivan 2002);
+  (Deb, Pratap, Agarwal and Meyarivan 2002).
 - ``nsga-iii``, :class:`Nsga3`: non-dominated fronts and niching around
-  reference points (Deb and Jain 2014);
+  reference points (Deb and Jain 2014).
 - ``moea-d``, :class:`MoeaD`: Tchebycheff subproblems with neighbourhood
-  replacement (Zhang and Li 2007);
+  replacement (Zhang and Li 2007).
 - ``spea2``, :class:`Spea2`: strength fitness, density, and archive truncation
-  (Zitzler, Laumanns and Thiele 2001);
+  (Zitzler, Laumanns and Thiele 2001).
 - ``ibea``, :class:`Ibea`: additive epsilon indicator fitness (Zitzler and
-  Künzli 2004);
+  Künzli 2004).
 - ``sms-emoa``, :class:`SmsEmoa`: steady-state removal of the smallest
-  hypervolume contributor (Beume, Naujoks and Emmerich 2007);
+  hypervolume contributor (Beume, Naujoks and Emmerich 2007).
 - ``rvea``, :class:`Rvea`: reference vectors and the angle-penalised distance
-  (Cheng, Jin, Olhofer and Sendhoff 2016);
+  (Cheng, Jin, Olhofer and Sendhoff 2016).
 - ``age-moea-ii``, :class:`AgeMoea2`: survival by the estimated geometry of the
   first front (Panichella 2022).
 
@@ -24,7 +24,7 @@ selection:
 (tasks, or whole jobs in permutation problems) and an explicit mode for every
 task. Children come from the order crossover of Davis (1985) and a uniform
 crossover of the modes, followed by an insert or swap move and a redraw of
-some modes; sequences are repaired to respect precedence. Every child is
+some modes, and sequences are repaired to respect precedence. Every child is
 decoded by the shared schedule builder, counts against the budget, and is
 scored on every objective the problem declares.
 

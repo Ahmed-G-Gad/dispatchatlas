@@ -29,8 +29,8 @@ def register(commands: Commands) -> None:
         "suites",
         "List the published benchmark suites and load their instances.",
         "List the published benchmark suites and load their instances. Generated suites "
-        "(Taillard's) are rebuilt from their published seeds; bundled suites (Demirkol's) are "
-        "read from files that ship with the package; file suites are read from files you "
+        "(Taillard's) are rebuilt from their published seeds. Bundled suites (Demirkol's) are "
+        "read from files that ship with the package. File suites are read from files you "
         "download from the suite's source.",
     )
     add_command(group, "list", _list, "List the published suites.")

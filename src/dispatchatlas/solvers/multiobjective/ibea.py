@@ -61,7 +61,7 @@ class Ibea(MultiObjectiveEvolution):
     method removes the worst members.
 
     Attributes:
-        kappa: Scaling factor of the fitness; 0.05 in the paper.
+        kappa: Scaling factor of the fitness, 0.05 in the paper.
     """
 
     kappa: float = IBEA_KAPPA

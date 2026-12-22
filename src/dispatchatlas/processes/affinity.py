@@ -12,13 +12,13 @@ than what was asked.
   One mask describes at most 64 processors, so on a machine with several
   processor groups nothing is pinned.
 - Where ``os.sched_setaffinity`` exists (Linux), the set of the calling thread
-  is written, and every thread started later inherits it; a thread that is
+  is written, and every thread started later inherits it. A thread that is
   already running keeps its own, so pin first thing.
 - Elsewhere (macOS) the system has no such call and pinning is refused.
 
 This module uses the standard library only, so a child process can import it
 in a few milliseconds. Its errors are :class:`RuntimeError` and
-:class:`ValueError`; :mod:`dispatchatlas.campaigns.processors` wraps the same
+:class:`ValueError`. :mod:`dispatchatlas.campaigns.processors` wraps the same
 primitives with the library's own errors.
 """
 
@@ -206,7 +206,7 @@ def confined(cpus: int | Iterable[int]) -> Iterator[None]:
     """Confine the caller to processors for the duration of the context.
 
     A process created inside the context starts on ``cpus``. On Windows every
-    thread of the calling process is confined for the duration; elsewhere
+    thread of the calling process is confined for the duration. Elsewhere
     only the calling thread is. The earlier set is restored on exit.
 
     Raises:
@@ -250,7 +250,7 @@ def _hex(mask: int | None) -> str:
 
 
 def _read_mask() -> int | None:
-    """Return the current mask; a seam for tests of the read-back refusal."""
+    """Return the current mask. This is a seam for tests of the read-back refusal."""
     return current_mask()
 
 
@@ -277,7 +277,7 @@ def _windows_mask() -> int | None:
     """Return the affinity mask of this process, or ``None`` when no single mask describes it."""
     mask: int | None = None
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
 
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
         kernel32.GetActiveProcessorGroupCount.restype = ctypes.c_ushort
@@ -297,14 +297,14 @@ def _windows_mask() -> int | None:
 
 
 def _windows_set(pid: int, mask: int) -> str | None:
-    """Set the affinity mask of a process; return the error, if any.
+    """Set the affinity mask of a process and return the error, if any.
 
     The calling process is set through its pseudo-handle, so no access right
-    is needed; another process is opened by id.
+    is needed. Another process is opened by id.
     """
     error: str | None = "not a Windows system"
     if sys.platform == "win32":
-        import ctypes  # noqa: PLC0415 - Windows only
+        import ctypes  # noqa: PLC0415 (Windows only)
 
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
         kernel32.GetCurrentProcess.restype = ctypes.c_void_p

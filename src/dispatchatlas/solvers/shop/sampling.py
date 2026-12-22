@@ -51,7 +51,7 @@ class ShopRandomSampling:
         distance_every: The observer measures the phenotype distance of the first
             move and of every ``distance_every``-th one after it, an integer of at
             least 1. The family makes no move, so no measure of its runs depends on
-            it; it is the parameter of the other three families, accepted so that
+            it. It is the parameter of the other three families, accepted so that
             the four take the same settings.
     """
 

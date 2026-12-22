@@ -46,7 +46,7 @@ def scratch_registry(monkeypatch: pytest.MonkeyPatch) -> None:
 def _problem() -> Problem:
     """Four tasks, two jobs with weights and releases, powers, costs, and a network.
 
-    Job ``j1`` is ``a`` then ``b`` (weight 2, releases 1 and 2); ``c`` and
+    Job ``j1`` is ``a`` then ``b`` (weight 2, releases 1 and 2). ``c`` and
     ``d`` are single-task jobs of weights 3 and 1. ``a`` holds machine ``m1``
     and half of pool ``p``. ``a`` sends 10 data units to ``c``.
     """
@@ -231,7 +231,7 @@ def test_the_built_in_objectives_are_registered_and_minimised() -> None:
 
 
 def test_unknown_objectives_are_reported_with_the_known_names() -> None:
-    with pytest.raises(ModelError, match="unknown objective 'speed'; known: cost, energy"):
+    with pytest.raises(ModelError, match=r"unknown objective 'speed'\. Known: cost, energy"):
         get_objective("speed")
     with pytest.raises(ModelError, match="unknown objective 'speed'"):
         evaluate(chain_problem(), _chain_schedule(), ["speed"])
