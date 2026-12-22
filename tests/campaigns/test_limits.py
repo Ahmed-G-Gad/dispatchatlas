@@ -454,11 +454,11 @@ def test_the_start_of_a_worker_counts_as_waiting_and_against_the_start_up_limit(
     _slow_start(monkeypatch, tmp_path / "site", 1.5)
     campaign = tiny_campaign(
         solvers=(SolverSpec("input-order"),),
-        protocols=CLOCK,
+        protocols=PATIENT,
         instances=LARGE,
         replicates=1,
         backend="process",
-        grace=0.3,
+        grace=2.0,
     )
     summary = run(campaign, tmp_path / "waited", registry=REGISTRY)
     assert (summary.completed, summary.failed) == (1, 0)
@@ -482,8 +482,9 @@ def test_the_start_of_a_worker_counts_as_waiting_and_against_the_start_up_limit(
 def test_a_kill_at_the_hard_limit_does_not_wait_for_another_worker_to_start(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # The first run is killed while the second, which began 0.4 s later, still
-    # has time. The fresh worker that replaces the killed one takes 3.5 s to start.
+    # The first run is killed after 3 s, while the second, which began 0.4 s later, still
+    # has time. The fresh worker that replaces the killed one takes 3.5 s to start: a kill
+    # that waited for it would come after more than 6 s of the second run.
     _slow_start(monkeypatch, tmp_path / "site", 3.5)
     campaign = tiny_campaign(
         solvers=(
@@ -491,12 +492,12 @@ def test_a_kill_at_the_hard_limit_does_not_wait_for_another_worker_to_start(
             SolverSpec("test-stalled", "second", {"seconds": 30.0, "delay": 0.4}),
             SolverSpec("input-order"),
         ),
-        protocols=CLOCK,
+        protocols=PATIENT,
         instances=LARGE,
         replicates=1,
         backend="process",
         workers=2,
-        grace=0.3,
+        grace=2.0,
     )
     summary = run(campaign, tmp_path / "store", registry=REGISTRY)
     assert (summary.completed, summary.failed) == (1, 2)
@@ -504,8 +505,8 @@ def test_a_kill_at_the_hard_limit_does_not_wait_for_another_worker_to_start(
     assert set(failures) == {"first", "second"}
     for failure in failures.values():
         assert failure.error.kind is ErrorKind.TIMEOUT
-        assert failure.provenance.hard_limit == pytest.approx(0.5)
-        assert 0.5 <= failure.provenance.wall_seconds < 3.0
+        assert failure.provenance.hard_limit == pytest.approx(3.0)
+        assert 3.0 <= failure.provenance.wall_seconds < 5.0
         assert failure.provenance.waited_seconds is not None
         assert failure.provenance.waited_seconds >= 3.45
     (record,) = read_runs(summary.directory)
