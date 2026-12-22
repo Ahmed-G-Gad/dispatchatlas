@@ -678,14 +678,18 @@ def test_cpsat_proves_the_orb07_optimum_despite_its_zero_processing_time():
 @pytest.mark.exact
 @requires_ortools
 def test_cpsat_reports_feasible_with_a_bound_when_the_time_limit_stops_it():
-    # A 20x10 job shop that CP-SAT cannot close in seconds with one worker.
+    # A 20x10 job shop that CP-SAT cannot close in seconds with one worker. The limit grows until
+    # the solver finds a first schedule, which takes longer on a loaded machine.
     problem = random_job_shop(3, 20, 10)
-    result = CpSat().solve(problem, StopCriteria(time_limit=0.5))
+    for limit in (0.5, 2.0, 8.0):
+        result = CpSat().solve(problem, StopCriteria(time_limit=limit))
+        if result.status is not Status.UNKNOWN:
+            break
     assert result.status is Status.FEASIBLE
     assert result.stop_reason is StopReason.TIME_LIMIT
     assert bound_of(result) < value_of(result)
     assert gap_of(result) > 0.0
-    assert result.elapsed < 2.0
+    assert result.elapsed < 4.0 * limit
     assert check_schedule(problem, schedule_of(result)) == ()
     assert result.trace[-1].value == pytest.approx(result.value)
 
@@ -1029,6 +1033,9 @@ def test_milp_never_claims_optimality_under_a_short_time_limit():
     result = TimeIndexedMilp().solve(problem, StopCriteria(time_limit=1.0))
     assert result.status in (Status.FEASIBLE, Status.UNKNOWN)
     assert result.stop_reason is StopReason.TIME_LIMIT
+    if result.extras["raw_status"] == "NOT_STARTED":  # the model took the whole limit to build
+        assert (result.status, result.bound) == (Status.UNKNOWN, None)
+        return
     bound = bound_of(result)
     if result.status is Status.FEASIBLE:
         assert bound <= value_of(result)

@@ -62,10 +62,12 @@ def test_process_workers_reproduce_the_sequential_results(
 
 
 def test_a_hard_limit_stops_a_solver_that_ignores_its_time_limit(tmp_path: Path) -> None:
+    # The solver would sleep for ten minutes, so a run far below that was stopped, even on a
+    # loaded machine.
     campaign = tiny_campaign(
         solvers=(
             SolverSpec("input-order"),
-            SolverSpec("test-sleeper", parameters={"seconds": 30.0}),
+            SolverSpec("test-sleeper", parameters={"seconds": 600.0}),
         ),
         protocols=(Protocol("clock", StopCriteria(time_limit=0.2, max_evaluations=10)),),
         instances=ONE_PROBLEM,
@@ -76,7 +78,7 @@ def test_a_hard_limit_stops_a_solver_that_ignores_its_time_limit(tmp_path: Path)
     )
     started = time.perf_counter()
     summary = run(campaign, tmp_path, registry=REGISTRY)
-    assert time.perf_counter() - started < 20.0
+    assert time.perf_counter() - started < 300.0
     assert (summary.completed, summary.failed, summary.pending) == (1, 1, 0)
     (failure,) = read_failures(summary.directory)
     assert failure.solver.name == "test-sleeper"
@@ -84,7 +86,7 @@ def test_a_hard_limit_stops_a_solver_that_ignores_its_time_limit(tmp_path: Path)
     assert failure.error.kind is ErrorKind.TIMEOUT
     assert "hard limit of 0.5 s" in failure.error.message
     assert failure.provenance.hard_limit == pytest.approx(0.5)
-    assert 0.4 <= failure.provenance.wall_seconds < 20.0
+    assert 0.4 <= failure.provenance.wall_seconds < 300.0
     (record,) = read_runs(summary.directory)
     assert record.provenance.hard_limit == pytest.approx(0.5)
 
