@@ -33,7 +33,7 @@ uv tool install git+https://github.com/ahmed-g-gad/dispatchatlas
 uvx --from git+https://github.com/ahmed-g-gad/dispatchatlas dispatchatlas --help
 ```
 
-Optional extras add solver backends:
+Optional extras add solver backends and a workflow generator:
 
 | Extra | Installs | Enables |
 | --- | --- | --- |
@@ -41,7 +41,8 @@ Optional extras add solver backends:
 | `highs` | highspy | the `highs` backend of `milp`, with `exact` |
 | `scip` | PySCIPOpt | the `scip` backend of `milp`, with `exact` |
 | `gurobi` | gurobipy | the `gurobi` backend of `milp`, with `exact`. It needs a Gurobi licence beyond small models |
-| `all` | `exact`, `highs`, `scip` | every open-source backend |
+| `wfcommons` | WfCommons 1.6 | `generate_workflow`, which generates workflow instances with the WfChef recipes |
+| `all` | `exact`, `highs`, `scip` | every open-source solver backend |
 
 With OR-Tools 9.15, the `exact` extra installs on Python 3.12 to 3.14.
 

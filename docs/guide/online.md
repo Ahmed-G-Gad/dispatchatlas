@@ -63,14 +63,56 @@ outages do not change with the others:
 - `poisson_arrivals(workflows, rate, seed)`, with `rate_for_load` giving the
   rate of an offered load: the rate times the mean work of the workflows
   (each task on its cheapest mode) over the capacity of the nodes they use.
+- `poisson_arrivals_at_load(workflows, resources, load, seed)`, which returns
+  that rate and the arrivals in one step.
 - `submitted_arrivals(workflows, times)` for recorded submit times, and
   `workflows_from_problem` to cut a static problem, such as one read from
   WfCommons or the Alibaba trace, into workflows and submit times.
+  `as_workflow(problem, workflow_id)` keeps all tasks of a problem in one
+  workflow.
+- `submitted_arrivals_at_load(workflows, resources, load, times, seed)` for
+  recorded submit times brought to an offered load. `times_at_rate` thins the
+  record when its rate is too high, which preserves its bursts, and compresses
+  its time axis when the rate is too low.
 - `availability_events(nodes, model, seed, horizon)` with an
   `AlternatingRenewal` of time-to-failure and time-to-repair distributions,
   `Exponential`, `Weibull` and `LogNormal` (the parameters of the underlying
   normal, as the Failure Trace Archive fits them) provided. Another published
   model plugs in as any object with `sample` and `describe`.
+
+`availability_events` starts every node up. `dispatchatlas.online.failures`
+takes one availability model per tier and starts each node in its long-run
+state, so some nodes can be down at time zero. `failure_prone_trace` combines
+Poisson arrivals at an offered load with such failures. It sets the time axis
+of the failures so that a window of a given number of arrivals holds a given
+expected number of them, and it can inject failures at given times, so that
+every trace has them. `FAILURE_TRACE_ARCHIVE` holds the laws that Kondo et al.
+(2010) fit to four published traces:
+
+```python
+from dispatchatlas.online import FAILURE_TRACE_ARCHIVE, failure_prone_trace
+
+generated = failure_prone_trace(
+    workflows,
+    static.resources,
+    {node.id: node.tier for node in static.resources if node.tier != "device"},
+    {
+        "edge": FAILURE_TRACE_ARCHIVE["ldns04"],
+        "fog": FAILURE_TRACE_ARCHIVE["nd07cpu"],
+        "cloud": FAILURE_TRACE_ARCHIVE["pl05"],
+    },
+    load=0.7,
+    window_arrivals=8,
+    target_failures=4,
+    counted_tiers=("edge", "fog"),
+    failure_span=5,
+    arrival_seed=1,
+    availability_seed=2,
+    injection_seed=3,
+    injections=[("cloud", 0.5)],  # one cloud node fails halfway through the arrivals
+)
+print(generated.trace.digest, generated.nodes_down_at_start)
+```
 
 ## The rules of the loop
 
@@ -102,6 +144,14 @@ The runner's rules, each stated in `dispatchatlas.online.runner`:
 5. **Overrun**: a pass that exceeds its `Budget` loses its window and adopts
    nothing. Its charge is recorded as the whole budget, and answers continue
    as they do during any pass.
+
+By default every event opens a pass. `run_online(..., pass_rule=PassRule(quiet_repairs={"edge"}))`
+opens one only at an arrival, at a failure of a node that runs a task or on
+which the current plan places one, and at a repair of a node outside the tiers
+in `quiet_repairs`. Any other event neither withdraws the plan nor overtakes
+the pass in progress. A node whose failure opens no pass takes no task until it
+is repaired, and a node whose repair opens no pass joins at the next pass. The
+run's configuration records the rule.
 
 ## Planners and the clock
 
@@ -168,3 +218,39 @@ defines both precisely, including the censored case, whose recovery time runs
 to `summary["end"]`, the time of the last step of the loop and not the horizon
 of the trace. `recovery(run, tolerance)` recomputes them for any
 tolerance from the raw records.
+
+`dispatchatlas.online.readings` reads finished runs for an analysis.
+`reference_recovery` measures recovery against the response that a reference
+run on the same trace plans just after each event, so that several planners
+share one level, and `restricted_mean_recovery` averages the times up to a
+horizon. `over_budget_passes` lists the passes that exceeded their budget,
+`answered_starts` counts the starts that the dispatcher's answers decided, and
+`pass_costs` summarizes the fields of the pass records.
+
+## Bounds and measures of a trace
+
+Two references tell how good a mean response time is.
+`response_bounds(platform, trace)` gives two lower bounds that no online
+scheduler can beat, one from the critical paths of the workflows and one from
+the throughput of the platform. `clairvoyant_heft(platform, trace)` schedules
+the trace with every arrival and outage known from the start. It is a
+heuristic schedule and not a bound, so an online run can do better:
+
+```python
+from dispatchatlas.online import clairvoyant_heft, response_bounds
+
+print(response_bounds(static, trace).best, clairvoyant_heft(static, trace).mean_response())
+```
+
+The mean response time of a run covers its finished workflows. When a run
+leaves workflows unfinished, compare its mean with the bounds over the finished
+ones: `response_bounds(platform, trace, workflows=finished)`, where `finished`
+holds their ids.
+
+`dispatchatlas.online.trace_analysis` describes a trace from one run on it: the
+decision points, the greedy plans and evaluations that fit in the planning
+window after each of them, the share of the starts within these windows, the
+failures and the down time of each tier, the failures that hit a running or
+planned task, and the load offered and served.
+`RecordingPlanner` wraps any planner and keeps its plans, which `failure_hits`
+needs.

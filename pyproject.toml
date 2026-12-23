@@ -43,6 +43,7 @@ exact = ["ortools>=9.10", "pulp>=2.8,<4"]
 highs = ["highspy>=1.12,<1.14"]
 scip = ["pyscipopt>=5"]
 gurobi = ["gurobipy>=11"]
+wfcommons = ["wfcommons>=1.6,<1.7"]
 all = ["dispatchatlas[exact,highs,scip]"]
 
 [project.scripts]

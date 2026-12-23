@@ -53,6 +53,8 @@ __all__ = [
     "Repair",
     "Trace",
     "Workflow",
+    "down_intervals",
+    "is_initial_outage",
     "workflows_from_problem",
 ]
 
@@ -68,6 +70,10 @@ _VERSION = 1
 def round_time(time: float) -> float:
     """Return ``time`` as a float rounded to :data:`TIME_DECIMALS`, never ``-0.0``."""
     return round(float(time), TIME_DECIMALS) + 0.0
+
+
+SHORTEST_PERIOD = round_time(10.0**-TIME_DECIMALS)
+"""The shortest time that a node stays up or down in a generated trace: one microsecond."""
 
 
 class EventKind(StrEnum):
@@ -339,6 +345,33 @@ class Trace:
     def load(cls, path: str | Path) -> Trace:
         """Read a trace written by :meth:`save`."""
         return cls.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def down_intervals(trace: Trace) -> dict[str, list[tuple[float, float]]]:
+    """Return the ``(failure, repair)`` times of each node's outages, in order.
+
+    The outage of a node that is never repaired ends at infinity. A node that never fails has no
+    entry.
+    """
+    intervals: dict[str, list[tuple[float, float]]] = {}
+    since: dict[str, float] = {}
+    for event in trace.events:
+        if isinstance(event, Failure):
+            since[event.node] = event.time
+        elif isinstance(event, Repair):
+            intervals.setdefault(event.node, []).append((since.pop(event.node), event.time))
+    for node, failure in since.items():
+        intervals.setdefault(node, []).append((failure, math.inf))
+    return intervals
+
+
+def is_initial_outage(event: Event) -> bool:
+    """Return whether ``event`` is a failure at time zero: a node that starts down.
+
+    Such an event states the condition at the start and not a failure within
+    the run, so counts of failures leave it out.
+    """
+    return isinstance(event, Failure) and event.time == 0.0
 
 
 def workflows_from_problem(problem: Problem) -> list[tuple[Workflow, float]]:

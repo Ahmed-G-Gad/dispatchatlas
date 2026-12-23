@@ -1,6 +1,6 @@
 # Solver framework
 
-The registry, the search run-time every order-based solver uses, the shared schedule builder and evaluator, the vector encodings, the variation operators, and the priority attributes.
+The registry, the search run-time every order-based solver uses, the shared schedule builder and evaluator, the vector encodings, the variation operators, the priority attributes, and lower bounds on the makespan.
 
 ::: dispatchatlas.solvers
     options:
@@ -20,3 +20,5 @@ The registry, the search run-time every order-based solver uses, the shared sche
 ::: dispatchatlas.solvers.operators
 
 ::: dispatchatlas.solvers.priorities
+
+::: dispatchatlas.solvers.lower_bounds

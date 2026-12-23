@@ -20,6 +20,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   level, a first population drawn by a roulette wheel on upward ranks, and the
   mode left to the schedule builder. Its description lists what the source
   leaves open and how it is settled.
+- `generate_workflow` generates WfCommons workflow instances of a requested size
+  from the WfChef recipes and a seed. Equal arguments give equal bytes under
+  equal versions of `wfcommons`, NumPy, SciPy and networkx. The new extra
+  `wfcommons` installs the recipes.
+- `azure_platform` builds a continuum platform of any number of nodes with the
+  cores and links of Azure machines from two published testbeds, and with
+  speeds per core that double from tier to tier unless the caller gives other
+  hardware. `tier_counts`, `equivalent_cores`, `average_parallelism`,
+  `balanced_node_count` and `restrict_eligibility` size a platform for a
+  workflow and limit where its tasks may run.
+- `ArtifactManifest` records generated files of any kind with their parameters,
+  seeds, software versions and SHA-256 digests, and `verify_files` checks them.
+- `dispatchatlas.online.failures` draws failures and repairs from one
+  availability model per tier, with every node in its long-run state at time
+  zero. `failure_intensity` sets the expected number of failures in a window,
+  `inject_failures` adds failures at given times, and `failure_prone_trace`
+  combines them with Poisson arrivals. `FAILURE_TRACE_ARCHIVE` holds four
+  published pairs of laws.
+- `poisson_arrivals_at_load`, `submitted_arrivals_at_load` and `times_at_rate`
+  bring generated and recorded arrivals to an offered load, and `as_workflow`
+  keeps all tasks of a problem in one workflow. `Exponential`, `Weibull` and
+  `LogNormal` draw from their equilibrium laws with `sample_equilibrium`.
+- `down_intervals` gives the outages of each node of a trace, and
+  `is_initial_outage` tells a node that starts down from a failure of the run.
+- `PassRule`, an option of `run_online` that opens a pass only at arrivals, at
+  failures of nodes that run or hold planned tasks, and at repairs outside given
+  tiers. Without it every event opens a pass, and records are unchanged.
+- `makespan_bounds`, three lower bounds on the makespan from the critical path
+  and the platform's throughput, `platform_throughput`, and
+  `attainable_improvement`, in `dispatchatlas.solvers.lower_bounds`.
+- `response_bounds`, two lower bounds on the mean response time of chosen
+  workflows of a trace, and `clairvoyant_heft`, HEFT on a trace whose arrivals
+  and outages are all known.
+- `dispatchatlas.online.trace_analysis`, measures of a trace from one run:
+  decision points, the plans that fit in a planning window, starts, failures,
+  down time, and utilisation. `RecordingPlanner` keeps the plans of any planner.
+- `dispatchatlas.online.readings` reads finished runs of the online loop:
+  `over_budget_passes`, `answered_starts`, `reference_recovery` with
+  `restricted_mean_recovery` and `restricted_mean_recovery_difference`,
+  `pass_costs` and `pass_cost_share`.
+- `paired_contrast` and `contrast_family`, in the new module
+  `dispatchatlas.analysis.stats.contrasts`, read paired differences from their
+  signed-rank interval against a margin as material, direction, equivalence,
+  opposite or inconclusive. The intervals of a family share its level by
+  Bonferroni's inequality, and p-values adjusted by Holm's correction stand
+  beside them. `group_median_interval` does the same over one median per
+  problem instance.
 
 ### Changed
 

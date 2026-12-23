@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from dispatchatlas.core import Dependency, Problem, Resource, Task
+from dispatchatlas.core import Dependency, Mode, Problem, Resource, Task
 from dispatchatlas.core.errors import ModelError, SerializationError
 from dispatchatlas.online import (
     AlternatingRenewal,
@@ -22,6 +22,8 @@ from dispatchatlas.online import (
     Weibull,
     Workflow,
     availability_events,
+    down_intervals,
+    is_initial_outage,
     poisson_arrivals,
     rate_for_load,
     submitted_arrivals,
@@ -92,6 +94,26 @@ def test_the_digest_is_the_hash_of_the_content_whatever_the_input_order(tmp_path
     assert Trace.from_dict(trace.to_dict()).digest == trace.digest
     path = trace.save(tmp_path / "trace.json")
     assert Trace.load(path) == trace
+
+
+def test_the_outages_of_each_node():
+    trace = Trace.of(
+        [
+            Failure(1.0, "n1"),
+            Repair(2.0, "n1"),
+            Failure(3.0, "n2"),
+            Failure(4.0, "n1"),
+            Repair(5.0, "n1"),
+        ]
+    )
+    assert down_intervals(trace) == {"n1": [(1.0, 2.0), (4.0, 5.0)], "n2": [(3.0, math.inf)]}
+    assert down_intervals(Trace(())) == {}
+
+
+def test_only_a_failure_at_time_zero_is_an_initial_outage():
+    assert is_initial_outage(Failure(0.0, "n"))
+    assert not is_initial_outage(Failure(1.0, "n"))
+    assert not is_initial_outage(Arrival(0.0, Workflow("w", (Task("a", (Mode(1.0),)),))))
 
 
 def test_a_trace_document_of_another_format_is_refused():

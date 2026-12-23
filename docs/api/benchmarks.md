@@ -1,6 +1,6 @@
 # Benchmarks
 
-Benchmark families, published suites, instance-file readers, catalogs, and instance features.
+Benchmark families, published suites, instance-file readers, a workflow generator, catalogs and manifests, and instance features.
 
 ::: dispatchatlas.benchmarks
     options:
@@ -21,6 +21,10 @@ Benchmark families, published suites, instance-file readers, catalogs, and insta
       members: false
 
 ::: dispatchatlas.benchmarks.continuum.platform
+
+::: dispatchatlas.benchmarks.continuum.azure
+
+::: dispatchatlas.benchmarks.continuum.sizing
 
 ::: dispatchatlas.benchmarks.continuum.applications
 
@@ -51,10 +55,14 @@ Benchmark families, published suites, instance-file readers, catalogs, and insta
 
 ::: dispatchatlas.benchmarks.wfcommons
 
+::: dispatchatlas.benchmarks.wfchef
+
 ::: dispatchatlas.benchmarks.pegasus
 
 ::: dispatchatlas.benchmarks.alibaba
 
 ::: dispatchatlas.benchmarks.catalog
+
+::: dispatchatlas.benchmarks.manifest
 
 ::: dispatchatlas.benchmarks.characterize

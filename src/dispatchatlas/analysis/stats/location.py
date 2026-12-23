@@ -110,8 +110,8 @@ class MedianRange:
 def median_range(values: Iterable[float]) -> MedianRange:
     """Return the median, the minimum and the maximum of a sequence of values.
 
-    The values are plain numbers, such as one effect size per problem, not the runs of a
-    campaign, which :func:`~dispatchatlas.analysis.summary.summarize` describes. With an even
+    The values are plain numbers, such as one effect size per problem, and not run
+    records, which :func:`~dispatchatlas.analysis.summary.summarize` describes. With an even
     number of values the median is the mean of the two middle ones, as in
     :func:`statistics.median`. Infinite values are allowed and count as the most extreme.
 

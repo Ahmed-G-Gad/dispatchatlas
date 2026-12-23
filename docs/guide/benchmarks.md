@@ -87,6 +87,23 @@ request = Application("a0", "device-0", release=0.0, work=(2.0,), upload=(1.5,),
 problem = build_problem("one-request", platform, [request], due_factor=2.0)
 ```
 
+`azure_platform` builds a platform of any number of nodes from the share of
+the nodes in each tier, with the cores and links of Azure machines that two
+published testbeds report (Tuli, Casale and Jennings 2021 and Tuli et al. 2022).
+The speed of a core doubles from tier to tier, which is a choice and not a
+measurement, and the argument `hardware` takes other values. The reference states which values the sources print and which
+follow from a rule. `balanced_node_count` gives the number of nodes at which the
+throughput of a platform equals the average parallelism of a workflow, and
+`restrict_eligibility` limits every task to a random part of the nodes:
+
+```python
+from dispatchatlas.benchmarks.continuum import azure_platform, tier_counts
+
+shares = {"device": 0.6, "fog": 0.3, "cloud": 0.1}
+print(tier_counts(20, shares))  # {'device': 12, 'fog': 6, 'cloud': 2}
+platform = azure_platform(20, shares)
+```
+
 ### Workloads read onto a platform
 
 Three readers map workloads that others publish onto such a platform. Each
@@ -199,6 +216,25 @@ relies on the rows of a job being consecutive, as they are in the trace, and
 each problem takes the name of its job as its id. A path stays open until the
 iteration ends or the returned generator is closed. The
 [reference of the module](../api/benchmarks.md) states every rule.
+
+### Generated workflow instances
+
+`generate_workflow` generates a workflow instance of a requested size with a
+WfChef recipe (Coleman, Casanova and Ferreira da Silva 2021), which repeats the
+substructures of recorded executions of one application and draws runtimes and
+file sizes from distributions fitted to them. It needs the `wfcommons` extra.
+Equal arguments give equal bytes under equal versions of `wfcommons`, NumPy,
+SciPy, and networkx, and `read_wfcommons` reads the document onto a platform:
+
+```python
+from dispatchatlas.benchmarks import generate_workflow, read_wfcommons
+from dispatchatlas.benchmarks.continuum import AZURE_TIERS, azure_platform
+
+generated = generate_workflow("Montage", 100, seed=1)
+generated.save("instances/montage-100.json")
+platform = azure_platform(20, {"device": 0.6, "fog": 0.3, "cloud": 0.1})
+problem = read_wfcommons("instances/montage-100.json", platform, tiers=AZURE_TIERS)
+```
 
 ## Taillard's instances
 
@@ -334,6 +370,29 @@ again = load_directory("instances/continuum")
 
 A campaign reads a written catalog as a `directory` source, or builds a
 catalog itself as a `catalog` source (see [Campaigns](campaigns.md)).
+
+An `ArtifactManifest` covers generated files of any other kind, such as
+workflow documents and traces. It records the kind, parameters, seeds,
+software versions, and SHA-256 digest of each file, and `verify_files` returns
+one sentence for each file that is missing or differs. `generator_versions`
+takes the names of further packages whose versions determine the files:
+
+```python
+from dispatchatlas.benchmarks import ArtifactManifest, verify_files
+from dispatchatlas.benchmarks.manifest import generator_versions
+
+manifest = ArtifactManifest(generator_versions(["wfcommons", "scipy", "networkx"]))
+manifest.add(
+    "montage-100",
+    "workflow",
+    file="montage-100.json",
+    sha256=generated.digest,
+    parameters={"recipe": "Montage", "size": 100},
+    seeds={"workflow": 1},
+)
+manifest.write("instances/manifest.json")
+assert verify_files(manifest, "instances") == []
+```
 
 ## Instance features
 

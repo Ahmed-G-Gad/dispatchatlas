@@ -15,7 +15,8 @@ updates:
     groups:
       python:
         patterns: ["*"]
-    # pyproject.toml caps these two extras, and raising a cap waits for the exact-solver tests.
+    # pyproject.toml caps these packages. Raising the cap of pulp or highspy waits for the
+    # exact-solver tests.
     ignore:
       - dependency-name: pulp
         versions: [">=4"]
@@ -26,3 +27,7 @@ updates:
       # version 14 licence.
       - dependency-name: gurobipy
         versions: [">=14"]
+      # The recipes of another release can draw other instances from the same seed, and the
+      # smallest size of each recipe is known for version 1.6 only.
+      - dependency-name: wfcommons
+        versions: [">=1.7"]

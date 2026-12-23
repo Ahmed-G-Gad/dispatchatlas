@@ -19,8 +19,11 @@ bounds with every source's printed values),
 :mod:`~dispatchatlas.benchmarks.compilations` (dated compilations of best known bounds and
 the trivial lower bound), :mod:`~dispatchatlas.benchmarks.catalog`
 (named instance sets written to disk with checksums),
+:mod:`~dispatchatlas.benchmarks.manifest` (records of any other generated files),
 :mod:`~dispatchatlas.benchmarks.characterize` (instance features),
-:mod:`~dispatchatlas.benchmarks.continuum` (edge-fog-cloud platforms), and the
+:mod:`~dispatchatlas.benchmarks.continuum` (edge-fog-cloud platforms),
+:mod:`~dispatchatlas.benchmarks.wfchef` (workflow instances of any size generated
+from the WfChef recipes of the optional package ``wfcommons``), and the
 readers that map published workloads onto such a platform:
 :mod:`~dispatchatlas.benchmarks.wfcommons` (WfCommons workflow instances),
 :mod:`~dispatchatlas.benchmarks.pegasus` (Pegasus DAX workflow files), and
@@ -34,6 +37,7 @@ from dispatchatlas.benchmarks.characterize import features
 from dispatchatlas.benchmarks.continuum import three_tier_platform
 from dispatchatlas.benchmarks.demirkol import demirkol_job_shop
 from dispatchatlas.benchmarks.formats import load_instance
+from dispatchatlas.benchmarks.manifest import ArtifactManifest, verify_files
 from dispatchatlas.benchmarks.pegasus import read_pegasus_dax
 from dispatchatlas.benchmarks.registry import (
     PLUGIN_GROUP,
@@ -50,12 +54,15 @@ from dispatchatlas.benchmarks.taillard import (
     taillard_job_shop_seeded,
     taillard_open_shop,
 )
+from dispatchatlas.benchmarks.wfchef import GeneratedWorkflow, generate_workflow
 from dispatchatlas.benchmarks.wfcommons import read_wfcommons
 
 __all__ = [
     "PLUGIN_GROUP",
+    "ArtifactManifest",
     "FamilyInfo",
     "FamilyRegistry",
+    "GeneratedWorkflow",
     "Generator",
     "build_catalog",
     "catalogs",
@@ -63,6 +70,7 @@ __all__ = [
     "demirkol_job_shop",
     "features",
     "generate",
+    "generate_workflow",
     "iter_alibaba_batch",
     "load_directory",
     "load_instance",
@@ -76,4 +84,5 @@ __all__ = [
     "taillard_job_shop_seeded",
     "taillard_open_shop",
     "three_tier_platform",
+    "verify_files",
 ]

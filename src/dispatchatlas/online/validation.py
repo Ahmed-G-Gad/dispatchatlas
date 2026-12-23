@@ -31,7 +31,7 @@ from itertools import pairwise
 from dispatchatlas.core.model import Problem
 from dispatchatlas.core.schedule import Assignment, Schedule
 from dispatchatlas.core.validation import DEFAULT_TOLERANCE, check_schedule
-from dispatchatlas.online.events import Failure, Repair, Trace
+from dispatchatlas.online.events import Trace, down_intervals
 from dispatchatlas.online.runner import OnlineResult
 
 __all__ = ["check_run"]
@@ -51,17 +51,7 @@ def check_run(
     issues: list[str] = []
     index = problem.task_index
     arrivals = {arrival.workflow.id: arrival.time for arrival in trace.arrivals}
-    outages: dict[str, list[tuple[float, float]]] = defaultdict(list)
-    failures: dict[str, list[float]] = defaultdict(list)
-    open_failure: dict[str, float] = {}
-    for event in trace.events:
-        if isinstance(event, Failure):
-            open_failure[event.node] = event.time
-            failures[event.node].append(event.time)
-        elif isinstance(event, Repair):
-            outages[event.node].append((open_failure.pop(event.node), event.time))
-    for node, began in open_failure.items():
-        outages[node].append((began, float("inf")))
+    outages = down_intervals(trace)
 
     finished: dict[str, tuple[int, float, float]] = {}
     by_task: dict[str, list[tuple[float, float]]] = defaultdict(list)
@@ -91,13 +81,15 @@ def check_run(
             if end > start + chosen.duration + tolerance:
                 issues.append(f"{where}: lost after its duration was out")
             if not any(
-                abs(end - time) <= tolerance for node in chosen.demands for time in failures[node]
+                abs(end - failure) <= tolerance
+                for node in chosen.demands
+                for failure, _ in outages.get(node, ())
             ):
                 issues.append(f"{where}: lost at {end}, when none of its resources failed")
         else:
             issues.append(f"{where}: still {outcome} when the run ended")
         for node in chosen.demands:
-            for down, up in outages[node]:
+            for down, up in outages.get(node, ()):
                 if start < up - tolerance and end > down + tolerance:
                     issues.append(f"{where}: runs on {node!r} while it is down")
         by_task[task_id].append((start, end))

@@ -1,7 +1,8 @@
-"""File helpers: atomic writes and JSON documents."""
+"""File helpers: atomic writes, JSON documents, and SHA-256 digests."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import tempfile
@@ -10,7 +11,7 @@ from typing import Any
 
 from dispatchatlas.core.errors import SerializationError
 
-__all__ = ["atomic_write_bytes", "atomic_write_json", "atomic_write_text", "read_json"]
+__all__ = ["atomic_write_bytes", "atomic_write_json", "atomic_write_text", "read_json", "sha256"]
 
 
 def atomic_write_bytes(path: Path, data: bytes) -> Path:
@@ -74,3 +75,9 @@ def read_json(path: Path) -> Any:
         raise SerializationError(f"{path} is not UTF-8 text: {error}") from error
     except json.JSONDecodeError as error:
         raise SerializationError(f"invalid JSON in {path}: {error}") from error
+
+
+def sha256(data: bytes | Path) -> str:
+    """Return the SHA-256 hex digest of bytes, or of a file's content."""
+    content = data.read_bytes() if isinstance(data, Path) else data
+    return hashlib.sha256(content).hexdigest()

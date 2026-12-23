@@ -1,6 +1,6 @@
 # Statistics
 
-The statistical kernels: distributions, ranks, rank correlation, rank tests, equivalence tests, effect sizes, bootstrap intervals, Bayesian tests, corrections, and power.
+The statistical kernels: distributions, ranks, rank correlation, rank tests, equivalence tests, paired contrasts, effect sizes, bootstrap intervals, Bayesian tests, corrections, and power.
 
 ::: dispatchatlas.analysis.stats
     options:
@@ -17,6 +17,8 @@ The statistical kernels: distributions, ranks, rank correlation, rank tests, equ
 ::: dispatchatlas.analysis.stats.equivalence
 
 ::: dispatchatlas.analysis.stats.location
+
+::: dispatchatlas.analysis.stats.contrasts
 
 ::: dispatchatlas.analysis.stats.effect_sizes
 

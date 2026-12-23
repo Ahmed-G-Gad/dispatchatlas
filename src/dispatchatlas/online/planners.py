@@ -1,4 +1,4 @@
-"""Built-in planners: the greedy reference and the warm restart of a static solver.
+"""Built-in planners: the greedy reference, HEFT, the warm restart of a static solver, a recorder.
 
 - :class:`OnlineEft`: online earliest finish time. At every decision point it
   ranks every task to plan again, in the order the tasks fall due (ties by
@@ -18,6 +18,8 @@
   better. The library's solvers take no initial solution, so the warm start
   is the incumbent the solver must beat: the better of the greedy plan and the
   plan that was current before the event.
+- :class:`RecordingPlanner`: plans as the planner it wraps does and keeps
+  every plan, which the record of a run does not hold.
 """
 
 from __future__ import annotations
@@ -28,10 +30,16 @@ from typing import Any
 
 from dispatchatlas.core.errors import ConfigError
 from dispatchatlas.core.solver import StopCriteria
-from dispatchatlas.online.planning import BudgetExhausted, Estimate, Plan, PlanningContext
+from dispatchatlas.online.planning import (
+    BudgetExhausted,
+    Estimate,
+    Plan,
+    Planner,
+    PlanningContext,
+)
 from dispatchatlas.solvers.registry import default_registry
 
-__all__ = ["EventHeft", "OnlineEft", "WarmRestart"]
+__all__ = ["EventHeft", "OnlineEft", "RecordingPlanner", "WarmRestart"]
 
 
 @dataclass(frozen=True)
@@ -199,3 +207,43 @@ class WarmRestart:
         if candidate.better_than(best[1]):
             best = (candidate_plan, candidate)
         return best[0]
+
+
+class RecordingPlanner:
+    """Plans as another planner does, and keeps every plan it returns.
+
+    The records of a run hold what each pass cost and what became of it, but not its plan. This
+    wrapper keeps the plans for measures that need them, such as
+    :func:`~dispatchatlas.online.trace_analysis.failure_hits`. It has the name and the description
+    of the planner it wraps, so the records of a run do not change. Use a new one for every run.
+
+    Args:
+        inner: The planner that plans.
+
+    Attributes:
+        inner: The planner that plans.
+        plans: The plan of every pass so far, in pass order. It is ``None`` for a pass that declined
+            or that exhausted its budget.
+    """
+
+    def __init__(self, inner: Planner) -> None:
+        self.inner = inner
+        self.plans: list[Plan | None] = []
+
+    @property
+    def name(self) -> str:
+        """The name of the planner it wraps."""
+        return self.inner.name
+
+    def describe(self) -> dict[str, Any]:
+        """Return the description of the planner it wraps."""
+        return self.inner.describe()
+
+    def plan(self, context: PlanningContext) -> Plan | None:
+        """Return the plan of the planner it wraps, and keep it."""
+        plan: Plan | None = None
+        try:
+            plan = self.inner.plan(context)
+        finally:
+            self.plans.append(plan)
+        return plan

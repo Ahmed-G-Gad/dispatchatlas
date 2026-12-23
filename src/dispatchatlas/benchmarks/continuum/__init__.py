@@ -17,6 +17,11 @@ Three families are registered:
 - ``continuum-workflow``: layered random or fork-join workflows.
 - ``continuum-pipeline``: periodic frames through chains of stages.
 
+:func:`azure_platform` builds a platform of any number of nodes with the values
+of published testbeds of Azure machines. :func:`tier_counts`,
+:func:`equivalent_cores`, and :func:`balanced_node_count` size such a platform,
+and :func:`restrict_eligibility` limits the nodes that a task may use.
+
 The building blocks are public, so other workloads can use the same model::
 
     from dispatchatlas.benchmarks.continuum import (
@@ -40,6 +45,12 @@ from dispatchatlas.benchmarks.continuum.applications import (
     eligible_nodes,
     response_bound,
 )
+from dispatchatlas.benchmarks.continuum.azure import (
+    AZURE_HARDWARE,
+    AZURE_LINKS,
+    AZURE_TIERS,
+    azure_platform,
+)
 from dispatchatlas.benchmarks.continuum.families import (
     STRUCTURES,
     ContinuumOffloading,
@@ -56,8 +67,18 @@ from dispatchatlas.benchmarks.continuum.platform import (
     Platform,
     three_tier_platform,
 )
+from dispatchatlas.benchmarks.continuum.sizing import (
+    average_parallelism,
+    balanced_node_count,
+    equivalent_cores,
+    restrict_eligibility,
+    tier_counts,
+)
 
 __all__ = [
+    "AZURE_HARDWARE",
+    "AZURE_LINKS",
+    "AZURE_TIERS",
     "DEFAULT_LINKS",
     "DEFAULT_NODES",
     "STRUCTURES",
@@ -68,10 +89,16 @@ __all__ = [
     "ContinuumWorkflow",
     "NodeSpec",
     "Platform",
+    "average_parallelism",
+    "azure_platform",
+    "balanced_node_count",
     "build_problem",
     "eligible_nodes",
+    "equivalent_cores",
     "fork_join_graph",
     "register",
     "response_bound",
+    "restrict_eligibility",
     "three_tier_platform",
+    "tier_counts",
 ]

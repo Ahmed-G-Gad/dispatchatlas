@@ -243,6 +243,15 @@ raises: is it better than each established one? It compares the focal solver
 with each baseline by the same paired test and adjusts the p-values over those
 comparisons only, the many-to-one family (Demšar 2006).
 
+`contrast_family` in `dispatchatlas.analysis.stats` answers a further question:
+is a difference large enough to matter? The analyst fixes a margin, and the
+signed-rank interval of each contrast reads as `material` (above the margin),
+`direction` (above zero), `equivalence` (within the margin on both sides),
+`opposite` (below zero), or `inconclusive`. `material` also needs the support of
+the medians of grouped differences, such as one median per problem instance, so
+differences without groups read as `direction` at most. The intervals of a
+family share its level by Bonferroni's inequality.
+
 ### Reference values and quality indicators
 
 With reference values for the problems, such as best-known or proven optimal

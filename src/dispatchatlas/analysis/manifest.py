@@ -23,9 +23,7 @@ the same machine and software.
 
 from __future__ import annotations
 
-import hashlib
 from collections.abc import Mapping
-from pathlib import Path
 from typing import Any
 
 from dispatchatlas import __version__
@@ -34,6 +32,7 @@ from dispatchatlas.analysis.dataset import Dataset
 from dispatchatlas.analysis.results import Summary
 from dispatchatlas.analysis.stats.power import attainable_floor, detectable_effect_size
 from dispatchatlas.campaigns.environment import capture_environment
+from dispatchatlas.core.io import sha256
 
 __all__ = ["MANIFEST_ARTIFACT", "MANIFEST_VERSION", "analysis_record", "build_manifest", "sha256"]
 
@@ -42,12 +41,6 @@ MANIFEST_ARTIFACT = "dispatchatlas.analysis-bundle"
 
 MANIFEST_VERSION = 1
 """Version of the manifest format."""
-
-
-def sha256(data: bytes | Path) -> str:
-    """Return the SHA-256 hex digest of bytes, or of a file's content."""
-    content = data.read_bytes() if isinstance(data, Path) else data
-    return hashlib.sha256(content).hexdigest()
 
 
 def analysis_record(dataset: Dataset, summary: Summary) -> dict[str, Any]:

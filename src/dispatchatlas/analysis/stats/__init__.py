@@ -15,6 +15,8 @@ from ``numpy.random.default_rng(seed)``.
 - :mod:`~dispatchatlas.analysis.stats.location`: the Hodges-Lehmann shift of paired differences
   and its exact signed-rank interval, the median and range of a sequence of values, and the
   median of pooled samples.
+- :mod:`~dispatchatlas.analysis.stats.contrasts`: paired contrasts of a family, each read from its
+  signed-rank interval against a margin.
 - :mod:`~dispatchatlas.analysis.stats.effect_sizes`: A12, Cliff's delta,
   Cohen's d and d_z, and the paired win share.
 - :mod:`~dispatchatlas.analysis.stats.bootstrap`: BCa and percentile intervals.
@@ -30,6 +32,19 @@ from dispatchatlas.analysis.stats.bayesian import (
     bayesian_signed_rank_test,
 )
 from dispatchatlas.analysis.stats.bootstrap import BootstrapInterval, bootstrap_interval, quantile
+from dispatchatlas.analysis.stats.contrasts import (
+    ContrastFamily,
+    ContrastPValues,
+    Differences,
+    GroupMedianInterval,
+    IntervalDecision,
+    PairedContrast,
+    contrast_family,
+    group_median_interval,
+    interval_decision,
+    paired_contrast,
+    simultaneous_confidence,
+)
 from dispatchatlas.analysis.stats.corrections import (
     CORRECTIONS,
     Correction,
@@ -116,13 +131,19 @@ __all__ = [
     "BayesianResult",
     "BootstrapInterval",
     "CampaignPower",
+    "ContrastFamily",
+    "ContrastPValues",
     "Correction",
+    "Differences",
     "EquivalenceOutcome",
     "FriedmanResult",
+    "GroupMedianInterval",
     "ImanDavenportResult",
+    "IntervalDecision",
     "Magnitude",
     "MannWhitneyResult",
     "MedianRange",
+    "PairedContrast",
     "PowerAssessment",
     "Sense",
     "SignedRankInterval",
@@ -143,12 +164,15 @@ __all__ = [
     "cohens_d",
     "cohens_d_magnitude",
     "cohens_dz",
+    "contrast_family",
     "detectable_effect_size",
     "equivalence_report",
     "f_sf",
     "friedman_test",
+    "group_median_interval",
     "hodges_lehmann_shift",
     "iman_davenport",
+    "interval_decision",
     "mann_whitney_u",
     "median_range",
     "midranks",
@@ -159,6 +183,7 @@ __all__ = [
     "normal_sf",
     "oriented_ranks",
     "paired_campaign_power",
+    "paired_contrast",
     "paired_outcomes",
     "paired_win_share",
     "pooled_median",
@@ -168,6 +193,7 @@ __all__ = [
     "shaffer_hypothesis_counts",
     "sign_test",
     "signed_rank_interval",
+    "simultaneous_confidence",
     "spearman_correlation",
     "strictly_better",
     "t_ppf",

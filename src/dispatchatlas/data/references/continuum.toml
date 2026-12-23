@@ -1,5 +1,7 @@
-# Sources of the continuum model, the workflow generators, and the readers of WfCommons
-# instances, Pegasus DAX files, and the Alibaba 2018 cluster trace.
+# Sources of the continuum model, the workflow generators, the readers of WfCommons
+# instances, Pegasus DAX files, and the Alibaba 2018 cluster trace, the platform with
+# Azure machine values, the fitted availability models of the online generators, and
+# the lower bound on the mean response time of a trace.
 # The random task-graph generator of the workflow family is topcuoglu2002performance,
 # defined in solvers-rules.toml.
 
@@ -16,6 +18,13 @@ year = 2008
 title = "Characterization of scientific workflows"
 venue = "Proceedings of the Third Workshop on Workflows in Support of Large-Scale Science (WORKS), 1-10"
 doi = "10.1109/WORKS.2008.4723958"
+
+[coleman2021wfchef]
+authors = "T. Coleman, H. Casanova and R. Ferreira da Silva"
+year = 2021
+title = "WfChef: Automated Generation of Accurate Scientific Workflow Generators"
+venue = "Proceedings of the 17th IEEE International Conference on eScience (eScience), 159-168"
+doi = "10.1109/eScience51609.2021.00026"
 
 [coleman2022wfcommons]
 authors = "T. Coleman, H. Casanova, L. Pottier, M. Kaushik, E. Deelman and R. Ferreira da Silva"
@@ -66,6 +75,13 @@ title = "Neurosurgeon: Collaborative intelligence between the cloud and mobile e
 venue = "Proceedings of the 22nd International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS), 615-629"
 doi = "10.1145/3037697.3037698"
 
+[kondo2010failure]
+authors = "D. Kondo, B. Javadi, A. Iosup and D. Epema"
+year = 2010
+title = "The Failure Trace Archive: Enabling Comparative Analysis of Failures in Diverse Distributed Systems"
+venue = "Proceedings of the 10th IEEE/ACM International Conference on Cluster, Cloud and Grid Computing (CCGrid), 398-407"
+doi = "10.1109/CCGRID.2010.71"
+
 [mao2017survey]
 authors = "Y. Mao, C. You, J. Zhang, K. Huang and K. B. Letaief"
 year = 2017
@@ -73,9 +89,30 @@ title = "A survey on mobile edge computing: The communication perspective"
 venue = "IEEE Communications Surveys & Tutorials 19(4):2322-2358"
 doi = "10.1109/COMST.2017.2745201"
 
+[schrage1968proof]
+authors = "L. Schrage"
+year = 1968
+title = "A proof of the optimality of the shortest remaining processing time discipline"
+venue = "Operations Research 16(3):687-690"
+doi = "10.1287/opre.16.3.687"
+
 [tian2019characterizing]
 authors = "H. Tian, Y. Zheng and W. Wang"
 year = 2019
 title = "Characterizing and synthesizing task dependencies of data-parallel jobs in Alibaba Cloud"
 venue = "Proceedings of the ACM Symposium on Cloud Computing (SoCC), 139-151"
 doi = "10.1145/3357223.3362710"
+
+[tuli2021mcds]
+authors = "S. Tuli, G. Casale and N. R. Jennings"
+year = 2021
+title = "MCDS: AI Augmented Workflow Scheduling in Mobile Edge Cloud Computing Systems"
+venue = "IEEE Transactions on Parallel and Distributed Systems"
+doi = "10.1109/TPDS.2021.3135907"
+
+[tuli2022cosco]
+authors = "S. Tuli, S. R. Poojara, S. N. Srirama, G. Casale and N. R. Jennings"
+year = 2022
+title = "COSCO: Container Orchestration Using Co-Simulation and Gradient Based Optimization for Fog Computing Environments"
+venue = "IEEE Transactions on Parallel and Distributed Systems 33(1):101-116"
+doi = "10.1109/TPDS.2021.3087349"

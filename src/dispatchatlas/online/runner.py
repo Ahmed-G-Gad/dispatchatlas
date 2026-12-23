@@ -69,6 +69,28 @@ the static start: one workflow at time zero, planned first, so a static
 planner's schedule is its own and not a hybrid with the dispatcher's
 answers.
 
+**Fewer decision points.** On a large platform most failures and repairs
+change little, and a pass at each of them would shorten the time every plan
+has. With a :class:`PassRule` a pass opens only at an arrival, at a failure of
+a node that runs a task or on which the current plan places one, and at a
+repair of a node outside the tiers the rule names. Several events at one
+instant open a pass when one of them does. Any other event is **quiet**. It
+opens no pass, and it neither withdraws the current plan nor overtakes the
+pass in progress, so in rules 1, 3, 4 and 5 only an event that opens a pass
+counts. A quiet event still takes effect on its node:
+
+- A node that fails takes no task from then on. An answer that reserved it is
+  withdrawn, and the dispatcher decides that task again. When the pass in
+  progress is adopted later, a task that its plan places on the node takes
+  the node that finishes it earliest instead, and a task that no node can run
+  waits with its successors.
+- A repaired node takes no task until the next pass begins, which counts it
+  among the nodes it may use. A task that no other node can run is the
+  exception. The dispatcher may decide it on the repaired node at once, since
+  no later event may come.
+
+Without a planner there is no pass, so a rule changes nothing.
+
 **Forecasts.** At each decision point, before and after its events, and at
 each adoption, the runner records a forecast, uncharged: the schedule the
 run would execute if nothing else happened and no pass were adopted, built
@@ -91,7 +113,7 @@ from __future__ import annotations
 import heapq
 import math
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
 
@@ -126,6 +148,7 @@ from dispatchatlas.solvers.scheduling import Builder
 __all__ = [
     "RESULT_FORMAT",
     "OnlineResult",
+    "PassRule",
     "PlatformLike",
     "Start",
     "online_problem",
@@ -157,12 +180,43 @@ class PlatformLike(Protocol):
 
 
 @dataclass(frozen=True)
+class PassRule:
+    """Opens a pass only at the events that matter to the plan.
+
+    A pass opens at every arrival, at every failure of a node that runs a task or on which the
+    current plan places one, and at every repair of a node outside :attr:`quiet_repairs`. No other
+    event opens a pass (see **Fewer decision points** in :mod:`~dispatchatlas.online.runner`).
+
+    Attributes:
+        quiet_repairs: Tiers whose repairs open no pass. A node without a tier is named by its own
+            id. Any collection of names is accepted and stored as a frozen set.
+    """
+
+    quiet_repairs: Collection[str] = frozenset()
+
+    def __post_init__(self) -> None:
+        if (
+            isinstance(self.quiet_repairs, str)
+            or not isinstance(self.quiet_repairs, Collection)
+            or not all(isinstance(tier, str) for tier in self.quiet_repairs)
+        ):
+            raise ModelError(
+                f"quiet_repairs must be a collection of tier names, got {self.quiet_repairs!r}"
+            )
+        object.__setattr__(self, "quiet_repairs", frozenset(self.quiet_repairs))
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return the rule as a record entry."""
+        return {"quiet_repairs": sorted(self.quiet_repairs)}
+
+
+@dataclass(frozen=True)
 class OnlineResult:
     """Every raw record of one online run, in JSON-ready form.
 
     Attributes:
         config: Planner, clock, budget, tolerance, priority, start, and library
-            version.
+            version, and ``pass_rule`` for a run with a :class:`PassRule`.
         seed: Root seed of the run. Pass ``k`` draws from
             ``derive_seed(seed, "online-pass", k)``.
         trace: SHA-256 digest of the trace.
@@ -317,6 +371,7 @@ def run_online(
     tolerance: float = 0.05,
     priority: Callable[[Problem], Sequence[float]] = upward_ranks,
     start: Start = "answers",
+    pass_rule: PassRule | None = None,
 ) -> OnlineResult:
     """Run ``planner`` over ``trace`` on ``platform`` and return every record.
 
@@ -335,15 +390,27 @@ def run_online(
         start: ``"answers"`` (the default) answers ready tasks while the first
             pass runs. ``"plan"`` adopts the first pass's plan at its decision
             time, before any answer, whatever its charge (see **Starts**).
+        pass_rule: Which events open a pass. ``None`` (the default) opens one at
+            every event.
 
     Returns:
         The run's records.
+
+    Raises:
+        ModelError: If a parameter is invalid, the trace does not fit the
+            platform, or the pass rule names a tier that no node has.
     """
     if not (math.isfinite(tolerance) and tolerance >= 0.0):
         raise ModelError(f"tolerance must be a non-negative number, got {tolerance!r}")
     if start not in ("answers", "plan"):
         raise ModelError(f"start must be 'answers' or 'plan', got {start!r}")
     problem = online_problem(platform, trace)
+    if pass_rule is not None:
+        unknown = sorted(
+            set(pass_rule.quiet_repairs) - {resource.endpoint for resource in problem.resources}
+        )
+        if unknown:
+            raise ModelError(f"the pass rule names tiers that no node has: {unknown}")
     simulation = _Simulation(
         problem,
         trace,
@@ -353,6 +420,7 @@ def run_online(
         seed,
         priority,
         start,
+        pass_rule,
     )
     result = simulation.run(tolerance)
     result.recovery.extend(recovery(result, tolerance))
@@ -388,9 +456,12 @@ class _Simulation:
         seed: int,
         priority: Callable[[Problem], Sequence[float]],
         start: Start = "answers",
+        pass_rule: PassRule | None = None,
     ) -> None:
         self.problem = problem
         self.start = start
+        self.pass_rule = pass_rule
+        self.tier_of = {resource.id: resource.endpoint for resource in problem.resources}
         self.trace = trace
         self.planner = planner
         self.clock = clock
@@ -409,6 +480,8 @@ class _Simulation:
         self.ready_since: dict[int, float] = {}
         self.losses: dict[int, int] = {}
         self.down: set[str] = set()
+        # Nodes whose repair opened no pass, until the next pass begins.
+        self.returning: set[str] = set()
         self.known: list[int] = []
         self.left = [len(members) for members in model.members]
         self.finish: list[float | None] = [None] * len(model.members)
@@ -568,6 +641,7 @@ class _Simulation:
     def _apply(self, batch: list[Event]) -> None:
         model = self.model
         self._forecast("pre")
+        opens = self._opens_pass(batch)
         lost = False
         for event in batch:
             self.rows_events.append([event.time, event.kind.value, event.subject])
@@ -581,6 +655,7 @@ class _Simulation:
                         self.ready_since[task] = self.now
             elif isinstance(event, Failure):
                 self.down.add(event.node)
+                self.returning.discard(event.node)
                 for task, status in enumerate(self.status):
                     if status is TaskStatus.RUNNING:
                         mode = self.attempts[self.current[task] or 0].mode
@@ -589,12 +664,16 @@ class _Simulation:
                             lost = True
             elif isinstance(event, Repair):
                 self.down.discard(event.node)
+                if self.planner is not None:
+                    self.returning.add(event.node)
+        if opens:
+            self.returning.clear()
         if lost:
             self._rebuild_base()
         keep = {
             task: entry
             for task, entry in self.entries.items()
-            if (self.planner is None or entry.source == "answer")
+            if (not opens or entry.source == "answer")
             and model.mode_nodes[task][entry.mode].isdisjoint(self.down)
         }
         self.entries = keep
@@ -606,8 +685,41 @@ class _Simulation:
         ]
         heapq.heapify(self.queue)
         self._forecast("post")
-        if self.planner is not None:
+        if opens:
             self._begin_pass()
+
+    def _opens_pass(self, batch: Sequence[Event]) -> bool:
+        """Return whether the events of one instant open a pass, before they are applied."""
+        if self.planner is None:
+            return False
+        rule = self.pass_rule
+        if rule is None:
+            return True
+        model = self.model
+        used: set[str] = set()
+        for task, status in enumerate(self.status):
+            if status is TaskStatus.RUNNING:
+                used |= model.mode_nodes[task][self.attempts[self.current[task] or 0].mode]
+        for task, entry in self.entries.items():
+            if entry.source == "plan":
+                used |= model.mode_nodes[task][entry.mode]
+        return any(
+            isinstance(event, Arrival)
+            or (isinstance(event, Failure) and event.node in used)
+            or (isinstance(event, Repair) and self.tier_of[event.node] not in rule.quiet_repairs)
+            for event in batch
+        )
+
+    def _allowed(self, task: int) -> tuple[int, ...]:
+        """Return the modes of ``task`` on nodes that are up, without the returning nodes.
+
+        A task that only returning nodes can run may use them.
+        """
+        if self.returning:
+            allowed = self.model.allowed(task, self.down | self.returning)
+            if allowed:
+                return allowed
+        return self.model.allowed(task, self.down)
 
     def _rebuild_base(self) -> None:
         builder = self.model.decoder.builder()
@@ -645,7 +757,7 @@ class _Simulation:
             _, task = heapq.heappop(self.queue)
             if self.status[task] is not TaskStatus.READY or task in self.entries:
                 continue
-            allowed = self.model.allowed(task, self.down)
+            allowed = self._allowed(task)
             if not allowed:
                 continue
             cost = len(allowed)
@@ -665,8 +777,9 @@ class _Simulation:
     def _answer(self, task: int, began: float, ranked: tuple[int, ...]) -> None:
         if self.status[task] is not TaskStatus.READY or task in self.entries:
             return
-        # The answer ranks the nodes it was charged for that are still up.
-        allowed = tuple(m for m in ranked if self.model.mode_nodes[task][m].isdisjoint(self.down))
+        # The answer ranks the nodes it was charged for that the task may still use.
+        permitted = set(self._allowed(task))
+        allowed = tuple(mode for mode in ranked if mode in permitted)
         if not allowed:
             heapq.heappush(self.queue, (self.model.key(task, self.ready_since[task]), task))
             return
@@ -693,7 +806,7 @@ class _Simulation:
             status = self.status[task]
             if status not in (TaskStatus.RELEASED, TaskStatus.READY):
                 continue
-            if not model.allowed(task, self.down):
+            if not self._allowed(task):
                 continue
             if all(self.status[b].committed or b in plannable for b in model.predecessors[task]):
                 plannable.add(task)
@@ -808,9 +921,43 @@ class _Simulation:
             return
         self.pass_ = _Pass(index, self.now, charged, plan, outcome, row)
 
+    def _fitted(self, plan: Plan) -> Plan:
+        """Return ``plan`` for the nodes that tasks may use now.
+
+        Quiet events can change them after the plan's pass began. A task whose node takes no task
+        now is left to the builder, and a task that no node can run is left out with its
+        successors.
+        """
+        order: list[int] = []
+        modes: list[int] = []
+        stranded: set[int] = set()
+        for task, mode in zip(plan.order, plan.modes, strict=True):
+            if self.status[task].committed:
+                continue
+            allowed = self._allowed(task)
+            if not allowed:
+                stranded.add(task)
+            order.append(task)
+            modes.append(mode if mode in allowed else -1)
+        if stranded:
+            for task in self.problem.topological_order:
+                if not stranded.isdisjoint(self.model.predecessors[task]):
+                    stranded.add(task)
+        kept = [(t, m) for t, m in zip(order, modes, strict=True) if t not in stranded]
+        return Plan(tuple(t for t, _ in kept), tuple(m for _, m in kept))
+
     def _adopt(self, plan: Plan) -> None:
         model = self.model
+        self.in_force = plan
         builder = self.base.copy()
+        answers: dict[int, _Entry] = {}
+        if self.pass_rule is not None:
+            # A quiet repair can let the dispatcher decide a task that the pass could not plan.
+            plan = self._fitted(plan)
+            planned = set(plan.order)
+            answers = {task: e for task, e in self.entries.items() if task not in planned}
+            for task, entry in answers.items():
+                builder.place(task, entry.mode, entry.start)
         order: list[int] = []
         modes: list[int] = []
         for task, mode in zip(plan.order, plan.modes, strict=True):
@@ -822,15 +969,15 @@ class _Simulation:
             builder,
             order,
             modes,
-            lambda t: model.allowed(t, self.down),
+            self._allowed,
             self.now,
         )
-        self.entries = {}
-        self.starts = []
+        self.entries = answers
+        self.starts = [(entry.start, entry.version, task) for task, entry in answers.items()]
+        heapq.heapify(self.starts)
         for task, mode in placed:
             self._add_entry(task, mode, builder.starts[task], "plan")
         self.reserved = builder
-        self.in_force = plan
         self.queue = []
         self._forecast("adopt")
 
@@ -848,7 +995,7 @@ class _Simulation:
             builder,
             tasks,
             self.ready_since,
-            lambda t: model.allowed(t, self.down),
+            self._allowed,
             self.now,
         )
         finishes = predicted_finishes(model, builder, open_workflows)
@@ -913,6 +1060,8 @@ class _Simulation:
             "start": self.start,
             "library": dispatchatlas.__version__,
         }
+        if self.pass_rule is not None:
+            config["pass_rule"] = self.pass_rule.to_dict()
         return OnlineResult(
             config=config,
             seed=self.seed,

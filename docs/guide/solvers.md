@@ -95,6 +95,19 @@ for point in result.bounds:
 assert result.bounds[-1].value == result.bound
 ```
 
+`makespan_bounds` in `dispatchatlas.solvers.lower_bounds` bounds the makespan
+without a solver, from the critical path and the throughput of the platform, so
+it applies to problems beyond the reach of the exact solvers.
+`attainable_improvement(value, bound)` gives the gain that is still possible,
+in percent of the value:
+
+```python
+from dispatchatlas.solvers.lower_bounds import attainable_improvement, makespan_bounds
+
+bound = makespan_bounds(problem).best
+print(bound, attainable_improvement(result.value, bound))
+```
+
 ## Stop criteria
 
 `StopCriteria` holds five criteria, and the first one met ends the run:

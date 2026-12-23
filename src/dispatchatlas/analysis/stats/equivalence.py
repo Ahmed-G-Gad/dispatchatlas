@@ -32,6 +32,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Literal
 
+from dispatchatlas.analysis.stats._checks import check_level, check_margin
 from dispatchatlas.analysis.stats.distributions import t_ppf, t_sf
 from dispatchatlas.analysis.stats.nonparametric import ZeroMethod, wilcoxon_signed_rank
 from dispatchatlas.analysis.stats.ranks import finite_or_infinite
@@ -157,8 +158,8 @@ def tost_paired_t(
             differences, the margin is not positive and finite, or ``alpha``
             is not strictly between 0 and 0.5.
     """
-    bound = _check_margin(margin)
-    level = _check_level(alpha, 0.5)
+    bound = check_margin(margin)
+    level = check_level(alpha, 0.5)
     values = _finite(differences)
     count = len(values)
     if count < 2:
@@ -224,7 +225,7 @@ def tost_signed_rank(
         ConfigError: If a difference is not finite, there is none, the margin
             is not positive and finite, or the zero method is unknown.
     """
-    bound = _check_margin(margin)
+    bound = check_margin(margin)
     values = _finite(differences)
     if not values:
         raise ConfigError("the signed-rank equivalence test needs at least one difference")
@@ -285,7 +286,7 @@ def equivalence_report(
         ConfigError: If the p-value is not a number in ``[0, 1]`` or ``alpha``
             is not strictly between 0 and 1.
     """
-    level = _check_level(alpha, 1.0)
+    level = check_level(alpha, 1.0)
     p_value = _check_p_value(difference_p_value)
     equivalent = equivalence.p_value < level
     different = p_value < level
@@ -315,26 +316,6 @@ def _finite(differences: Iterable[float]) -> list[float]:
     if not all(math.isfinite(value) for value in values):
         raise ConfigError("equivalence differences must be finite")
     return values
-
-
-def _check_margin(margin: float) -> float:
-    """Return the margin as a float, refusing anything but a positive finite number."""
-    if isinstance(margin, bool) or not isinstance(margin, (int, float)):
-        raise ConfigError(f"the equivalence margin must be a number, got {margin!r}")
-    value = float(margin)
-    if not (math.isfinite(value) and value > 0.0):
-        raise ConfigError(f"the equivalence margin must be positive and finite, got {margin!r}")
-    return value
-
-
-def _check_level(alpha: float, upper: float) -> float:
-    """Return ``alpha`` as a float, refusing anything outside ``(0, upper)``."""
-    if isinstance(alpha, bool) or not isinstance(alpha, (int, float)):
-        raise ConfigError(f"alpha must be a number, got {alpha!r}")
-    value = float(alpha)
-    if not 0.0 < value < upper:
-        raise ConfigError(f"alpha must be strictly between 0 and {upper:g}, got {alpha!r}")
-    return value
 
 
 def _check_p_value(p_value: float) -> float:

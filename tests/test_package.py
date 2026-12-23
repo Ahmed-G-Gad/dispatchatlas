@@ -15,7 +15,7 @@ from pathlib import Path
 import dispatchatlas
 
 ROOT = Path(__file__).resolve().parents[1]
-HEAVY = ("ortools", "pulp", "highspy", "matplotlib", "torch", "sklearn")
+HEAVY = ("ortools", "pulp", "highspy", "matplotlib", "torch", "sklearn", "wfcommons")
 
 
 def _public_modules() -> list[str]:

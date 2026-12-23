@@ -434,6 +434,22 @@ _METHODS: tuple[Method, ...] = (
         ("lakens2017equivalence",),
         f"{_STATS}.equivalence.equivalence_report",
     ),
+    Method(
+        "contrast-family",
+        "Contrasts read from their signed-rank intervals",
+        "reporting",
+        "Reads each contrast of a family from its signed-rank interval against a margin as one of "
+        "five decisions, at the confidence that Bonferroni's inequality gives each of them.",
+        (_PAIRED, "the differences are symmetric about their median"),
+        (
+            "hodges1963estimates",
+            "pratt1959remarks",
+            "schuirmann1987comparison",
+            "dunn1961multiple",
+            "holm1979simple",
+        ),
+        f"{_STATS}.contrasts.contrast_family",
+    ),
 )
 
 

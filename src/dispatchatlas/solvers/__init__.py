@@ -9,7 +9,9 @@ directly::
 Building blocks for new solvers: :class:`~dispatchatlas.solvers.scheduling.Decoder`
 (orders to schedules), :class:`~dispatchatlas.solvers.search.Search` (budget,
 incumbent, trace), :mod:`~dispatchatlas.solvers.operators`, and
-:mod:`~dispatchatlas.solvers.encoding`.
+:mod:`~dispatchatlas.solvers.encoding`. The module
+:mod:`~dispatchatlas.solvers.lower_bounds` bounds the makespan of a problem
+without a solver.
 """
 
 from __future__ import annotations

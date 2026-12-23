@@ -52,7 +52,8 @@ uv run pre-commit run --all-files
 
 Tests that need the exact solvers' backends are marked `exact` and skip
 themselves when the backends are missing. Run them after
-`uv sync --extra exact`.
+`uv sync --extra exact`. The tests that generate workflows also skip
+themselves without WfCommons. Run them after `uv sync --extra wfcommons`.
 
 The documentation is built with MkDocs from `docs/` and `mkdocs.yml`:
 
@@ -85,7 +86,7 @@ feature counts in `README.md` are checked against the registries by
   `numpy.random.default_rng(seed)`), never from global state. Equal inputs and
   seed must give identical outputs.
 - Optional dependencies (`ortools`, `pulp`, `highspy`, `pyscipopt`,
-  `gurobipy`) are imported inside the functions that need them, and their
+  `gurobipy`, `wfcommons`) are imported inside the functions that need them, and their
   absence raises `MissingDependencyError`.
 
 ### Docstrings
