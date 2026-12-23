@@ -361,7 +361,7 @@ def test_a_record_of_an_earlier_problem_version_is_kept_aside(
     # The session names the files when it starts, and each one when it is moved.
     assert "2 file(s) at the paths of planned runs are not their valid records" in caplog.text
     assert caplog.text.count("the record belongs to another version of its problem") == 4
-    assert caplog.text.count("the earlier file is kept as") == 2
+    assert caplog.text.count("The earlier file is kept as") == 2
     # Every record of the first version is under superseded/, byte for byte.
     kept = _files(first.directory / SUPERSEDED)
     assert sorted(kept.values()) == sorted(files.values())
@@ -536,7 +536,7 @@ def test_a_failure_record_of_an_earlier_problem_version_is_kept_aside(
     kept = _files(first.directory / SUPERSEDED)
     name = f"failures/test-refuser/shop/r000-evals.attempt-1.{earlier.run_id}.json"
     assert kept == {name: text}
-    assert "the earlier file is kept as" in caplog.text
+    assert "The earlier file is kept as" in caplog.text
     # The other policy refuses a failure record of another version as it does a run record.
     _write_problem(tmp_path / "shop.json", 1)
     strict = replace(campaign, execution=replace(campaign.execution, on_changed_problem="refuse"))

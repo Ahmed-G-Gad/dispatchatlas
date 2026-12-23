@@ -292,7 +292,7 @@ def test_unknown_suites_kinds_and_suites_without_bounds_are_refused() -> None:
         ConfigError, match="no reference bounds are recorded for suite 'taillard-flow-shop'"
     ):
         load_bounds("taillard-flow-shop")
-    with pytest.raises(ConfigError, match=r"recorded: .*taillard-job-shop"):
+    with pytest.raises(ConfigError, match=r"Recorded: .*taillard-job-shop"):
         load_bounds("taillard-open-shop")
     for kind in ("middle", "", None, 1):
         with pytest.raises(ConfigError, match="kind must be 'upper' or 'lower'"):

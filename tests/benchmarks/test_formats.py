@@ -102,7 +102,7 @@ def test_duplicate_instance_names_are_refused():
     [
         ("no numbers here\n", {}, "no size line"),
         ("2 2\n0 1 1 1\n0 1\n", {}, "expected 8 numbers"),
-        ("1 2\n0 1 1 1\n0 1 1 1\n", {}, "read one instance at a time"),
+        ("1 2\n0 1 1 1\n0 1 1 1\n", {}, "Read one instance at a time"),
         ("1 2\n0 1 2 1\n", {}, "outside 0..1"),
         ("1 2\n0 1 1 -3\n", {}, "negative"),
         ("1 2\n0 1 1 x\n", {}, "integer"),

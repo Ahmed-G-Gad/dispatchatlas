@@ -640,7 +640,7 @@ def test_quoted_tables_are_refused_and_not_read_as_independent_tasks():
     quoted = ['"R2_1",1,"j_1","1","Terminated",20,30,100,0.5', row('"M1"', job='"j_1"')]
     with pytest.raises(SerializationError, match="row 1: task_name '\"R2_1\"' has a quote"):
         outcome(quoted)
-    with pytest.raises(SerializationError, match="the table is UTF-8 text without quoted fields"):
+    with pytest.raises(SerializationError, match="The table is UTF-8 text without quoted fields"):
         read([row("M1"), row('"R2_1"')])
 
 

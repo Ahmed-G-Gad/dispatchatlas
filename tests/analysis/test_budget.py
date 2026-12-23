@@ -345,7 +345,7 @@ def test_the_failures_limitation_names_the_error_kinds_per_solver() -> None:
     # A failed run without a failure record has no kind to name.
     plain = summarize(make_dataset(cells))
     (failures,) = [item for item in plain.limitations if item.topic == "failures"]
-    assert failures.message.endswith("each counts as the worst value.")
+    assert failures.message.endswith("Each counts as the worst value.")
     assert {row["attempts"] for row in _rows(make_dataset(cells)) if row["status"] == "failed"} == {
         None
     }
