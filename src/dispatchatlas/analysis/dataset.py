@@ -430,7 +430,7 @@ def load_dataset(directory: str | Path, *, check: bool = True) -> Dataset:
             or no longer matches its result hash.
     """
     folder = Path(directory)
-    report = check_experiment(folder, replan=False) if check else None
+    report = check_experiment(folder, compare_plan=False) if check else None
     plan = read_plan(folder)
     records = {record.run_id: record for record in read_runs(folder)}
     failures: dict[str, list[FailureRecord]] = {}

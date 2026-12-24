@@ -22,13 +22,13 @@ give the same job sequence in either representation, and are left in the same
 state.
 
 **Moves.** Every move changes the genotype. A key move gives each of its keys a
-new value, redrawn or perturbed and reflected into [0, 1] (:func:`reflect`). A
+new value, resampled or perturbed and reflected into [0, 1] (:func:`reflect`). A
 sequence move swaps two positions that hold different jobs, or moves the job at
 one position to another position where the sequence changes, so neither draws
 a null move. Whether the schedule changes is not imposed but measured, by the
 observers of :mod:`~dispatchatlas.solvers.shop.observers`: a key that passes
 only keys of its own job leaves the job sequence as it was. The two kinds of key
-move are paired with the two sequence moves: one key redrawn moves one job to a
+move are paired with the two sequence moves: one key resampled moves one job to a
 random place, as an insert does, and two keys perturbed move two jobs, as a swap
 does, by a step that :func:`~dispatchatlas.solvers.shop.distance.calibrate_step`
 sets so that their median distance is the swap's.
@@ -79,7 +79,7 @@ __all__ = [
 type Keys = NDArray[np.float64]
 """A vector of random keys, one per slot of a job shop."""
 
-type KeyMove = Literal["perturb", "redraw"]
+type KeyMove = Literal["perturb", "resample"]
 """How a key move changes its keys, one of :data:`KEY_MOVES`."""
 
 type SequenceMove = Literal["swap", "insert", "mixed"]
@@ -88,7 +88,7 @@ type SequenceMove = Literal["swap", "insert", "mixed"]
 type SequenceCrossover = Literal["ppx", "jox"]
 """How two job sequences are recombined, one of :data:`SEQUENCE_CROSSOVERS`."""
 
-KEY_MOVES: tuple[KeyMove, ...] = ("perturb", "redraw")
+KEY_MOVES: tuple[KeyMove, ...] = ("perturb", "resample")
 """The key moves :class:`KeyRepresentation` takes."""
 
 SEQUENCE_MOVES: tuple[SequenceMove, ...] = ("swap", "insert", "mixed")
@@ -381,7 +381,7 @@ class KeyRepresentation(Representation[Keys]):
 
     A move picks ``key_count`` distinct slots uniformly and gives each a new key.
     ``"perturb"`` adds to each a normal step of standard deviation ``key_step``
-    and reflects the sum into [0, 1] (:func:`reflect`). ``"redraw"`` draws each
+    and reflects the sum into [0, 1] (:func:`reflect`). ``"resample"`` draws each
     anew, uniformly in [0, 1). A proposal equal to the key it replaces is drawn
     again, so every chosen key changes. A step too small to change a key in
     floating point, after 64 proposals, moves it to the adjacent float towards
@@ -392,7 +392,7 @@ class KeyRepresentation(Representation[Keys]):
     **The two kinds of key move**, each paired with a move of
     :class:`SequenceRepresentation`:
 
-    - one key redrawn, ``key_move="redraw"`` with ``key_count=1``, the insert's
+    - one key resampled, ``key_move="resample"`` with ``key_count=1``, the insert's
       counterpart. On random keys the key takes a uniformly random rank among the
       others, so its job moves to a random place as an insert moves it, and the
       distance the move goes has the insert's distribution, but for a chance of
@@ -404,12 +404,12 @@ class KeyRepresentation(Representation[Keys]):
       ``key_step``, within (0, 1], so that the median distance of the move is the
       swap's.
 
-    ``key_count`` defaults to the count of the kind: one key for ``"redraw"`` and
+    ``key_count`` defaults to the count of the kind: one key for ``"resample"`` and
     two for ``"perturb"``, or one when the shop has a single operation.
 
     Args:
         shop: The job shop.
-        key_move: ``"perturb"`` or ``"redraw"``.
+        key_move: ``"perturb"`` or ``"resample"``.
         key_step: The standard deviation of a perturbation, positive and finite.
             Only ``"perturb"`` reads it, and
             :func:`~dispatchatlas.solvers.shop.distance.calibrate_step` sets it so that a key move
@@ -439,7 +439,7 @@ class KeyRepresentation(Representation[Keys]):
         if not (math.isfinite(key_step) and key_step > 0.0):
             raise ValueError(f"key_step must be positive and finite, got {key_step!r}")
         if key_count is None:
-            key_count = min(1 if key_move == "redraw" else 2, shop.size)
+            key_count = min(1 if key_move == "resample" else 2, shop.size)
         try:
             count = operator.index(key_count)
         except TypeError:
@@ -547,7 +547,7 @@ class KeyRepresentation(Representation[Keys]):
 
     def _propose(self, old: Keys, rng: np.random.Generator) -> Keys:
         """Return a proposed new value for each key of ``old``."""
-        if self.key_move == "redraw":
+        if self.key_move == "resample":
             return rng.random(old.size)
         return reflect(old + self.key_step * rng.standard_normal(old.size))
 
@@ -566,7 +566,7 @@ class SequenceRepresentation(Representation[NDArray[np.intp]]):
     occurrences of itself. Each move is therefore uniform over the swaps, or the
     inserts, that change the sequence. ``"mixed"`` first draws a swap or an
     insert with probability one half each. The insert's counterpart among the key
-    moves is one key redrawn, and the swap's two keys perturbed by a calibrated
+    moves is one key resampled, and the swap's two keys perturbed by a calibrated
     step (:class:`KeyRepresentation`).
 
     Recombination is :func:`precedence_preservative_crossover`, with

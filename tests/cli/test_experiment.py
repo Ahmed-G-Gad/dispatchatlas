@@ -472,7 +472,9 @@ def test_check_reports_findings_and_exits_1_when_one_is_blocking(cli: Cli, tmp_p
     assert document["counts"]["completed"] == 6
 
     # A limitation and a note leave the exit code at 0.
-    floor = cli("experiment", "check", directory, "--replicate-floor", "3", "--no-replan", "--json")
+    floor = cli(
+        "experiment", "check", directory, "--replicate-floor", "3", "--no-compare-plan", "--json"
+    )
     assert floor.code == 0
     assert [(item["code"], item["severity"]) for item in floor.json()["findings"]] == [
         ("replicates-below-floor", "limitation"),
@@ -590,7 +592,7 @@ def test_check_lists_the_first_items_and_refuses_what_is_no_directory(
     unreadable = cli("experiment", "check", empty, "--json")
     assert unreadable.code == 1
     assert [item["code"] for item in unreadable.json()["findings"]] == [
-        "recipe-missing",
+        "experiment-missing",
         "plan-unreadable",
     ]
     assert cli("experiment", "check", directory, "--replicate-floor", "0").code == 2

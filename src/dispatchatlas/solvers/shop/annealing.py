@@ -49,14 +49,14 @@ class ShopAnnealing:
     number is drawn at every iteration, whether or not the move worsens, so the
     runs on the two representations read the same number at the same iteration.
 
-    **Moves.** A move of random keys redraws one key (``key_move="redraw"``) or
+    **Moves.** A move of random keys resamples one key (``key_move="resample"``) or
     perturbs two keys by normal steps of standard deviation ``key_step``,
     reflected into [0, 1] (``"perturb"``). A move of a job sequence is one
     insert or one swap (``sequence_move``). Each key move is paired with a
-    sequence move: the redrawn key to the insert, and the two perturbed keys to
+    sequence move: the resampled key to the insert, and the two perturbed keys to
     the swap, for a ``key_step`` that
     :func:`~dispatchatlas.solvers.shop.distance.calibrate_step` sets so that
-    their median distance is the swap's. The defaults are the redrawn key and
+    their median distance is the swap's. The defaults are the resampled key and
     the insert, a pair without a step to set. ``sequence_move="mixed"``, a swap
     or an insert with probability one half each, is accepted, but no key move
     is paired with it.
@@ -118,7 +118,7 @@ class ShopAnnealing:
             the end of the walk, in (0, ``initial_acceptance``].
         calibration_samples: How many random solutions the calibration draws and
             moves once each, at least 1.
-        key_move: The move of random keys, ``"redraw"`` or ``"perturb"``.
+        key_move: The move of random keys, ``"resample"`` or ``"perturb"``.
         key_step: The standard deviation of a key perturbation, positive and
             finite. Only ``"perturb"`` reads it.
         sequence_move: The move of job sequences, ``"insert"``, ``"swap"`` or
@@ -134,7 +134,7 @@ class ShopAnnealing:
     initial_acceptance: float = 0.5
     final_acceptance: float = 0.01
     calibration_samples: int = 20
-    key_move: KeyMove = "redraw"
+    key_move: KeyMove = "resample"
     key_step: float = 0.1
     sequence_move: SequenceMove = "insert"
     distance_every: int = 1

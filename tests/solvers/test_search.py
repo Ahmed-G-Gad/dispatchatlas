@@ -760,7 +760,7 @@ def test_constructors_report_the_schedule_they_built_without_decoding_it_again(
 def test_learning_agents_report_the_schedule_their_policy_built(target: Target) -> None:
     problem = random_problem(7, tasks=12, max_modes=3, pools=1, network=True)
     agent = Agent(
-        problem, Decoder(problem), target=target, learning_rate=0.5, discount=0.9, stage_buckets=4
+        problem, Decoder(problem), target=target, learning_rate=0.5, discount=0.9, stage_bins=4
     )
     built = agent.greedy().schedule
     result = solve(problem, f"{target}-dispatching", max_evaluations=1)

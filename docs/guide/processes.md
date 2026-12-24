@@ -13,7 +13,7 @@ fit an experiment file. `dispatchatlas.processes` provides that:
   resumes.
 - every child is pinned to its slot's processor, proves it, and lives in a
   process group that ends with the runner.
-- failures go to a sidecar file, never to the rows file.
+- failures go to an errors file, never to the rows file.
 - tools to launch a run detached from its shell, watch it, list processes,
   and end them on request.
 
@@ -86,7 +86,7 @@ its `stamp`, its number of workers, and its processors. A resume whose stamp,
 workers, or processors differ from the first line's raises `ConfigError`
 naming each difference, so one file never mixes code revisions or load
 conditions by accident. `allow_changed_run=True` resumes anyway. A rows file
-that was copied without its runs sidecar is checked against the stamp fields
+that was copied without its runs file is checked against the stamp fields
 of its rows.
 
 By default the runner adds what it knows about the call under `row["run"]`
@@ -160,7 +160,7 @@ Paths are recognised by their roots (`C:\`, `\\server\`, `/home/...`, and
 quoted paths as `OSError` prints them). An unquoted path may hold spaces, so
 it is taken to run to the last separator on its line, and text after it on
 that line can go with it. `clean_tokens` is the dependable filter for names
-that must never reach the sidecar: it removes them wherever they occur.
+that must never reach the errors file: it removes them wherever they occur.
 
 Rows are standard JSON: a NaN, an infinity, or a value JSON has no form for
 (a set, a NumPy scalar, a date) makes the call fail with
@@ -187,7 +187,7 @@ stops at once: nothing more starts, every group is ended, the report is
 written, and `CallsStoppedError` is raised, so a script that ignores return
 values still exits with an error. Ctrl-C does the same and re-raises
 `KeyboardInterrupt`. A failed call is retried by the next invocation, with
-its `attempt` counted from the sidecar, unless `skip_failed=True`.
+its `attempt` counted from the errors file, unless `skip_failed=True`.
 
 ## Load
 
@@ -197,14 +197,15 @@ had filled every slot it could when the call started) and `workers_live_min`
 processes: a slot whose call ends and that the runner refills at once counts
 as busy throughout, although for a few milliseconds no process of it runs
 while the next child starts. In the tail of a run, slots
-fall idle and the last calls run on a quieter machine. `ballast=True` keeps
-every slot busy until the last real call ends, with repeats of the calls in
-a seeded order (`ballast_seed`, by default derived from the rows file's name),
-or with the calls you pass as `ballast`, repeated in the order you give.
-Their rows are discarded and their facts go to `<rows stem>.ballast.jsonl`.
-Ballast costs processor time and nothing else. Ballast failures do not count
-towards `max_failures`, and after three ballast calls in a row fail, ballast
-stops for the rest of the run with a warning.
+fall idle and the last calls run on a quieter machine. A background load,
+`background_load=True`, keeps every slot busy until the last real call ends,
+with repeats of the calls in a seeded order (`background_seed`, by default
+derived from the rows file's name), or with the calls you pass as
+`background_load`, repeated in the order you give. Their rows are discarded and
+their facts go to `<rows stem>.background.jsonl`. The background load costs
+processor time and nothing else. Its failures do not count towards
+`max_failures`, and after three of its calls in a row fail, it stops for the
+rest of the run with a warning.
 
 ## Order
 
@@ -309,7 +310,7 @@ try:
         cpus="0xF0",
         stamp={"revision": state["commit"]},
         max_failures=3,
-        ballast=True,
+        background_load=True,
         clean_tokens=("mystudy",),
     )
 except CallsStoppedError as stop:

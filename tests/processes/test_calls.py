@@ -81,7 +81,7 @@ def test_every_call_writes_one_row_with_its_facts(tmp_path: Path) -> None:
         assert row["revision"] == "abc"
         assert run["workers"] == WORKERS
         assert 1 <= run["workers_live_min"] <= run["workers_live_start"] <= WORKERS
-        assert run["ballast"] is False
+        assert run["background"] is False
         assert run["attempt"] == 1
         if PIN:
             assert run["cpu"] in CPUS
@@ -110,7 +110,7 @@ def test_a_torn_rows_file_is_refused_before_anything_starts(tmp_path: Path) -> N
     assert not rows.with_name("rows.children.log").exists()
 
 
-def test_a_failure_goes_to_the_sidecar_and_is_retried_on_resume(tmp_path: Path) -> None:
+def test_a_failure_goes_to_the_errors_file_and_is_retried_on_resume(tmp_path: Path) -> None:
     rows = tmp_path / "rows.jsonl"
     message = r"Secret failed reading C:\data\secret\in.csv"
     bad = Call(key=["f", 0], target=f"{TARGETS}:fail", arguments={"message": message})
@@ -187,20 +187,20 @@ def test_a_call_past_its_time_limit_is_ended(tmp_path: Path) -> None:
 
 
 @pytest.mark.slow
-def test_ballast_keeps_every_slot_busy_until_the_last_real_row(tmp_path: Path) -> None:
+def test_the_background_load_keeps_every_slot_busy_until_the_last_real_row(tmp_path: Path) -> None:
     rows = tmp_path / "rows.jsonl"
     work = [_echo(index) for index in range(3)]
     work.append(
         Call(key=["e", 9], target=f"{TARGETS}:sleep", arguments={"seconds": 4, "key": ["e", 9]})
     )
-    report = _run(work, rows, ballast=True)
+    report = _run(work, rows, background_load=True)
     written = list(read_rows(rows))
     assert len(written) == 4
     assert all(row["run"]["workers_live_min"] == WORKERS for row in written)
-    assert report.ballast_runs > 0
-    ballast = list(read_rows(rows.with_name("rows.ballast.jsonl")))
-    assert ballast
-    assert {record["outcome"] for record in ballast} <= {"row", "stopped", "error"}
+    assert report.background_runs > 0
+    background = list(read_rows(rows.with_name("rows.background.jsonl")))
+    assert background
+    assert {record["outcome"] for record in background} <= {"row", "stopped", "error"}
 
 
 def test_finish_shapes_the_row_and_a_wrong_key_is_refused(tmp_path: Path) -> None:
@@ -438,7 +438,7 @@ def test_a_resume_that_differs_from_the_first_run_is_refused(tmp_path: Path) -> 
     with pytest.raises(ConfigError, match="workers: 2 then, 1 now"):
         _run([_echo(0), _echo(1)], other, workers=1, **_unpinned(2))
 
-    alone = tmp_path / "alone.jsonl"  # a rows file without its runs sidecar
+    alone = tmp_path / "alone.jsonl"  # a rows file without its runs file
     with RowWriter(alone, fsync=False) as writer:
         writer.write({"key": ["e", 0], "rev": "a"})
     with pytest.raises(ConfigError, match="stamp rev: 'a' in the rows, 'b' now"):
@@ -463,30 +463,30 @@ def test_the_runner_is_pinned_to_the_whole_set(tmp_path: Path) -> None:
 
 
 @pytest.mark.slow
-def test_ballast_rows_never_reach_the_rows_file_and_keep_their_order(tmp_path: Path) -> None:
+def test_background_rows_never_reach_the_rows_file_and_keep_their_order(tmp_path: Path) -> None:
     if WORKERS < 2:
         pytest.skip("needs two slots")
     rows = tmp_path / "rows.jsonl"
-    sidecar = rows.with_name("rows.ballast.jsonl")
+    background_file = rows.with_name("rows.background.jsonl")
     echoes = [_echo(index) for index in range(3)]
-    # The long call lasts until one ballast call has finished, however slowly children start.
+    # The long call lasts until one background call has finished, however slowly children start.
     long = Call(
         key=["e", 9],
         target=f"{TARGETS}:wait_for_text",
         arguments={
-            "path": str(sidecar),
+            "path": str(background_file),
             "text": '"outcome":"row"',
             "limit": 120.0,
             "key": ["e", 9],
         },
     )
-    report = _run([long, *echoes], rows, ballast=echoes)
+    report = _run([long, *echoes], rows, background_load=echoes)
     keys = sorted(tuple(row["key"]) for row in read_rows(rows))
     assert keys == [("e", 0), ("e", 1), ("e", 2), ("e", 9)]
-    assert report.ballast_runs > 0
-    ballast = list(read_rows(sidecar))
-    assert "row" in {record["outcome"] for record in ballast}
-    assert ballast[0]["key"] == ["e", 0]  # the given order, not a shuffle
+    assert report.background_runs > 0
+    background = list(read_rows(background_file))
+    assert "row" in {record["outcome"] for record in background}
+    assert background[0]["key"] == ["e", 0]  # the given order, not a shuffle
 
 
 def test_a_call_past_its_limit_ends_with_its_grandchild(tmp_path: Path) -> None:
@@ -587,20 +587,20 @@ def test_a_start_that_fails_after_the_child_exists_leaves_no_process(
     assert all(gone(pid, within=5) for pid in left), left
 
 
-def test_ballast_that_keeps_failing_stops(tmp_path: Path) -> None:
+def test_a_background_load_that_keeps_failing_stops(tmp_path: Path) -> None:
     rows = tmp_path / "rows.jsonl"
     broken = Call(key=["b", 0], target=f"{TARGETS}:fail", arguments={"message": "no"})
-    report = _run([_sleep_call(["s", 0], 3.0)], rows, ballast=[broken], **_unpinned(2))
+    report = _run([_sleep_call(["s", 0], 3.0)], rows, background_load=[broken], **_unpinned(2))
     assert report.rows_written == 1
-    assert 1 <= report.ballast_runs <= 3 + report.workers
+    assert 1 <= report.background_runs <= 3 + report.workers
     assert report.failures == 0
 
 
-def test_an_explicit_ballast_seed_orders_the_repeats(tmp_path: Path) -> None:
+def test_an_explicit_background_seed_orders_the_repeats(tmp_path: Path) -> None:
     work = [_sleep_call(["s", 0], 3.0), *[_echo(index) for index in range(6)]]
     seeded = interleaved(work, seed=11)
     rows = tmp_path / "rows.jsonl"
-    _run(work, rows, ballast=True, ballast_seed=11, **_unpinned(2))
-    ballast = list(read_rows(rows.with_name("rows.ballast.jsonl")))
-    assert ballast
-    assert ballast[0]["key"] == seeded[0].key
+    _run(work, rows, background_load=True, background_seed=11, **_unpinned(2))
+    background = list(read_rows(rows.with_name("rows.background.jsonl")))
+    assert background
+    assert background[0]["key"] == seeded[0].key

@@ -23,7 +23,7 @@ selection:
 **Genomes and variation.** A genome is a precedence-feasible item sequence
 (tasks, or whole jobs in permutation problems) and an explicit mode for every
 task. Children come from the order crossover of Davis (1985) and a uniform
-crossover of the modes, followed by an insert or swap move and a redraw of
+crossover of the modes, followed by an insert or swap move and a resampling of
 some modes, and sequences are repaired to respect precedence. Every child is
 decoded by the shared schedule builder, counts against the budget, and is
 scored on every objective the problem declares.

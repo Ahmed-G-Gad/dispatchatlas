@@ -52,7 +52,7 @@ def _run(
     solver = _ga(representation, builder)
     search = Search(shop.problem, StopCriteria(max_evaluations=evaluations), seed, solver.info)
     representation_ = make_representation(
-        shop, representation, key_move="redraw", sequence_move="insert"
+        shop, representation, key_move="resample", sequence_move="insert"
     )
     return ShopRun(search, shop, builder, representation_, TrajectoryObserver(shop))
 

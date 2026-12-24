@@ -185,7 +185,7 @@ def register(commands: Commands) -> None:
         "over (default: the margin of the engine's note on a run)",
     )
     checked.add_argument(
-        "--no-replan",
+        "--no-compare-plan",
         action="store_true",
         help="do not derive the plan again from the stored experiment, which loads every "
         "problem. The plan file is then compared with the last session's digest only",
@@ -522,7 +522,7 @@ def _check(arguments: argparse.Namespace) -> int:
     report = check_experiment(
         directory,
         replicate_floor=arguments.replicate_floor,
-        replan=not arguments.no_replan,
+        compare_plan=not arguments.no_compare_plan,
         **options,
     )
     if arguments.json:

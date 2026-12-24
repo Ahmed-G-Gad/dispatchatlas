@@ -91,9 +91,12 @@ SEVERITIES: tuple[Severity, ...] = ("blocking", "limitation", "note")
 """The severities, from the heaviest."""
 
 CODES: Mapping[str, tuple[Severity, str]] = {
-    "recipe-missing": ("blocking", "experiment.json is missing."),
-    "recipe-unreadable": ("blocking", "experiment.json cannot be read as an experiment."),
-    "recipe-altered": ("blocking", "experiment.json no longer matches its recorded config hash."),
+    "experiment-missing": ("blocking", "experiment.json is missing."),
+    "experiment-unreadable": ("blocking", "experiment.json cannot be read as an experiment."),
+    "experiment-altered": (
+        "blocking",
+        "experiment.json no longer matches its recorded config hash.",
+    ),
     "plan-unreadable": ("blocking", "plan.json is missing or cannot be read."),
     "plan-inconsistent": (
         "blocking",
@@ -385,7 +388,7 @@ def check_experiment(
     *,
     replicate_floor: int | None = None,
     overrun_tolerance: float = OVERRUN_MARGIN,
-    replan: bool = True,
+    compare_plan: bool = True,
     registry: SolverRegistry | None = None,
     families: FamilyRegistry | None = None,
 ) -> CheckReport:
@@ -436,7 +439,7 @@ def check_experiment(
         overrun_tolerance: Share of a time limit by which the wall time of a
             completed run may pass it without counting as over, as in
             :func:`~dispatchatlas.experiments.fairness.assess_outcomes`.
-        replan: Derive the plan again from the stored experiment and compare
+        compare_plan: Derive the plan again from the stored experiment and compare
             it with ``plan.json``. This loads every problem of the experiment,
             so it needs the experiment's instance files and solvers.
         registry: Solver registry for deriving the plan. Defaults to the
@@ -467,7 +470,7 @@ def check_experiment(
     if isinstance(tolerance, bool) or not isinstance(tolerance, (int, float)) or not tolerance >= 0:
         raise ConfigError(f"overrun_tolerance must be zero or a positive number, got {tolerance!r}")
     found = _Findings()
-    experiment, recorded = _recipe(folder, found)
+    experiment, recorded = _stored_experiment(folder, found)
     try:
         document = read_json(folder / PLAN_FILE)
         plan = Plan.from_dict(document)
@@ -488,7 +491,7 @@ def check_experiment(
             inconsistent,
         )
         return CheckReport(folder, plan.experiment, plan.config_hash, found.ordered())
-    entries = _check_plan(plan, experiment, recorded, found, replan, registry, families)
+    entries = _check_plan(plan, experiment, recorded, found, compare_plan, registry, families)
     entries += _unwritten_entries(plan, document)
     if entries:
         found.add(
@@ -605,7 +608,7 @@ def _why(error: SerializationError | OSError) -> str:
 # -------------------------------------------------------- experiment and plan
 
 
-def _recipe(folder: Path, found: _Findings) -> tuple[Experiment | None, str | None]:
+def _stored_experiment(folder: Path, found: _Findings) -> tuple[Experiment | None, str | None]:
     """Read the stored experiment.
 
     Returns:
@@ -615,7 +618,7 @@ def _recipe(folder: Path, found: _Findings) -> tuple[Experiment | None, str | No
     path = folder / EXPERIMENT_FILE
     if not path.is_file():
         found.add(
-            "recipe-missing",
+            "experiment-missing",
             f"{EXPERIMENT_FILE} is missing: the directory does not hold the experiment its runs "
             "were made from.",
         )
@@ -623,11 +626,11 @@ def _recipe(folder: Path, found: _Findings) -> tuple[Experiment | None, str | No
     try:
         document = read_json(path)
     except (SerializationError, OSError) as error:
-        found.add("recipe-unreadable", f"{EXPERIMENT_FILE} cannot be read: {error}.")
+        found.add("experiment-unreadable", f"{EXPERIMENT_FILE} cannot be read: {error}.")
         return None, None
     if not isinstance(document, Mapping) or document.get("schema") != EXPERIMENT_SCHEMA:
         found.add(
-            "recipe-unreadable", f"{EXPERIMENT_FILE} is not a {EXPERIMENT_SCHEMA!r} document."
+            "experiment-unreadable", f"{EXPERIMENT_FILE} is not a {EXPERIMENT_SCHEMA!r} document."
         )
         return None, None
     stated = document.get("config_hash")
@@ -638,11 +641,11 @@ def _recipe(folder: Path, found: _Findings) -> tuple[Experiment | None, str | No
             document.get("experiment", {}), base=None if base is None else Path(str(base))
         )
     except ConfigError as error:
-        found.add("recipe-unreadable", f"{EXPERIMENT_FILE} holds no experiment: {error}.")
+        found.add("experiment-unreadable", f"{EXPERIMENT_FILE} holds no experiment: {error}.")
         return None, recorded
     if experiment.config_hash != recorded:
         found.add(
-            "recipe-altered",
+            "experiment-altered",
             f"{EXPERIMENT_FILE} no longer matches its recorded config hash: it records "
             f"{_short(recorded)} and its content gives {_short(experiment.config_hash)}, so the "
             "experiment was changed after it was stored.",
@@ -656,7 +659,7 @@ def _check_plan(
     experiment: Experiment | None,
     recorded: str | None,
     found: _Findings,
-    replan: bool,
+    compare_plan: bool,
     registry: SolverRegistry | None,
     families: FamilyRegistry | None,
 ) -> list[str]:
@@ -675,7 +678,7 @@ def _check_plan(
         return []
     if experiment is None:
         return []
-    if not replan:
+    if not compare_plan:
         found.add(
             "plan-not-compared",
             f"{PLAN_FILE} was not compared with the plan the stored experiment gives.",

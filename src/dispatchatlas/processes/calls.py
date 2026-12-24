@@ -22,19 +22,19 @@ written by the runner alone.
   stamp, workers, or processors differ from the first invocation's are
   refused before anything starts.
 - **Failures.** A call that raises, returns something that is not a row,
-  dies, or passes its time limit is recorded in the errors sidecar
+  dies, or passes its time limit is recorded in the errors file
   (``<rows stem>.errors.jsonl``), never in the rows file, and is retried on
   the next invocation unless ``skip_failed``. After ``max_failures`` failures
   the run stops at once and raises :class:`CallsStoppedError`.
 - **Load.** Every row records the number of slots, how many were busy when
-  its call started, and the least that were busy during its life. ``ballast``
-  keeps idle slots busy with discarded repeat calls until the last real call
-  ends.
+  its call started, and the least that were busy during its life.
+  ``background_load`` keeps idle slots busy with discarded repeat calls until
+  the last real call ends.
 
 Next to the rows file the runner writes ``<stem>.errors.jsonl``,
-``<stem>.ballast.jsonl`` (with ``ballast``), ``<stem>.children.log`` (the
-children's standard output and error, tracebacks included),
-``<stem>.runs.jsonl`` (one line per invocation: its stamp, workers, and
+``<stem>.background.jsonl`` (with ``background_load``),
+``<stem>.children.log`` (the children's standard output and error, tracebacks
+included), ``<stem>.runs.jsonl`` (one line per invocation: its stamp, workers, and
 processors), ``<stem>.lock`` (the operating system's lock, held while a runner
 uses the file), and ``<stem>.report.json``. On a file system that does not
 implement the lock call, such as Lustre mounted without flock, the lock is
@@ -105,12 +105,12 @@ __all__ = [
 ]
 
 ERROR_SCHEMA = "dispatchatlas.call-error/1"
-"""The schema of an error record of the errors sidecar."""
+"""The schema of an error record of the errors file."""
 
 _LOG = get_logger(__name__)
 _JOIN_SECONDS = 30.0
 _STOP_SECONDS = 60.0
-_BALLAST_FAILURES = 3
+_BACKGROUND_FAILURES = 3
 
 
 @dataclass(frozen=True)
@@ -157,7 +157,7 @@ class CallFacts:
         workers_live_start: Busy slots once the runner had filled every
             slot it could when this call started.
         workers_live_min: The least busy slots during the call's life.
-        ballast: Whether this was a ballast call.
+        background: Whether this was a call of the background load.
     """
 
     key: Any
@@ -175,7 +175,7 @@ class CallFacts:
     workers: int
     workers_live_start: int
     workers_live_min: int
-    ballast: bool
+    background: bool
 
     def to_dict(self) -> dict[str, Any]:
         """Return the facts as a JSON-able dictionary."""
@@ -186,7 +186,7 @@ class CallFacts:
 
 @dataclass(frozen=True)
 class CallError:
-    """One failed attempt of a call, a line of the errors sidecar.
+    """One failed attempt of a call, a line of the errors file.
 
     Attributes:
         key: The call's key.
@@ -255,29 +255,29 @@ class CallReport:
         done_before: Calls skipped because their key already had a row.
         skipped_failed: Calls skipped because of earlier error records.
         failures: Failed attempts of real calls in this invocation.
-        ballast_runs: Ballast calls started.
+        background_runs: Calls of the background load started.
         stopped: ``None`` when every call was attempted, else
             ``"max-failures"`` or ``"interrupted"``.
         workers: Worker slots.
         cpus: The slots' processors, ``None`` entries when unpinned.
         elapsed_seconds: Wall-clock seconds of the invocation.
         rows: The rows file.
-        errors: The errors sidecar.
-        ballast: The ballast sidecar, ``None`` without ballast.
+        errors: The errors file.
+        background: The file of the background load, ``None`` without one.
     """
 
     rows_written: int
     done_before: int
     skipped_failed: int
     failures: int
-    ballast_runs: int
+    background_runs: int
     stopped: str | None
     workers: int
     cpus: tuple[int | None, ...]
     elapsed_seconds: float
     rows: Path
     errors: Path
-    ballast: Path | None
+    background: Path | None
 
     def to_dict(self) -> dict[str, Any]:
         """Return the report as a JSON-able dictionary."""
@@ -286,7 +286,7 @@ class CallReport:
             cpus=list(self.cpus),
             rows=str(self.rows),
             errors=str(self.errors),
-            ballast=None if self.ballast is None else str(self.ballast),
+            background=None if self.background is None else str(self.background),
         )
         return document
 
@@ -344,7 +344,7 @@ class _Running:
     call: Call
     canonical: str
     attempt: int
-    ballast: bool
+    background: bool
     cpu: int | None
     process: subprocess.Popen[bytes] | None
     started_utc: str
@@ -359,7 +359,7 @@ class _Running:
     attend_error: str | None = None
 
 
-class _Sidecar:
+class _RecordFile:
     """A rows writer opened at its first record."""
 
     def __init__(self, path: Path) -> None:
@@ -388,8 +388,8 @@ def run_calls(
     finish: Callable[[dict[str, Any], CallFacts], Mapping[str, Any]] | None = None,
     max_failures: int = 3,
     skip_failed: bool = False,
-    ballast: bool | Sequence[Call] = False,
-    ballast_seed: int | None = None,
+    background_load: bool | Sequence[Call] = False,
+    background_seed: int | None = None,
     allow_changed_run: bool = False,
     python: str | Path | None = None,
     entry: Sequence[str] = ("-m", "dispatchatlas.processes.child"),
@@ -426,12 +426,13 @@ def run_calls(
             stops at once. Use 0 for no limit.
         skip_failed: Skip calls with an earlier error record instead of
             retrying them.
-        ballast: ``True`` to keep idle slots busy with repeats of ``calls``
-            in a seeded order, or the calls to repeat, in the order given.
-            Their rows are discarded and their facts go to the ballast
-            sidecar. Ballast stops after three ballast calls in a row fail.
-        ballast_seed: Seed of the order of ``ballast=True``. It is by default one
-            derived from the rows file's name.
+        background_load: ``True`` to keep idle slots busy with repeats of
+            ``calls`` in a seeded order, or the calls to repeat, in the order
+            given. Their rows are discarded and their facts go to
+            ``<rows stem>.background.jsonl``. The background load stops after
+            three of its calls in a row fail.
+        background_seed: Seed of the order of ``background_load=True``. It is by
+            default one derived from the rows file's name.
         allow_changed_run: Resume although the stamp, the number of workers,
             or the processors differ from those of the file's first
             invocation (recorded in ``<rows stem>.runs.jsonl``, or, for a
@@ -463,7 +464,7 @@ def run_calls(
             runner holds the rows file, if the file holds a key twice, or
             if the run differs from the file's first invocation (see
             ``allow_changed_run``). Nothing is started then.
-        TornRowsError: If the rows file or the errors sidecar ends in a
+        TornRowsError: If the rows file or the errors file ends in a
             torn line. Nothing is started then.
         CallsStoppedError: When ``max_failures`` is reached. Every child has
             ended and the report is written.
@@ -515,8 +516,8 @@ def run_calls(
             finish=finish,
             max_failures=max_failures,
             skip_failed=skip_failed,
-            ballast=ballast,
-            ballast_seed=ballast_seed,
+            background_load=background_load,
+            background_seed=background_seed,
             python=python,
             entry=entry,
             environment=environment,
@@ -541,8 +542,8 @@ def _resume(
     finish: Callable[[dict[str, Any], CallFacts], Mapping[str, Any]] | None,
     max_failures: int,
     skip_failed: bool,
-    ballast: bool | Sequence[Call],
-    ballast_seed: int | None,
+    background_load: bool | Sequence[Call],
+    background_seed: int | None,
     python: str | Path | None,
     entry: Sequence[str],
     environment: Mapping[str, str] | None,
@@ -556,7 +557,7 @@ def _resume(
     """Read what is done, then run the rest with the runner on its processors."""
     stem = str(rows_path.with_suffix(""))
     errors_path = Path(f"{stem}.errors.jsonl")
-    ballast_path = Path(f"{stem}.ballast.jsonl") if ballast is not False else None
+    background_path = Path(f"{stem}.background.jsonl") if background_load is not False else None
     children_log = Path(f"{stem}.children.log")
     report_path = Path(f"{stem}.report.json")
     done = done_keys(rows_path, key_of)
@@ -575,12 +576,16 @@ def _resume(
         else:
             pending.append((call, name))
     repeats: Iterator[Call] | None = None
-    if ballast is True:
-        seed = zlib.crc32(rows_path.name.encode("utf-8")) if ballast_seed is None else ballast_seed
+    if background_load is True:
+        seed = (
+            zlib.crc32(rows_path.name.encode("utf-8"))
+            if background_seed is None
+            else background_seed
+        )
         if calls:
             repeats = itertools.cycle(interleaved(calls, seed=seed))
-    elif not isinstance(ballast, bool) and ballast:
-        repeats = itertools.cycle(list(ballast))
+    elif not isinstance(background_load, bool) and background_load:
+        repeats = itertools.cycle(list(background_load))
 
     with _runner_on(list(chosen)):
         return _run(
@@ -596,7 +601,7 @@ def _resume(
             command=[str(python or sys.executable), *entry],
             variables=_child_environment(environment),
             cwd=None if cwd is None else str(cwd),
-            paths=(rows_path, errors_path, ballast_path, children_log, report_path),
+            paths=(rows_path, errors_path, background_path, children_log, report_path),
             max_failures=max_failures,
             progress_every=max(1, progress_every),
             log=log,
@@ -937,7 +942,7 @@ def _run(
     began: float,
 ) -> CallReport:
     """Run the pending calls with the runner already on its processors."""
-    rows_path, errors_path, ballast_path, children_log, report_path = paths
+    rows_path, errors_path, background_path, children_log, report_path = paths
     done_before, skipped_failed = counts
     logger = log
     count = len(slots_cpus)
@@ -966,8 +971,8 @@ def _run(
             cwd=cwd,
             children_log=children_log,
             rows=RowWriter(rows_path),
-            errors=_Sidecar(errors_path),
-            ballast=_Sidecar(ballast_path) if ballast_path is not None else None,
+            errors=_RecordFile(errors_path),
+            background=_RecordFile(background_path) if background_path is not None else None,
             max_failures=max_failures,
             progress_every=progress_every,
             log=logger,
@@ -986,7 +991,7 @@ def _run(
             state.stop_all()
             stopped = "interrupted"
             report = state.report(
-                done_before, skipped_failed, stopped, began, rows_path, errors_path, ballast_path
+                done_before, skipped_failed, stopped, began, rows_path, errors_path, background_path
             )
             atomic_write_json(report_path, report.to_dict())
             raise
@@ -996,7 +1001,7 @@ def _run(
         for group in groups:
             group.close()
     report = state.report(
-        done_before, skipped_failed, stopped, began, rows_path, errors_path, ballast_path
+        done_before, skipped_failed, stopped, began, rows_path, errors_path, background_path
     )
     atomic_write_json(report_path, report.to_dict())
     logger.info(
@@ -1083,15 +1088,15 @@ class _State:
     cwd: str | None
     children_log: Path
     rows: RowWriter
-    errors: _Sidecar
-    ballast: _Sidecar | None
+    errors: _RecordFile
+    background: _RecordFile | None
     max_failures: int
     progress_every: int
     log: logging.Logger
     events: queue.Queue[int] = field(default_factory=queue.Queue)
     failures: int = 0
-    ballast_runs: int = 0
-    ballast_failed_in_row: int = 0
+    background_runs: int = 0
+    background_failed_in_row: int = 0
     real_running: int = 0
     stderr: IO[bytes] | None = None
 
@@ -1116,7 +1121,7 @@ class _State:
                 self.stop_all()
                 return "max-failures"
             if not self.calls and self.real_running == 0:
-                self._end_ballast()
+                self._end_background()
             self._fill()
         return None
 
@@ -1130,10 +1135,10 @@ class _State:
                 continue
             if self.calls:
                 call, name = self.calls.popleft()
-                started.append(self._start(slot, call, name, ballast=False))
+                started.append(self._start(slot, call, name, background=False))
             elif self.repeats is not None and self.real_running > 0:
                 call = next(self.repeats)
-                started.append(self._start(slot, call, canonical_key(call.key), ballast=True))
+                started.append(self._start(slot, call, canonical_key(call.key), background=True))
         live = sum(running is not None for running in self.slots)
         for running in started:
             running.live_start = running.live_min = live
@@ -1141,24 +1146,24 @@ class _State:
             if running is not None:
                 running.live_min = min(running.live_min, live)
 
-    def _start(self, slot: int, call: Call, name: str, *, ballast: bool) -> _Running:
+    def _start(self, slot: int, call: Call, name: str, *, background: bool) -> _Running:
         cpu = self.cpus[slot]
-        attempt = 1 if ballast else self.earlier.get(name, 0) + 1
+        attempt = 1 if background else self.earlier.get(name, 0) + 1
         limit = call.timeout_seconds if call.timeout_seconds is not None else self.timeout
         running = _Running(
             slot=slot,
             call=call,
             canonical=name,
             attempt=attempt,
-            ballast=ballast,
+            background=background,
             cpu=cpu,
             process=None,
             started_utc=_utc_now(),
             deadline=None if limit is None else time.monotonic() + limit,
         )
         self.slots[slot] = running
-        if ballast:
-            self.ballast_runs += 1
+        if background:
+            self.background_runs += 1
         else:
             self.real_running += 1
         document = {
@@ -1169,7 +1174,7 @@ class _State:
             "cpu": cpu,
             "group": self.groups[slot].name,
             "attempt": attempt,
-            "ballast": ballast,
+            "background": background,
             "clean_tokens": list(self.tokens),
             "parent": os.getpid(),
         }
@@ -1245,7 +1250,7 @@ class _State:
         if running is None:
             return
         self.slots[slot] = None
-        if not running.ballast:
+        if not running.background:
             self.real_running -= 1
         if running.process is None:
             message = running.start_error or "the child did not start"
@@ -1258,8 +1263,8 @@ class _State:
             self._fail(running, "AttendFailed", message, facts, last_line=reply is not None)
             return
         if running.stopped:
-            if running.ballast and self.ballast is not None:
-                self.ballast.write(
+            if running.background and self.background is not None:
+                self.background.write(
                     {"key": running.call.key, "outcome": "stopped", "facts": facts.to_dict()}
                 )
             return
@@ -1284,10 +1289,10 @@ class _State:
         if not isinstance(row, dict):
             self._fail(running, "RowRefused", "the reply holds no row object", facts)
             return
-        if running.ballast:
-            self.ballast_failed_in_row = 0
-            if self.ballast is not None:
-                self.ballast.write(
+        if running.background:
+            self.background_failed_in_row = 0
+            if self.background is not None:
+                self.background.write(
                     {"key": running.call.key, "outcome": "row", "facts": facts.to_dict()}
                 )
             return
@@ -1352,17 +1357,17 @@ class _State:
             started_utc=running.started_utc,
             ended_utc=_utc_now(),
         )
-        if running.ballast:
-            if self.ballast is not None:
-                self.ballast.write(
+        if running.background:
+            if self.background is not None:
+                self.background.write(
                     {"key": running.call.key, "outcome": "error", "error": record.to_dict()}
                 )
-            self.ballast_failed_in_row += 1
-            if self.repeats is not None and self.ballast_failed_in_row >= _BALLAST_FAILURES:
+            self.background_failed_in_row += 1
+            if self.repeats is not None and self.background_failed_in_row >= _BACKGROUND_FAILURES:
                 self.repeats = None
                 self.log.warning(
-                    "ballast stopped: %d ballast calls in a row failed (the last: %s)",
-                    self.ballast_failed_in_row,
+                    "background load stopped: %d of its calls in a row failed (the last: %s)",
+                    self.background_failed_in_row,
                     record.type,
                 )
             return
@@ -1395,14 +1400,14 @@ class _State:
             workers=len(self.slots),
             workers_live_start=running.live_start,
             workers_live_min=running.live_min,
-            ballast=running.ballast,
+            background=running.background,
         )
 
     # -- stopping
 
-    def _end_ballast(self) -> None:
-        """End every ballast call once no real call runs."""
-        busy = [running for running in self.slots if running is not None and running.ballast]
+    def _end_background(self) -> None:
+        """End every call of the background load once no real call runs."""
+        busy = [running for running in self.slots if running is not None and running.background]
         for running in busy:
             running.stopped = True
             self._kill(running)
@@ -1434,8 +1439,8 @@ class _State:
     def close(self) -> None:
         self.rows.close()
         self.errors.close()
-        if self.ballast is not None:
-            self.ballast.close()
+        if self.background is not None:
+            self.background.close()
         if self.stderr is not None:
             self.stderr.close()
 
@@ -1447,21 +1452,21 @@ class _State:
         began: float,
         rows: Path,
         errors: Path,
-        ballast: Path | None,
+        background: Path | None,
     ) -> CallReport:
         return CallReport(
             rows_written=self.rows.count,
             done_before=done_before,
             skipped_failed=skipped_failed,
             failures=self.failures,
-            ballast_runs=self.ballast_runs,
+            background_runs=self.background_runs,
             stopped=stopped,
             workers=len(self.slots),
             cpus=tuple(self.cpus),
             elapsed_seconds=time.monotonic() - began,
             rows=rows,
             errors=errors,
-            ballast=ballast,
+            background=background,
         )
 
 

@@ -229,7 +229,7 @@ def test_key_moves_change_exactly_their_keys(
 ) -> None:
     shop = make()
     representation = KeyRepresentation(shop, key_move, 0.05, key_count)
-    expected = key_count or {"redraw": 1, "perturb": 2}[key_move]
+    expected = key_count or {"resample": 1, "perturb": 2}[key_move]
     assert representation.key_count == expected
     rng = np.random.default_rng(9)
     keys = representation.initial(rng)
@@ -243,9 +243,9 @@ def test_key_moves_change_exactly_their_keys(
 
 
 def test_the_key_moves_default_to_the_count_of_their_kind() -> None:
-    # One key redrawn matches the insert, two keys perturbed the swap.
+    # One key resampled matches the insert, two keys perturbed the swap.
     shop = ta01()
-    assert KeyRepresentation(shop, "redraw").key_count == 1
+    assert KeyRepresentation(shop, "resample").key_count == 1
     assert KeyRepresentation(shop, "perturb").key_count == 2
     assert KeyRepresentation(shop).key_count == 2
     single = JobShop.from_problem(
@@ -254,11 +254,11 @@ def test_the_key_moves_default_to_the_count_of_their_kind() -> None:
     assert KeyRepresentation(single, "perturb").key_count == 1
 
 
-def test_one_redrawn_key_moves_its_job_as_an_insert_does() -> None:
+def test_one_resampled_key_moves_its_job_as_an_insert_does() -> None:
     # The key at rank i, given a value between the keys of ranks j - 1 and j among
     # the others, moves the job at position i of the sequence to position j.
     shop = ta01()
-    representation = KeyRepresentation(shop, "redraw")
+    representation = KeyRepresentation(shop, "resample")
     rng = np.random.default_rng(67)
     for _ in range(200):
         keys = representation.initial(rng)
@@ -314,7 +314,7 @@ def test_a_key_move_that_passes_keys_of_its_own_job_only_leaves_the_sequence() -
     # Whether a move changes the job sequence is a consequence, not a rule: the
     # keys of slot 0 and of slot 1, both of job 0, trade places in the sort.
     shop = _small()
-    representation = KeyRepresentation(shop, "redraw", 0.1, 1)
+    representation = KeyRepresentation(shop, "resample", 0.1, 1)
     keys = np.array([0.10, 0.12, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90])
     moved = keys.copy()
     moved[0] = 0.13

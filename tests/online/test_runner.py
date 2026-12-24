@@ -48,7 +48,7 @@ def test_the_fork_under_free_planning():
     # a goes to n1 (finishes at 2, not 4). At 2, b and c fall due, b first by
     # index: n1 and n2 both finish it at 5, the lower mode wins, n1 [2, 5). c then
     # finishes at 6 on n1, 7 on n2: n1 [5, 6). n1 fails at 3: b is lost after 1
-    # second and c's plan on n1 is withdrawn. Re-planned at 3 on n2 alone, in due
+    # second and c's plan on n1 is withdrawn. Rescheduled at 3 on n2 alone, in due
     # order: c (due since 2) [3, 8), then b (due since 3) [8, 11). By the repair at
     # 10 both have started. The workflow finishes at 11.
     for planner in (None, OnlineEft()):

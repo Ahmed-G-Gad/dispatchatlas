@@ -56,14 +56,14 @@ def _brute_force(shop: JobShop, first: Decoded, second: Decoded) -> int:
 
 VARIANTS: list[Callable[[JobShop], Representation[Any]]] = [
     lambda shop: KeyRepresentation(shop, "perturb", 0.02),
-    lambda shop: KeyRepresentation(shop, "redraw"),
+    lambda shop: KeyRepresentation(shop, "resample"),
     lambda shop: SequenceRepresentation(shop, "swap"),
     lambda shop: SequenceRepresentation(shop, "mixed"),
 ]
 
 
 @pytest.mark.parametrize("builder", BUILDERS)
-@pytest.mark.parametrize("variant", VARIANTS, ids=["perturb", "redraw", "swap", "mixed"])
+@pytest.mark.parametrize("variant", VARIANTS, ids=["perturb", "resample", "swap", "mixed"])
 def test_observers_do_not_change_the_run(
     builder: BuilderName, variant: Callable[[JobShop], Representation[Any]]
 ) -> None:

@@ -180,7 +180,7 @@ def test_move_distances_measure_every_representation_on_the_same_solutions() -> 
 
 def test_move_distances_equal_brute_force_of_each_solution_and_its_move() -> None:
     shop = JobShop.from_problem(small_job_shop())
-    representation = KeyRepresentation(shop, "redraw", 0.1, 2)
+    representation = KeyRepresentation(shop, "resample", 0.1, 2)
     distances = move_distances(representation, samples=25, seed=9)
     solutions = np.random.default_rng(derive_seed(9, SOLUTION_STREAM))
     moves = np.random.default_rng(derive_seed(9, MOVE_STREAM))

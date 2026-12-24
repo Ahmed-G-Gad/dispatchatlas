@@ -204,7 +204,7 @@ def test_one_agent_class_is_registered_under_both_targets():
         ("q-learning-dispatching", {"learning_rate": 1.5}),
         ("sarsa-dispatching", {"discount": -0.1}),
         ("sarsa-dispatching", {"exploration": 1.1}),
-        ("q-learning-dispatching", {"stage_buckets": 0}),
+        ("q-learning-dispatching", {"stage_bins": 0}),
         ("q-learning-dispatching", {"target": "sarsa"}),
         ("reinforce-priority-policy", {"learning_rate": 0.0}),
         ("reinforce-priority-policy", {"temperature": 0.0}),
@@ -290,7 +290,7 @@ def test_budget_progress_follows_the_deterministic_limits_first():
 # ------------------------------------------------------------------ temporal difference
 
 
-def test_states_bucket_progress_and_the_eligible_set():
+def test_states_bin_progress_and_the_eligible_set():
     assert observe(0, 10, 1, 4) == (0, 0)
     assert observe(3, 10, 2, 4) == (1, 1)
     assert observe(9, 10, 7, 4) == (3, 2)
@@ -322,7 +322,7 @@ def test_td_targets_differ_as_defined_on_a_hand_made_transition():
 def test_the_greedy_policy_applies_the_argmax_rule_of_every_state(target):
     problem = random_problem(3, tasks=12, max_modes=2, pools=1)
     decoder = Decoder(problem)
-    agent = Agent(problem, decoder, target=target, learning_rate=0.5, discount=0.9, stage_buckets=4)
+    agent = Agent(problem, decoder, target=target, learning_rate=0.5, discount=0.9, stage_bins=4)
     rng = random.Random(5)
     for _ in range(30):
         episode = agent.episode(rng, 0.3)
@@ -339,7 +339,7 @@ def test_the_greedy_policy_applies_the_argmax_rule_of_every_state(target):
 def test_an_untrained_agent_applies_the_first_rule_everywhere():
     problem = random_problem(4, tasks=10, max_modes=1, pools=0)
     agent = Agent(
-        problem, Decoder(problem), target="sarsa", learning_rate=0.5, discount=0.9, stage_buckets=4
+        problem, Decoder(problem), target="sarsa", learning_rate=0.5, discount=0.9, stage_bins=4
     )
     assert {rule for _, rule in agent.greedy().decisions} == {0}
     assert len(agent.values) == 0
@@ -355,7 +355,7 @@ def test_q_learning_and_sarsa_update_the_same_walk_differently():
             target=target,
             learning_rate=0.5,
             discount=0.9,
-            stage_buckets=4,
+            stage_bins=4,
         )
         for state in ((0, 1), (2, 0)):
             agent.values.row(state)[:] = [0.0, 1.0, 0.5, 0.25]
@@ -412,7 +412,7 @@ def test_the_slack_rule_counts_the_path_after_the_task():
 def test_episodes_decode_to_the_schedule_the_agent_built(target):
     problem = random_problem(7, tasks=15, max_modes=3, pools=1, network=True)
     decoder = Decoder(problem)
-    agent = Agent(problem, decoder, target=target, learning_rate=0.5, discount=0.9, stage_buckets=4)
+    agent = Agent(problem, decoder, target=target, learning_rate=0.5, discount=0.9, stage_bins=4)
     rng = random.Random(1)
     for _ in range(5):
         episode = agent.episode(rng, 0.5)
@@ -479,7 +479,7 @@ class CountingRandom(random.Random):
 def test_episodes_draw_one_uniform_number_per_step_and_an_index_per_exploration():
     problem = random_problem(18, tasks=14, max_modes=2, pools=1)
     agent = Agent(
-        problem, Decoder(problem), target="sarsa", learning_rate=0.5, discount=0.9, stage_buckets=4
+        problem, Decoder(problem), target="sarsa", learning_rate=0.5, discount=0.9, stage_bins=4
     )
     rng = CountingRandom(3)
     agent.episode(rng, 0.0)

@@ -104,7 +104,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   bound list. The shape that a solver requires of a problem is a structure. A planning
   pass that an event overtook is interrupted. The size of a swarm is `swarm_size`. The
   ledger of a result folder is its inventory, and the verdict of a replay is its
-  outcome. Code and pickles that use an old name, and the result folders of version
+  outcome. A key that takes a new uniform value is resampled. The repeat calls that keep
+  idle processors busy are a background load, and the state of the learning dispatchers
+  has bins. Code and pickles that use an old name, and the result folders of version
   0.1.0, do not work with this version. Experiment files, problems, schedules and
   results of version 0.1.0 that hold none of the old words stay valid. The table gives
   the old and the new names.
@@ -159,16 +161,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   | the field `verdict` of `ReplayEntry`, the keyword `verdict` of `ReplayReport.count` | `outcome` |
   | the key `verdict` in the output of `experiment replay` with `--json` | `outcome` |
   | the lines `verdicts` of `experiment replay` and `verdict` of `check` | `outcomes`, `outcome` |
+  | the key move `"redraw"`, a value of `KEY_MOVES` and of the parameter `key_move` | `"resample"` |
+  | the parameter `stage_buckets` of `q-learning-dispatching` and `sarsa-dispatching`, and of `Agent` and `observe` in their module | `stage_bins` |
+  | the constant `READY_BUCKETS` of `dispatchatlas.solvers.learning.temporal_difference` | `READY_BINS` |
+  | the keyword `replan` of `check_campaign` | `compare_plan` |
+  | the option `--no-replan` of `campaign check` | `--no-compare-plan` |
+  | the finding codes `recipe-missing`, `recipe-unreadable`, `recipe-altered` | `experiment-missing`, `experiment-unreadable`, `experiment-altered` |
+  | the keywords `ballast`, `ballast_seed` of `run_calls` and `process_run_batch` | `background_load`, `background_seed` |
+  | the field `ballast` of `CallFacts`, with its key in a row and in an error record | `background` |
+  | the fields `ballast_runs`, `ballast` of `CallReport`, with their keys in `<rows stem>.report.json` | `background_runs`, `background` |
+  | the file `<rows stem>.ballast.jsonl` | `<rows stem>.background.jsonl` |
 
   The other finding codes that remain keep their names. The schema numbers of plans and
   records, and the versions of a bundle manifest and of the record of an online run, stay
   as they are, so a number does not tell a file of version 0.1.0 from one of this
   version. Seeds do not depend on the changed names. Config hashes and run ids do not
-  either, unless an experiment gives a swarm method its size, because the name of a
-  given parameter is part of the configuration. The digest of a whole plan or record
-  depends on the names, because the key is part of the document.
-  `dispatchatlas.tuning.Experiment`, one run of a race, is another class and keeps its
-  name.
+  either, unless an experiment gives a swarm method its size or gives `key_move` or
+  `stage_bins`, because the name and the value of a given parameter are part of the
+  configuration. The digest of a whole plan or record depends on the names, because the
+  key is part of the document. A rows file that `run_calls` of version 0.1.0 wrote can
+  be resumed. Its finished rows keep the key `ballast`, and the new rows have
+  `background`. `dispatchatlas.tuning.Experiment`, one run of a race, is another class
+  and keeps its name.
 - The readers of plans, run records, failure records and session records require
   every field they read, and refuse a file that lacks one. The two fields that the
   library writes only when they apply stay optional: `bounds` of an outcome and

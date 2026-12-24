@@ -316,8 +316,8 @@ genotype and its operators only:
 
 - A random solution is one uniform number per operation, kept as the keys or
   sorted into a job sequence, so both variants draw the same job sequence.
-- Every move changes the genotype. One key redrawn answers an insert
-  (`key_move="redraw"` and `sequence_move="insert"`, the defaults), and two keys
+- Every move changes the genotype. One key resampled answers an insert
+  (`key_move="resample"` and `sequence_move="insert"`, the defaults), and two keys
   perturbed by the step `key_step` answer a swap (`"perturb"` and `"swap"`).
   `calibrate_step` of `dispatchatlas.solvers.shop.distance` sets the step at
   which the median distance of the keys' move equals the swap's.

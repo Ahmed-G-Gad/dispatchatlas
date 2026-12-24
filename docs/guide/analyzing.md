@@ -196,7 +196,7 @@ one behind `dispatchatlas experiment check`, without planning the experiment
 again. The dataset keeps the report (`Dataset.check`), a blocking finding is
 logged as a warning, and each blocking finding and limitation for the analysed
 protocol becomes a limitation whose topic is the code of the finding, such as
-`recipe-altered`, `cells-partial`, `trace-time-axis`, or
+`experiment-altered`, `cells-partial`, `trace-time-axis`, or
 `sessions-differ-code`. A finding covers the whole directory, whatever
 solvers and problems the analysis selects. Five findings are left out,
 because the analysis states them itself over the analysed solvers and

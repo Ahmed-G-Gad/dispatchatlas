@@ -114,14 +114,14 @@ class _Calls:
             done_before=len(calls) - written - failures,
             skipped_failed=0,
             failures=failures,
-            ballast_runs=0,
+            background_runs=0,
             stopped="max-failures" if failures else None,
             workers=1,
             cpus=(None,),
             elapsed_seconds=0.0,
             rows=rows,
             errors=rows.with_name(f"{rows.stem}.errors.jsonl"),
-            ballast=None,
+            background=None,
         )
 
 
@@ -261,8 +261,8 @@ def test_the_run_of_calls_gets_the_options_the_batch_was_given(
         rows,
         workers=3,
         pin=False,
-        ballast=True,
-        ballast_seed=5,
+        background_load=True,
+        background_seed=5,
         allow_changed_run=True,
         max_failures=2,
         timeout_seconds=9.5,
@@ -284,8 +284,8 @@ def test_the_run_of_calls_gets_the_options_the_batch_was_given(
         "cpus": CPUS,
         "workers": 3,
         "pin": False,
-        "ballast": True,
-        "ballast_seed": 5,
+        "background_load": True,
+        "background_seed": 5,
         "allow_changed_run": True,
         "max_failures": 2,
         "timeout_seconds": 9.5,
@@ -511,7 +511,7 @@ def test_worker_processes_write_the_costs_and_the_facts_of_their_runs(first_job:
         assert row["revision"] == "abc"
         assert row["experiment"]["stop"] == asdict(STOP)
         assert row["run"]["workers"] == len(CPUS)
-        assert row["run"]["ballast"] is False
+        assert row["run"]["background"] is False
         if PIN:
             assert row["run"]["cpu"] in CPUS
 
@@ -592,14 +592,14 @@ def test_a_torn_last_line_stops_a_resume_until_the_rows_are_repaired(
     assert (batch.executed, batch.replayed) == (1, 1)
 
 
-@pytest.mark.skipif(len(CPUS) < 2, reason="ballast needs a processor with nothing to run")
-def test_ballast_keeps_the_idle_processor_busy_while_the_experiment_runs(tmp_path: Path) -> None:
+@pytest.mark.skipif(len(CPUS) < 2, reason="a background load needs a processor with nothing to run")
+def test_the_background_load_keeps_the_idle_processor_busy(tmp_path: Path) -> None:
     rows = tmp_path / "rows.jsonl"
-    batch = _batch(rows, ballast=True)
+    batch = _batch(rows, background_load=True)
     assert batch([_experiment()]) == [noisy_cost(_experiment())]
     assert batch.last_report is not None
-    assert batch.last_report.ballast_runs >= 1
-    assert len(list(read_rows(rows))) == 1  # the rows of the ballast are discarded
+    assert batch.last_report.background_runs >= 1
+    assert len(list(read_rows(rows))) == 1  # the rows of the background load are discarded
 
 
 # ------------------------------------------------------------------ two jobs, worker processes

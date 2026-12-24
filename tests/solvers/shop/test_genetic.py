@@ -50,8 +50,8 @@ from tests.solvers.shop.contract import check_contract
 from tests.solvers.shop.families import PAIRED_BUILDERS, Recording, one_job, untimed
 from tests.solvers.shop.instances import ta01
 
-# The paired moves: one key redrawn with the insert, two keys perturbed with the swap.
-PAIRED_MOVES: list[tuple[KeyMove, SequenceMove]] = [("redraw", "insert"), ("perturb", "swap")]
+# The paired moves: one key resampled with the insert, two keys perturbed with the swap.
+PAIRED_MOVES: list[tuple[KeyMove, SequenceMove]] = [("resample", "insert"), ("perturb", "swap")]
 
 # A step of two perturbed keys within the range that calibrate_step gives on Taillard's shops.
 STEP = 0.6
@@ -657,7 +657,7 @@ def test_a_mutation_is_one_move_of_the_variant_tuned_kind(
     moves = breeding.mutations[keys]
     assert len(moves) == evaluations - POPULATION + 1
     assert {int(np.count_nonzero(m.moved != m.genotype)) for m in moves} == {keys.key_count}
-    assert keys.key_count == (1 if key_move == "redraw" else 2)
+    assert keys.key_count == (1 if key_move == "resample" else 2)
     moves = breeding.mutations[sequence]
     assert len(moves) == evaluations - POPULATION + 1
     for move in moves:
@@ -698,7 +698,7 @@ def test_the_genetic_algorithm_replays_from_its_seed() -> None:
 
 
 @pytest.mark.parametrize("sequence_crossover", ["ppx", "jox"])
-@pytest.mark.parametrize(("key_move", "sequence_move"), [*PAIRED_MOVES, ("redraw", "mixed")])
+@pytest.mark.parametrize(("key_move", "sequence_move"), [*PAIRED_MOVES, ("resample", "mixed")])
 @pytest.mark.parametrize("builder", BUILDERS)
 def test_the_genetic_algorithm_passes_the_contract(
     builder: BuilderName,

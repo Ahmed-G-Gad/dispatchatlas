@@ -47,11 +47,11 @@ rows file.
   ``timeout_seconds`` passes) has no row, and the next invocation on the rows file
   retries it. A batch with an experiment that has no row raises
   :class:`ExperimentsFailedError`, which also stands for the stop of the run of calls
-  after ``max_failures`` failures. The tuning then ends, the errors are in the sidecar
+  after ``max_failures`` failures. The tuning then ends, the errors are in the errors file
   of the rows file, and a new job resumes once the cause is fixed. Nothing makes up a
   cost for a run that failed: it would be recorded nowhere, and a resume could not
   reproduce it.
-- **Ballast.** With ``ballast=True`` the processors that have no experiment to run
+- **Background load.** With ``background_load=True`` the processors that have no experiment to run
   are kept busy with repeats of the experiments of the batch, whose rows are discarded,
   until the last real experiment ends, so that the time of an experiment is never
   measured on a half-idle node. A calibration job that measures the cost of an
@@ -204,7 +204,7 @@ class ExperimentsFailedError(DispatchAtlasError):
 
     Attributes:
         missing: The canonical keys of the experiments that have no row.
-        errors: The errors sidecar of the rows file, which says why each run failed.
+        errors: The errors file beside the rows file, which says why each run failed.
     """
 
     def __init__(self, missing: Sequence[str], total: int, errors: Path) -> None:
@@ -337,8 +337,8 @@ def process_run_batch(
     workers: int | None = None,
     pin: bool = True,
     stamp: Mapping[str, Any] | None = None,
-    ballast: bool = False,
-    ballast_seed: int | None = None,
+    background_load: bool = False,
+    background_seed: int | None = None,
     allow_changed_run: bool = False,
     max_failures: int = 1,
     timeout_seconds: float | None = None,
@@ -379,11 +379,11 @@ def process_run_batch(
             the stamp must carry no job id, host name, or time: a job that resumes
             another's has different ones. The names of the fields of a row, and
             ``experiment``, are taken.
-        ballast: Keep the processors that have no experiment to run busy with repeats
+        background_load: Keep the processors that have no experiment to run busy with repeats
             of the experiments of the batch, whose rows are discarded, until the last
             real experiment ends. For a calibration job, so that no cost is measured on
             a node that is half idle.
-        ballast_seed: The seed of the order of the repeats. It is by default one derived from
+        background_seed: The seed of the order of the repeats. It is by default one derived from
             the name of the rows file.
         allow_changed_run: Resume although the stamp, the workers, or the processors
             differ from the first invocation's. Rows made under other stop criteria or
@@ -394,7 +394,7 @@ def process_run_batch(
         python: The interpreter of the children. It is the running one by default.
         environment: Variables added to the environment of the children.
         cwd: Working directory of the children.
-        clean_tokens: Words removed from the error messages of the sidecar.
+        clean_tokens: Words removed from the error messages of the errors file.
         log: Logger for progress.
 
     Returns:
@@ -428,8 +428,8 @@ def process_run_batch(
         "cpus": cpus,
         "workers": workers,
         "pin": pin,
-        "ballast": ballast,
-        "ballast_seed": ballast_seed,
+        "background_load": background_load,
+        "background_seed": background_seed,
         "allow_changed_run": allow_changed_run,
         "max_failures": max_failures,
         "timeout_seconds": timeout_seconds,

@@ -89,7 +89,7 @@ def make_representation(
     Args:
         shop: The job shop.
         representation: ``"keys"`` or ``"sequence"``.
-        key_move: The key move, ``"perturb"`` or ``"redraw"``.
+        key_move: The key move, ``"perturb"`` or ``"resample"``.
         key_step: The standard deviation of a key perturbation.
         sequence_move: The sequence move, ``"swap"``, ``"insert"`` or ``"mixed"``.
         crossover: The crossover of job sequences, ``"ppx"`` or ``"jox"``.

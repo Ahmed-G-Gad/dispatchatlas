@@ -141,7 +141,7 @@ def random_modes(problem: Problem, rng: random.Random) -> list[int]:
 def mutate_modes(
     problem: Problem, modes: Sequence[int], rng: random.Random, rate: float
 ) -> list[int]:
-    """Redraw each task's mode with probability ``rate``, among its other modes."""
+    """Resample each task's mode with probability ``rate``, among its other modes."""
     result = list(modes)
     for i, task in enumerate(problem.tasks):
         count = len(task.modes)

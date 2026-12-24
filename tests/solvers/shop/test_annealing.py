@@ -30,8 +30,8 @@ from tests.solvers.shop.contract import check_contract
 from tests.solvers.shop.families import PAIRED_BUILDERS, Recording, one_job, untimed
 from tests.solvers.shop.instances import ta01
 
-# The paired moves: one key redrawn with the insert, two keys perturbed with the swap.
-PAIRED_MOVES: list[tuple[KeyMove, SequenceMove]] = [("redraw", "insert"), ("perturb", "swap")]
+# The paired moves: one key resampled with the insert, two keys perturbed with the swap.
+PAIRED_MOVES: list[tuple[KeyMove, SequenceMove]] = [("resample", "insert"), ("perturb", "swap")]
 
 # A step of two perturbed keys within the range that calibrate_step gives on Taillard's shops.
 STEP = 0.6
@@ -138,7 +138,7 @@ def test_every_annealing_run_ends_at_its_evaluation_limit(evaluations: int) -> N
 @pytest.mark.parametrize("make", PROBLEMS)
 def test_the_last_move_is_decided_at_the_final_temperature(make: Callable[[], Problem]) -> None:
     # Twelve samples give every variant a move that changes the makespan of the 3x3 shop, so
-    # that the temperatures are positive. One redrawn key there often leaves it as it was.
+    # that the temperatures are positive. One resampled key there often leaves it as it was.
     for builder in PAIRED_BUILDERS:
         for solver in _variants(builder, calibration_samples=12):
             result = solver.solve(make(), StopCriteria(max_evaluations=120), seed=21)
@@ -327,7 +327,7 @@ def test_annealing_runs_under_an_iteration_or_a_time_limit_alone(
 # ------------------------------------------------------------------ results
 
 
-@pytest.mark.parametrize(("key_move", "sequence_move"), [*PAIRED_MOVES, ("redraw", "mixed")])
+@pytest.mark.parametrize(("key_move", "sequence_move"), [*PAIRED_MOVES, ("resample", "mixed")])
 @pytest.mark.parametrize("builder", BUILDERS)
 def test_annealing_passes_the_contract(
     builder: BuilderName, key_move: KeyMove, sequence_move: SequenceMove

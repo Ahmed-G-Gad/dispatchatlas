@@ -54,7 +54,7 @@ def test_a_loaded_dataset_holds_the_report_of_the_check(
     assert dataset.check is not None
     assert dataset.check.ok
     # The analysis does not derive the plan again, and the report says so.
-    assert dataset.check.findings == check_experiment(directory, replan=False).findings
+    assert dataset.check.findings == check_experiment(directory, compare_plan=False).findings
     assert [finding.code for finding in dataset.check.findings] == ["plan-not-compared"]
     assert caplog.text == ""
     assert dataset.select(solvers=["hc"]).check is dataset.check
@@ -92,14 +92,14 @@ def test_a_blocking_finding_becomes_a_limitation_and_a_warning(
     with caplog.at_level(logging.WARNING):
         dataset = load_dataset(directory)
     assert "1 blocking finding(s)" in caplog.text
-    assert "recipe-missing" in caplog.text
+    assert "experiment-missing" in caplog.text
     for protocol in ("evals", "more"):
         topics = {
             item.topic: item.message
             for item in summarize(dataset, replace(FAST, protocol=protocol)).limitations
         }
-        assert "experiment.json is missing" in topics["recipe-missing"]
-        assert topics["recipe-missing"].endswith(
+        assert "experiment.json is missing" in topics["experiment-missing"]
+        assert topics["experiment-missing"].endswith(
             "counts this as blocking: the results are not ready to be used."
         )
 
@@ -114,7 +114,7 @@ def test_missing_runs_are_named_by_cell_and_reported_once(directory: Path) -> No
     )
     # The analysis states the missing runs itself and names their cell, so neither
     # the finding on the runs nor the one on the partial cell is repeated.
-    report = check_experiment(directory, replan=False)
+    report = check_experiment(directory, compare_plan=False)
     assert {"runs-unattempted", "cells-partial"} <= {item.code for item in report.findings}
     assert "runs-unattempted" not in topics
     assert "cells-partial" not in topics
@@ -148,7 +148,7 @@ def test_a_cell_with_failed_runs_is_carried_and_one_with_missing_runs_is_not(
 def test_findings_the_analysis_states_itself_are_not_repeated(directory: Path) -> None:
     for path in sorted((directory / RUNS / "hc").rglob("*-evals.json")):
         fail(directory, path, ErrorKind.TIMEOUT)
-    report = check_experiment(directory, replan=False)
+    report = check_experiment(directory, compare_plan=False)
     assert {"runs-failed", "solver-without-records"} <= {item.code for item in report.findings}
     topics = _topics(directory)
     assert "hc 4 timeout" in topics["failures"]
@@ -181,7 +181,7 @@ def test_an_overrun_and_divergent_stop_reasons_are_stated_once(tmp_path: Path) -
             outcome=replace(record.outcome, stop_reason=StopReason.STAGNATION),
         ),
     )
-    report = check_experiment(directory, replan=False)
+    report = check_experiment(directory, compare_plan=False)
     found = {item.code: item.message for item in report.findings}
     assert {"budget-overrun", "stop-reasons-diverge"} <= set(found)
     summary = summarize(load_dataset(directory), replace(FAST, protocol="timed"))

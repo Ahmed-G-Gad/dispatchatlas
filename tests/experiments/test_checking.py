@@ -231,24 +231,26 @@ def test_the_facts_of_a_record_are_the_notes_of_the_engine_with_a_kind(clean: Pa
 def test_a_missing_experiment_file_blocks(directory: Path) -> None:
     (directory / EXPERIMENT_FILE).unlink()
     report = check(directory)
-    assert "is missing" in one(report, "recipe-missing").message
-    assert [finding.code for finding in report.of("blocking")] == ["recipe-missing"]
+    assert "is missing" in one(report, "experiment-missing").message
+    assert [finding.code for finding in report.of("blocking")] == ["experiment-missing"]
 
 
 def test_an_experiment_file_that_is_no_experiment_blocks(directory: Path) -> None:
     (directory / EXPERIMENT_FILE).write_text("{ not json", encoding="utf-8")
-    assert [finding.code for finding in check(directory).of("blocking")] == ["recipe-unreadable"]
+    assert [finding.code for finding in check(directory).of("blocking")] == [
+        "experiment-unreadable"
+    ]
     (directory / EXPERIMENT_FILE).write_text('{"schema": "other"}', encoding="utf-8")
-    assert "is not a" in one(check(directory), "recipe-unreadable").message
+    assert "is not a" in one(check(directory), "experiment-unreadable").message
 
 
 def test_an_experiment_file_edited_after_it_was_stored_blocks(directory: Path) -> None:
     recorded = json.loads((directory / EXPERIMENT_FILE).read_text("utf-8"))["config_hash"]
     edit(directory / EXPERIMENT_FILE, lambda document: document["experiment"].update(replicates=30))
     report = check(directory)
-    finding = one(report, "recipe-altered")
+    finding = one(report, "experiment-altered")
     assert f"records {recorded[:12]}" in finding.message
-    assert [item.code for item in report.of("blocking")] == ["recipe-altered"]
+    assert [item.code for item in report.of("blocking")] == ["experiment-altered"]
 
 
 def test_a_missing_plan_ends_the_check(directory: Path) -> None:
@@ -294,7 +296,7 @@ def test_a_file_the_system_does_not_let_read_is_a_finding_and_no_error(
         return read_json(path)
 
     monkeypatch.setattr(store, "read_json", refuse)
-    report = check(directory, replan=False)
+    report = check(directory, compare_plan=False)
     assert [finding.code for finding in report.of("blocking")] == ["files-inaccessible"]
     message = one(report, "files-inaccessible").message
     assert f"the operating system does not let read {locked} (Permission denied)" in message
@@ -322,7 +324,7 @@ def test_a_plan_that_the_experiment_does_not_give_blocks(directory: Path) -> Non
         "the plan file was changed after that session" in one(report, "plan-digest-differs").message
     )
     # Without deriving the plan again, the digest of the last session still tells.
-    again = check(directory, replan=False)
+    again = check(directory, compare_plan=False)
     assert "plan-differs" not in codes(again)
     assert {"plan-not-compared", "plan-digest-differs"} <= codes(again)
 
@@ -494,7 +496,7 @@ def test_exclusions_and_caveats_of_another_plan_block_and_another_wording_is_not
         "exclusions[0].reason",
     )
     # The message of a caveat is a field of the plan, compared only with a derived plan.
-    assert one(check(directory, replan=False), "plan-entries-differ").items == (
+    assert one(check(directory, compare_plan=False), "plan-entries-differ").items == (
         "exclusions[0].reason",
     )
 
@@ -530,8 +532,8 @@ def test_derived_entries_of_the_plan_file_that_its_plan_does_not_give_are_noted(
     assert read_plan(directory).to_dict()["fairness"]["fair"]
     edit(directory / PLAN_FILE, change)
     # The entries are derived from the plan the file holds, so no plan is derived for them.
-    for replan in (True, False):
-        report = check(directory, replan=replan)
+    for compare_plan in (True, False):
+        report = check(directory, compare_plan=compare_plan)
         finding = one(report, "plan-entries-differ")
         assert finding.items == (item,)
         assert "Entries that differ: 1." in finding.message
@@ -571,8 +573,8 @@ def test_a_plan_whose_runs_name_what_it_does_not_list_ends_the_check(
     directory: Path, change: Callable[[dict[str, Any]], object], item: str
 ) -> None:
     edit(directory / PLAN_FILE, change)
-    for replan in (True, False):
-        report = check(directory, replan=replan)
+    for compare_plan in (True, False):
+        report = check(directory, compare_plan=compare_plan)
         assert [finding.code for finding in report.of("blocking")] == ["plan-inconsistent"]
         (found,) = one(report, "plan-inconsistent").items
         assert found.startswith(item)
@@ -590,7 +592,7 @@ def test_a_plan_that_cannot_be_derived_again_is_a_limitation(tmp_path: Path) -> 
     finding = one(report, "plan-not-derived")
     assert "test-scripted" in finding.message
     assert report.ok
-    assert codes(check_experiment(directory, replan=False)) == {
+    assert codes(check_experiment(directory, compare_plan=False)) == {
         "plan-not-compared",
         "record-without-trace",
     }
@@ -1246,7 +1248,7 @@ def test_a_seed_used_for_two_replicates_of_one_problem_blocks(directory: Path) -
             directory / RUNS / solver / problem / "r001-evals.json",
             lambda record: replace(record, seed=first),
         )
-    report = check(directory, replan=False)
+    report = check(directory, compare_plan=False)
     assert one(report, "seed-reused").items == (f"{problem}: seed {first} for replicates 0, 1",)
     assert "seeds-unpaired" not in codes(report)
     assert not report.ok

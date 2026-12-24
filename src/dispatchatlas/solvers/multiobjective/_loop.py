@@ -15,7 +15,7 @@ a child takes the order crossover of Davis (1985) of its parents' sequences,
 repaired to respect precedence, and each task's mode from either parent with
 equal probability. Otherwise it copies its first parent. With probability
 ``mutation_rate`` it then moves one item to another position or swaps two
-items, again repaired, and each multi-mode task redraws its mode with
+items, again repaired, and each multi-mode task resamples its mode with
 probability ``mode_mutation`` divided by the number of such tasks. A child
 identical to a parent receives further single moves, so that the budget is
 not spent on copies.
@@ -121,7 +121,7 @@ class Evolution:
         crossover_rate: Probability that a child is a crossover of its parents.
         mutation_rate: Probability that a child's sequence receives one move.
         mode_mutation: Expected number of multi-mode tasks whose mode a child
-            redraws.
+            resamples.
 
     Attributes:
         search: The run.
@@ -373,7 +373,7 @@ class MultiObjectiveEvolution(ABC):
         mutation_rate: Probability that a child's sequence receives one insert
             or swap move.
         mode_mutation: Expected number of multi-mode tasks whose mode a child
-            redraws.
+            resamples.
     """
 
     population_size: int = 40

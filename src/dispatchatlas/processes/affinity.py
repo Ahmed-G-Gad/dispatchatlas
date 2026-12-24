@@ -250,7 +250,7 @@ def _hex(mask: int | None) -> str:
 
 
 def _read_mask() -> int | None:
-    """Return the current mask. This is a seam for tests of the read-back refusal."""
+    """Return the current mask, in a function of its own that the tests can replace."""
     return current_mask()
 
 

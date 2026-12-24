@@ -882,7 +882,7 @@ holds for them (`counts`), the number of findings of each severity
 (`severities`), and every finding with all of its items. The counts are
 empty when the check ended at the plan or at a file that could not be read.
 Planning the experiment again loads every problem, so it needs the experiment's
-instance files and solvers. `--no-replan` leaves that comparison out and
+instance files and solvers. `--no-compare-plan` leaves that comparison out and
 says so in a note.
 
 A directory can be checked while a session of the experiment writes into it.

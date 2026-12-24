@@ -20,7 +20,7 @@ temporal-difference control:
   schedule minus the longest path after it, so the slack rule reacts to the
   schedule built so far. Every rule breaks ties by the lowest task index.
 - **States** (:func:`observe`): the fraction of tasks already placed, cut into
-  ``stage_buckets`` equal bins, and the number of eligible tasks: one, two, or
+  ``stage_bins`` equal bins, and the number of eligible tasks: one, two, or
   three or more.
 - **Learning.** The agent chooses rules epsilon-greedily: a uniformly random
   rule with probability ``epsilon``, else the rule of largest action value, the
@@ -62,7 +62,7 @@ from dispatchatlas.solvers.search import Candidate, Search
 
 __all__ = [
     "INFOS",
-    "READY_BUCKETS",
+    "READY_BINS",
     "RULES",
     "ActionValues",
     "Agent",
@@ -81,7 +81,7 @@ type Target = Literal["q-learning", "sarsa"]
 """The bootstrap target of the value updates."""
 
 type State = tuple[int, int]
-"""A construction state: ``(stage bucket, eligible-set bucket)``."""
+"""A construction state: ``(stage bin, eligible-set bin)``."""
 
 RULES: tuple[str, ...] = (
     "shortest-processing-time",
@@ -91,27 +91,27 @@ RULES: tuple[str, ...] = (
 )
 """The dispatching rules the agents choose among, in action order."""
 
-READY_BUCKETS = 3
-"""Number of eligible-set buckets of a state: one, two, and three or more tasks."""
+READY_BINS = 3
+"""Number of eligible-set bins of a state: one, two, and three or more tasks."""
 
 _MINIMUM_SLACK = RULES.index("minimum-slack")
 
 
-def observe(placed: int, total: int, eligible: int, stage_buckets: int) -> State:
+def observe(placed: int, total: int, eligible: int, stage_bins: int) -> State:
     """Return the state before a construction step.
 
     Args:
         placed: Tasks already placed.
         total: Tasks of the problem, at least one.
         eligible: Tasks eligible now, at least one.
-        stage_buckets: Number of equal bins of the placed fraction.
+        stage_bins: Number of equal bins of the placed fraction.
 
     Returns:
-        ``(min(placed * stage_buckets // total, stage_buckets - 1),
-        min(eligible - 1, READY_BUCKETS - 1))``.
+        ``(min(placed * stage_bins // total, stage_bins - 1),
+        min(eligible - 1, READY_BINS - 1))``.
     """
-    stage = min(placed * stage_buckets // total, stage_buckets - 1)
-    return stage, min(eligible - 1, READY_BUCKETS - 1)
+    stage = min(placed * stage_bins // total, stage_bins - 1)
+    return stage, min(eligible - 1, READY_BINS - 1)
 
 
 def greedy_action(values: Sequence[float]) -> int:
@@ -258,7 +258,7 @@ class Agent:
         target: The bootstrap target of the value updates.
         learning_rate: Step size of the value updates.
         discount: Discount of the next state's value.
-        stage_buckets: Number of progress bins of a state.
+        stage_bins: Number of progress bins of a state.
         check: Called before every construction step. The solver passes
             :meth:`~dispatchatlas.solvers.search.Search.check`, which stops a
             construction that runs past the time limit.
@@ -275,7 +275,7 @@ class Agent:
         target: Target,
         learning_rate: float,
         discount: float,
-        stage_buckets: int,
+        stage_bins: int,
         check: Callable[[], None] | None = None,
     ) -> None:
         self.problem = problem
@@ -283,7 +283,7 @@ class Agent:
         self.target = target
         self.learning_rate = learning_rate
         self.discount = discount
-        self.stage_buckets = stage_buckets
+        self.stage_bins = stage_bins
         self.values = ActionValues(len(RULES))
         self.rules = DispatchRules(problem)
         self._check = check
@@ -320,7 +320,7 @@ class Agent:
         while eligible:
             if self._check is not None:
                 self._check()
-            state = observe(len(builder.sequence), problem.size, len(eligible), self.stage_buckets)
+            state = observe(len(builder.sequence), problem.size, len(eligible), self.stage_bins)
             if rng is None:
                 rule = greedy_action(self.values.get(state))
             else:
@@ -365,7 +365,7 @@ class TemporalDifferenceDispatching:
         discount: Discount of the next state's value, in ``[0, 1]``.
         exploration: Exploration rate at the start of the run, in ``[0, 1]``.
             It falls linearly to zero as the budget is spent.
-        stage_buckets: Number of equal bins of the placed fraction in a state,
+        stage_bins: Number of equal bins of the placed fraction in a state,
             at least 1.
     """
 
@@ -373,7 +373,7 @@ class TemporalDifferenceDispatching:
     learning_rate: float = 0.5
     discount: float = 0.9
     exploration: float = 0.3
-    stage_buckets: int = 4
+    stage_bins: int = 4
 
     def __post_init__(self) -> None:
         if self.target not in ("q-learning", "sarsa"):
@@ -384,8 +384,8 @@ class TemporalDifferenceDispatching:
             raise ValueError("discount must lie in [0, 1]")
         if not 0.0 <= self.exploration <= 1.0:
             raise ValueError("exploration must lie in [0, 1]")
-        if self.stage_buckets < 1:
-            raise ValueError("stage_buckets must be at least 1")
+        if self.stage_bins < 1:
+            raise ValueError("stage_bins must be at least 1")
 
     @property
     def info(self) -> SolverInfo:
@@ -406,7 +406,7 @@ class TemporalDifferenceDispatching:
             target=self.target,
             learning_rate=self.learning_rate,
             discount=self.discount,
-            stage_buckets=self.stage_buckets,
+            stage_bins=self.stage_bins,
             check=search.check,
         )
         latest: Candidate | None = None
