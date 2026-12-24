@@ -25,7 +25,6 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.14.0"
-          require-checksums: true
           python-version: "3.12"
       - run: uv sync --locked
       - run: uv run ruff format --check .
@@ -50,7 +49,6 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.14.0"
-          require-checksums: true
           python-version: ${{ matrix.python }}
       - run: uv sync --locked
       - run: uv run pytest
@@ -66,7 +64,6 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.14.0"
-          require-checksums: true
           python-version: "3.14"
       - run: uv sync --locked --extra exact
       - run: uv run pytest
@@ -87,7 +84,6 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.14.0"
-          require-checksums: true
           python-version: ${{ matrix.python }}
       - run: uv sync --locked --extra wfcommons
       - run: uv run pytest tests/benchmarks/test_wfchef.py
@@ -103,7 +99,6 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.14.0"
-          require-checksums: true
           python-version: "3.12"
       - run: uv build --no-sources
       - run: uvx twine@7.0.0 check --strict dist/*
