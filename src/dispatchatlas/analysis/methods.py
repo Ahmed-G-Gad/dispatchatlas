@@ -358,8 +358,8 @@ _METHODS: tuple[Method, ...] = (
         f"{_STATS}.power.detectable_effect_size",
     ),
     Method(
-        "paired-campaign-power",
-        "Power of the paired signed-rank decisions of a campaign",
+        "paired-experiment-power",
+        "Power of the paired signed-rank decisions of an experiment",
         "power",
         "Simulates the integer-valued runs of two variants on every instance of several "
         "families and counts how often the exact one-sided signed-rank test with Pratt's zeros, "
@@ -375,7 +375,7 @@ _METHODS: tuple[Method, ...] = (
             "holm1979simple",
             "schuirmann1987comparison",
         ),
-        f"{_STATS}.power.paired_campaign_power",
+        f"{_STATS}.power.paired_experiment_power",
     ),
     Method(
         "relative-percentage-deviation",

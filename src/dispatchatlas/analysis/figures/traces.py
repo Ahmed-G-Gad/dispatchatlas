@@ -66,7 +66,7 @@ class Convergence:
     """Convergence curves of every solver.
 
     Attributes:
-        curves: One curve per solver with planned runs, in campaign order.
+        curves: One curve per solver with planned runs, in experiment order.
         budget: What measures the effort.
         problems: The problems the runs solved.
     """

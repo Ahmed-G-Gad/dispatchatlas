@@ -13,9 +13,9 @@ A diagram can be built from values computed elsewhere, such as the
 the procedure of :func:`~dispatchatlas.analysis.summary.summarize` with the
 default :class:`~dispatchatlas.analysis.config.AnalysisConfig`: each cell
 scores the mean (or configured statistic) of its planned runs, a failure
-counting as the worst value. The complete blocks are ranked, and the omnibus
-test gates the Nemenyi test, whose critical values come from the statistics
-package.
+counting as the worst value. The complete blocks are ranked, and the Nemenyi
+test runs when the omnibus test rejects. Its critical values come from the
+statistics package.
 """
 
 from __future__ import annotations

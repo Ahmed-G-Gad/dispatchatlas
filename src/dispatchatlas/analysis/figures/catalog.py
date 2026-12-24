@@ -1,4 +1,4 @@
-"""The figure catalog, and the function that writes every figure of a campaign.
+"""The figure catalog, and the function that writes every figure of an experiment.
 
 :data:`CATALOG` is the one list of figure families: each
 :class:`FigureSpec` names a family, describes it, cites its method, and
@@ -7,8 +7,8 @@ analysis settings, and the theme. :func:`render_figures` writes every figure
 whose inputs are present, in both formats, under stable file names:
 ``<name>.svg`` and ``<name>.tex``, where the name is the family id, or, for
 the Pareto fronts, ``pareto-front-<problem>``. :func:`family_of` maps a name
-back to its family. A family whose inputs are absent, such as fronts in a
-campaign of single-objective problems, writes nothing.
+back to its family. A family whose inputs are absent, such as fronts in an
+experiment of single-objective problems, writes nothing.
 
 The settings make the figures read what the tables of the same analysis
 read: the protocol, solvers, and problems it selects, and the objective and
@@ -269,11 +269,11 @@ def render_figures(
     formats: Sequence[str] = FORMATS,
     config: AnalysisConfig | None = None,
 ) -> list[Path]:
-    """Write every applicable figure of a campaign's runs.
+    """Write every applicable figure of an experiment's runs.
 
     Args:
         dataset: An analysis :class:`~dispatchatlas.analysis.dataset.Dataset`,
-            a sequence of :class:`~dispatchatlas.campaigns.records.RunRecord`,
+            a sequence of :class:`~dispatchatlas.experiments.records.RunRecord`,
             or an object with a ``runs`` attribute holding run records and
             optionally a ``failures`` attribute holding failure records.
         directory: Where to write. When the runs span several protocols,

@@ -11,7 +11,7 @@ from dispatchatlas.solvers.continuous.core import (
     Box,
     Ordered,
     Run,
-    initial_population,
+    initial_points,
     midpoint_repair,
 )
 from dispatchatlas.solvers.continuous.encoded import EncodedSolver
@@ -23,10 +23,10 @@ __all__ = ["DifferentialEvolution"]
 class DifferentialEvolution(EncodedSolver):
     """DE/rand/1/bin, the differential evolution of Storn and Price (1997).
 
-    Each generation builds one trial vector per member, the *target* ``x_i``,
+    Each generation builds one trial vector per individual, the *target* ``x_i``,
     from the population at the start of the generation:
 
-    1. **mutation**: ``v = x_a + F (x_b - x_c)`` for three distinct members
+    1. **mutation**: ``v = x_a + F (x_b - x_c)`` for three distinct individuals
        ``a``, ``b``, ``c`` other than ``i``, drawn uniformly.
     2. **binomial crossover**: the trial takes each coordinate from ``v`` with
        probability ``CR`` and from ``x_i`` otherwise. One coordinate drawn
@@ -36,10 +36,10 @@ class DifferentialEvolution(EncodedSolver):
     On a strict box a mutated coordinate that leaves the box is moved halfway
     back to the target's coordinate, the repair of JADE (Zhang and Sanderson
     2009). Random keys need no repair. The population starts uniform in the
-    box, with the seed, if any, as one member.
+    box, with the seed, if any, as one individual.
 
     Attributes:
-        population_size: Members ``NP``, at least 4. ``None`` uses ``5 D`` for
+        population_size: Individuals ``NP``, at least 4. ``None`` uses ``5 D`` for
             a ``D``-dimensional box, the lower end of the 5 D to 10 D that Storn
             and Price recommend, which leaves more generations in a budget.
         scale_factor: Difference weight ``F``, in (0, 2]. They recommend 0.5.
@@ -55,8 +55,8 @@ class DifferentialEvolution(EncodedSolver):
         id="differential-evolution",
         name="Differential evolution",
         family="population",
-        summary="Adds a scaled difference of two random members to a third, crosses the "
-        "result with each member coordinate by coordinate, and keeps the trial when it "
+        summary="Adds a scaled difference of two random individuals to a third, crosses the "
+        "result with each individual coordinate by coordinate, and keeps the trial when it "
         "is no worse, over random-key vectors.",
         references=("storn1997differential", "bean1994genetic", "zhang2009jade"),
     )
@@ -74,7 +74,7 @@ class DifferentialEvolution(EncodedSolver):
         """Evolve the population until the run is exhausted."""
         box = run.box
         size = self.population_size or max(4, 5 * box.dimension)
-        population, fitness = initial_population(run, size, rng)
+        population, fitness = initial_points(run, size, rng)
         while True:
             run.next_iteration()
             trials = [self._trial(population, target, box, rng) for target in range(size)]

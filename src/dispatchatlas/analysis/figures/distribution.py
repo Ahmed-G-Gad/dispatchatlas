@@ -60,7 +60,7 @@ class Distribution:
     """Box plots of every solver's relative deviations.
 
     Attributes:
-        boxes: One box per solver, in campaign order.
+        boxes: One box per solver, in experiment order.
         problems: The problems whose runs the boxes pool.
         excluded: Problems left out because their best value is not positive.
         objective: Name of the objective measured, empty when unknown.

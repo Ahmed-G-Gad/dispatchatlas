@@ -1,7 +1,7 @@
 # Getting started
 
 This page installs DispatchAtlas, solves a first problem from Python and from
-the command line, and runs, analyses, and replays a first campaign.
+the command line, and runs, analyses, and replays a first experiment.
 
 ## Installation
 
@@ -122,7 +122,7 @@ problem     job-shop-6x4-1: valid, 24 tasks, 4 resources, 18 dependencies
 features    groups, precedence
 objectives  makespan
 schedule    results/tabu.json (result, 24 assignments)
-verdict     feasible
+outcome     feasible
 values      makespan 361
 ```
 
@@ -130,14 +130,14 @@ Only the reported time differs between machines. `dispatchatlas solvers
 list`, `dispatchatlas benchmarks list`, and `dispatchatlas suites list` show
 what is available, and `--help` explains every command.
 
-## A first campaign
+## A first experiment
 
-A campaign compares solvers under equal conditions. This one, from the
-repository's `examples/campaigns/quickstart.toml`, runs three solvers on three
-generated flow shops, each run limited to 1000 evaluated schedules:
+An experiment compares solvers under equal conditions. This one, from the
+repository's `examples/experiments/quickstart.toml`, runs three solvers on
+three generated flow shops, each run limited to 1000 evaluated schedules:
 
 ```toml
---8<-- "examples/campaigns/quickstart.toml"
+--8<-- "examples/experiments/quickstart.toml"
 ```
 
 `neh` is deterministic and runs once per problem. The two stochastic solvers
@@ -145,12 +145,12 @@ run five replicates each, with the same five seeds per problem. Count the runs
 first, then run them:
 
 ```bash
-dispatchatlas campaign estimate examples/campaigns/quickstart.toml
-dispatchatlas campaign run examples/campaigns/quickstart.toml --output results
+dispatchatlas experiment estimate examples/experiments/quickstart.toml
+dispatchatlas experiment run examples/experiments/quickstart.toml --output results
 ```
 
 ```text
-campaign     quickstart (config hash 06cb9a987c5c)
+experiment   quickstart (config hash 06cb9a987c5c)
 runs         33 planned: 0 completed, 0 failed, 33 remaining
 grid         3 problems, 3 solvers, 1 protocol, 0 excluded pairs
 by protocol  evaluations-1000 33
@@ -158,14 +158,14 @@ by solver    neh 3, simulated-annealing 15, random-search 15
 workers      1
 duration     33 runs without a time limit, whose duration has no bound
 
-campaign   quickstart, session 1
-directory  results/quickstart
-runs       33 planned: 33 completed, 0 failed, 0 pending
-session    33 attempts: 33 succeeded, 0 failed, in 3.48 s
+experiment  quickstart, session 1
+directory   results/quickstart
+runs        33 planned: 33 completed, 0 failed, 0 pending
+session     33 attempts: 33 succeeded, 0 failed, in 3.48 s
 ```
 
 Every run leaves one JSON record under `results/quickstart/runs/`. Running the
-command again resumes the campaign: completed runs are kept and only missing
+command again resumes the experiment: completed runs are kept and only missing
 ones run. Analyse the records:
 
 ```bash
@@ -175,7 +175,7 @@ dispatchatlas analyze results/quickstart --output results/quickstart-analysis
 The bundle holds an `index.md` that lists every table and figure, the
 limitations of the analysis, the runs as CSV, the tables in Markdown, CSV, and
 LaTeX, the figures in SVG and TikZ, and a manifest with every file's digest.
-The solver table of this campaign:
+The solver table of this experiment:
 
 | Solver | Runs | Succeeded | Infeasible | Failed | Missing | Success rate | Problems | Average rank |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -188,33 +188,33 @@ Three problems are too few for any pairwise test to reach significance, and
 that the runs reproduce:
 
 ```bash
-dispatchatlas campaign replay results/quickstart
+dispatchatlas experiment replay results/quickstart
 ```
 
 ```text
-campaign  quickstart (config hash 06cb9a987c5c)
-verdicts  33 match, 0 mismatch, 0 skipped, 0 failed
+experiment  quickstart (config hash 06cb9a987c5c)
+outcomes    33 match, 0 mismatch, 0 skipped, 0 failed
 ```
 
-## The same campaign from Python
+## The same experiment from Python
 
 The process backend starts its workers with the `spawn` method, which imports
-the main module again in every worker, so a script that runs a campaign keeps
+the main module again in every worker, so a script that runs an experiment keeps
 its work under `if __name__ == "__main__":`.
 
 ```python
 from dispatchatlas.analysis import load_dataset, summarize, write_bundle
-from dispatchatlas.campaigns import load_campaign, replay, run
+from dispatchatlas.experiments import load_experiment, replay, run
 
 
 def main() -> None:
-    campaign = load_campaign("examples/campaigns/quickstart.toml")
-    summary = run(campaign, "results")
+    experiment = load_experiment("examples/experiments/quickstart.toml")
+    summary = run(experiment, "results")
     dataset = load_dataset(summary.directory)
     for row in summarize(dataset).solver_summaries:
         print(row.solver, row.succeeded, row.planned, round(row.average_rank, 2))
     write_bundle(summary.directory, "results/quickstart-analysis")
-    print(replay(campaign, "results").ok)
+    print(replay(experiment, "results").ok)
 
 
 if __name__ == "__main__":
@@ -231,9 +231,9 @@ True
 ## Next steps
 
 - The [user guide](guide/model.md) explains the data model, benchmarks,
-  solvers, campaigns, and analysis in depth.
+  solvers, experiments, and analysis in depth.
 - The examples in the repository's
   [`examples/`](https://github.com/ahmed-g-gad/dispatchatlas/tree/main/examples)
-  directory compare solvers against a proven optimum, run and analyse a
-  campaign from Python, and place requests on a continuum under two
+  directory compare solvers against a proven optimum, run and analyse an
+  experiment from Python, and place requests on a continuum under two
   objectives.

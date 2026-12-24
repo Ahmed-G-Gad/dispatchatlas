@@ -82,7 +82,7 @@ def bayesian_sign_test(
     """Return the Bayesian sign test of paired differences.
 
     Args:
-        differences: One difference per matched pair. Infinities are allowed.
+        differences: One difference per pair. Infinities are allowed.
         rope: Half-width of the region of practical equivalence, at least 0.
         prior: Pseudo-observations the prior places in the rope, positive.
         samples: Monte Carlo draws for the probabilities, positive.
@@ -126,7 +126,7 @@ def bayesian_signed_rank_test(
     The cost grows as ``samples * (n + 1)^2``.
 
     Args:
-        differences: One finite difference per matched pair.
+        differences: One finite difference per pair.
         rope: Half-width of the region of practical equivalence, at least 0.
         prior: Weight of the prior pseudo-observation at zero, positive.
         samples: Monte Carlo draws, positive.

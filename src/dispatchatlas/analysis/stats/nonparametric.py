@@ -290,7 +290,7 @@ def wilcoxon_signed_rank(
     groups. Infinite differences are allowed and rank above every finite one.
 
     Args:
-        differences: One difference per matched pair. Orient them so that a
+        differences: One difference per pair. Orient them so that a
             positive difference supports the alternative ``"greater"``, for
             example the value of the first sample minus that of the second.
         alternative: ``"two-sided"``, ``"greater"``, or ``"less"``.

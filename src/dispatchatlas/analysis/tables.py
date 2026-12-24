@@ -290,7 +290,7 @@ def runs_table(dataset: Dataset, timeout_score: TimeoutScore = "worst") -> Table
                 ),
             )
         )
-    return Table("runs", f"Runs of campaign {dataset.campaign}", columns, tuple(rows))
+    return Table("runs", f"Runs of experiment {dataset.experiment}", columns, tuple(rows))
 
 
 def cells_table(summary: Summary) -> Table:
@@ -407,9 +407,9 @@ def baselines_table(comparison: BaselineComparison) -> Table:
         comparison.correction,
         comparison.objective,
     )
-    verdict = "is" if comparison.better_than_all else "is not"
+    phrase = "is" if comparison.better_than_all else "is not"
     note = (
-        f"{comparison.focal} {verdict} significantly better than every baseline at alpha = "
+        f"{comparison.focal} {phrase} significantly better than every baseline at alpha = "
         f"{comparison.alpha:g} after the correction over {len(comparison.rows)} comparisons."
     )
     return Table(table.name, table.title, table.columns, table.rows, (*table.notes, note))

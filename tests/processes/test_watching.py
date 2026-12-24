@@ -9,7 +9,12 @@ from pathlib import Path
 import pytest
 
 from dispatchatlas.processes import watching
-from dispatchatlas.processes.snapshots import ProcessInfo, descendants, end_process, snapshot
+from dispatchatlas.processes.snapshot import (
+    ProcessInfo,
+    descendants,
+    end_process,
+    list_processes,
+)
 from dispatchatlas.processes.watching import format_status, watch
 from tests.processes.helpers import console_script, needs_proc, orphan, sleeper, slot_cpus
 
@@ -90,7 +95,7 @@ def test_launchers_above_the_watcher_and_the_runner_are_not_foreign(
         _info(child, runner, "python.exe", base),
         _info(stranger, shell, "python.exe", base),
     )
-    monkeypatch.setattr(watching, "snapshot", lambda: listed)
+    monkeypatch.setattr(watching, "list_processes", lambda: listed)
     monkeypatch.setattr(watching, "is_running", lambda pid: True)
     (status,) = watch(runner, rows=tmp_path / "rows.jsonl", cpus=[0], interval=0.0, until=1)
     assert status.foreign_pids == (stranger,)
@@ -122,7 +127,7 @@ def test_console_scripts_are_interpreters_by_their_executable(
         _info(stranger, shell, "pytest", python),  # a stray test run
         _info(other_user, 1, "unattended-upgr"),  # another user's: no executable to read
     )
-    monkeypatch.setattr(watching, "snapshot", lambda: listed)
+    monkeypatch.setattr(watching, "list_processes", lambda: listed)
     monkeypatch.setattr(watching, "is_running", lambda pid: True)
     (status,) = watch(runner, rows=tmp_path / "rows.jsonl", cpus=[0], interval=0.0, until=1)
     assert status.foreign_pids == (stranger,)
@@ -135,8 +140,8 @@ def test_console_scripts_are_interpreters_by_their_executable(
 def test_the_watch_counts_children_and_sees_a_foreign_interpreter(
     tmp_path: Path, through_script: bool
 ) -> None:
-    if not snapshot():
-        pytest.skip("no process snapshot on this platform")
+    if not list_processes():
+        pytest.skip("no list of processes on this platform")
     # Started by its own path, a console script is named after itself on Linux.
     command = (
         [str(console_script(tmp_path))]

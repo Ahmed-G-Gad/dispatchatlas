@@ -38,7 +38,9 @@ Benchmark families, published suites, instance-file readers, a workflow generato
 
 ::: dispatchatlas.benchmarks.bounds
 
-::: dispatchatlas.benchmarks.compilations
+::: dispatchatlas.benchmarks.bound_lists
+
+::: dispatchatlas.benchmarks.published_results
 
 ::: dispatchatlas.benchmarks.formats
     options:
@@ -58,6 +60,8 @@ Benchmark families, published suites, instance-file readers, a workflow generato
 ::: dispatchatlas.benchmarks.wfchef
 
 ::: dispatchatlas.benchmarks.pegasus
+
+::: dispatchatlas.benchmarks.workflowsim
 
 ::: dispatchatlas.benchmarks.alibaba
 

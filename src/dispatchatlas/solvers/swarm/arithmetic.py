@@ -1,8 +1,8 @@
 """Arithmetic Optimization Algorithm (Abualigah, Diabat, Mirjalili, Abd Elaziz and Gandomi 2021).
 
 Each iteration resamples every component of every vector around the matching
-component ``b`` of the best vector found so far. The member's own position
-plays no part. With ``w = (UB - LB) mu + LB``, which is ``mu`` in the unit
+component ``b`` of the best vector found so far. The position of the
+vector itself plays no part. With ``w = (UB - LB) mu + LB``, which is ``mu`` in the unit
 hypercube, a component becomes
 
 - when a uniform draw exceeds ``MOA`` (Eq. 3): ``b / (MOP + eps) * w`` or
@@ -41,7 +41,7 @@ __all__ = ["ArithmeticOptimizationAlgorithm"]
 class ArithmeticOptimizationAlgorithm(SwarmMethod):
     """Arithmetic Optimization Algorithm on priority vectors.
 
-    One evaluation per member and iteration.
+    One evaluation per candidate solution and iteration.
 
     Attributes:
         moa_min: Value of ``MOA`` at the start (Eq. 2).

@@ -1,11 +1,11 @@
 """Gravitational Search Algorithm (Rashedi, Nezamabadi-pour and Saryazdi 2009).
 
-Each iteration gives every member a weight from its quality: with ``v`` the
+Each iteration gives every candidate solution a weight from its quality: with ``v`` the
 :func:`~dispatchatlas.solvers.swarm._engine.magnitudes` values,
 ``w_i = (v_worst - v_i) / (v_worst - v_best)``, normalised to sum to one, or
-equal weights when all values tie. Only the ``K`` heaviest members attract,
-where ``K`` falls linearly from the population size to 1 over the budget, the
-elitism the paper calls Kbest. Member ``i`` accelerates by
+equal weights when all values tie. Only the ``K`` heaviest candidate solutions attract,
+where ``K`` falls linearly from the swarm size to 1 over the budget, the
+elitism the paper calls Kbest. Candidate solution ``i`` accelerates by
 
     a_i = sum over attracting j != i of  rand_ij G w_j (x_j - x_i) / (R_ij + eps)
 
@@ -13,15 +13,15 @@ with ``R_ij`` the Euclidean distance, a fresh uniform scalar ``rand_ij`` per
 pair, and the gain ``G = G0 e^(-alpha t/T)`` with ``G0 = 100`` and
 ``alpha = 20`` as in the paper. The velocity and the position then follow
 ``v_i <- rand_i v_i + a_i`` and ``x_i <- x_i + v_i``, with a uniform scalar
-``rand_i`` per member, and the new vectors replace the old ones whatever their
-scores. All accelerations use the population as it stood when the iteration
+``rand_i`` per candidate solution, and the new vectors replace the old ones whatever
+their scores. All accelerations use the swarm as it stood when the iteration
 began. ``eps`` is the machine epsilon.
 
 ``G0 = 100`` is large for the unit hypercube: until the gain has decayed, steps
 overshoot the bounds many times over and the folding back into the hypercube
 scatters the vectors almost at random. Because ``x_j - x_i`` is not normalised,
-the division by ``R_ij`` cancels its length, so the pull of a member does not
-depend on its distance, as Gauci, Dodd and Groß (2012) point out. The physical
+the division by ``R_ij`` cancels its length, so the pull of a candidate solution does
+not depend on its distance, as Gauci, Dodd and Groß (2012) point out. The physical
 law the method is named after would make it fall with the squared distance.
 """
 
@@ -52,7 +52,7 @@ __all__ = ["GravitationalSearchAlgorithm"]
 class GravitationalSearchAlgorithm(SwarmMethod):
     """Gravitational Search Algorithm on priority vectors.
 
-    One evaluation per member and iteration.
+    One evaluation per candidate solution and iteration.
 
     Attributes:
         gain: The initial gain ``G0``.
@@ -65,9 +65,9 @@ class GravitationalSearchAlgorithm(SwarmMethod):
     info: ClassVar[SolverInfo] = method_info(
         "gravitational-search-algorithm",
         "Gravitational Search Algorithm",
-        "Accelerates each vector towards the members of highest quality, weighted by "
+        "Accelerates each vector towards the vectors of highest quality, weighted by "
         "quality over distance, with a gain that decays exponentially, a number of "
-        "attracting members that shrinks to one, and random momentum.",
+        "attracting vectors that shrinks to one, and random momentum.",
         "rashedi2009gsa",
         "deb2000efficient",
     )
@@ -78,7 +78,7 @@ class GravitationalSearchAlgorithm(SwarmMethod):
         check_nonnegative("gain_decay", self.gain_decay)
 
     def step(self, swarm: Swarm) -> None:
-        """Accelerate every vector towards the heaviest members and move it."""
+        """Accelerate every vector towards the heaviest vectors and move it."""
         rng = swarm.rng
         size = swarm.size
         progress = swarm.progress
@@ -90,7 +90,7 @@ class GravitationalSearchAlgorithm(SwarmMethod):
         )
         weights = np.array(raw) / sum(raw)
         count = max(1, round(size - progress * (size - 1)))
-        attractors = sorted(range(size), key=lambda member: -weights[member])[:count]
+        attractors = sorted(range(size), key=lambda index: -weights[index])[:count]
         positions = swarm.positions.copy()
         spans = distances(positions)
         acceleration = np.zeros_like(positions)

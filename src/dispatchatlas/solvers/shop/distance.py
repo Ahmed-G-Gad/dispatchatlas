@@ -192,9 +192,9 @@ def calibrate_step(
 
     ``make(step)`` builds the representation to calibrate, a
     :class:`~dispatchatlas.solvers.shop.representation.KeyRepresentation` whose
-    ``key_step`` is ``step``. It serves the keys' match of the swap: two keys
+    ``key_step`` is ``step``. It serves the keys' counterpart of the swap: two keys
     perturbed, calibrated to the median of :func:`move_distances` of the job
-    sequences' swap. The insert's match, one key redrawn, has no step to set. The
+    sequences' swap. The insert's counterpart, one key redrawn, has no step to set. The
     median of :func:`move_distances` over ``samples`` random solutions is measured
     at ``low`` and ``high``, which must bracket the target, and then at the
     geometric midpoint of the bracket, which shrinks towards the target, until a

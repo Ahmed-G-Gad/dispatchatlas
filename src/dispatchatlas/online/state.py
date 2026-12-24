@@ -73,7 +73,7 @@ class Attempt:
 
 @dataclass(frozen=True)
 class SystemState:
-    """A snapshot of a run at a decision point.
+    """The system state of a run at a decision point.
 
     Attributes:
         now: The current time.

@@ -2,7 +2,7 @@
 
 Installing this package makes the solver ``insertion-descent`` available
 wherever DispatchAtlas looks solvers up: ``dispatchatlas solvers list``,
-:func:`dispatchatlas.solvers.solve`, and campaign files. The package declares
+:func:`dispatchatlas.solvers.solve`, and experiment files. The package declares
 one entry point in its ``pyproject.toml``::
 
     [project.entry-points."dispatchatlas.solvers"]

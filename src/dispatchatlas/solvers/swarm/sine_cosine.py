@@ -30,7 +30,7 @@ __all__ = ["SineCosineAlgorithm"]
 class SineCosineAlgorithm(SwarmMethod):
     """Sine Cosine Algorithm on priority vectors.
 
-    One evaluation per member and iteration.
+    One evaluation per candidate solution and iteration.
 
     Attributes:
         amplitude: The constant ``a``, the amplitude at the start (Eq. 3.4).

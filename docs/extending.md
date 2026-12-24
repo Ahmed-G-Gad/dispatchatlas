@@ -4,7 +4,7 @@ DispatchAtlas finds solvers and benchmark families in registries, and
 objectives in a registry of their own. A new solver or family can live in
 your own code, registered by a call, or in a separate package that
 DispatchAtlas discovers through an entry point, so that the command line and
-campaign files can use it by id like a built-in one.
+experiment files can use it by id like a built-in one.
 
 ## A solver
 
@@ -32,7 +32,7 @@ The pieces, in the order a reader meets them:
   URLs. `stochastic`, `iterative`, and `multi_objective` default to true,
   true, and false. `supports` lists the problem features the solver models
   correctly, every feature by default, since the shared schedule builder
-  handles them all. Campaigns never pair the solver with a problem that has
+  handles them all. Experiments never pair the solver with a problem that has
   another. `requires` names the extras the solver needs.
 - **The search.** `Search(problem, stop, seed, info)` checks the problem's
   features and the stop criteria, owns the random generator `search.rng`, and
@@ -59,9 +59,9 @@ criterion it is given, return a `SolveResult` whose `objectives` come from
 `dispatchatlas.core.evaluate`, and set `status` from what it knows. Check its
 schedules with `check_schedule` in its tests.
 
-Two things decide what a time limit means for a solver in a campaign:
+Two things decide what a time limit means for a solver in an experiment:
 
-- **What it does once in a process.** A campaign times a run from the start
+- **What it does once in a process.** An experiment times a run from the start
   of its attempt, so work that only the first call in a process pays, such as
   the import of a backend or the filling of a cache, would shorten the search
   of the first run of every worker process and of no other. Put that work in
@@ -69,7 +69,7 @@ Two things decide what a time limit means for a solver in a campaign:
   run starts, and it counts toward the start-up limit of the worker, not
   toward the time limit of a run. `solve` must still work when `warm_up` was
   not called. Import at module level what needs no optional dependency.
-- **Where its clocks start.** Inside a campaign every `Search`, and every
+- **Where its clocks start.** Inside an experiment every `Search`, and every
   clock started at `dispatchatlas.core.clock.clock_start()`, counts from the
   start of the attempt, not from its own creation. A solver that runs
   several searches in turn, or gives one a share of its time limit, wraps
@@ -89,7 +89,7 @@ registry.register(InsertionDescent)
 solver = registry.create("insertion-descent", restart_after=50)
 ```
 
-Pass such a registry to a campaign with `run(campaign, root, registry=registry)`.
+Pass such a registry to an experiment with `run(experiment, root, registry=registry)`.
 The process backend sends each solver instance to a worker process, which
 imports the solver's class by name, so define the class at the top level of a
 module or of the script, never inside its `if __name__ == "__main__":` block.
@@ -105,7 +105,7 @@ group. Each entry point names a function that takes the registry:
 
 Once the package is installed, `default_registry()` calls every such
 function, so the solver appears in `dispatchatlas solvers list` and can be
-named in campaign files. From a clone of the repository, `uv run` installs the
+named in experiment files. From a clone of the repository, `uv run` installs the
 example plugin beside the library for one command:
 
 ```bash
@@ -200,8 +200,8 @@ def register(registry: FamilyRegistry) -> None:
 ```
 
 Register it in your code with `default_registry().register(SingleMachine)`
-from `dispatchatlas.benchmarks`, and pass that registry to a campaign as
-`run(campaign, root, families=registry)`. A package publishes families
+from `dispatchatlas.benchmarks`, and pass that registry to an experiment as
+`run(experiment, root, families=registry)`. A package publishes families
 through the `dispatchatlas.benchmarks` entry-point group, exactly as solvers:
 
 ```toml
@@ -249,11 +249,11 @@ Three rules make an objective work everywhere:
   partial schedules while they build one, so the function must accept a
   schedule that leaves tasks out, and count only the tasks it holds.
 - **Register it where it runs.** The registry belongs to the process. The
-  worker processes of a campaign's process backend rebuild every problem, so
+  worker processes of an experiment's process backend rebuild every problem, so
   the objective must be registered in them too. Every worker runs the
   registration hooks of the installed plugins when it starts, so an objective
   that a plugin's hook registers works in every backend and from
-  `dispatchatlas campaign run`. An objective registered by a script instead
+  `dispatchatlas experiment run`. An objective registered by a script instead
   must be registered at the top level of that script, or of a module it
   imports at its top level, since every worker imports the main module.
 - **Know which solvers use it.** Search-based solvers optimise any

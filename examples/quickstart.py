@@ -32,10 +32,10 @@ def main() -> None:
         result = solve(problem, solver, max_evaluations=BUDGET, seed=3)
         assert result.schedule is not None
         violations = check_schedule(problem, result.schedule)
-        verdict = "feasible" if not violations else f"{len(violations)} violations"
+        outcome = "feasible" if not violations else f"{len(violations)} violations"
         print(
             f"{solver:<20} makespan {result.value:>6g}  "
-            f"{result.evaluations:>5} evaluations  {result.stop_reason}  {verdict}"
+            f"{result.evaluations:>5} evaluations  {result.stop_reason}  {outcome}"
         )
 
 

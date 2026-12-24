@@ -1,11 +1,11 @@
-"""Figures of campaign results, as SVG and as TikZ, without a plotting library.
+"""Figures of experiment results, as SVG and as TikZ, without a plotting library.
 
-Write every figure of a campaign at once::
+Write every figure of an experiment at once::
 
     from dispatchatlas.analysis import load_dataset
     from dispatchatlas.analysis.figures import render_figures
 
-    paths = render_figures(load_dataset("results/my-campaign"), "figures")
+    paths = render_figures(load_dataset("results/my-experiment"), "figures")
 
 or compute one figure's data and draw it::
 

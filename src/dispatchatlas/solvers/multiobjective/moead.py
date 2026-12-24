@@ -9,7 +9,7 @@ from typing import ClassVar
 from dispatchatlas.core.solver import SolverInfo
 from dispatchatlas.solvers.multiobjective._loop import (
     Evolution,
-    Member,
+    Individual,
     MultiObjectiveEvolution,
     SteadyStateSelection,
 )
@@ -36,20 +36,24 @@ class _DecompositionSelection(SteadyStateSelection):
         self.neighbours = weight_neighbourhoods(weights, min(neighbourhood, len(weights)))
         self.ideal: list[float] = []
 
-    def prepare(self, population: list[Member]) -> list[Member]:
-        self.ideal = list(ideal_point([member.vector for member in population]))
+    def prepare(self, population: list[Individual]) -> list[Individual]:
+        self.ideal = list(ideal_point([individual.vector for individual in population]))
         return population
 
-    def parents(self, population: Sequence[Member], index: int) -> tuple[Member, Member]:
+    def parents(
+        self, population: Sequence[Individual], index: int
+    ) -> tuple[Individual, Individual]:
         near = self.neighbours[index]
         if len(near) < 2:
             return population[near[0]], population[near[0]]
         first, second = self.rng.sample(near, 2)
         return population[first], population[second]
 
-    def admit(self, population: list[Member], child: Member, index: int) -> list[Member]:
+    def admit(
+        self, population: list[Individual], child: Individual, index: int
+    ) -> list[Individual]:
         self.ideal = [min(low, value) for low, value in zip(self.ideal, child.vector, strict=True)]
-        nadir = nadir_point([*(member.vector for member in population), child.vector])
+        nadir = nadir_point([*(individual.vector for individual in population), child.vector])
         spans = [
             high - low if high > low else 1.0 for low, high in zip(self.ideal, nadir, strict=True)
         ]
@@ -60,9 +64,11 @@ class _DecompositionSelection(SteadyStateSelection):
                 population[neighbour] = child
         return population
 
-    def _key(self, member: Member, subproblem: int, spans: list[float]) -> tuple[float, float]:
-        value = tchebycheff(member.vector, self.weights[subproblem], self.ideal, spans)
-        return member.violation, value
+    def _key(
+        self, individual: Individual, subproblem: int, spans: list[float]
+    ) -> tuple[float, float]:
+        value = tchebycheff(individual.vector, self.weights[subproblem], self.ideal, spans)
+        return individual.violation, value
 
 
 @dataclass(frozen=True)

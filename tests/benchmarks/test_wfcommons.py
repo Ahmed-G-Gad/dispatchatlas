@@ -13,8 +13,8 @@ import pytest
 
 from dispatchatlas.benchmarks.continuum import NodeSpec, three_tier_platform
 from dispatchatlas.benchmarks.wfcommons import SCHEMA_VERSIONS, read_wfcommons
-from dispatchatlas.campaigns.config import check_name
 from dispatchatlas.core import ConfigError, Link, Problem, SerializationError, check_schedule
+from dispatchatlas.experiments.config import check_name
 from dispatchatlas.solvers.scheduling import Decoder
 
 PLATFORM = three_tier_platform(devices=1, edge=1, fog=1, cloud=1)

@@ -13,7 +13,7 @@ from dispatchatlas.solvers.continuous.core import (
     Box,
     Ordered,
     Run,
-    initial_population,
+    initial_points,
     midpoint_repair,
 )
 from dispatchatlas.solvers.continuous.encoded import EncodedSolver
@@ -126,13 +126,13 @@ def _cauchy(location: float, rng: random.Random) -> float:
 class LShade(EncodedSolver):
     """L-SHADE, the adaptive differential evolution of Tanabe and Fukunaga (2014).
 
-    Every generation builds one trial per member ``x_i`` from the population
+    Every generation builds one trial per individual ``x_i`` from the population
     at the start of the generation, with its own ``CR`` and ``F`` drawn from a
     :class:`SuccessMemory`:
 
     1. **current-to-pbest/1 mutation** (Zhang and Sanderson 2009):
        ``v = x_i + F (x_pbest - x_i) + F (x_r1 - x_r2)``, where ``x_pbest`` is
-       drawn uniformly from the ``max(2, round(p N))`` best members, ``x_r1``
+       drawn uniformly from the ``max(2, round(p N))`` best individuals, ``x_r1``
        from the population and ``x_r2`` from the population together with the
        archive, with ``i``, ``r1``, and ``r2`` distinct positions.
     2. **binomial crossover** with rate ``CR``, one uniformly drawn coordinate
@@ -145,8 +145,8 @@ class LShade(EncodedSolver):
        :func:`~dispatchatlas.solvers.continuous.encoded.score_improvement`).
 
     After the generation the memory absorbs the successes, the population
-    shrinks to :func:`planned_population` by dropping its worst members, and
-    random archive members are dropped until at most ``round(archive_rate N)``
+    shrinks to :func:`planned_population` by dropping its worst individuals, and
+    random archive entries are dropped until at most ``round(archive_rate N)``
     remain. The population thus reaches ``min_population`` at the end of the
     run, whichever limit binds.
 
@@ -201,13 +201,13 @@ class LShade(EncodedSolver):
         """Evolve the population until the run is exhausted."""
         box = run.box
         initial = max(self.population_size or 18 * box.dimension, self.min_population)
-        population, fitness = initial_population(run, initial, rng)
+        population, fitness = initial_points(run, initial, rng)
         memory = SuccessMemory(self.memory_size)
         archive: list[list[float]] = []
         while True:
             run.next_iteration()
             size = len(population)
-            ranked = sorted(range(size), key=lambda member: fitness[member])
+            ranked = sorted(range(size), key=lambda individual: fitness[individual])
             leaders = ranked[: max(2, round(self.best_fraction * size))]
             controls = [memory.sample(rng) for _ in range(size)]
             trials = [
@@ -230,10 +230,10 @@ class LShade(EncodedSolver):
             planned = planned_population(initial, self.min_population, run.progress)
             if planned < size:
                 survivors = sorted(
-                    sorted(range(size), key=lambda member: fitness[member])[:planned]
+                    sorted(range(size), key=lambda individual: fitness[individual])[:planned]
                 )
-                population = [population[member] for member in survivors]
-                fitness = [fitness[member] for member in survivors]
+                population = [population[individual] for individual in survivors]
+                fitness = [fitness[individual] for individual in survivors]
             capacity = round(self.archive_rate * len(population))
             while len(archive) > capacity:
                 archive.pop(rng.randrange(len(archive)))

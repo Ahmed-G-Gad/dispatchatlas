@@ -1,7 +1,7 @@
 """Objective functions and their registry.
 
 Every objective maps a problem and a schedule to one number. Solvers,
-campaigns, and analyses look objectives up by name, so a plugin can add one
+experiments, and analyses look objectives up by name, so a plugin can add one
 with :func:`register_objective` and use it everywhere.
 
 Completion-time objectives are computed per **job**: the tasks that share a

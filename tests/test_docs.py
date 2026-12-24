@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import contextlib
 import io
-import pkgutil
 import re
 import shlex
 import shutil
@@ -17,9 +16,19 @@ import dispatchatlas
 from dispatchatlas.analysis.figures import CATALOG
 from dispatchatlas.benchmarks import default_registry as default_families
 from dispatchatlas.benchmarks import suites
+from dispatchatlas.benchmarks.bound_lists import bound_lists
+from dispatchatlas.benchmarks.bounds import load_bounds
+from dispatchatlas.benchmarks.published_results import published_results
+from dispatchatlas.benchmarks.workflowsim import (
+    WORKFLOWSIM_COMMIT,
+    WORKFLOWSIM_LICENCES,
+    WORKFLOWSIM_REPOSITORY,
+)
 from dispatchatlas.cli import main
 from dispatchatlas.core import registered_objectives
+from dispatchatlas.references import bibliography
 from dispatchatlas.solvers import default_registry as default_solvers
+from tests.helpers import public_modules
 
 ROOT = Path(__file__).resolve().parents[1]
 README = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -75,9 +84,9 @@ def test_the_command_line_quickstart_runs(
     commands = [shlex.split(line) for line in script.splitlines() if line.strip()]
     assert commands
     assert all(command[0] == "dispatchatlas" for command in commands)
-    campaigns = tmp_path / "examples" / "campaigns"
-    campaigns.mkdir(parents=True)
-    shutil.copy(ROOT / "examples" / "campaigns" / "quickstart.toml", campaigns)
+    experiments = tmp_path / "examples" / "experiments"
+    experiments.mkdir(parents=True)
+    shutil.copy(ROOT / "examples" / "experiments" / "quickstart.toml", experiments)
     monkeypatch.chdir(tmp_path)
     for command in commands:
         assert main(command[1:]) == 0, " ".join(command)
@@ -85,11 +94,7 @@ def test_the_command_line_quickstart_runs(
 
 
 def test_every_public_module_is_in_the_api_reference() -> None:
-    public = {"dispatchatlas"} | {
-        info.name
-        for info in pkgutil.walk_packages(dispatchatlas.__path__, "dispatchatlas.")
-        if not any(part.startswith("_") for part in info.name.split("."))
-    }
+    public = set(public_modules())
     documented = set()
     for page in (ROOT / "docs" / "api").glob("*.md"):
         documented |= set(re.findall(r"^::: (\S+)$", page.read_text(encoding="utf-8"), re.M))
@@ -101,6 +106,51 @@ def test_every_api_page_is_in_the_navigation() -> None:
     config = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
     pages = {f"api/{path.name}" for path in (ROOT / "docs" / "api").glob("*.md")}
     assert {page for page in pages if page not in config} == set()
+
+
+def test_the_data_sources_page_names_every_place_and_version_the_library_records() -> None:
+    page = (ROOT / "docs" / "catalogue" / "sources.md").read_text(encoding="utf-8")
+    recorded = {WORKFLOWSIM_REPOSITORY, WORKFLOWSIM_COMMIT, *WORKFLOWSIM_LICENCES}
+    recorded |= {suite.source for suite in suites.suites()}
+    for bound_list in bound_lists().values():
+        recorded |= {bound_list.id, bound_list.url, bound_list.version}
+    assert {text for text in recorded if text not in page} == set()
+    assert "catalogue/sources.md" in (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+
+
+def test_every_entry_of_the_data_sources_page_gives_the_same_facts() -> None:
+    """Use, place, version, terms and digest, except for the values without a source."""
+    page = (ROOT / "docs" / "catalogue" / "sources.md").read_text(encoding="utf-8")
+    entries = dict(re.findall(r"^### (.+)\n((?:(?!^##).*\n)*)", page, re.M))
+    linked = re.findall(r"^\| \[(.+?)\]\(#(.+?)\) \|", page, re.M)
+    assert [title for title, _ in linked] == list(entries)
+    assert all(anchor == title.lower().replace(" ", "-") for title, anchor in linked)
+    for title, text in entries.items():
+        facts = re.findall(r"^- \*\*(.+?)\*\*:", text, re.M)
+        if title == "Default platform":
+            assert facts == ["Use"]
+        else:
+            assert [fact for fact in facts if fact != "Origin"] == [
+                "Use",
+                "Place",
+                "Version",
+                "Terms",
+                "Digest",
+            ], title
+
+
+def test_the_data_sources_page_names_the_articles_and_notices_behind_the_bundled_values() -> None:
+    page = (ROOT / "docs" / "catalogue" / "sources.md").read_text(encoding="utf-8")
+    bounds = load_bounds("taillard-job-shop").values()
+    dois = {bibliography()[item.source].doi for bound in bounds for item in bound.upper_sources}
+    assert len(dois) == 2
+    for suite_id in ("taillard-job-shop", "demirkol-job-shop"):
+        results = published_results(suite_id).values()
+        dois |= {bibliography()[result.source].doi for result in results}
+    assert len(dois) == 3
+    assert {doi for doi in dois if f"https://doi.org/{doi}" not in page} == set()
+    assert "https://creativecommons.org/licenses/by-sa/4.0/" in page
+    assert "LICENSES/OR-Library.txt" in page
 
 
 def test_the_publications_file_is_well_formed() -> None:

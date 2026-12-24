@@ -2,22 +2,22 @@
 
 Each iteration has two phases:
 
-1. Every member ``x`` proposes ``x + alpha * l`` (Eq. 1), where ``l`` is a
+1. Every candidate solution ``x`` proposes ``x + alpha * l`` (Eq. 1), where ``l`` is a
    vector of Lévy steps of index ``beta = 1.5`` drawn by Mantegna's algorithm,
    and keeps it unless it is worse.
-2. The worst fraction ``pa`` of the members, at least one, is replaced by
+2. The worst fraction ``pa`` of the candidate solutions, at least one, is replaced by
    uniformly random vectors whatever their scores, the simplified form of its
    replacement rule that the paper states. ``pa = 0.25`` as in the paper.
 
 The paper sets ``alpha = 1`` and compares each proposal with a randomly chosen
-member. This port follows the authors' implementation on both points instead:
+vector. This port follows the authors' implementation on both points instead:
 ``alpha = 0.01 (x - b)``, with ``b`` the best vector found so far, is a
-hundredth of the offset from ``b`` and leaves the best member in place, and
-each proposal competes with the member it came from. That implementation also
+hundredth of the offset from ``b`` and leaves the best vector in place, and
+each proposal competes with the vector it came from. That implementation also
 multiplies every step by a standard normal draw, which this port leaves out,
-and replaces the second phase by a random walk along differences of members,
-where this port follows the paper. An iteration costs one evaluation per member
-plus one per replaced member.
+and replaces the second phase by a random walk along differences of vectors,
+where this port follows the paper. An iteration costs one evaluation per candidate
+solution plus one per replaced candidate solution.
 """
 
 from __future__ import annotations
@@ -47,8 +47,8 @@ class CuckooSearch(SwarmMethod):
 
     Attributes:
         step_size: Factor of the offset from the best vector in the step size.
-        replaced_fraction: The fraction ``pa`` of worst members replaced every
-            iteration.
+        replaced_fraction: The fraction ``pa`` of worst candidate solutions replaced
+            every iteration.
     """
 
     step_size: float = 0.01
@@ -70,7 +70,7 @@ class CuckooSearch(SwarmMethod):
         check_fraction("replaced_fraction", self.replaced_fraction)
 
     def step(self, swarm: Swarm) -> None:
-        """Take a Lévy step from every member, then replace the worst members."""
+        """Take a Lévy step from every vector, then replace the worst vectors."""
         rng = swarm.rng
         best = swarm.best
         for index in range(swarm.size):

@@ -10,9 +10,9 @@ next position: velocity has no natural form for a permutation. Random keys there
 move by the velocity update of a constriction swarm, and job sequences by the
 discrete swarm of Pan, Tasgetiren and Liang (2007), two different algorithms for two
 different spaces. Two runs of the family with one seed start from the same swarm and
-then differ in their update rules, which draw different numbers, so this pair is a
-weaker match than the other families of the package, whose variants differ in the
-operators of the representation only.
+then differ in their update rules, which draw different numbers, so the
+two variants differ more than those of the other families of the package, which differ
+in the operators of the representation only.
 """
 
 from __future__ import annotations
@@ -251,7 +251,7 @@ class ShopParticleSwarm:
     **What both representations share.** The swarm, its topology, its memory and its
     loop are the same code in both: only the update rule, which gives a particle its
     next position, depends on the representation, and it differs by necessity (see
-    below), so the pair is a weaker match than the other families of the package.
+    below), so the two variants differ more than those of the other families.
 
     **The swarm.** ``swarm_size`` particles are drawn first: the run's operator
     stream gives ``swarm_size`` random solutions, one uniform number per slot each
@@ -396,7 +396,7 @@ class ShopParticleSwarm:
             "bierwirth1996permutation",
         ),
         supports=JOB_SHOP_FEATURES,
-        shape="job-shop",
+        structure="job-shop",
     )
 
     def __post_init__(self) -> None:

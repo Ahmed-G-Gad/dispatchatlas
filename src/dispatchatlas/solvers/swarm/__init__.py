@@ -1,12 +1,12 @@
-"""Population metaheuristics on priority vectors.
+"""Swarm metaheuristics on priority vectors.
 
-Every method here keeps a population of real vectors in the unit hypercube and
+Every method here keeps a swarm of candidate solutions, real vectors in the unit hypercube, and
 moves it with the update rule of its paper. A vector holds one key per task,
 plus, by default, one per task with several modes, and decodes through
 :class:`~dispatchatlas.solvers.encoding.VectorEncoding` into a task order and
 mode choices, which the shared schedule builder turns into a schedule. The
 engine in :mod:`~dispatchatlas.solvers.swarm._engine` does everything the
-methods share: the uniformly random initial population, bounds, evaluation,
+methods share: the uniformly random initial swarm, bounds, evaluation,
 the budget schedule, memories of the best vectors, and numerical helpers. Each
 method module implements one iteration of its rule, and its docstring states
 the rule with the paper's equation numbers and where the port has to choose
@@ -27,11 +27,11 @@ or tardiness, where learning modes from keys can leave these methods behind
 random search, which lets the builder choose modes too.
 
 **Budget.** Each decoded vector costs one evaluation of the run's budget, the
-initial population included, and one iteration applies the update rule to the
-whole population. Most methods evaluate one vector per member and iteration.
+initial swarm included, and one iteration applies the update rule to the
+whole swarm. Most methods evaluate one vector per candidate solution and iteration.
 Teaching-learning-based optimization and the marine predators algorithm
 evaluate two, the artificial bee colony two plus one per restart, cuckoo search
-one plus one per replaced member, and Harris hawks optimization one or two. The
+one plus one per replaced vector, and Harris hawks optimization one or two. The
 rules that the papers schedule over an iteration budget use the fraction of
 the actual budget spent, so every method honours any single bounded stop
 criterion.
@@ -58,7 +58,7 @@ among those found biased. Niu, Niu, Liu and Chang (2019) show the defect for the
 grey wolf optimizer, Castelli, Manzoni, Mariot, Nobile and Tangherloni (2022)
 review the salp swarm algorithm, Črepinšek, Liu and Mernik (2012) correct the
 published account of teaching-learning-based optimization, and Gauci, Dodd and
-Groß (2012) show that the pull between two members in the gravitational search
+Groß (2012) show that the pull between two vectors in the gravitational search
 algorithm does not depend on their distance, unlike the law of gravity. These
 findings concern continuous benchmark functions. How the
 biases carry over to the rank-based decode used here has not been measured.
@@ -124,6 +124,6 @@ METHODS: tuple[type[SwarmMethod], ...] = (
 
 
 def register(registry: SolverRegistry) -> None:
-    """Add the population metaheuristics on priority vectors to ``registry``."""
+    """Add the swarm metaheuristics on priority vectors to ``registry``."""
     for method in METHODS:
         registry.register(method)

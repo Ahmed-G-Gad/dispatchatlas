@@ -20,9 +20,9 @@ describe the issue, with credit to the reporter unless they prefer otherwise.
 
 ## What DispatchAtlas trusts
 
-DispatchAtlas reads problem documents, campaign files, run records, and
+DispatchAtlas reads problem documents, experiment files, run records, and
 instance files as data: JSON, TOML, and the text formats of published suites.
-It never executes code from them. Names from campaign files that become file
+It never executes code from them. Names from experiment files that become file
 and directory names are restricted to letters, digits, `.`, `_`, and `-`.
 
 Plugins are different: a package that registers solvers or benchmark families

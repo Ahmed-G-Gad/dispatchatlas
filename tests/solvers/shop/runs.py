@@ -15,7 +15,7 @@ INFO = SolverInfo(
     family="random-sampling",
     summary="Searches a job shop through a run of the tests.",
     supports=JOB_SHOP_FEATURES,
-    shape="job-shop",
+    structure="job-shop",
 )
 
 

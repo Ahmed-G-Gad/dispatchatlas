@@ -40,8 +40,8 @@ from dispatchatlas.benchmarks._common import (
 from dispatchatlas.benchmarks.continuum import NodeSpec, three_tier_platform
 from dispatchatlas.benchmarks.continuum.platform import Platform
 from dispatchatlas.benchmarks.registry import FamilyInfo
-from dispatchatlas.campaigns.config import check_name
 from dispatchatlas.core import ModelError, Network, Resource
+from dispatchatlas.experiments.config import check_name
 
 
 @dataclass(frozen=True)

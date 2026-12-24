@@ -2,7 +2,7 @@
 
 The pairwise comparisons test one paired difference per problem, so their
 sample size is the number of problems two solvers share, not the number of
-runs. Two questions follow, one for reading a campaign and one for planning
+runs. Two questions follow, one for reading an experiment and one for planning
 it (Campelo and Takahashi 2019): which standardized effect can ``n`` pairs
 detect, and how many pairs does an effect need?
 
@@ -24,7 +24,7 @@ below :func:`attainable_floor` no data can reach significance at ``alpha``,
 whatever the effect. :func:`detectable_effect_size` refuses such counts
 instead of reporting a detectable effect that does not exist.
 
-:func:`paired_campaign_power` plans a whole paired campaign instead of one
+:func:`paired_experiment_power` plans a whole paired experiment instead of one
 test on normal differences. It simulates the runs of two variants on every
 instance of one or more families, rounds each run to an integer value on the
 grid of the instance's integer reference, as makespans are, and reads each
@@ -57,11 +57,11 @@ from dispatchatlas.analysis.stats.ranks import ties
 from dispatchatlas.core.errors import ConfigError
 
 __all__ = [
-    "CampaignPower",
+    "ExperimentPower",
     "PowerAssessment",
     "attainable_floor",
     "detectable_effect_size",
-    "paired_campaign_power",
+    "paired_experiment_power",
     "required_paired_count",
     "wilcoxon_power",
 ]
@@ -95,18 +95,18 @@ class PowerAssessment:
 
 
 @dataclass(frozen=True, slots=True)
-class CampaignPower:
-    """The simulated decisions of a paired campaign, as shares of the families tested.
+class ExperimentPower:
+    """The simulated decisions of a paired experiment, as shares of the families tested.
 
-    Every share is over all simulated campaigns and all their families: each
-    family of each campaign counts once. A test rejects when its p-value is
+    Every share is over all simulated experiments and all their families: each
+    family of each experiment counts once. A test rejects when its p-value is
     strictly below ``alpha``.
 
     Attributes:
         difference: Share whose one-sided signed-rank test of a difference
             rejects, unadjusted.
         holm_difference: Share whose test of a difference rejects after
-            Holm's correction over the families of the campaign.
+            Holm's correction over the families of the experiment.
         supported: Share whose Holm-adjusted test of a difference rejects and
             whose median paired difference is at least the margin.
         equivalence: Share whose two one-sided signed-rank tests find
@@ -118,9 +118,9 @@ class CampaignPower:
         margin: The equivalence margin and the bar of support, in percent.
         runs: Runs per variant and instance.
         instances: Instances per family.
-        families: Families per campaign.
+        families: Families per experiment.
         alpha: Level of every test.
-        replicates: Simulated campaigns.
+        replicates: Simulated experiments.
         seed: Seed of the simulation.
     """
 
@@ -290,7 +290,7 @@ def required_paired_count(
     return high
 
 
-def paired_campaign_power(
+def paired_experiment_power(
     references: Sequence[SupportsIndex],
     shift: float,
     sd: float,
@@ -304,10 +304,10 @@ def paired_campaign_power(
     alpha: float = 0.05,
     replicates: int = 1000,
     seed: int = 0,
-) -> CampaignPower:
-    """Return the simulated power of the paired signed-rank decisions of a campaign.
+) -> ExperimentPower:
+    """Return the simulated power of the paired signed-rank decisions of an experiment.
 
-    **Model.** A campaign has ``families`` independent families, each with one
+    **Model.** An experiment has ``families`` independent families, each with one
     instance per entry of ``references``, and two variants that each run
     ``runs`` times on every instance. On instance ``i`` of a family, with
     reference ``U_i``, the variants' relative deviations from the reference,
@@ -328,7 +328,7 @@ def paired_campaign_power(
     the medians of the two variants' runs. A positive ``shift`` makes the
     second variant worse on a minimised objective. The draws come from
     ``numpy.random.default_rng(seed)`` in an order that does not depend on
-    ``shift``, so campaigns at different shifts share their noise.
+    ``shift``, so experiments at different shifts share their noise.
 
     **Decisions.** In every family the ``D_i`` are read with:
 
@@ -347,7 +347,7 @@ def paired_campaign_power(
     ``margin``. Every test rejects when its p-value is strictly below
     ``alpha``.
 
-    Each simulated campaign runs three exact tests per family, so the time
+    Each simulated experiment runs three exact tests per family, so the time
     grows with ``replicates * families`` and, through the exact null, with the
     square of the number of instances.
 
@@ -358,7 +358,7 @@ def paired_campaign_power(
         sd: Mean run-to-run standard deviation, in percent, at least 0.
         margin: Equivalence margin and bar of support, in percent, positive.
         runs: Runs per variant and instance, at least 1.
-        families: Independent families per campaign, at least 1.
+        families: Independent families per experiment, at least 1.
         heterogeneity: Standard deviation of the true differences across
             instances, at least 0.
         sd_spread: Standard deviation of the logarithm of the per-instance
@@ -366,7 +366,7 @@ def paired_campaign_power(
         distance: The first variant's mean deviation from the reference, in
             multiples of the instance's run-to-run standard deviation.
         alpha: Level of every test, strictly between 0 and 1.
-        replicates: Simulated campaigns, at least 1.
+        replicates: Simulated experiments, at least 1.
         seed: Seed of the simulation, at least 0.
 
     Returns:
@@ -396,16 +396,16 @@ def paired_campaign_power(
         raise ConfigError(f"the margin must be positive and finite, got {margin!r}")
 
     tallies = np.zeros(5, dtype=np.int64)
-    for block in _campaigns(
+    for block in _experiments(
         grid, shift, sd, runs, families, heterogeneity, sd_spread, distance, replicates, seed
     ):
-        for campaign in block:
-            tallies += _decisions(campaign, margin, alpha)
+        for experiment in block:
+            tallies += _decisions(experiment, margin, alpha)
     total = replicates * families
     difference, holm_difference, supported, equivalence, holm_equivalence = (
         int(count) / total for count in tallies
     )
-    return CampaignPower(
+    return ExperimentPower(
         difference=difference,
         holm_difference=holm_difference,
         supported=supported,
@@ -423,7 +423,7 @@ def paired_campaign_power(
     )
 
 
-def _campaigns(
+def _experiments(
     references: NDArray[np.float64],
     shift: float,
     sd: float,
@@ -435,7 +435,9 @@ def _campaigns(
     replicates: int,
     seed: int,
 ) -> Iterator[NDArray[np.float64]]:
-    """Yield the paired differences of simulated campaigns, shaped (campaigns, families, instances).
+    """Yield the paired differences of simulated experiments.
+
+    The shape of a block is (experiments, families, instances).
 
     Each block draws, in this order, the instances' standard normal effects,
     the standard normal logarithms of their spreads, and the two variants'
@@ -443,8 +445,8 @@ def _campaigns(
     """
     generator = np.random.default_rng(seed)
     instances = len(references)
-    per_campaign = families * instances * (2 * runs + 2)
-    rows = max(1, _BLOCK_ELEMENTS // per_campaign)
+    per_experiment = families * instances * (2 * runs + 2)
+    rows = max(1, _BLOCK_ELEMENTS // per_experiment)
     reference = references[None, None, :]
     for start in range(0, replicates, rows):
         count = min(rows, replicates - start)
@@ -467,20 +469,20 @@ def _campaigns(
         yield 100.0 * (np.median(second, axis=3) - np.median(first, axis=3)) / reference
 
 
-def _decisions(campaign: NDArray[np.float64], margin: float, alpha: float) -> NDArray[np.int64]:
-    """Count one campaign's families that reject, support, and find equivalence.
+def _decisions(experiment: NDArray[np.float64], margin: float, alpha: float) -> NDArray[np.int64]:
+    """Count one experiment's families that reject, support, and find equivalence.
 
     Args:
-        campaign: The paired differences, one row per family.
+        experiment: The paired differences, one row per family.
         margin: The equivalence margin and bar of support.
         alpha: Level of every test.
 
     Returns:
         The counts of unadjusted and Holm-adjusted rejections of the test of
         a difference, of support, and of unadjusted and Holm-adjusted
-        equivalence, in the order of :class:`CampaignPower`.
+        equivalence, in the order of :class:`ExperimentPower`.
     """
-    difference, equivalence, medians = _family_p_values(campaign, margin)
+    difference, equivalence, medians = _family_p_values(experiment, margin)
     holm_difference = adjust_p_values(difference, "holm")
     holm_equivalence = adjust_p_values(equivalence, "holm")
     supported = [
@@ -500,7 +502,7 @@ def _decisions(campaign: NDArray[np.float64], margin: float, alpha: float) -> ND
 
 
 def _family_p_values(
-    campaign: NDArray[np.float64], margin: float
+    experiment: NDArray[np.float64], margin: float
 ) -> tuple[list[float], list[float], list[float]]:
     """Return each family's p-values of a difference and of equivalence, and its median difference.
 
@@ -511,7 +513,7 @@ def _family_p_values(
     difference: list[float] = []
     equivalence: list[float] = []
     medians: list[float] = []
-    for row in campaign:
+    for row in experiment:
         values = [float(value) for value in row]
         difference.append(
             wilcoxon_signed_rank(
@@ -529,7 +531,7 @@ def _references(references: Sequence[SupportsIndex]) -> NDArray[np.float64]:
     """Return the references as floats after checking that they are positive integers."""
     grid = [float(_positive_integer(value)) for value in references]
     if not grid:
-        raise ConfigError("a campaign needs at least one instance, so at least one reference")
+        raise ConfigError("an experiment needs at least one instance, so at least one reference")
     return np.array(grid, dtype=np.float64)
 
 

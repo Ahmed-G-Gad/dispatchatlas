@@ -47,7 +47,7 @@ def narrow(dataset: Dataset, config: AnalysisConfig) -> tuple[Dataset, str]:
         names = [protocol.name for protocol in dataset.protocols]
         if len(names) != 1:
             raise ConfigError(
-                f"the campaign has {len(names)} protocols ({', '.join(names)}). Choose one"
+                f"the experiment has {len(names)} protocols ({', '.join(names)}). Choose one"
             )
         protocol = names[0]
     else:

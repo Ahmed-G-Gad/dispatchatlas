@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from dispatchatlas.campaigns.processors import allowed_cpus, confined
+from dispatchatlas.experiments.processors import allowed_cpus, confined
 from dispatchatlas.processes import affinity
 from dispatchatlas.processes.affinity import mask_of_cpus
 from dispatchatlas.processes.child import (
@@ -133,12 +133,12 @@ def test_a_child_created_on_its_processor_pins_itself_there() -> None:
     assert reply["row"]["mask"] == 1 << cpu
 
 
-def test_the_child_entry_loads_neither_campaigns_nor_numpy() -> None:
+def test_the_child_entry_loads_neither_experiments_nor_numpy() -> None:
     script = (
         "import sys, runpy\n"
         "import dispatchatlas.processes.child\n"
         "print(sorted(name for name in sys.modules if name.startswith(('numpy', "
-        "'dispatchatlas.campaigns', 'dispatchatlas.core', 'dispatchatlas.solvers'))))\n"
+        "'dispatchatlas.experiments', 'dispatchatlas.core', 'dispatchatlas.solvers'))))\n"
     )
     completed = subprocess.run(
         [sys.executable, "-c", script], cwd=ROOT, capture_output=True, text=True, check=True
@@ -176,7 +176,7 @@ def test_paths_with_spaces_are_removed_whole(text: str, kept: str) -> None:
     assert re.search(r"[A-Za-z]:[\\/]", cleaned) is None
 
 
-def test_paths_without_spaces_are_cleaned_as_before() -> None:
+def test_paths_without_spaces_are_replaced_and_fractions_stay() -> None:
     assert clean_message(r"bad C:\data\secret\x.csv", tokens=["bad"]) == "<token> <path>"
     assert clean_message(r"Secret failed reading C:\data\secret\in.csv", tokens=["secret"]) == (
         "<token> failed reading <path>"

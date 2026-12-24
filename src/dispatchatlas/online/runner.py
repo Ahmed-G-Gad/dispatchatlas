@@ -25,7 +25,7 @@ time is charged in simulated time (see
   tasks and the earlier answers. The task starts there unless a plan is
   adopted first. An answer costs one placement per allowed mode, a mode of
   the task whose resources are all up when the answer begins, charged at the
-  clock's rate, and ranks those of them still up when it ends.
+  clock's placement rate, and ranks those of them still up when it ends.
 
 **Rules of the loop**, each a decision of this runner:
 
@@ -38,15 +38,15 @@ time is charged in simulated time (see
    priority, then task index. Answers preempt the pass in progress, which
    finishes that much later. Without a planner every task is decided this
    way: the dispatcher alone. A pass that takes no time, as every pass does
-   under a counted clock of infinite rate, is adopted at its decision point,
+   under a work-based clock of infinite rate, is adopted at its decision point,
    before any answer, so free planning executes the planner's own plans.
 3. *Every uncommitted task is ranked again at an event.* A pass plans every
    uncommitted task that some node that is up can run.
-4. *Overtaking.* An event that comes before a pass is adopted, or at the
-   same instant, overtakes it: the pass adopts nothing, and a new pass begins
+4. *Interruption.* An event that comes before a pass is adopted, or at the
+   same instant, interrupts it: the pass adopts nothing, and a new pass begins
    at the event.
 5. *Overrun.* A pass that exceeds its budget (see
-   :class:`~dispatchatlas.online.planning.Budget`) loses its window: it
+   :class:`~dispatchatlas.online.planning.Budget`) is discarded: it
    adopts nothing and its charge is recorded as the budget's seconds (under a
    budget without seconds, its counted or measured charge). Answers continue
    as they do for every pass, so the charge does not delay them, and the
@@ -75,7 +75,7 @@ has. With a :class:`PassRule` a pass opens only at an arrival, at a failure of
 a node that runs a task or on which the current plan places one, and at a
 repair of a node outside the tiers the rule names. Several events at one
 instant open a pass when one of them does. Any other event is **quiet**. It
-opens no pass, and it neither withdraws the current plan nor overtakes the
+opens no pass, and it neither withdraws the current plan nor interrupts the
 pass in progress, so in rules 1, 3, 4 and 5 only an event that opens a pass
 counts. A quiet event still takes effect on its node:
 
@@ -125,8 +125,8 @@ from dispatchatlas.core.serialization import problem_digest
 from dispatchatlas.online._engine import (
     TIME_TOLERANCE,
     Model,
-    dispatch_rollout,
     earliest_finish,
+    place_by_earliest_finish,
     place_in_order,
     predicted_finishes,
 )
@@ -228,8 +228,8 @@ class OnlineResult:
             exceeded the budget, so that its charge is the budget's seconds,
             or its counted or measured charge under a budget without
             seconds. The flag is kept when a later event relabels the pass
-            ``overtaken``, so an overrun is never lost to its window's
-            fate), ``estimate_before`` (the forecast when it began),
+            ``interrupted``, so every overrun stays marked),
+            ``estimate_before`` (the forecast when it began),
             ``estimate_after`` (its plan's estimate at that time,
             uncharged), and ``anytime``, the ``[placements, value]`` points
             at which its best estimate improved.
@@ -494,7 +494,7 @@ class _Simulation:
         self.answering: tuple[int, float, float, tuple[int, ...]] | None = None
         self.pass_: _Pass | None = None
         self.passes = 0
-        self.in_force: Plan | None = None
+        self.current_plan: Plan | None = None
         self.version = 0
         self.now = 0.0
         self.thread_last = 0.0
@@ -831,11 +831,11 @@ class _Simulation:
         )
 
     def _previous(self, tasks: Sequence[int]) -> Plan | None:
-        if self.in_force is None:
+        if self.current_plan is None:
             return None
         wanted = set(tasks)
-        modes = self.in_force.mode_of()
-        order = [t for t in self.in_force.order if t in wanted]
+        modes = self.current_plan.mode_of()
+        order = [t for t in self.current_plan.order if t in wanted]
         held = set(order)
         rest = sorted(
             (t for t in tasks if t not in held),
@@ -853,7 +853,7 @@ class _Simulation:
         assert planner is not None
         if self.pass_ is not None:
             self.pass_.row["ended"] = self.now
-            self.pass_.row["outcome"] = PassOutcome.OVERTAKEN.value
+            self.pass_.row["outcome"] = PassOutcome.INTERRUPTED.value
             self.pass_ = None
         index = self.passes
         self.passes += 1
@@ -948,7 +948,7 @@ class _Simulation:
 
     def _adopt(self, plan: Plan) -> None:
         model = self.model
-        self.in_force = plan
+        self.current_plan = plan
         builder = self.base.copy()
         answers: dict[int, _Entry] = {}
         if self.pass_rule is not None:
@@ -990,7 +990,7 @@ class _Simulation:
             return
         builder = self.reserved.copy()
         tasks = [t for t in self._plannable() if t not in self.entries]
-        dispatch_rollout(
+        place_by_earliest_finish(
             model,
             builder,
             tasks,

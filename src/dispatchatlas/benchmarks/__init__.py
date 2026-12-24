@@ -13,13 +13,15 @@ Rebuild a published instance, or read one from a file::
     ft06 = load_instance("ft06.txt", format="orlib-job-shop")
 
 The submodules hold the rest: :mod:`~dispatchatlas.benchmarks.suites` (reference
-suites and their known bounds), :mod:`~dispatchatlas.benchmarks.bounds` (best known
+suites and their known bounds), :mod:`~dispatchatlas.benchmarks.bounds` (best-known
 bounds with every source's printed values),
 :mod:`~dispatchatlas.benchmarks.demirkol` (the job shops of Demirkol, Mehta and Uzsoy),
-:mod:`~dispatchatlas.benchmarks.compilations` (dated compilations of best known bounds and
-the trivial lower bound), :mod:`~dispatchatlas.benchmarks.catalog`
-(named instance sets written to disk with checksums),
-:mod:`~dispatchatlas.benchmarks.manifest` (records of any other generated files),
+:mod:`~dispatchatlas.benchmarks.bound_lists` (dated lists of best-known bounds and the
+trivial lower bound), :mod:`~dispatchatlas.benchmarks.published_results` (the
+makespans that articles print for their own methods),
+:mod:`~dispatchatlas.benchmarks.catalog` (named instance sets written to disk with
+checksums), :mod:`~dispatchatlas.benchmarks.manifest` (records of any other generated
+files),
 :mod:`~dispatchatlas.benchmarks.characterize` (instance features),
 :mod:`~dispatchatlas.benchmarks.continuum` (edge-fog-cloud platforms),
 :mod:`~dispatchatlas.benchmarks.wfchef` (workflow instances of any size generated
@@ -29,6 +31,10 @@ readers that map published workloads onto such a platform:
 :mod:`~dispatchatlas.benchmarks.pegasus` (Pegasus DAX workflow files), and
 :mod:`~dispatchatlas.benchmarks.alibaba` (the batch jobs of the Alibaba 2018
 cluster trace).
+
+:mod:`~dispatchatlas.benchmarks.workflowsim` names the DAX files of the
+WorkflowSim repository with their digests, checks a folder of them, and
+downloads them. It holds no copy of a file.
 """
 
 from dispatchatlas.benchmarks.alibaba import iter_alibaba_batch, parse_alibaba_task_name
@@ -56,6 +62,7 @@ from dispatchatlas.benchmarks.taillard import (
 )
 from dispatchatlas.benchmarks.wfchef import GeneratedWorkflow, generate_workflow
 from dispatchatlas.benchmarks.wfcommons import read_wfcommons
+from dispatchatlas.benchmarks.workflowsim import fetch_workflowsim, verify_workflowsim
 
 __all__ = [
     "PLUGIN_GROUP",
@@ -69,6 +76,7 @@ __all__ = [
     "default_registry",
     "demirkol_job_shop",
     "features",
+    "fetch_workflowsim",
     "generate",
     "generate_workflow",
     "iter_alibaba_batch",
@@ -85,4 +93,5 @@ __all__ = [
     "taillard_open_shop",
     "three_tier_platform",
     "verify_files",
+    "verify_workflowsim",
 ]

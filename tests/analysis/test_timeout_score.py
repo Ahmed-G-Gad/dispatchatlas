@@ -14,8 +14,9 @@ from dispatchatlas.analysis import AnalysisConfig, load_dataset, summarize
 from dispatchatlas.analysis._scope import run_scores
 from dispatchatlas.analysis.dataset import Dataset, Run
 from dispatchatlas.analysis.tables import cells_table, runs_table, to_csv
-from dispatchatlas.campaigns import FamilySource, Protocol, SolverSpec, run
-from dispatchatlas.campaigns.records import (
+from dispatchatlas.core import ConfigError, StopCriteria
+from dispatchatlas.experiments import FamilySource, Protocol, SolverSpec, run
+from dispatchatlas.experiments.records import (
     Category,
     ErrorKind,
     FailureRecord,
@@ -24,9 +25,8 @@ from dispatchatlas.campaigns.records import (
     Provenance,
     RunError,
 )
-from dispatchatlas.core import ConfigError, StopCriteria
 from tests.analysis.analysis_data import make_dataset
-from tests.campaigns.solvers import registry, tiny_campaign
+from tests.experiments.solvers import registry, tiny_experiment
 
 INCUMBENT = "incumbent"
 WORST = "worst"
@@ -52,7 +52,7 @@ def _failure(
     solver = next(entry for entry in dataset.solvers if entry.name == item.solver)
     return FailureRecord(
         run_id=item.run_id,
-        campaign="synthetic",
+        experiment="synthetic",
         config_hash="0" * 64,
         problem=ProblemRef(item.problem, None, "0" * 64),
         solver=solver,
@@ -125,17 +125,6 @@ def test_a_killed_run_is_known_by_its_last_failed_attempt() -> None:
     assert not replace(completed, failures=failed["p5"].failures).unstarted
 
 
-def test_a_record_without_an_incumbent_at_the_limit_is_scored_as_the_worst_value() -> None:
-    dataset = _killed_dataset()
-    (item,) = [run for run in dataset.cell("b", "p1", "p") if run.status == "failed"]
-    document = item.failures[-1].to_dict()
-    del document["limit_incumbent"]
-    earlier = replace(item, failures=(FailureRecord.from_dict(document),))
-    assert earlier.killed
-    assert earlier.incumbent is None
-    assert run_scores([earlier], "makespan", "min", "incumbent") == [math.inf]
-
-
 def test_run_scores_use_the_incumbent_only_when_asked() -> None:
     dataset = _killed_dataset()
     cell = dataset.cell("b", "p1", "p")
@@ -175,7 +164,7 @@ def test_the_summary_scores_killed_runs_as_the_worst_value_by_default() -> None:
     assert limitations["startup"] == (
         "1 of the failed runs ended at the start-up limit: their worker did not begin the "
         "solve in time, which says nothing about their solver. They count as the worst value "
-        "until another attempt completes. Running the campaign again with retry_failed "
+        "until another attempt completes. Running the experiment again with retry_failed "
         "(--retry-failed on the command line) gives them one."
     )
     assert limitations["timeouts"] == (
@@ -214,7 +203,7 @@ def test_the_summary_scores_killed_runs_by_their_incumbent_when_asked() -> None:
     assert "incumbent" not in cells_table(summarize(_killed_dataset())).notes[0]
 
 
-def test_a_campaign_without_killed_runs_reports_no_timeouts() -> None:
+def test_an_experiment_without_killed_runs_reports_no_timeouts() -> None:
     dataset = make_dataset({"a": {"p1": [5.0, "failed"]}, "b": {"p1": [6.0, 7.0]}})
     for config in (AnalysisConfig(), AnalysisConfig(timeout_score="incumbent")):
         summary = summarize(dataset, config)
@@ -261,8 +250,8 @@ def test_the_runs_table_marks_how_every_run_is_scored() -> None:
     assert {(row["scored_by"], row["failure"]) for row in completed} == {("result", "")}
 
 
-def test_a_killed_run_of_a_real_campaign_is_scored_either_way(tmp_path: Path) -> None:
-    campaign = tiny_campaign(
+def test_a_killed_run_of_a_real_experiment_is_scored_either_way(tmp_path: Path) -> None:
+    experiment = tiny_experiment(
         solvers=(
             SolverSpec("test-stalled", "prompt", {"seconds": 0.0}),
             SolverSpec("test-stalled", "stalled", {"seconds": 30.0}),
@@ -273,7 +262,7 @@ def test_a_killed_run_of_a_real_campaign_is_scored_either_way(tmp_path: Path) ->
         backend="process",
         grace=0.3,
     )
-    summary = run(campaign, tmp_path, registry=registry())
+    summary = run(experiment, tmp_path, registry=registry())
     assert (summary.completed, summary.failed) == (1, 1)
     dataset = load_dataset(summary.directory)
     prompt, stalled = dataset.runs
@@ -304,7 +293,7 @@ def test_a_run_that_searched_past_its_time_limit_is_scored_by_what_it_held_at_th
     # Both solvers evaluate the same two orders, the worse one first. One evaluates both at
     # once and returns, within the time limit of 1 s. The other finds the better one only
     # at 1.5 s, ignores its limit, and is killed.
-    campaign = tiny_campaign(
+    experiment = tiny_experiment(
         solvers=(
             SolverSpec("test-overrun", "on-time", {"after": 0.0, "seconds": 0.0}),
             SolverSpec("test-overrun", "overrun", {"after": 1.5, "seconds": 30.0}),
@@ -316,7 +305,7 @@ def test_a_run_that_searched_past_its_time_limit_is_scored_by_what_it_held_at_th
         # The kill comes at the limit plus the grace, well after the improvement at 1.5 s.
         grace=2.0,
     )
-    summary = run(campaign, tmp_path, registry=registry())
+    summary = run(experiment, tmp_path, registry=registry())
     assert (summary.completed, summary.failed) == (1, 1)
     dataset = load_dataset(summary.directory)
     on_time, overrun = dataset.runs

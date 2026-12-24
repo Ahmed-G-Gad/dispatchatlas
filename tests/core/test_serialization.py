@@ -547,8 +547,8 @@ def test_result_files_are_json_objects_without_nan(tmp_path: Path) -> None:
 RESULT_DIGEST = "a483492003127e174e911aeb7ad66fb31b51724d05b1fe84b44a5e7e6cfe8190"
 """SHA-256 of the canonical form of ``result_to_dict(_full_result())``, a result without bounds.
 
-It was computed before results could hold bounds. Changing it breaks the stored digests of
-result documents.
+Such a document has no key for bounds. Changing the digest breaks the stored digests of result
+documents.
 """
 
 RESULT_FILE_DIGEST = "a98ef89ac27ced73e83b6f6345a6a5d6f191ecdb9ccf670048d2bbd858c9fb02"
@@ -557,7 +557,7 @@ RESULT_FILE_DIGEST = "a98ef89ac27ced73e83b6f6345a6a5d6f191ecdb9ccf670048d2bbd858
 BOUNDS = (BoundPoint(0.05, 3.0), BoundPoint(0.2, 4.5), BoundPoint(0.25, 5.0))
 
 
-def test_a_result_without_bounds_is_written_exactly_as_before(tmp_path: Path) -> None:
+def test_a_result_without_bounds_is_written_without_their_key(tmp_path: Path) -> None:
     result = _full_result()
     assert result.bounds == ()
     document = result_to_dict(result)

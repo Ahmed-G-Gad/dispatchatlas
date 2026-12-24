@@ -33,7 +33,7 @@ from dispatchatlas.solvers.continuous import (
 )
 from dispatchatlas.solvers.continuous.clpso import learning_probabilities, select_exemplars
 from dispatchatlas.solvers.continuous.cmaes import Strategy
-from dispatchatlas.solvers.continuous.core import initial_population, midpoint_repair
+from dispatchatlas.solvers.continuous.core import initial_points, midpoint_repair
 from dispatchatlas.solvers.continuous.encoded import ScheduleRun, heuristic_seed
 from dispatchatlas.solvers.continuous.lshade import (
     SuccessMemory,
@@ -155,7 +155,7 @@ def test_every_core_minimises_the_sphere(name):
     [
         (DifferentialEvolution(), rastrigin, 5.12, 1e-6),
         (LShade(), rastrigin, 5.12, 1e-6),
-        (Clpso(population_size=10), rastrigin, 5.12, 1e-6),
+        (Clpso(swarm_size=10), rastrigin, 5.12, 1e-6),
         (LShade(), rosenbrock, 2.048, 1e-6),
         (CmaEs(), rosenbrock, 2.048, 1e-10),
         (ParticleSwarmOptimization(), rosenbrock, 2.048, 2.0),
@@ -237,8 +237,8 @@ def test_initial_points_are_evaluated_first_and_seed_the_population():
     assert result.vector == (0.0, 0.0)
     run = FunctionRun(sphere, box, StopCriteria(max_evaluations=100))
     run.seeds.append(([1.0, 1.0], 2.0))
-    members, fitness = initial_population(run, 4, random.Random(0))
-    assert members[0] == [1.0, 1.0]
+    points, fitness = initial_points(run, 4, random.Random(0))
+    assert points[0] == [1.0, 1.0]
     assert fitness[0] == 2.0
     assert run.evaluations == 3
 
@@ -371,7 +371,7 @@ def test_lshade_population_reaches_its_minimum_under_a_budget(stop):
 
 def test_lshade_population_reduction_follows_the_clock_under_a_time_limit():
     # Near the end of the run each generation is short, so the last planned size
-    # is at most a few members above the minimum, whatever the machine's speed.
+    # is at most a few individuals above the minimum, whatever the machine's speed.
     # A machine that pauses the process near the end leaves the last planned size
     # higher, so the run is repeated up to three times and one of them must comply.
     sizes: list[float] = []
@@ -406,7 +406,7 @@ def test_lshade_reduction_is_keyed_to_the_binding_budget():
     with pytest.raises(Exhausted):
         LShade().optimize(run, random.Random(3))
     assert run.extras["population"] == LShade().min_population
-    # 18 D = 54 members at first, but only about 2000 evaluations in the clock's budget.
+    # 18 D = 54 individuals at first, but only about 2000 evaluations in the clock's budget.
     assert run.evaluations < 2100
 
 
@@ -589,7 +589,7 @@ def test_builder_modes_beat_random_search_on_a_multi_mode_problem(solver_id):
         ("differential-evolution", {"crossover_rate": 1.5}),
         ("particle-swarm-optimization", {"inertia_end": 0.95}),
         ("particle-swarm-optimization", {"velocity_limit": 0.0}),
-        ("clpso", {"population_size": 2}),
+        ("clpso", {"swarm_size": 2}),
         ("clpso", {"refresh_gap": 0}),
         ("lshade", {"min_population": 3}),
         ("lshade", {"population_size": 3}),

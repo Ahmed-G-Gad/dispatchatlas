@@ -112,7 +112,7 @@ class GtShortestProcessingTime:
         stochastic=False,
         iterative=False,
         supports=JOB_SHOP_FEATURES,
-        shape="job-shop",
+        structure="job-shop",
     )
 
     def solve(self, problem: Problem, stop: StopCriteria, seed: int = 0) -> SolveResult:
@@ -146,7 +146,7 @@ class GtMostWorkRemaining:
         stochastic=False,
         iterative=False,
         supports=JOB_SHOP_FEATURES,
-        shape="job-shop",
+        structure="job-shop",
     )
 
     def solve(self, problem: Problem, stop: StopCriteria, seed: int = 0) -> SolveResult:

@@ -163,7 +163,7 @@ appear in either order.
 The structural features a problem exhibits are computed from its content
 (`Problem.features`). Each solver declares the features it models
 (`SolverInfo.supports`). A solver refuses a problem with a feature outside that
-set by raising `UnsupportedProblemError`, and a campaign never pairs the two.
+set by raising `UnsupportedProblemError`, and an experiment never pairs the two.
 
 <!-- dispatchatlas:problem-features -->
 
@@ -206,7 +206,7 @@ the permutation constraint. Comparisons allow an absolute tolerance of
 `1e-6`. `is_feasible` returns whether the list is empty.
 
 The checker shares no code with the schedule builder the solvers use. Tests
-use it as an oracle for every solver, and campaigns check every recorded
+use it as an oracle for every solver, and experiments check every recorded
 schedule with it rather than trusting the solver's status.
 
 ## How solvers compare schedules
@@ -256,7 +256,7 @@ Problems, schedules, and results have JSON documents, written and read by
 so small problems stay readable:
 
 ```json
---8<-- "examples/campaigns/problem.json"
+--8<-- "examples/experiments/problem.json"
 ```
 
 A schedule document lists `[task, mode, start, end]` rows. A result document
@@ -265,12 +265,12 @@ and its trace as rows. A result that has bounds over time (see
 [Results](solvers.md#results)) also holds them under `bounds`, one
 `[elapsed, value]` row for each improvement of the proven bound, such as
 `[[0.07, 361.0]]`. A result without them has no `bounds` key, so the documents
-of the solvers that report none are as they were. A run record of a campaign
-holds them the same way (see [Campaigns](campaigns.md#storage-layout)).
+of the solvers that report none are as they were. A run record of an experiment
+holds them the same way (see [Experiments](experiments.md#storage-layout)).
 
 `canonical_json` writes JSON with sorted keys, no spaces, and ASCII text, and
 `digest` is the SHA-256 of it. `problem_digest(problem)` therefore identifies
-a problem by its content: campaigns record it with every run.
+a problem by its content: experiments record it with every run.
 
 ## Seeds
 

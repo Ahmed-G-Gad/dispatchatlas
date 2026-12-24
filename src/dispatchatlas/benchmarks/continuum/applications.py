@@ -307,7 +307,7 @@ class _Builder:
         nodes = eligible_nodes(self.platform, application)
         bound = 0.0
         if self.due_factor is not None or self.deadline_factor is not None:
-            shape = (
+            traits = (
                 application.device,
                 application.work,
                 application.edges,
@@ -315,11 +315,11 @@ class _Builder:
                 application.download,
                 application.tiers,
             )
-            if shape not in self.bounds:
-                self.bounds[shape] = _response_bound(
+            if traits not in self.bounds:
+                self.bounds[traits] = _response_bound(
                     self.platform, application, nodes, self.transfer
                 )
-            bound = self.bounds[shape]
+            bound = self.bounds[traits]
         here = (Mode(0.0, location=application.device),)
         tasks = [Task(f"{name}-source", here, release=release, weight=weight, group=name)]
         for k, work in enumerate(application.work):

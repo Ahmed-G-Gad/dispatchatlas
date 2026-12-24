@@ -10,7 +10,7 @@
   and a process pinning itself with a read-back.
 - :mod:`~dispatchatlas.processes.groups`: kill-on-close process groups
   (Windows job objects, POSIX sessions).
-- :mod:`~dispatchatlas.processes.snapshots`: the machine's processes with
+- :mod:`~dispatchatlas.processes.snapshot`: the machine's processes with
   parent, executable, affinity mask, and start time.
 - :mod:`~dispatchatlas.processes.memory`: peak, available, and total memory.
 - :mod:`~dispatchatlas.processes.launching`: starting a command detached from
@@ -19,7 +19,7 @@
   a running run.
 
 The package sits between :mod:`dispatchatlas.core` and
-:mod:`dispatchatlas.campaigns`, which uses its affinity, group, and memory
+:mod:`dispatchatlas.experiments`, which uses its affinity, group, and memory
 primitives. Its leaf modules use the standard library only.
 
 Unlike the other packages, this one re-exports its names lazily: a child
@@ -71,13 +71,13 @@ if TYPE_CHECKING:
         read_rows,
         repair_rows,
     )
-    from dispatchatlas.processes.snapshots import (
+    from dispatchatlas.processes.snapshot import (
         ProcessInfo,
         descendants,
         end_process,
         interpreters_on,
         is_running,
-        snapshot,
+        list_processes,
     )
     from dispatchatlas.processes.watching import Status, format_status, watch
 
@@ -113,13 +113,13 @@ _EXPORTS = {
         "read_rows",
         "repair_rows",
     ),
-    "snapshots": (
+    "snapshot": (
         "ProcessInfo",
         "descendants",
         "end_process",
         "interpreters_on",
         "is_running",
-        "snapshot",
+        "list_processes",
     ),
     "watching": ("Status", "format_status", "watch"),
 }
@@ -154,6 +154,7 @@ __all__ = [
     "is_running",
     "join_group",
     "launch_detached",
+    "list_processes",
     "mask_of_cpus",
     "parse_cpus",
     "peak_memory_bytes",
@@ -161,7 +162,6 @@ __all__ = [
     "read_rows",
     "repair_rows",
     "run_calls",
-    "snapshot",
     "total_memory_bytes",
     "watch",
 ]

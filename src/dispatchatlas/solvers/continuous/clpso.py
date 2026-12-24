@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 from dispatchatlas.core.solver import SolverInfo
-from dispatchatlas.solvers.continuous.core import Ordered, Run, initial_population
+from dispatchatlas.solvers.continuous.core import Ordered, Run, initial_points
 from dispatchatlas.solvers.continuous.encoded import EncodedSolver
 
 __all__ = ["Clpso", "learning_probabilities", "select_exemplars"]
@@ -88,7 +88,7 @@ class Clpso(EncodedSolver):
     10-dimensional problems and 40 for 30-dimensional ones.
 
     Attributes:
-        population_size: Particles, at least 3.
+        swarm_size: Number of particles, at least 3.
         inertia_start: Inertia weight at the start of the run.
         inertia_end: Inertia weight at the end of the run.
         acceleration: The acceleration ``c``.
@@ -96,7 +96,7 @@ class Clpso(EncodedSolver):
         velocity_limit: Velocity limit as a fraction of the box width.
     """
 
-    population_size: int = 40
+    swarm_size: int = 40
     inertia_start: float = 0.9
     inertia_end: float = 0.4
     acceleration: float = 1.49445
@@ -115,8 +115,8 @@ class Clpso(EncodedSolver):
 
     def __post_init__(self) -> None:
         super().__post_init__()
-        if self.population_size < 3:
-            raise ValueError("population_size must be at least 3")
+        if self.swarm_size < 3:
+            raise ValueError("swarm_size must be at least 3")
         if not (0.0 <= self.inertia_end <= self.inertia_start):
             raise ValueError("the inertia weight must satisfy 0 <= inertia_end <= inertia_start")
         if not self.acceleration > 0.0:
@@ -129,9 +129,9 @@ class Clpso(EncodedSolver):
     def optimize[F: Ordered](self, run: Run[F], rng: random.Random) -> None:
         """Move the swarm until the run is exhausted."""
         box = run.box
-        size, dimension = self.population_size, box.dimension
+        size, dimension = self.swarm_size, box.dimension
         probabilities = learning_probabilities(size)
-        positions, fitness = initial_population(run, size, rng)
+        positions, fitness = initial_points(run, size, rng)
         limits = [self.velocity_limit * width for width in box.widths]
         velocities = [[rng.uniform(-limit, limit) for limit in limits] for _ in range(size)]
         bests = [list(position) for position in positions]

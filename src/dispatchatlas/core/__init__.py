@@ -17,7 +17,7 @@ from dispatchatlas.core.errors import (
 )
 from dispatchatlas.core.model import (
     FEATURES,
-    SHAPES,
+    PROBLEM_STRUCTURES,
     Dependency,
     Link,
     Mode,
@@ -81,7 +81,7 @@ from dispatchatlas.core.validation import (
 
 __all__ = [
     "FEATURES",
-    "SHAPES",
+    "PROBLEM_STRUCTURES",
     "SOLVER_FAMILIES",
     "Assignment",
     "BoundPoint",

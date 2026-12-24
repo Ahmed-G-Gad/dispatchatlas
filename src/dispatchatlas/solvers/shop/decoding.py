@@ -179,7 +179,7 @@ def _ranks(shop: JobShop, rank: OperationRanks) -> list[int]:
     """Return the rank of each task as a list, after checking that every task has its own."""
     array = np.asarray(rank)
     # Distinct ranks are checked on the sorted ranks: np.unique would import numpy.ma during the
-    # first decode of a process, which the warm-up rule of the campaigns forbids.
+    # first decode of a process, which the warm-up rule of the experiments forbids.
     if (
         array.ndim != 1
         or array.size != shop.size

@@ -1,7 +1,7 @@
-"""The priority-vector engine shared by the population methods of this package.
+"""The priority-vector engine shared by the swarm methods of this package.
 
-A :class:`Swarm` holds a population of real vectors in the unit hypercube, one
-row per member, with the score of each. A vector decodes through
+A :class:`Swarm` holds candidate solutions as real vectors in the unit hypercube,
+one row per candidate solution, with the score of each. A vector decodes through
 :class:`~dispatchatlas.solvers.encoding.VectorEncoding` into a task order and,
 unless the schedule builder chooses them, the modes of the tasks with several
 modes, and the run's :class:`~dispatchatlas.solvers.search.Search` scores it.
@@ -12,13 +12,13 @@ far.
 Methods subclass :class:`SwarmMethod` and implement only
 :meth:`SwarmMethod.step`, one iteration of their update rule, with these tools:
 
-- member updates: :meth:`Swarm.replace` moves a member whatever the new score,
+- position updates: :meth:`Swarm.replace` moves a candidate solution whatever the new score,
   :meth:`Swarm.offer` only when the new vector is better (or, on request, no
   worse), and :meth:`Swarm.evaluate` with :meth:`Swarm.accept` handle trial
   vectors that are compared before one is kept.
 - memories: :attr:`Swarm.best` and :meth:`Swarm.elite` hold the best vectors ever
-  evaluated, :attr:`Swarm.velocity` a momentum per member, and
-  :attr:`Swarm.trials` how many proposals in a row failed to replace each member.
+  evaluated, :attr:`Swarm.velocity` a momentum per candidate solution, and
+  :attr:`Swarm.trials` how many proposals in a row failed to replace each of them.
 - schedules: :attr:`Swarm.progress`, the fraction of the budget used.
 - numerics: :func:`levy`, :func:`distance`, :func:`distances`, :func:`centroid`,
   and :func:`magnitudes`.
@@ -39,7 +39,7 @@ middle of the range.
 **Budget progress.** Several update rules follow a schedule over the iteration
 budget ``T`` of their paper, such as a coefficient falling from 2 to 0. Here
 ``t / T`` is :attr:`Swarm.progress`: the fraction of the budget used since the
-initial population was evaluated, measured when the iteration starts. It is the
+initial swarm was evaluated, measured when the iteration starts. It is the
 largest of the fractions of the evaluation, iteration, and time limits that the
 ``schedule`` of the stop criteria counts, so the schedules work with any single
 bounded stop criterion. With ``"deterministic"`` the time limit counts only when
@@ -182,16 +182,16 @@ def centroid(positions: NDArray[np.float64]) -> Vector:
 
 
 def magnitudes(scores: Sequence[Score]) -> list[float]:
-    """Turn a population's scores into numbers, smaller being better.
+    """Turn the scores of a swarm into numbers, smaller being better.
 
-    Methods that weigh members by *how good* they are (attraction weights,
-    selection probabilities) need one number per member, while a
+    Methods that weigh candidate solutions by *how good* they are (attraction weights,
+    selection probabilities) need one number for each, while a
     :class:`~dispatchatlas.solvers.evaluation.Score` orders deadline overrun
     first and the objective second. This applies the feasibility rule of Deb
-    (2000): a member that meets every deadline counts its objective value, and
-    any other counts the worst such value in the population plus its overrun,
-    or its overrun alone when no member meets every deadline. Every member that
-    meets the deadlines thus ranks ahead of every one that does not, and
+    (2000): a candidate solution that meets every deadline counts its objective value, and
+    any other counts the worst such value in the swarm plus its overrun,
+    or its overrun alone when none meets every deadline. Every candidate solution
+    that meets the deadlines thus ranks ahead of every one that does not, and
     without deadlines the numbers are the objective values themselves.
     """
     feasible = [score.value for score in scores if score.feasible]
@@ -241,11 +241,11 @@ def method_info(solver_id: str, name: str, summary: str, *references: str) -> So
 
 
 class Swarm:
-    """A population of priority vectors bound to one run.
+    """A swarm of candidate solutions, one priority vector each, bound to one run.
 
     Args:
         search: The run. Every decoded vector is evaluated through it.
-        size: Number of members.
+        size: Number of candidate solutions.
         rule: How task keys become an order: ``"random-key"`` sorts tasks by
             ascending key, ``"largest-value"`` by descending key.
         modes: Where the modes of tasks with several modes come from:
@@ -256,13 +256,14 @@ class Swarm:
         search: The run.
         encoding: The decoder from vectors to orders and modes.
         rng: The run's NumPy generator, the only source of randomness.
-        size: Number of members.
+        size: Number of candidate solutions.
         dimension: Length of the vectors: one key per task, plus one per task
             with several modes when modes come from keys.
-        positions: The members, one row each.
-        scores: The score of each member.
-        velocity: A momentum per member, zero until a method sets it.
-        trials: For each member, the proposals in a row that failed to replace it.
+        positions: The candidate solutions, one row each.
+        scores: The score of each candidate solution.
+        velocity: A momentum per candidate solution, zero until a method sets it.
+        trials: For each candidate solution, the proposals in a row that failed to
+            replace it.
         best: The best vector evaluated so far, read-only.
         best_score: Its score.
         progress: Fraction of the budget used when the current iteration began.
@@ -280,7 +281,7 @@ class Swarm:
         modes: ModeSource = "keys",
     ) -> None:
         if size < 1:
-            raise ValueError(f"a swarm needs at least one member, got {size}")
+            raise ValueError(f"a swarm needs at least one candidate solution, got {size}")
         self.search = search
         self.encoding = VectorEncoding(search.problem, rule=rule, modes=modes)
         self.rng = search.numpy_rng()
@@ -306,7 +307,7 @@ class Swarm:
     # ------------------------------------------------------------- lifecycle
 
     def initialize(self) -> None:
-        """Draw every member uniformly from the unit hypercube and evaluate it."""
+        """Draw every candidate solution uniformly from the unit hypercube and evaluate it."""
         for index in range(self.size):
             self.replace(index, self.rng.random(self.dimension))
         self._origin = (self.search.evaluations, self.search.elapsed)
@@ -357,7 +358,7 @@ class Swarm:
         return self.search.evaluate(order, modes)
 
     def evaluate(self, vector: ArrayLike) -> tuple[Vector, Score]:
-        """Bound, decode, and score a vector without changing the population.
+        """Bound, decode, and score a vector without changing the swarm.
 
         Returns:
             The bounded vector, read-only, and its score.
@@ -372,28 +373,28 @@ class Swarm:
         return position, score
 
     def accept(self, index: int, position: Vector, score: Score) -> None:
-        """Make an evaluated vector the position of member ``index``."""
+        """Make an evaluated vector the position of candidate solution ``index``."""
         self.positions[index] = position
         self.scores[index] = score
         self.trials[index] = 0
 
     def replace(self, index: int, vector: ArrayLike) -> Score:
-        """Evaluate ``vector`` and make it member ``index``'s position, whatever its score."""
+        """Evaluate ``vector`` and move candidate solution ``index`` to it, whatever its score."""
         position, score = self.evaluate(vector)
         self.accept(index, position, score)
         return score
 
     def offer(self, index: int, vector: ArrayLike, *, ties: bool = False) -> bool:
-        """Evaluate ``vector`` and keep it for member ``index`` only if it is better.
+        """Evaluate ``vector`` and move candidate solution ``index`` to it only if it is better.
 
         Args:
-            index: The member.
+            index: The index of the candidate solution.
             vector: The proposed position.
             ties: Also keep a vector that scores exactly as well.
 
         Returns:
-            Whether the member moved. A refused proposal adds one to the
-            member's :attr:`trials`.
+            Whether the candidate solution moved. A refused proposal adds one
+            to its :attr:`trials`.
         """
         position, score = self.evaluate(vector)
         current = self.scores[index]
@@ -414,15 +415,15 @@ class Swarm:
         return [entry[2] for entry in self._elite[:count]]
 
     def leader(self) -> int:
-        """Return the index of the best member, the lowest on ties."""
+        """Return the index of the best candidate solution, the lowest on ties."""
         return min(range(self.size), key=self.scores.__getitem__)
 
     def laggard(self) -> int:
-        """Return the index of the worst member, the lowest on ties."""
+        """Return the index of the worst candidate solution, the lowest on ties."""
         return max(range(self.size), key=self.scores.__getitem__)
 
     def ranking(self) -> list[int]:
-        """Return the member indices from best to worst, lower index first on ties."""
+        """Return the indices from best to worst, lower index first on ties."""
         return sorted(range(self.size), key=self.scores.__getitem__)
 
     # --------------------------------------------------------------- helpers
@@ -446,7 +447,7 @@ class Swarm:
         """Return the fraction used of every limit the schedule counts, with its clock.
 
         The evaluation and time fractions are measured from the end of the
-        initial population, and the iteration fraction is ``iterations`` over
+        initial swarm, and the iteration fraction is ``iterations`` over
         the iteration limit. The time limit counts only when the criteria's
         schedule reads the elapsed time
         (:attr:`~dispatchatlas.core.solver.StopCriteria.schedule_timed`).
@@ -473,11 +474,11 @@ class SwarmMethod(ABC):
     """Parameters and run loop shared by the methods of this package.
 
     A subclass sets :attr:`info`, adds its own parameters, and implements
-    :meth:`step`. :meth:`solve` evaluates a uniformly random initial population
+    :meth:`step`. :meth:`solve` evaluates a uniformly random initial swarm
     and then calls :meth:`step` once per iteration until a stop criterion fires.
 
     Attributes:
-        population_size: Number of vectors the method keeps.
+        swarm_size: Number of candidate solutions the method keeps.
         rule: How a vector's task keys become a task order: ``"random-key"``
             (ascending keys, Bean 1994) or ``"largest-value"`` (descending
             keys, the largest-order-value rule).
@@ -490,20 +491,19 @@ class SwarmMethod(ABC):
             tardiness and leaves a smaller space to search.
     """
 
-    population_size: int = 20
+    swarm_size: int = 20
     rule: OrderRule = "random-key"
     modes: ModeSource = "keys"
 
     info: ClassVar[SolverInfo]
-    minimum_population: ClassVar[int] = 2
-    """Smallest population the update rule works with."""
+    minimum_size: ClassVar[int] = 2
+    """Smallest swarm the update rule works with."""
 
     def __post_init__(self) -> None:
-        size = self.population_size
-        if isinstance(size, bool) or not isinstance(size, int) or size < self.minimum_population:
+        size = self.swarm_size
+        if isinstance(size, bool) or not isinstance(size, int) or size < self.minimum_size:
             raise ValueError(
-                f"population_size must be an integer of at least {self.minimum_population}, "
-                f"got {size!r}"
+                f"swarm_size must be an integer of at least {self.minimum_size}, got {size!r}"
             )
         if self.rule not in ORDER_RULES:
             raise ValueError(f"rule must be one of {ORDER_RULES}, got {self.rule!r}")
@@ -514,7 +514,7 @@ class SwarmMethod(ABC):
         """Search priority vectors until a stop criterion fires."""
         search = Search(problem, stop, seed, self.info)
         with search:
-            swarm = Swarm(search, self.population_size, rule=self.rule, modes=self.modes)
+            swarm = Swarm(search, self.swarm_size, rule=self.rule, modes=self.modes)
             swarm.initialize()
             iterate(self, swarm)
         return search.result(swarm.schedule_extras())

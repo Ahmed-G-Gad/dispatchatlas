@@ -4,10 +4,10 @@ MkDocs runs this hook while it builds the site (``hooks:`` in ``mkdocs.yml``).
 A page asks for generated content with a marker, an HTML comment of the form
 ``<!-- dispatchatlas:NAME -->`` on a line of its own. The hook replaces it with
 Markdown computed from the package the site is built with: the solver and
-benchmark registries, the published suites and catalogs, the bibliography, the
-objectives, the findings of the campaign check, the statistical methods, the
-figure catalog, the help of the command line, the publications list, and the
-citation metadata. Generated
+benchmark registries, the published suites and catalogs, the digests of the
+WorkflowSim files, the bibliography, the objectives, the findings of the
+experiment check, the statistical methods, the figure catalog, the help of the
+command line, the publications list, and the citation metadata. Generated
 pages therefore always describe the code they document. An unknown marker
 stops the build.
 """
@@ -36,9 +36,10 @@ from dispatchatlas.benchmarks import catalogs, suites
 from dispatchatlas.benchmarks import default_registry as default_families
 from dispatchatlas.benchmarks.characterize import DEFINITIONS
 from dispatchatlas.benchmarks.formats import EXTENSIONS, FORMATS
-from dispatchatlas.campaigns.checking import CODES
+from dispatchatlas.benchmarks.workflowsim import WORKFLOWSIM_FILES
 from dispatchatlas.cli import build_parser
-from dispatchatlas.core import FEATURES, SHAPES, SOLVER_FAMILIES, registered_objectives
+from dispatchatlas.core import FEATURES, PROBLEM_STRUCTURES, SOLVER_FAMILIES, registered_objectives
+from dispatchatlas.experiments.checking import CODES
 from dispatchatlas.references import Reference, bibliography
 from dispatchatlas.solvers import default_registry as default_solvers
 
@@ -140,7 +141,7 @@ def solvers(page: str) -> str:
     lines = [
         f"DispatchAtlas registers {len(infos)} solvers in {len(families)} families. "
         "Every solver can be run by its id from Python, from the command line, and "
-        "in campaign files.",
+        "in experiment files.",
         "",
         "| Solver | Family | Runs | Extra |",
         "| --- | --- | --- | --- |",
@@ -177,8 +178,8 @@ def _solver(info: Any, registry: Any, page: str) -> list[str]:
         f"- **Parameters**: {parameters or 'none'}",
         f"- **Does not model**: {', '.join(missing)}" if missing else "- **Models**: every feature",
     ]
-    if info.shape is not None:
-        items.append(f"- **Shape**: `{info.shape}`. {SHAPES[info.shape]}")
+    if info.structure is not None:
+        items.append(f"- **Structure**: `{info.structure}`. {PROBLEM_STRUCTURES[info.structure]}")
     if info.requires:
         items.append(f"- **Needs**: the {', '.join(f'`{extra}`' for extra in info.requires)} extra")
     items.append(f"- **Sources**: {_sources(info.references, page)}")
@@ -287,6 +288,14 @@ def format_table(page: str) -> str:
     return "\n".join(lines)
 
 
+def workflowsim_files(page: str) -> str:
+    """The files of the WorkflowSim folder, with their sizes and digests."""
+    lines = ["| File | Bytes | SHA-256 |", "| --- | ---: | --- |"]
+    for name, entry in WORKFLOWSIM_FILES.items():
+        lines.append(f"| `{name}` | {entry.size:,} | `{entry.sha256}` |")
+    return "\n".join(lines)
+
+
 def instance_features(page: str) -> str:
     """The descriptive features of an instance, with their definitions."""
     lines = ["| Feature | Definition |", "| --- | --- |"]
@@ -315,7 +324,7 @@ def problem_features(page: str) -> str:
 
 
 def check_findings(page: str) -> str:
-    """The findings of the check of a campaign directory, with severity and meaning."""
+    """The findings of the check of an experiment directory, with severity and meaning."""
     lines = ["| Code | Severity | Meaning |", "| --- | --- | --- |"]
     lines += [
         f"| `{code}` | {severity} | {_cell(text)} |" for code, (severity, text) in CODES.items()
@@ -416,6 +425,7 @@ def command_line(page: str) -> str:
 def _parsers(
     parser: argparse.ArgumentParser, path: list[str]
 ) -> Iterable[tuple[list[str], argparse.ArgumentParser]]:
+    """Yield the parser of every command, each with its path."""
     yield path, parser
     for action in parser._actions:
         if isinstance(action, argparse._SubParsersAction):
@@ -479,6 +489,7 @@ GENERATORS: Mapping[str, Callable[[str], str]] = {
     "catalogs": catalog_table,
     "formats": format_table,
     "instance-features": instance_features,
+    "workflowsim-files": workflowsim_files,
     "objectives": objectives,
     "problem-features": problem_features,
     "solver-families": solver_families,

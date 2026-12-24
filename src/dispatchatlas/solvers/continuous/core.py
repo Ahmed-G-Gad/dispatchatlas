@@ -46,7 +46,7 @@ __all__ = [
     "Optimizer",
     "Ordered",
     "Run",
-    "initial_population",
+    "initial_points",
     "midpoint_repair",
     "minimize",
 ]
@@ -129,8 +129,8 @@ class Run[F: Ordered](Protocol):
 
     Attributes:
         box: The search box.
-        seeds: Starting points with a known fitness. Population methods place
-            them in their initial population, and CMA-ES centres its first
+        seeds: Starting points with a known fitness. Population-based methods
+            place them among their initial points, and CMA-ES centres its first
             distribution on the best one.
     """
 
@@ -182,21 +182,21 @@ class Optimizer(Protocol):
         ...
 
 
-def initial_population[F: Ordered](
+def initial_points[F: Ordered](
     run: Run[F], size: int, rng: random.Random
 ) -> tuple[list[list[float]], list[F]]:
-    """Return a population of ``size`` members and their fitness.
+    """Return ``size`` initial points and their fitness.
 
     The run's seeds come first, without a new evaluation. Uniform samples of
     the box fill the remaining places, each evaluated.
     """
-    members = [list(vector) for vector, _ in run.seeds[:size]]
+    points = [list(vector) for vector, _ in run.seeds[:size]]
     fitness = [value for _, value in run.seeds[:size]]
-    fresh = [run.box.sample(rng) for _ in range(size - len(members))]
+    fresh = [run.box.sample(rng) for _ in range(size - len(points))]
     for vector in fresh:
         fitness.append(run.evaluate(vector))
-        members.append(vector)
-    return members, fitness
+        points.append(vector)
+    return points, fitness
 
 
 def midpoint_repair(value: float, parent: float, lower: float, upper: float) -> float:

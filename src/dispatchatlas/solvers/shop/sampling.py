@@ -68,7 +68,7 @@ class ShopRandomSampling:
         "returns the best.",
         references=("bean1994genetic", "bierwirth1995generalized"),
         supports=JOB_SHOP_FEATURES,
-        shape="job-shop",
+        structure="job-shop",
     )
 
     def __post_init__(self) -> None:

@@ -208,7 +208,7 @@ def indicator_report(dataset: Dataset, config: AnalysisConfig | None = None) -> 
     """Return the indicators of every solver on every problem with several objectives.
 
     Args:
-        dataset: The campaign's runs.
+        dataset: The experiment's runs.
         config: The analysis settings: protocol, selection, aggregation
             statistic, reference points or rule, and normalisation.
 

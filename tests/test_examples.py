@@ -1,4 +1,4 @@
-"""The examples: every script runs, every campaign file validates, and the plugin works."""
+"""The examples: every script runs, every experiment file validates, and the plugin works."""
 
 from __future__ import annotations
 
@@ -22,14 +22,14 @@ EXAMPLES = ROOT / "examples"
 PLUGIN = EXAMPLES / "plugin"
 
 EXPECTED = {
-    "campaign_analysis.py": "replay: 60 of 60 runs reproduced exactly",
+    "experiment_analysis.py": "replay: 60 of 60 runs reproduced exactly",
     "compare_solvers.py": "optimal makespan 418",
     "multi_objective_placement.py": "hypervolume",
     "quickstart.py": "job-shop-6x4-1: 24 operations on 4 machines",
 }
 """A line each script prints when it works."""
 
-SLOW = {"campaign_analysis.py"}
+SLOW = {"experiment_analysis.py"}
 """Scripts that take several seconds."""
 
 
@@ -60,10 +60,10 @@ def test_the_script_runs(script: Path, tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "config", sorted((EXAMPLES / "campaigns").glob("*.toml")), ids=lambda path: path.name
+    "config", sorted((EXAMPLES / "experiments").glob("*.toml")), ids=lambda path: path.name
 )
-def test_the_campaign_file_validates(config: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["campaign", "validate", str(config), "--check-compatibility"]) == 0
+def test_the_experiment_file_validates(config: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["experiment", "validate", str(config), "--check-compatibility"]) == 0
     assert "fair        yes" in capsys.readouterr().out
 
 

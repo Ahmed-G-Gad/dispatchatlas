@@ -31,11 +31,11 @@ COMMANDS = (
     ("catalogs", "build"),
     ("solve",),
     ("check",),
-    ("campaign", "validate"),
-    ("campaign", "estimate"),
-    ("campaign", "run"),
-    ("campaign", "check"),
-    ("campaign", "replay"),
+    ("experiment", "validate"),
+    ("experiment", "estimate"),
+    ("experiment", "run"),
+    ("experiment", "check"),
+    ("experiment", "replay"),
     ("processes", "launch"),
     ("processes", "watch"),
     ("processes", "list"),
@@ -117,7 +117,7 @@ def test_version_command_reports_python_and_backends(cli: Cli) -> None:
         (("solve", "p.json", "--solver", "heft", "--time-limit", "0"), "must be above 0"),
         (("solve", "p.json", "--solver", "heft", "--max-evaluations", "x"), "an integer"),
         (("solve", "p.json", "--solver", "heft", "--target", "nan"), "must be finite"),
-        (("campaign", "run", "c.toml", "--output", "o", "--workers", "0"), "or 'auto'"),
+        (("experiment", "run", "c.toml", "--output", "o", "--workers", "0"), "or 'auto'"),
         (("solve", "p.json"), "the following arguments are required: --solver"),
         (("references", "--json", "--format", "bibtex"), "exclude each other"),
     ],
@@ -190,8 +190,8 @@ def test_logs_go_to_stderr_and_quiet_hides_information(
     handlers, level = list(logger.handlers), logger.level
 
     def noisy(arguments: argparse.Namespace) -> int:
-        logging.getLogger("dispatchatlas.campaigns").info("progress line")
-        logging.getLogger("dispatchatlas.campaigns").warning("warning line")
+        logging.getLogger("dispatchatlas.experiments").info("progress line")
+        logging.getLogger("dispatchatlas.experiments").warning("warning line")
         sys.stdout.write("result line\n")
         return 0
 

@@ -18,7 +18,7 @@ format that :func:`~dispatchatlas.benchmarks.formats.orlib.read_orlib_job_shop` 
 line, then one line per job of ``machine time`` pairs, with machines numbered from 0. They
 are stored under ``dispatchatlas/data/instances/demirkol-job-shop`` with a notice that
 records their source, version, licence, and SHA-256 digests. Every instance read is checked
-for its shape (each job visits each machine once, with a positive integer processing time)
+for its structure (each job visits each machine once, with a positive integer processing time)
 and against :data:`JOB_SHOP_ROUTE_DIGESTS`, so a damaged or edited file is refused.
 
 The problems follow the conventions of :mod:`dispatchatlas.benchmarks.shop`, so machine ``0``
@@ -155,7 +155,7 @@ def _build(name: str) -> Problem:
 
 
 def _routes(name: str, text: str, jobs: int, machines: int) -> list[list[tuple[int, float]]]:
-    """Parse a stored file and check its shape."""
+    """Parse a stored file and check its structure."""
     tokens = text.split()
     if not all(token.isdigit() for token in tokens):
         raise parse_error(name, "the file holds a token that is not a non-negative integer")

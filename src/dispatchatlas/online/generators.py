@@ -23,8 +23,8 @@ up time drawn from a time-to-failure distribution and a down time drawn from
 a time-to-repair distribution, an alternating renewal process
 (:class:`AlternatingRenewal`). :class:`Exponential`, :class:`Weibull` and
 :class:`LogNormal` distributions are provided, and any object with ``sample``
-and ``describe`` methods can stand in for them, so a published availability
-model plugs in the same way.
+and ``describe`` methods can replace them, so a published availability model
+plugs in the same way.
 
 A process that starts with every node up is not in its long-run state: nodes
 fail less often at first than later, or more often. The three distributions

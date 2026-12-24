@@ -10,7 +10,7 @@ The package is organised in layers:
   metaheuristics, exact methods, and learning methods.
 - :mod:`dispatchatlas.processes`: pinned child processes for caller-defined
   calls, a resumable rows file, and process tools.
-- :mod:`dispatchatlas.campaigns`: reproducible, resumable experiments.
+- :mod:`dispatchatlas.experiments`: reproducible, resumable experiments.
 - :mod:`dispatchatlas.analysis`: statistics, tables, figures, and reports.
 - :mod:`dispatchatlas.tuning`: parameter spaces, racing, and iterated racing, which
   configure a solver's parameters on a set of instances.

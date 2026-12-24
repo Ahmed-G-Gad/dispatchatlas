@@ -1,6 +1,6 @@
 # Population and swarm methods
 
-Methods that evolve many solutions at once: on item sequences, on random keys, with continuous optimisers, and with the update rules of swarm methods.
+Methods that keep many solutions at once: on item sequences, on random keys, with continuous optimisers, and with the update rules of swarm methods.
 
 ::: dispatchatlas.solvers.population
     options:

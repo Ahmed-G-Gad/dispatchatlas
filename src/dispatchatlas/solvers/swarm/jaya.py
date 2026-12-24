@@ -1,13 +1,12 @@
 """Jaya (Rao 2016).
 
-Each iteration moves every member ``x`` towards the best member ``b`` and away
-from the worst member ``w`` of the population, both taken when the iteration
-starts:
+Each iteration moves every candidate solution ``x`` towards the best one ``b`` and away
+from the worst one ``w`` of the swarm, both taken when the iteration starts:
 
     x' = x + r1 * (b - |x|) - r2 * (w - |x|)
 
 with fresh uniform vectors ``r1`` and ``r2`` (Eq. 1). ``x'`` replaces ``x`` only
-if it is better, so each iteration costs one evaluation per member. The
+if it is better, so each iteration costs one evaluation per candidate solution. The
 absolute values are the paper's. In the unit hypercube they change nothing.
 """
 
@@ -31,14 +30,14 @@ class Jaya(SwarmMethod):
     info: ClassVar[SolverInfo] = method_info(
         "jaya",
         "Jaya",
-        "Moves each vector towards the best and away from the worst member of the "
-        "population by random amounts per component, keeping the move only if it "
+        "Moves each vector towards the best and away from the worst vector of the "
+        "swarm by random amounts per component, keeping the move only if it "
         "improves the vector.",
         "rao2016jaya",
     )
 
     def step(self, swarm: Swarm) -> None:
-        """Move every vector towards the best and away from the worst member."""
+        """Move every vector towards the best and away from the worst vector."""
         rng = swarm.rng
         best = swarm.positions[swarm.leader()].copy()
         worst = swarm.positions[swarm.laggard()].copy()

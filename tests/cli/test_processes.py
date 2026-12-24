@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from dispatchatlas.cli import processes
-from dispatchatlas.processes.snapshots import ProcessInfo, end_process
+from dispatchatlas.processes.snapshot import ProcessInfo, end_process
 from tests.cli.runner import Cli
 from tests.processes.helpers import sleeper, wait_for
 
@@ -59,7 +59,7 @@ def test_list_shows_interpreters_by_name_or_executable(
         ProcessInfo(12, 1, "bash", "/usr/bin/bash", 0b1, None),
         ProcessInfo(13, 1, "python3", python, 0b10, None),  # on another processor
     )
-    monkeypatch.setattr(processes, "snapshot", lambda: listed)
+    monkeypatch.setattr(processes, "list_processes", lambda: listed)
     result = cli("processes", "list", "--interpreters-on", "0", "--json")
     assert [item["pid"] for item in result.json()] == [10, 11]
 

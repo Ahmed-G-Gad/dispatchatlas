@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from dispatchatlas.campaigns.processors import allowed_cpus
+from dispatchatlas.experiments.processors import allowed_cpus
 from dispatchatlas.processes import affinity
 from dispatchatlas.processes.affinity import (
     confined,

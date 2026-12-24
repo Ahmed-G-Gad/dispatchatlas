@@ -142,7 +142,7 @@ def tost_paired_t(
     its p-value is one half. The interval is then the mean itself.
 
     Args:
-        differences: One finite difference per matched pair, at least two.
+        differences: One finite difference per pair, at least two.
         margin: The equivalence margin, positive and finite, in the units of
             the differences.
         alpha: The level of the procedure, strictly between 0 and 0.5. It
@@ -210,7 +210,7 @@ def tost_signed_rank(
     With Wilcoxon's treatment (Wilcoxon 1945) it is dropped before ranking.
 
     Args:
-        differences: One finite difference per matched pair, at least one.
+        differences: One finite difference per pair, at least one.
         margin: The equivalence margin, positive and finite, in the units of
             the differences.
         zero_method: ``"pratt"`` or ``"wilcox"``, as in

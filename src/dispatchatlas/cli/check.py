@@ -7,7 +7,6 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from dispatchatlas.campaigns.records import RUN_SCHEMA, RunRecord
 from dispatchatlas.cli._common import (
     PROG,
     Commands,
@@ -31,6 +30,7 @@ from dispatchatlas.core.serialization import (
     schedule_from_dict,
 )
 from dispatchatlas.core.validation import check_schedule
+from dispatchatlas.experiments.records import RUN_SCHEMA, RunRecord
 
 __all__ = ["register"]
 
@@ -48,7 +48,7 @@ def register(commands: Commands) -> None:
         description="Validate a problem: read it and check its structure. With SCHEDULE, "
         "also check the schedule against every constraint of the problem and compute its "
         "objective values. SCHEDULE is a schedule document, a result document written by "
-        f"'{PROG} solve --output', or a run record of a campaign. The exit code is 1 when "
+        f"'{PROG} solve --output', or a run record of an experiment. The exit code is 1 when "
         "the problem is invalid or the schedule breaks a constraint.",
         epilog=f"examples:\n  {PROG} check js.json\n  {PROG} check js.json result.json --json",
     )
@@ -57,7 +57,7 @@ def register(commands: Commands) -> None:
         "schedule",
         metavar="SCHEDULE",
         nargs="?",
-        help="schedule document, result document, or campaign run record to check",
+        help="schedule document, result document, or experiment run record to check",
     )
 
 
@@ -94,7 +94,7 @@ def _check(arguments: argparse.Namespace) -> int:
 
 
 def _read_schedule(path: Path) -> tuple[Schedule, str, str | None]:
-    """Read the schedule of a schedule document, a result document, or a campaign run record.
+    """Read the schedule of a schedule document, a result document, or an experiment run record.
 
     Returns:
         The schedule, the kind of document, and the id of the problem the
@@ -121,11 +121,11 @@ def _read_schedule(path: Path) -> tuple[Schedule, str, str | None]:
         record = RunRecord.from_dict(document)
         if record.schedule is None:
             raise SerializationError(
-                f"{path}: the run record holds no schedule. Its campaign did not record them"
+                f"{path}: the run record holds no schedule. Its experiment did not record them"
             )
         return record.schedule, "run record", record.problem.id
     raise SerializationError(
-        f"{path} is not a schedule document, a result document, or a campaign run record"
+        f"{path} is not a schedule document, a result document, or an experiment run record"
     )
 
 
@@ -147,8 +147,8 @@ def _print(report: dict[str, Any]) -> None:
         if named is not None and named != problem["id"]:
             source += f", written for problem {named}"
         violations = schedule["violations"]
-        verdict = "feasible" if not violations else f"{len(violations)} violations"
-        rows += [("schedule", source), ("verdict", verdict)]
+        outcome = "feasible" if not violations else f"{len(violations)} violations"
+        rows += [("schedule", source), ("outcome", outcome)]
         rows += [(item["code"], item["message"]) for item in violations]
         if schedule["objectives"] is not None:
             values = ", ".join(

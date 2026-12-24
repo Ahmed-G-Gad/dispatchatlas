@@ -10,7 +10,7 @@ from dispatchatlas.core.solver import SolverInfo
 from dispatchatlas.solvers.multiobjective._loop import (
     Evolution,
     GenerationalSelection,
-    Member,
+    Individual,
     MultiObjectiveEvolution,
 )
 from dispatchatlas.solvers.multiobjective.selection import (
@@ -41,20 +41,22 @@ class _ReferenceVectorSelection(GenerationalSelection):
         self.frequency = frequency
         self.next_adaptation = frequency
 
-    def survive(self, population: list[Member], offspring: list[Member]) -> list[Member]:
+    def survive(
+        self, population: list[Individual], offspring: list[Individual]
+    ) -> list[Individual]:
         pool = [*population, *offspring]
         progress = self.evolution.progress()
         chosen = rvea_survival(
-            [member.vector for member in pool],
+            [individual.vector for individual in pool],
             self.vectors,
             self.gammas,
             progress,
             self.alpha,
-            [member.violation for member in pool],
+            [individual.violation for individual in pool],
         )
         kept = [pool[index] for index in chosen]
         if progress >= self.next_adaptation:
-            vectors = [member.vector for member in kept]
+            vectors = [individual.vector for individual in kept]
             self.vectors = adapt_vectors(self.initial, ideal_point(vectors), nadir_point(vectors))
             self.gammas = smallest_angles(self.vectors)
             while self.next_adaptation <= progress:
@@ -72,17 +74,17 @@ class Rvea(MultiObjectiveEvolution):
     length. Each generation breeds one child per vector from pairs of parents
     drawn at random. Parents and children are translated by their ideal point
     and grouped by the vector at the smallest angle, and each group keeps the
-    member of smallest angle-penalised distance
+    individual of smallest angle-penalised distance
     ``(1 + M * (t / t_max) ** alpha * theta / gamma) * |f'|``, where ``theta``
-    is the member's angle to its vector and ``gamma`` the vector's smallest
+    is the individual's angle to its vector and ``gamma`` the vector's smallest
     angle to another vector. The fraction ``t / t_max`` is the fraction of the
     budget used, so the selection moves from convergence to spread along the
     vectors as the run proceeds. Each time a further ``adaptation_frequency``
     of the budget is used, the vectors are rescaled to the ranges of the
     objectives in the population. The population therefore holds at most one
-    member per vector. Deadlines are handled by constrained domination within
-    each group: a group keeps its feasible member of smallest distance or,
-    without one, its member of smallest deadline overrun.
+    individual per vector. Deadlines are handled by constrained domination within
+    each group: a group keeps its feasible individual of smallest distance or,
+    without one, its individual of smallest deadline overrun.
 
     With one objective there is one vector and the method is a (1 + 1)
     evolutionary algorithm that keeps the better of parent and child.
@@ -102,7 +104,7 @@ class Rvea(MultiObjectiveEvolution):
         name="RVEA",
         family="multi-objective",
         summary="Breeds task sequences and modes from random parents and keeps, for each "
-        "reference vector, the member of smallest angle-penalised distance, a penalty that "
+        "reference vector, the individual of smallest angle-penalised distance, a penalty that "
         "shifts selection from convergence to spread as the budget is used, rescaling the "
         "vectors to the objectives' ranges at fixed budget fractions.",
         references=("cheng2016reference", "das1998normalboundary", "davis1985applying"),

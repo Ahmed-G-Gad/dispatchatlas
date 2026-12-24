@@ -9,13 +9,13 @@
 - :mod:`~dispatchatlas.tuning.irace`: :class:`IteratedRacing`, the elitist iterated racing
   of the irace package (López-Ibáñez et al. 2016), and the formulas it applies.
 - :mod:`~dispatchatlas.tuning.batch`: :func:`process_run_batch`, a ``run_batch`` that runs
-  the experiments in worker processes and keeps a row for each, so that a job that was
+  the tuning experiments in worker processes and keeps a row for each, so that a job that was
   killed resumes from them.
 
 Racing and iterated racing never start a solver. The caller passes ``run_batch``, a function
-that takes the experiments of one step, each a configuration, an instance, and a seed, and
-returns their costs, so the caller decides how the runs are made and where they are
-recorded. The package depends on :mod:`dispatchatlas.core` and on the statistics of
+that takes the tuning experiments of one step, each a configuration, an instance, and a
+seed, and returns their costs, so the caller decides how the runs are made and where they
+are recorded. The package depends on :mod:`dispatchatlas.core` and on the statistics of
 :mod:`dispatchatlas.analysis.stats`. The module of the batch also depends on
 :mod:`dispatchatlas.processes`.
 """

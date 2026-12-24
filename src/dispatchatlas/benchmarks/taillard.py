@@ -308,7 +308,7 @@ def job_shop_route_digest(problem: Problem) -> str:
     Raises:
         ModelError: If the problem is not a job shop, or an operation belongs to no group.
     """
-    if "job-shop" not in problem.shapes:
+    if "job-shop" not in problem.structures:
         raise ModelError(f"problem {problem.id!r} is not a job shop")
     if sum(len(indices) for indices in problem.groups.values()) != len(problem.tasks):
         raise ModelError(f"problem {problem.id!r} has operations that belong to no job group")

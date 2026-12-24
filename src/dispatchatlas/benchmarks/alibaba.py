@@ -106,6 +106,18 @@ that applies, in the order of :data:`SKIP_REASONS`:
 - ``"too-few-tasks"`` and ``"too-many-tasks"``: the job has fewer tasks than
   ``min_tasks`` or more than ``max_tasks``.
 
+**Starts.** The table has no submit time, so the first start of its tasks
+stands for the arrival of a job. A problem records it in its metadata, as
+below. A skipped job yields no problem, although it arrived as well, and
+without it two gaps between arrivals join into one. ``on_start`` is therefore
+called with the name and the first start of every job that has a recorded
+start, whether the job is read or skipped. A start is recorded when it is
+positive, whatever the end time and the status of its task. The first start is
+the earliest of the recorded ones, so it can lie after the true one in a job
+that lacks the start of another task. For a job that is read, it equals the
+``arrival`` of the problem. :mod:`dispatchatlas.online.arrival_gaps` measures
+the gaps between such starts.
+
 **Work.** ``work`` chooses one of three ways, listed in :data:`WORK_RULES`,
 to derive the work of a task from the times the trace records:
 
@@ -344,6 +356,7 @@ def iter_alibaba_batch(
     work: str = "duration",
     edge_data: float = 0.0,
     on_skip: Callable[[str, str], None] | None = None,
+    on_start: Callable[[str, int], None] | None = None,
 ) -> Generator[Problem, None, None]:
     """Read the batch jobs of the Alibaba 2018 trace as problems on ``platform``.
 
@@ -386,6 +399,11 @@ def iter_alibaba_batch(
             :data:`SKIP_REASONS`, for every job that is skipped, in the order
             of the source. An exception it raises reaches the caller of the
             generator and ends the iteration: the jobs after it are not read.
+        on_start: Called with the job name and the first recorded start of its
+            tasks, in seconds from the start of the trace, for every job that
+            has one, read or skipped, in the order of the source. The call
+            comes before the problem of the job is yielded or its reason is
+            reported. An exception it raises ends the iteration as well.
 
     Returns:
         A generator of one problem per job that is read, in the order of the
@@ -419,7 +437,8 @@ def iter_alibaba_batch(
         if not isinstance(work, str) or work not in WORK_RULES:
             raise ValueError(f"work must be one of {', '.join(WORK_RULES)}, got {work!r}")
         data = check_number("edge_data", edge_data)
-        _check_callback(on_skip)
+        _check_callback("on_skip", on_skip)
+        _check_callback("on_start", on_start)
         _check_source(source)
         nodes = eligible_nodes(platform, tiers)
         if data > 0.0:
@@ -428,7 +447,7 @@ def iter_alibaba_batch(
         raise ConfigError(f"invalid arguments for iter_alibaba_batch: {error}") from error
     lines = _lines(source)
     jobs = _scan(lines, allowed, WORK_RULES.index(work), smallest, largest)
-    return _problems(lines, jobs, platform, nodes, names, work, data, on_skip)
+    return _problems(lines, jobs, platform, nodes, names, work, data, on_skip, on_start)
 
 
 # ------------------------------------------------------------------ arguments
@@ -454,9 +473,9 @@ def _check_statuses(value: object) -> frozenset[str]:
     return frozenset(value)
 
 
-def _check_callback(value: object) -> None:
+def _check_callback(name: str, value: object) -> None:
     if value is not None and not callable(value):
-        raise ValueError(f"on_skip must be callable or None, got {value!r}")
+        raise ValueError(f"{name} must be callable or None, got {value!r}")
 
 
 def _check_source(value: object) -> None:
@@ -795,6 +814,11 @@ def _inspect(
     return _READABLE, edges, tuple(work), arrival
 
 
+def _first_start(rows: Iterable[_Row]) -> int | None:
+    """Return the earliest recorded start time of ``rows``, or ``None`` without one."""
+    return min((row.start for row in rows if row.start is not None and row.start > 0), default=None)
+
+
 def _has_cycle(count: int, edges: Sequence[tuple[int, int]]) -> bool:
     """Return whether ``edges`` over ``count`` nodes contain a cycle, by Kahn's algorithm."""
     if not edges:
@@ -827,8 +851,9 @@ def _problems(
     work: str,
     edge_data: float,
     on_skip: Callable[[str, str], None] | None,
+    on_start: Callable[[str, int], None] | None,
 ) -> Generator[Problem, None, None]:
-    """Yield the problem of every job that is read and report the others.
+    """Yield the problem of every job that is read, and report the others and the first starts.
 
     ``lines`` are the lines that ``jobs`` are read from. They are closed when
     this generator is exhausted, raises, or is closed, which closes the file
@@ -836,6 +861,10 @@ def _problems(
     """
     try:
         for job in jobs:
+            if on_start is not None:
+                start = _first_start(job.rows)
+                if start is not None:
+                    on_start(job.name, start)
             if job.reason is None:
                 yield _problem(job, platform, nodes, objectives, work, edge_data)
             elif on_skip is not None:

@@ -1,5 +1,5 @@
 # Sources of the classic benchmark families, Taillard's instances, the file formats, the suites, and
-# the best known bounds recorded for them.
+# the best-known bounds recorded for them.
 
 [adams1988shifting]
 authors = "J. Adams, E. Balas and D. Zawack"

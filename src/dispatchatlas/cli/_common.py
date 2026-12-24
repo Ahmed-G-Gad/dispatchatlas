@@ -242,7 +242,7 @@ def add_problem_arguments(parser: argparse.ArgumentParser) -> None:
 def parse_value(raw: str) -> Any:
     """Return a command-line value as JSON when it parses as JSON, else as the string.
 
-    JSON arrays become tuples, as in campaign files, so the values can be
+    JSON arrays become tuples, as in experiment files, so the values can be
     passed to solvers and generators alike. ``NaN`` and ``Infinity`` stay
     strings.
 

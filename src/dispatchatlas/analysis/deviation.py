@@ -107,7 +107,7 @@ def exact_relative_deviation(
     Args:
         value: The objective value, an integer such as a makespan. NumPy
             integers are accepted.
-        reference: The reference value, such as the best known bound, a
+        reference: The reference value, such as the best-known bound, a
             positive integer.
         sense: Whether the objective is minimised or maximised.
 
@@ -171,12 +171,12 @@ def arpd(dataset: Dataset, config: AnalysisConfig) -> tuple[DeviationRow, ...]:
     """Return the average relative percentage deviation of every solver.
 
     Args:
-        dataset: The campaign's runs.
+        dataset: The experiment's runs.
         config: The analysis settings. ``references`` must give a value for
             every analysed problem.
 
     Returns:
-        One row per analysed solver, in campaign order.
+        One row per analysed solver, in experiment order.
 
     Raises:
         ConfigError: If the configuration has no references or lacks one

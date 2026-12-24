@@ -1,0 +1,123 @@
+# Average makespans on Taillard's job shops ta01 to ta50, as two articles print them for their
+# own methods. Each article ran its own method ten times per instance (Gonçalves and Resende,
+# Table 2, p. 233, and Peng et al., p. 159). The machines and the stop rules differ, so the values
+# say what each method reached and not which is faster.
+# dispatchatlas.benchmarks.published_results reads and checks this file.
+
+[goncalves2014extended]
+source = "goncalves2014extended"
+method = "biased random-key genetic algorithm with graphical local search and tabu search"
+statistic = "mean"
+runs = 10
+where = "Table A7, pp. 243-244, column Avg"
+
+[goncalves2014extended.makespans]
+ta01 = 1231.0
+ta02 = 1244.0
+ta03 = 1218.0
+ta04 = 1175.0
+ta05 = 1224.9
+ta06 = 1238.9
+ta07 = 1228.0
+ta08 = 1217.0
+ta09 = 1277.0
+ta10 = 1241.0
+ta11 = 1360.0
+ta12 = 1372.6
+ta13 = 1347.3
+ta14 = 1345.0
+ta15 = 1348.9
+ta16 = 1362.1
+ta17 = 1470.5
+ta18 = 1400.9
+ta19 = 1333.2
+ta20 = 1350.4
+ta21 = 1647.0
+ta22 = 1600.0
+ta23 = 1562.6
+ta24 = 1650.6
+ta25 = 1602.0
+ta26 = 1652.3
+ta27 = 1685.6
+ta28 = 1611.7
+ta29 = 1627.4
+ta30 = 1588.5
+ta31 = 1764.4
+ta32 = 1794.1
+ta33 = 1793.7
+ta34 = 1832.1
+ta35 = 2007.0
+ta36 = 1822.9
+ta37 = 1777.8
+ta38 = 1676.7
+ta39 = 1801.6
+ta40 = 1678.1
+ta41 = 2018.7
+ta42 = 1949.3
+ta43 = 1863.1
+ta44 = 1992.4
+ta45 = 2000.0
+ta46 = 2015.5
+ta47 = 1902.1
+ta48 = 1959.2
+ta49 = 1972.6
+ta50 = 1927.0
+
+[peng2015tabu]
+source = "peng2015tabu"
+method = "tabu search with path relinking"
+statistic = "mean"
+runs = 10
+where = "Table 8, p. 160, column Mav under TS/PR"
+
+[peng2015tabu.makespans]
+ta01 = 1231.0
+ta02 = 1244.0
+ta03 = 1218.0
+ta04 = 1175.0
+ta05 = 1224.0
+ta06 = 1238.4
+ta07 = 1228.0
+ta08 = 1217.0
+ta09 = 1274.0
+ta10 = 1241.0
+ta11 = 1359.9
+ta12 = 1369.9
+ta13 = 1346.0
+ta14 = 1345.0
+ta15 = 1339.0
+ta16 = 1360.0
+ta17 = 1473.0
+ta18 = 1401.0
+ta19 = 1336.6
+ta20 = 1351.3
+ta21 = 1645.2
+ta22 = 1603.8
+ta23 = 1559.6
+ta24 = 1647.7
+ta25 = 1597.0
+ta26 = 1651.4
+ta27 = 1686.7
+ta28 = 1616.2
+ta29 = 1627.4
+ta30 = 1588.3
+ta31 = 1764.0
+ta32 = 1803.5
+ta33 = 1794.6
+ta34 = 1831.2
+ta35 = 2007.0
+ta36 = 1819.0
+ta37 = 1776.8
+ta38 = 1673.0
+ta39 = 1795.0
+ta40 = 1676.0
+ta41 = 2018.6
+ta42 = 1950.3
+ta43 = 1865.1
+ta44 = 1989.1
+ta45 = 2000.5
+ta46 = 2022.3
+ta47 = 1906.2
+ta48 = 1955.5
+ta49 = 1971.5
+ta50 = 1931.4

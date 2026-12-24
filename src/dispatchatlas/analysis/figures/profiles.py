@@ -107,7 +107,7 @@ class PerformanceProfile:
     """Dolan-Moré performance profiles of every solver over a common problem set.
 
     Attributes:
-        curves: One curve per solver, in campaign order.
+        curves: One curve per solver, in experiment order.
         problems: The problems of the profile.
         excluded: Problems left out because their best value is not
             positive, where ratios are undefined.
@@ -301,7 +301,7 @@ class DataProfile:
     """Moré-Wild data profiles of every solver.
 
     Attributes:
-        curves: One curve per solver, in campaign order.
+        curves: One curve per solver, in experiment order.
         problems: The problems of the profile.
         accuracy: The accuracy ``tau`` of the convergence test.
         unit: What a unit of budget is: ``"evaluations"``, or evaluations
@@ -519,7 +519,7 @@ class RuntimeDistribution:
     """Runtime distributions of every solver over quality targets.
 
     Attributes:
-        curves: One curve per solver, in campaign order.
+        curves: One curve per solver, in experiment order.
         problems: The problems of the distribution.
         targets: The quality targets, as shares of each problem's span.
         budget: What measures the runtime.

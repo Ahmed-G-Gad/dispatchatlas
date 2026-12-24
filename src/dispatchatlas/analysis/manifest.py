@@ -3,13 +3,13 @@
 ``manifest.json`` records what a reader needs to repeat or to judge an
 analysis:
 
-- the campaign: id, config hash, seed, replicates, the digest of the analysed
-  plan's runs, and run counts by status, and, when the campaign sets them,
+- the experiment: id, config hash, seed, replicates, the digest of the analysed
+  plan's runs, and run counts by status, and, when the experiment sets them,
   its seed namespace, its replication under a time limit, and the solvers'
   own replicate counts.
 - the full :class:`~dispatchatlas.analysis.config.AnalysisConfig`.
 - the DispatchAtlas version and the environment, as
-  :func:`~dispatchatlas.campaigns.environment.capture_environment` records it.
+  :func:`~dispatchatlas.experiments.environment.capture_environment` records it.
 - for each analysed protocol, the two sample sizes of the design: the
   replicates behind each per-problem value and the problems behind each
   paired test, with the smallest standardized effect the paired tests detect
@@ -31,8 +31,8 @@ from dispatchatlas.analysis.config import AnalysisConfig
 from dispatchatlas.analysis.dataset import Dataset
 from dispatchatlas.analysis.results import Summary
 from dispatchatlas.analysis.stats.power import attainable_floor, detectable_effect_size
-from dispatchatlas.campaigns.environment import capture_environment
 from dispatchatlas.core.io import sha256
+from dispatchatlas.experiments.environment import capture_environment
 
 __all__ = ["MANIFEST_ARTIFACT", "MANIFEST_VERSION", "analysis_record", "build_manifest", "sha256"]
 
@@ -120,7 +120,7 @@ def build_manifest(
         "artifact": MANIFEST_ARTIFACT,
         "version": MANIFEST_VERSION,
         "package": {"name": "dispatchatlas", "version": __version__},
-        "campaign": _campaign(dataset),
+        "experiment": _experiment(dataset),
         "config": config.to_dict(),
         "analyses": analyses,
         "figures": dict(figures),
@@ -129,11 +129,11 @@ def build_manifest(
     }
 
 
-def _campaign(dataset: Dataset) -> dict[str, Any]:
-    """Return what a manifest states about the campaign of a dataset.
+def _experiment(dataset: Dataset) -> dict[str, Any]:
+    """Return what a manifest states about the experiment of a dataset.
 
     The seed and the replicates alone do not say which seeds the runs
-    received or how many ran when the campaign sets a seed namespace,
+    received or how many ran when the experiment sets a seed namespace,
     replicates solvers declared deterministic under a time limit, or gives a
     solver its own count. Each of the three is stated when it is set, the
     rule its place in the config hash follows: ``seed_namespace``,
@@ -143,7 +143,7 @@ def _campaign(dataset: Dataset) -> dict[str, Any]:
     """
     plan = dataset.plan
     record: dict[str, Any] = {
-        "id": dataset.campaign,
+        "id": dataset.experiment,
         "config_hash": dataset.config_hash,
         "seed": plan.seed,
     }

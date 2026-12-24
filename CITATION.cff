@@ -10,7 +10,7 @@ abstract: >-
   seed, and published suites are rebuilt exactly or read from their files.
   Heuristics, metaheuristics, multi-objective, learning, and exact solvers
   share one contract that enforces stop criteria and counts evaluations
-  exactly. Campaigns run every solver on every problem with paired seeds,
+  exactly. Experiments run every solver on every problem with paired seeds,
   record each run, resume after interruptions, and replay runs to verify that
   they reproduce, and the analysis reports non-parametric tests with effect
   sizes and confidence intervals, quality indicators, tables, and figures.

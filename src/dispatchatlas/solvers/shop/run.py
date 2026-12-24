@@ -38,7 +38,7 @@ order through the precedence repair all the same.
 - ``observer_seconds``: the time the observer took, which no evaluation counts.
 - ``calibration_seconds`` and ``calibration_evaluations``: the time and the
   evaluations of the run's :meth:`ShopRun.calibration` blocks.
-- ``decode_share``: ``decode_seconds`` over the run's elapsed time less
+- ``decoding_share``: ``decode_seconds`` over the run's elapsed time less
   ``observer_seconds`` and ``calibration_seconds``.
 - ``repairs``: the decodes through the precedence repair, which is 0.
 - the observer's own measures, such as those of
@@ -329,7 +329,7 @@ class ShopRun[G]:
         if self.first_digest is not None:
             extras["first_schedule_digest"] = self.first_digest.hex()
         extras["decode_seconds"] = self.decode_seconds
-        extras["decode_share"] = self.decode_seconds / searching if searching > 0.0 else 0.0
+        extras["decoding_share"] = self.decode_seconds / searching if searching > 0.0 else 0.0
         extras["observer_seconds"] = self.observer_seconds
         extras["calibration_seconds"] = self.calibration_seconds
         extras["calibration_evaluations"] = self.calibration_evaluations

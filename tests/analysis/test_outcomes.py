@@ -9,22 +9,22 @@ import pytest
 
 from dispatchatlas.analysis import AnalysisConfig, summarize
 from dispatchatlas.analysis.dataset import Dataset
-from dispatchatlas.campaigns import Protocol
-from dispatchatlas.campaigns.execution import (
+from dispatchatlas.core import ConfigError, StopCriteria, StopReason
+from dispatchatlas.experiments import Protocol
+from dispatchatlas.experiments.execution import (
     CLOCK_MARGIN_SECONDS,
     OVERRUN_MARGIN,
     observe,
     overran,
 )
-from dispatchatlas.campaigns.fairness import (
+from dispatchatlas.experiments.fairness import (
     Overrun,
     assess,
     assess_outcomes,
     conditional_notes,
     notes,
 )
-from dispatchatlas.campaigns.records import RunRecord
-from dispatchatlas.core import ConfigError, StopCriteria, StopReason
+from dispatchatlas.experiments.records import RunRecord
 from tests.analysis.analysis_data import make_dataset
 
 CELLS = {

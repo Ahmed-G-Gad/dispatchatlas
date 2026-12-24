@@ -1,6 +1,6 @@
-r"""The analysis bundle: every table, figure, and caveat of a campaign in one directory.
+r"""The analysis bundle: every table, figure, and caveat of an experiment in one directory.
 
-:func:`write_bundle` analyses a campaign directory and writes::
+:func:`write_bundle` analyses an experiment directory and writes::
 
     <output>/
         index.md                  what the bundle holds: tables, figures, methods, and sources
@@ -90,23 +90,23 @@ type _RenderFigures = Callable[..., list[Path]]
 
 
 def write_bundle(
-    campaign_directory: str | Path,
+    experiment_directory: str | Path,
     output_directory: str | Path,
     config: AnalysisConfig | None = None,
     *,
     figures: bool = True,
     formats: Sequence[str] = FIGURE_FORMATS,
 ) -> Path:
-    """Analyse a campaign and write the bundle.
+    """Analyse an experiment and write the bundle.
 
     Args:
-        campaign_directory: A campaign directory written by
-            :func:`dispatchatlas.campaigns.run`.
+        experiment_directory: An experiment directory written by
+            :func:`dispatchatlas.experiments.run`.
         output_directory: Where to write the bundle. It must be absent,
             empty, or hold an earlier bundle, whose files are replaced once
             the analysis has succeeded.
         config: The analysis settings. Without a protocol, every protocol of
-            the campaign is analysed. With a focal solver, the bundle holds
+            the experiment is analysed. With a focal solver, the bundle holds
             the baselines table of every protocol.
         figures: Render figures through
             ``dispatchatlas.analysis.figures.render_figures``, with the
@@ -121,12 +121,12 @@ def write_bundle(
 
     Raises:
         ConfigError: If the output directory holds other files, a format is
-            unknown, or the configuration does not fit the campaign.
-        SerializationError: If the campaign directory cannot be read.
+            unknown, or the configuration does not fit the experiment.
+        SerializationError: If the experiment directory cannot be read.
     """
     settings = config if config is not None else AnalysisConfig()
     chosen = _figure_formats(formats)
-    dataset = load_dataset(campaign_directory)
+    dataset = load_dataset(experiment_directory)
     protocols = (
         [settings.protocol]
         if settings.protocol is not None
@@ -197,7 +197,7 @@ def write_bundle(
     manifest = build_manifest(dataset, settings, records, digests, rendered)
     document = json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False)
     atomic_write_bytes(target / MANIFEST_FILE, (document + "\n").encode("ascii"))
-    _LOG.info("wrote the analysis bundle of campaign %s to %s", dataset.campaign, target)
+    _LOG.info("wrote the analysis bundle of experiment %s to %s", dataset.experiment, target)
     return target
 
 
@@ -376,7 +376,7 @@ def _index_markdown(
     used: set[str],
 ) -> str:
     lines = [
-        f"# Analysis of campaign `{dataset.campaign}`",
+        f"# Analysis of experiment `{dataset.experiment}`",
         "",
         f"Config hash `{dataset.config_hash}`. Runs are listed in [runs.csv](runs.csv), the "
         "caveats in [limitations.md](limitations.md), and the settings, versions, and file "

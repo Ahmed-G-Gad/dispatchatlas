@@ -652,7 +652,7 @@ _CBC_NODES = re.compile(r"^Enumerated nodes:\s*(\d+)", re.MULTILINE)
 _CBC_RESULT = re.compile(r"^Result - (.+)$", re.MULTILINE)
 _CBC_VERSION = re.compile(r"^Version:\s*(\S+)", re.MULTILINE)
 _CBC_WALL = re.compile(r"^Total time .*\(Wallclock seconds\):\s*(\S+)", re.MULTILINE)
-_CBC_VERDICTS = ("Pre-processing says infeasible or unbounded", "Problem is infeasible")
+_CBC_INFEASIBLE = ("Pre-processing says infeasible or unbounded", "Problem is infeasible")
 
 
 def _solve_cbc(
@@ -663,7 +663,7 @@ def _solve_cbc(
     PuLP's overall status calls a time-limited incumbent optimal, so the proof
     is read from ``sol_status``. CBC also declares a model infeasible when
     its time limit interrupts preprocessing, in the same words as a genuine
-    proof, so an infeasibility verdict counts only when CBC finished before
+    proof, so a report of infeasibility counts only when CBC finished before
     its limit. CBC prints its bound only in its log, to six significant
     digits, so the bound is loosened by one unit in the last printed digit to
     stay valid.
@@ -696,7 +696,7 @@ def _solve_cbc(
     wall = _CBC_WALL.search(text)
     finished = limit is None or (wall is not None and float(wall.group(1)) < limit)
     return _Outcome(
-        raw=_cbc_verdict(text) or f"{pulp.LpStatus[lp.status]}, {pulp.LpSolution[lp.sol_status]}",
+        raw=_cbc_result(text) or f"{pulp.LpStatus[lp.status]}, {pulp.LpSolution[lp.sol_status]}",
         solution=solution,
         proven=lp.sol_status == pulp.LpSolutionOptimal,
         infeasible=lp.status == pulp.LpStatusInfeasible and finished,
@@ -707,12 +707,12 @@ def _solve_cbc(
     )
 
 
-def _cbc_verdict(log: str) -> str | None:
-    """Return CBC's final verdict line from its log, if it printed one."""
+def _cbc_result(log: str) -> str | None:
+    """Return the line of CBC's log that states its result, if it printed one."""
     result = _CBC_RESULT.search(log)
     if result is not None:
         return result.group(1).strip()
-    return next((verdict for verdict in _CBC_VERDICTS if verdict in log), None)
+    return next((line for line in _CBC_INFEASIBLE if line in log), None)
 
 
 def _cbc_bound(log: str) -> float | None:

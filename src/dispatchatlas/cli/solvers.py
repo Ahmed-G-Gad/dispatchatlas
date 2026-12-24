@@ -17,7 +17,7 @@ from dispatchatlas.cli._common import (
     parameter_lines,
 )
 from dispatchatlas.core.errors import ConfigError
-from dispatchatlas.core.model import FEATURES, SHAPES
+from dispatchatlas.core.model import FEATURES, PROBLEM_STRUCTURES
 from dispatchatlas.core.solver import SOLVER_FAMILIES, SolverInfo
 from dispatchatlas.references import cite
 from dispatchatlas.solvers import default_registry
@@ -55,7 +55,7 @@ def register(commands: Commands) -> None:
 def _describe(info: SolverInfo) -> dict[str, Any]:
     """Return a solver's metadata as a JSON-ready dictionary, with citations resolved.
 
-    The keys ``shape`` and ``shape_description`` are present only for a solver that
+    The keys ``structure`` and ``structure_description`` are present only for a solver that
     requires a certain form of problem.
     """
     document: dict[str, Any] = {
@@ -74,9 +74,9 @@ def _describe(info: SolverInfo) -> dict[str, Any]:
         "references": list(info.references),
         "citations": [cite(source) for source in info.references],
     }
-    if info.shape is not None:
-        document["shape"] = info.shape
-        document["shape_description"] = SHAPES[info.shape]
+    if info.structure is not None:
+        document["structure"] = info.structure
+        document["structure_description"] = PROBLEM_STRUCTURES[info.structure]
     return document
 
 
@@ -124,8 +124,8 @@ def _show(arguments: argparse.Namespace) -> int:
             ("models", ", ".join(document["supports"]) or "none of the optional features"),
             ("does not model", ", ".join(document["unsupported"]) or "-"),
             *(
-                [("shape", f"{info.shape}: {document['shape_description']}")]
-                if info.shape is not None
+                [("structure", f"{info.structure}: {document['structure_description']}")]
+                if info.structure is not None
                 else []
             ),
             ("references", "\n".join(document["citations"]) or "-"),
@@ -140,7 +140,7 @@ def _traits(info: SolverInfo) -> str:
         traits.append("iterative")
     if info.multi_objective:
         traits.append("multi-objective")
-    if info.shape is not None:
-        traits.append(f"needs the {info.shape} shape")
+    if info.structure is not None:
+        traits.append(f"needs the {info.structure} structure")
     traits.extend(f"needs [{extra}]" for extra in info.requires)
     return ", ".join(traits)

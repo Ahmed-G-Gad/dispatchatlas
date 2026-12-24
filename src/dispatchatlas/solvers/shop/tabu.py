@@ -671,7 +671,7 @@ class ShopTabuSearch:
         "restarts from the best orders after a stagnation.",
         references=("nowicki1996fast", "zhang2007tabu", "balas1998guided"),
         supports=JOB_SHOP_FEATURES,
-        shape="job-shop",
+        structure="job-shop",
     )
 
     def __post_init__(self) -> None:

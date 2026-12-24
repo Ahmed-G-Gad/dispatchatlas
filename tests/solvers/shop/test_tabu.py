@@ -700,7 +700,7 @@ _FRESH = """
 import json
 import sys
 
-from dispatchatlas.campaigns.execution import warm_up
+from dispatchatlas.experiments.execution import warm_up
 from dispatchatlas.core import StopCriteria
 from dispatchatlas.solvers.shop.tabu import ShopTabuSearch
 from tests.helpers import chain_problem

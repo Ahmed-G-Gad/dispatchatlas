@@ -15,9 +15,9 @@ arguments, calls the library, and prints the result. The commands::
         catalogs build NAME --output DIR [--seed N] [--overwrite]
         solve PROBLEM --solver ID [--set KEY=VALUE ...] [limits] [--seed N] [--output FILE]
         check PROBLEM [SCHEDULE]             validate a problem, and a schedule against it
-        campaign validate | estimate | run | check | replay
+        experiment validate | estimate | run | check | replay
         processes launch | watch | list | end | rows-check | rows-repair
-        analyze CAMPAIGN_DIR --output DIR [analysis options]
+        analyze EXPERIMENT_DIR --output DIR [analysis options]
         references [KEY ...] [--format text|bibtex]
 
 Results go to standard output, as text or, with ``--json``, as JSON. Log
@@ -40,9 +40,9 @@ from dispatchatlas import __version__
 from dispatchatlas.cli import (
     analyze,
     benchmarks,
-    campaign,
     catalogs,
     check,
+    experiment,
     processes,
     references,
     solve,
@@ -70,7 +70,7 @@ _COMMANDS = (
     catalogs,
     solve,
     check,
-    campaign,
+    experiment,
     processes,
     analyze,
     references,

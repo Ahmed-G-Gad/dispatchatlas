@@ -95,7 +95,7 @@ def earliest_finish(
     return best
 
 
-def dispatch_rollout(
+def place_by_earliest_finish(
     model: Model,
     builder: Builder,
     tasks: Collection[int],

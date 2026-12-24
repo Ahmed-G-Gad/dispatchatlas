@@ -37,19 +37,19 @@ class Cli:
         return Result(code, captured.out, captured.err)
 
 
-def campaign_file(
+def experiment_file(
     directory: Path,
     *,
     problem: Path | None = None,
     solvers: str = 'id = "input-order"\n\n[[solvers]]\nid = "random-search"',
     execution: str = 'backend = "sequential"',
-    campaign_id: str = "tiny",
+    experiment_id: str = "tiny",
     seeds: str = "[1, 2]",
 ) -> Path:
-    """Write a small campaign: flow shops, and optionally one problem file."""
+    """Write a small experiment: flow shops, and optionally one problem file."""
     source = f'\n[[instances]]\nfile = "{problem.as_posix()}"\n' if problem is not None else ""
     text = f"""schema_version = 1
-id = "{campaign_id}"
+id = "{experiment_id}"
 seed = 7
 replicates = 2
 {source}
@@ -68,6 +68,6 @@ stop = {{ max_evaluations = 10 }}
 [execution]
 {execution}
 """
-    path = directory / f"{campaign_id}.toml"
+    path = directory / f"{experiment_id}.toml"
     path.write_text(text, encoding="utf-8")
     return path

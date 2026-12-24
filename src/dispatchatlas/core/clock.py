@@ -10,7 +10,7 @@ backend, is outside its elapsed time and its time limit.
 Code that calls a solver can fix the origin first, with :func:`clock_origin`.
 Every clock created inside the block then starts at that origin, so the same
 time limit covers the same work for every solver: everything the solver does
-from the origin on. The campaign engine sets the origin when an attempt of a
+from the origin on. The experiment engine sets the origin when an attempt of a
 run starts.
 """
 

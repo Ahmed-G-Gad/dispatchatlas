@@ -1,17 +1,17 @@
-"""Statistical analysis of campaign results.
+"""Statistical analysis of experiment results.
 
-Read a campaign directory, compare its solvers, and write every table,
+Read an experiment directory, compare its solvers, and write every table,
 figure, and caveat to one reproducible bundle::
 
     from dispatchatlas.analysis import AnalysisConfig, load_dataset, summarize, write_bundle
 
-    dataset = load_dataset("results/my-campaign")
+    dataset = load_dataset("results/my-experiment")
     summary = summarize(dataset, AnalysisConfig(correction="holm"))
-    write_bundle("results/my-campaign", "analysis/my-campaign")
+    write_bundle("results/my-experiment", "analysis/my-experiment")
 
 The modules, from data to reports:
 
-- :mod:`~dispatchatlas.analysis.dataset`: the planned runs of a campaign and
+- :mod:`~dispatchatlas.analysis.dataset`: the planned runs of an experiment and
   what became of each. A run without a feasible result counts as a failure.
 - :mod:`~dispatchatlas.analysis.config`: the settings of an analysis.
 - :mod:`~dispatchatlas.analysis.summary`, :mod:`~dispatchatlas.analysis.comparison`:

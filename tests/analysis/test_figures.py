@@ -10,6 +10,7 @@ import math
 import statistics
 import xml.etree.ElementTree as ET
 from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import replace
 from itertools import pairwise
 from types import SimpleNamespace
 
@@ -42,19 +43,6 @@ from dispatchatlas.analysis.figures.frames import aggregate, lower_median
 from dispatchatlas.analysis.figures.svg import escape
 from dispatchatlas.analysis.figures.tex import tex_escape
 from dispatchatlas.analysis.figures.theme import PALETTE_REFERENCE
-from dispatchatlas.campaigns.config import Protocol
-from dispatchatlas.campaigns.records import (
-    Category,
-    ErrorKind,
-    FailureRecord,
-    Outcome,
-    ProblemRef,
-    Provenance,
-    RunError,
-    RunRecord,
-    SolverEntry,
-    schedule_digest,
-)
 from dispatchatlas.core import (
     ConfigError,
     Mode,
@@ -69,6 +57,19 @@ from dispatchatlas.core import (
 )
 from dispatchatlas.core.objectives import Objective, register_objective, unregister_objective
 from dispatchatlas.core.schedule import Assignment
+from dispatchatlas.experiments.config import Protocol
+from dispatchatlas.experiments.records import (
+    Category,
+    ErrorKind,
+    FailureRecord,
+    Outcome,
+    ProblemRef,
+    Provenance,
+    RunError,
+    RunRecord,
+    SolverEntry,
+    schedule_digest,
+)
 from dispatchatlas.references import bibliography
 
 PROTOCOL = Protocol("evals", StopCriteria(max_evaluations=100))
@@ -127,9 +128,9 @@ def record(
         front=front,
         schedule_digest=None if schedule is None else schedule_digest(schedule),
     )
-    return RunRecord(
+    record = RunRecord(
         run_id=f"{solver}.{problem}.{protocol.name}.{replicate}",
-        campaign="test",
+        experiment="test",
         config_hash="hash",
         problem=ProblemRef(problem, None, "digest"),
         solver=_entry(solver),
@@ -138,9 +139,11 @@ def record(
         seed=replicate,
         outcome=outcome,
         result_hash=outcome.result_hash(),
+        identity_hash="",
         schedule=schedule,
         provenance=PROVENANCE,
     )
+    return replace(record, identity_hash=record.identity_digest())
 
 
 def failure(
@@ -149,7 +152,7 @@ def failure(
     """Return the record of a failed attempt."""
     return FailureRecord(
         run_id=f"{solver}.{problem}.{protocol.name}.{replicate}",
-        campaign="test",
+        experiment="test",
         config_hash="hash",
         problem=ProblemRef(problem, None, "digest"),
         solver=_entry(solver),
@@ -159,11 +162,12 @@ def failure(
         category=Category.TERMINAL,
         error=RunError(ErrorKind.EXCEPTION, "the solver refused"),
         provenance=PROVENANCE,
+        solve_started=True,
     )
 
 
 def results(runs: Sequence[RunRecord], failures: Sequence[FailureRecord] = ()) -> SimpleNamespace:
-    """Return an object holding runs and failures, as a campaign reader would."""
+    """Return an object holding runs and failures, as an experiment reader would."""
     return SimpleNamespace(runs=tuple(runs), failures=tuple(failures))
 
 

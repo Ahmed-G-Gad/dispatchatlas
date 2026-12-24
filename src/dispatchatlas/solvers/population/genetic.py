@@ -49,10 +49,10 @@ class GeneticAlgorithm:
     feasible sequences with every multi-mode task on ``AUTO``. Each generation
     builds a new population:
 
-    1. **elitism**: the ``elites`` best members pass unchanged, without a new
+    1. **elitism**: the ``elites`` best individuals pass unchanged, without a new
        evaluation.
     2. **selection**: each further child has two parents, each the best of
-       ``tournament_size`` members drawn uniformly with replacement.
+       ``tournament_size`` individuals drawn uniformly with replacement.
     3. **crossover**: with probability ``crossover_rate``, the order crossover
        of Davis (1985) and a uniform crossover of the mode settings (see
        :func:`recombine`), and otherwise a copy of the first parent.
@@ -64,11 +64,11 @@ class GeneticAlgorithm:
     a new evaluation. One generation is one iteration.
 
     Attributes:
-        population_size: Members per generation, at least 2.
+        population_size: Individuals per generation, at least 2.
         crossover_rate: Probability that a child is a crossover of its parents.
         mutation_rate: Probability that a child receives one random move.
-        tournament_size: Members drawn per tournament.
-        elites: Best members copied into the next generation, fewer than
+        tournament_size: Individuals drawn per tournament.
+        elites: Best individuals copied into the next generation, fewer than
             ``population_size``.
     """
 
@@ -84,7 +84,7 @@ class GeneticAlgorithm:
         family="population",
         summary="Evolves task sequences and mode settings by tournament selection, order "
         "crossover, uniform mode crossover, and insert, swap, or mode mutation, keeping "
-        "the best members from one generation to the next.",
+        "the best individuals from one generation to the next.",
         references=("holland1992adaptation", "davis1985applying", "hartmann1998competitive"),
     )
 
@@ -119,7 +119,7 @@ class GeneticAlgorithm:
 
     def _generation(self, space: SequenceSpace, population: list[Solution]) -> list[Solution]:
         rng = space.search.rng
-        ranked = sorted(population, key=lambda member: member.score)
+        ranked = sorted(population, key=lambda individual: individual.score)
         children = ranked[: self.elites]
         while len(children) < self.population_size:
             first = self._select(population, rng)
@@ -128,7 +128,7 @@ class GeneticAlgorithm:
         return children
 
     def _select(self, population: Sequence[Solution], rng: random.Random) -> Solution:
-        """Return the best of ``tournament_size`` members drawn with replacement."""
+        """Return the best of ``tournament_size`` individuals drawn with replacement."""
         winner = population[rng.randrange(len(population))]
         for _ in range(self.tournament_size - 1):
             rival = population[rng.randrange(len(population))]

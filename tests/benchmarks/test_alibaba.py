@@ -692,6 +692,113 @@ def test_an_exception_from_on_skip_ends_the_iteration():
     assert list(stream) == []
 
 
+# ---------------------------------------------------------------------- starts
+
+
+def starts(lines: Any, **options: Any) -> list[tuple[str, int]]:
+    """The first starts that the reader reports, in its order."""
+    found: list[tuple[str, int]] = []
+    read(lines, on_start=lambda job, start: found.append((job, start)), **options)
+    return found
+
+
+def test_the_first_start_of_every_job_is_reported():
+    # The first row of j_1 does not start first, nor does the first row of j_2.
+    assert starts(LINES) == [("j_1", 100), ("j_2", 290), ("j_3", 50)]
+    assert starts(LINES) == [(p.id, p.metadata["arrival"]) for p in read()]
+
+
+@pytest.mark.parametrize(
+    ("lines", "options", "reason", "start"),
+    [
+        ([row("M1", start_time=12), row("M2", start_time=11, status="Failed")], {}, "status", 11),
+        ([row("M1", status="Failed", start_time=8), row("M2", start_time=9)], {}, "status", 8),
+        ([row("M1", status="Running", end_time=0)], {}, "time", 10),
+        ([row("M1", start_time=30)], {}, "time", 30),
+        ([row("M1", start_time=0), row("M2", start_time=14)], {}, "time", 14),
+        ([row("M1", start_time=""), row("M2", start_time=14)], {}, "time", 14),
+        ([row("M1", plan_cpu="")], {"work": "core_seconds"}, "demand", 10),
+        ([row("M3_1_2_")], {}, "truncated-name", 10),
+        ([row("M2_1_Stg3")], {}, "unknown-name", 10),
+        ([row("M1"), row("R1", start_time=7)], {}, "duplicate-task", 7),
+        ([row("R2_1")], {}, "missing-dependency", 10),
+        ([row("M1_1")], {}, "cycle", 10),
+        (
+            [row("M1", end_time=30), row("R2_1")],
+            {"work": "after_dependencies"},
+            "dependency-time",
+            10,
+        ),
+        ([row("M1")], {"min_tasks": 2}, "too-few-tasks", 10),
+        ([row("M1"), row("M2")], {"max_tasks": 1}, "too-many-tasks", 10),
+    ],
+)
+def test_a_job_that_is_skipped_reports_its_first_start(lines, options, reason, start):
+    statuses = STATUSES if reason == "time" else ("Terminated",)
+    assert outcome(lines, statuses=statuses, **options) == ([], [("j_9", reason)])
+    assert starts(lines, statuses=statuses, **options) == [("j_9", start)]
+
+
+@pytest.mark.parametrize(
+    "times",
+    [
+        {"start_time": 0, "end_time": 0},
+        {"start_time": ""},
+        {"start_time": -5},
+    ],
+)
+def test_a_job_without_a_recorded_start_reports_none(times):
+    lines = [row("M1", job="j_8"), row("M1", status="Waiting", **times), row("M1", job="j_10")]
+    assert starts(lines, statuses=STATUSES) == [("j_8", 10), ("j_10", 10)]
+    assert starts(lines) == [("j_8", 10), ("j_10", 10)]
+
+
+def test_the_start_of_a_job_comes_before_its_problem_and_its_reason():
+    seen: list[tuple[str, object]] = []
+    lines = [row("M1", job="j_7"), row("M1", job="j_8", status="Failed"), row("M1", job="j_9")]
+    stream = iter_alibaba_batch(
+        lines,
+        PLATFORM,
+        on_skip=lambda job, reason: seen.append((job, reason)),
+        on_start=lambda job, start: seen.append((job, start)),
+    )
+    for problem in stream:
+        seen.append((problem.id, "problem"))
+    assert seen == [
+        ("j_7", 10),
+        ("j_7", "problem"),
+        ("j_8", 10),
+        ("j_8", "status"),
+        ("j_9", 10),
+        ("j_9", "problem"),
+    ]
+
+
+def test_the_starts_change_no_problem_and_no_reason():
+    lines = [*LINES, *WAITING, row("M1", status="Failed"), row("M2_1_", job="j_10")]
+    skipped: list[tuple[str, str]] = []
+    problems = read(
+        lines,
+        on_skip=lambda job, reason: skipped.append((job, reason)),
+        on_start=lambda job, start: None,
+    )
+    assert problems == read(lines)
+    assert ([problem.id for problem in problems], skipped) == outcome(lines)
+
+
+def test_an_exception_from_on_start_ends_the_iteration():
+    def refuse(job: str, start: int) -> None:
+        if job == "j_8":
+            raise LookupError(f"{job}: {start}")
+
+    lines = [row("M1", job="j_7"), row("M1", job="j_8"), row("M1", job="j_9")]
+    stream = iter_alibaba_batch(lines, PLATFORM, on_start=refuse)
+    assert next(stream).id == "j_7"
+    with pytest.raises(LookupError, match="j_8: 10"):
+        next(stream)
+    assert list(stream) == []
+
+
 def test_the_file_of_a_path_stays_open_until_the_generator_ends(tmp_path, monkeypatch):
     path = tmp_path / "batch_task.csv"
     path.write_text("\n".join(LINES) + "\n", encoding="utf-8")
@@ -917,6 +1024,7 @@ def test_work_that_cannot_be_represented_is_refused():
         {"edge_data": float("nan")},
         {"edge_data": "2"},
         {"on_skip": "print"},
+        {"on_start": "print"},
         {"tiers": ("orbit",)},
         {"tiers": ("cloud", "orbit")},
         {"tiers": ("cloud", "cloud")},

@@ -35,7 +35,7 @@ the solver's checks reject, with a `ConfigError` that names what is known.
 `registry.info(id)` returns the metadata: the family, a one-sentence summary
 of the mechanism, the parameters and their defaults, whether the solver is
 stochastic, iterative, or multi-objective, the problem features it models, the
-shape it requires, the extras it needs, and its sources. From the shell:
+structure it requires, the extras it needs, and its sources. From the shell:
 
 ```bash
 dispatchatlas solvers list --family local-search
@@ -44,7 +44,7 @@ dispatchatlas solve problem.json --solver tabu-search --set tenure=10 --max-eval
 ```
 
 A solver refuses a problem with a feature it does not model, such as setup
-times for a solver that ignores them, or without a shape it requires (see
+times for a solver that ignores them, or without a structure it requires (see
 [Job-shop methods](#job-shop-methods)), with an `UnsupportedProblemError`
 before it starts. `info.accepts(problem)` tells in advance.
 
@@ -164,8 +164,8 @@ covers building the model. See the
 [exact solvers](../api/solvers-exact.md) for the guarantees of their statuses
 and bounds.
 
-The time limit is cooperative: a solver checks it itself. Campaigns add a hard
-limit that kills a run that overruns (see [Campaigns](campaigns.md#execution)).
+The time limit is cooperative: a solver checks it itself. Experiments add a hard
+limit that kills a run that overruns (see [Experiments](experiments.md#execution)).
 
 A solver counts its `elapsed` time and its time limit from the instant it
 creates its clock: for an order-based solver, after it has built its
@@ -173,10 +173,10 @@ evaluator, and for `cp-sat`, `milp`, and `restricted-neighbourhood-search`,
 after the backend is imported. A caller that wants one origin for every solver sets
 it with `clock_origin` of
 [`dispatchatlas.core.clock`](../api/core.md), and the clocks created inside
-the block start there. A campaign does so at the start of every attempt, so
-in a campaign `elapsed` and the time limit cover everything a solver does
+the block start there. An experiment does so at the start of every attempt, so
+in an experiment `elapsed` and the time limit cover everything a solver does
 from that start on. What a solver does once in a process, the import of its
-backend, a campaign has it do before that start, through the solver's
+backend, an experiment has it do before that start, through the solver's
 `warm_up` method (see [Extending](../extending.md#a-solver)).
 
 Inside a `clock_origin` block a clock counts from the origin, not from its
@@ -221,7 +221,7 @@ random state. Hence:
   reaches its end at whichever limit ends the run, and under a time limit the
   run depends on the machine. With the time limit as the only limit, both
   follow the elapsed time. The swarm family counts the same limits and
-  measures them from the end of its initial population (`Swarm.progress`).
+  measures them from the end of its initial swarm (`Swarm.progress`).
   Such a solver records in the `extras` of its
   result `schedule_clock`, the limit that places the end of the run on the
   schedule (`evaluations`, `iterations`, or `time`), and `schedule_progress`,
@@ -241,8 +241,8 @@ for k in range(10):
     values.append(solve(problem, "simulated-annealing", max_evaluations=5000, seed=seed).value)
 ```
 
-Campaigns do this for you, and share the seeds across solvers so that their
-results are paired (see [Campaigns](campaigns.md#seeds-and-paired-comparisons)).
+Experiments do this for you, and share the seeds across solvers so that their
+results are paired (see [Experiments](experiments.md#seeds-and-paired-comparisons)).
 
 Transcendental functions of the C library, such as `exp` and `log`, may differ
 in their last bit between platforms, which can steer a stochastic search
@@ -254,33 +254,33 @@ same versions of Python and NumPy, and usually, but not always, elsewhere.
 Nine solvers work on job shops only, and say so in their metadata. Four are
 **search families**, each written once for two representations of a schedule:
 `shop-random-sampling`, `shop-simulated-annealing`, `shop-steady-state-ga`, and
-`shop-particle-swarm`. Five give them context: `shop-tabu-search`,
+`shop-particle-swarm`. Five are published comparison methods: `shop-tabu-search`,
 `shop-brkga`, the dispatching rules `gt-shortest-processing-time` and
 `gt-most-work-remaining`, and the insertion heuristic
 `werner-winkler-insertion`.
 
-### The job-shop shape
+### The job-shop structure
 
-A problem has the **job-shop shape** when its dependencies join its tasks into
-chains, the jobs, and every task has one mode that holds one machine whole.
-`Problem.shapes` lists the shapes of a problem, and `SolverInfo.shape` names
-the shape a solver requires. A problem without it is unsupported, as one with a
-feature the solver does not model is: the solver raises
-`UnsupportedProblemError` before it starts, with the missing shape among the
-names it gives, and a campaign excludes the pairing and records why.
-`solvers list`, `solvers show`, and the catalogue state the shape. Release
-times, due dates, and groups are accepted. Lags, deadlines, setup times, a
-network, and permutation schedules are refused, since the builders model none
-of them.
+A problem has the **job-shop structure** when its dependencies join its tasks
+into chains, the jobs, and every task has one mode that holds one machine whole.
+`Problem.structures` lists the structures of a problem, and
+`SolverInfo.structure` names the structure a solver requires. A problem without
+it is unsupported, as one with a feature the solver does not model is: the
+solver raises `UnsupportedProblemError` before it starts, with the missing
+structure among the names it gives, and an experiment excludes the pairing and
+records why. `solvers list`, `solvers show`, and the catalogue state the
+structure. Release times, due dates, and groups are accepted. Lags, deadlines,
+setup times, a network, and permutation schedules are refused, since the
+builders model none of them.
 
 ```python
 from dispatchatlas.benchmarks import generate, taillard_job_shop
 from dispatchatlas.solvers import default_registry
 
 ta01 = taillard_job_shop("ta01")
-print(sorted(ta01.shapes))  # ['job-shop']
-print(default_registry().info("shop-tabu-search").shape)  # job-shop
-print(sorted(generate("rcpsp", seed=3, activities=30).shapes))  # []
+print(sorted(ta01.structures))  # ['job-shop']
+print(default_registry().info("shop-tabu-search").structure)  # job-shop
+print(sorted(generate("rcpsp", seed=3, activities=30).structures))  # []
 ```
 
 ### Representations and builders
@@ -326,10 +326,10 @@ genotype and its operators only:
   for keys, and for job sequences the precedence preservative crossover
   (`sequence_crossover="ppx"`) or the job-based order crossover (`"jox"`).
 
-The particle swarm is a weaker match. A velocity has no natural form for a
-permutation, so the variants share the swarm's size, topology, memory of bests, and
-stop, while keys move by a constriction swarm and job sequences by the discrete
-swarm of Pan, Tasgetiren, and Liang (2007).
+The two variants of the particle swarm differ more than those of the other families.
+A velocity has no natural form for a permutation, so they share the swarm's size,
+topology, memory of bests, and stop, while keys move by a constriction swarm and job
+sequences by the discrete swarm of Pan, Tasgetiren, and Liang (2007).
 
 ### Common random numbers
 
@@ -361,8 +361,8 @@ assert keys.schedule == sequence.schedule  # random sampling has no control logi
 assert keys.evaluations == sequence.evaluations == 300
 ```
 
-A campaign gives every solver of a problem and replicate one seed (see
-[Campaigns](campaigns.md#seeds-and-paired-comparisons)), so the variants of a
+An experiment gives every solver of a problem and replicate one seed (see
+[Experiments](experiments.md#seeds-and-paired-comparisons)), so the variants of a
 family, entered as two solvers of one id with a label each, are paired runs
 without another setting, and the records of the two variants state one
 `first_schedule_digest` in the `extras` of their outcomes, for every problem and
@@ -397,16 +397,16 @@ print(result.extras["observed_moves"], result.extras["measured_moves"])
 ```
 
 `shop-steady-state-ga` with `local_search=True` is a Baldwinian memetic
-algorithm, a matched pair like the plain one. Every evaluated genotype is
-decoded, and the schedule is improved by `critical_block_descent`, a
-best-improvement descent over the N5 swaps of a critical path. The descent works
-on the schedule, never on the genotype, so it is the same in both
-representations. The individual takes the improved schedule's score as its
-fitness and keeps its genotype unchanged. Every neighbour the descent evaluates
-exactly counts as one evaluation, so an evaluation limit bounds the decodes and
-the local search together. The extras add `descent_evaluations` and
-`descent_moves`. The option is off by default, and a run without it is the
-plain algorithm.
+algorithm. Its two variants differ only in the representation, as those of the
+plain algorithm do. Every evaluated genotype is decoded, and the schedule is improved by
+`critical_block_descent`, a best-improvement descent over the N5 swaps of a
+critical path. The descent works on the schedule, never on the genotype, so it
+is the same in both representations. The individual takes the improved
+schedule's score as its fitness and keeps its genotype unchanged. Every
+neighbour the descent evaluates exactly counts as one evaluation, so an
+evaluation limit bounds the decodes and the local search together. The extras
+add `descent_evaluations` and `descent_moves`. The option is off by default, and
+a run without it is the plain algorithm.
 
 ### Published comparison methods
 

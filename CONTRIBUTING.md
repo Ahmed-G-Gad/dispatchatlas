@@ -10,7 +10,7 @@ before you open a pull request. Everyone who takes part agrees to the
 
 Open an [issue](https://github.com/ahmed-g-gad/dispatchatlas/issues) for a bug,
 a question, or a proposal. For a bug, include the output of
-`dispatchatlas version`, the smallest problem or campaign file that shows it,
+`dispatchatlas version`, the smallest problem or experiment file that shows it,
 the command or code you ran, and what you expected. Report security issues
 privately, as described in the
 [security policy](https://github.com/ahmed-g-gad/dispatchatlas/blob/main/SECURITY.md).

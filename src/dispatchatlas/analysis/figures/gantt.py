@@ -10,7 +10,7 @@ time, coloured by the index of the mode the task runs in. A dashed line
 marks the makespan.
 
 :func:`representative_schedule` picks the schedule the figure catalog draws
-from a campaign: the best recorded schedule on the first problem.
+from an experiment: the best recorded schedule on the first problem.
 """
 
 from __future__ import annotations

@@ -68,7 +68,7 @@ def test_the_fork_under_free_planning():
 def test_the_fork_with_one_placement_per_second_under_online_eft():
     # Pass 0 begins at 0 and costs 6 placements (2 modes x 3 tasks), 6 seconds.
     # Answering comes first: a is ranked from 0 to 2 (2 placements) and starts
-    # on n1 at 2. n1 fails at 3, losing a after 1 second and overtaking pass 0.
+    # on n1 at 2. n1 fails at 3, losing a after 1 second and interrupting pass 0.
     # Pass 1 begins at 3 and costs 3 (n2 only). a is answered first, from 3 to 4,
     # and starts on n2 at 4 [4, 8). Pass 1 resumes at 4 and is adopted at 7: its
     # plan, made at 3, puts b then c on n2, placed after a: b [8, 11), c [11, 16).
@@ -87,7 +87,7 @@ def test_the_fork_with_one_placement_per_second_under_online_eft():
         for p in result.passes
     ]
     assert summary == [
-        (0, 0.0, 3.0, "overtaken", 6, 6.0),
+        (0, 0.0, 3.0, "interrupted", 6, 6.0),
         (1, 3.0, 7.0, "adopted", 3, 3.0),
         (2, 10.0, 14.0, "adopted", 2, 2.0),
     ]
@@ -316,28 +316,28 @@ def test_the_counted_clock_reproduces_a_run_exactly():
     assert third.attempts != first.attempts or third.passes != first.passes
 
 
-def test_a_pass_that_exceeds_its_budget_loses_its_window():
+def test_a_pass_that_exceeds_its_budget_is_discarded():
     result = run_online(
         TwoNodes(), fork_trace(), OnlineEft(), clock=SLOW, budget=Budget(placements=2)
     )
     # Pass 0 needs 6 placements and would hold the scheduler for the 2 it is
-    # allowed, from 2 to 4 after answering a, but the failure at 3 overtakes it.
+    # allowed, from 2 to 4 after answering a, but the failure at 3 interrupts it.
     # Pass 1 needs 3: it holds the scheduler from 4, after answering a again,
     # to 6, and adopts nothing. Pass 2 needs 2 and is adopted.
     outcomes = [(p["outcome"], p["charged"], p["ended"]) for p in result.passes]
-    assert outcomes == [("overtaken", 2.0, 3.0), ("overrun", 2.0, 6.0), ("adopted", 2.0, 12.0)]
-    # Pass 0 exceeded its budget too: the overtaking keeps that verdict beside its outcome.
+    assert outcomes == [("interrupted", 2.0, 3.0), ("overrun", 2.0, 6.0), ("adopted", 2.0, 12.0)]
+    # Pass 0 exceeded its budget too, and its row says so beside its outcome.
     assert [p["over_budget"] for p in result.passes] == [True, True, False]
     assert result.summary["over_budget"] == 2
     assert result.summary["overrun"] == 1
-    # A seconds budget: the counted clock stops each pass at the 2 placements
-    # its 2 seconds buy, the charge is the budget's seconds, and pass 0 keeps
-    # its verdict when the failure overtakes it.
+    # A seconds budget: the work-based clock stops each pass at the 2 placements
+    # its 2 seconds buy, the charge is the budget's seconds, and pass 0 stays
+    # marked as over budget when the failure interrupts it.
     seconds = run_online(
         TwoNodes(), fork_trace(), OnlineEft(), clock=SLOW, budget=Budget(seconds=2.0)
     )
     rows = [(p["outcome"], p["charged"], p["over_budget"]) for p in seconds.passes]
-    assert rows == [("overtaken", 2.0, True), ("overrun", 2.0, True), ("adopted", 2.0, False)]
+    assert rows == [("interrupted", 2.0, True), ("overrun", 2.0, True), ("adopted", 2.0, False)]
     assert seconds.summary["over_budget"] == 2
     assert seconds.summary["overrun"] == 1
     measured = run_online(
@@ -471,7 +471,7 @@ def test_a_plan_first_start_that_overruns_leaves_the_start_to_the_answers():
         budget=Budget(placements=2),
         start="plan",
     )
-    assert result.passes[0]["outcome"] == "overtaken"
+    assert result.passes[0]["outcome"] == "interrupted"
     assert _attempts(result)[0] == ("a", 0, 2.0, 3.0, "lost")
     with pytest.raises(ModelError, match="start must be"):
         run_online(TwoNodes(), fork_trace(), OnlineEft(), clock=SLOW, start="first")  # type: ignore[arg-type]

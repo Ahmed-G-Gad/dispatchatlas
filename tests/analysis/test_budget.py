@@ -10,20 +10,20 @@ import pytest
 from dispatchatlas.analysis import AnalysisConfig, load_dataset, summarize
 from dispatchatlas.analysis.dataset import Dataset
 from dispatchatlas.analysis.tables import runs_table
-from dispatchatlas.campaigns import Category, Protocol, SolverSpec, run
-from dispatchatlas.campaigns.execution import overran
-from dispatchatlas.campaigns.records import ErrorKind, FailureRecord, RunError
 from dispatchatlas.core import ConfigError, StopCriteria
+from dispatchatlas.experiments import Category, Protocol, SolverSpec, run
+from dispatchatlas.experiments.execution import overran
+from dispatchatlas.experiments.records import ErrorKind, FailureRecord, RunError
 from tests.analysis.analysis_data import Entry, make_dataset
-from tests.campaigns.solvers import registry, tiny_campaign
+from tests.experiments.solvers import registry, tiny_experiment
 
 LIMIT = 0.1
 
 
 @pytest.fixture(scope="module")
-def late_campaign(tmp_path_factory: pytest.TempPathFactory) -> Dataset:
+def late_experiment(tmp_path_factory: pytest.TempPathFactory) -> Dataset:
     """A worker runs a solver that ends 0.3 s after a 0.1 s limit, inside the grace of the kill."""
-    campaign = tiny_campaign(
+    experiment = tiny_experiment(
         "late",
         solvers=(SolverSpec("test-tardy", parameters={"seconds": 0.3}), SolverSpec("input-order")),
         protocols=(Protocol("clock", StopCriteria(time_limit=LIMIT)),),
@@ -31,7 +31,7 @@ def late_campaign(tmp_path_factory: pytest.TempPathFactory) -> Dataset:
         backend="process",
         workers=1,
     )
-    summary = run(campaign, tmp_path_factory.mktemp("late"), registry=registry())
+    summary = run(experiment, tmp_path_factory.mktemp("late"), registry=registry())
     assert (summary.completed, summary.failed) == (4, 0)
     return load_dataset(summary.directory)
 
@@ -42,14 +42,14 @@ def _rows(dataset: Dataset) -> list[dict[str, object]]:
     return [dict(zip(names, row, strict=True)) for row in table.rows]
 
 
-def test_a_run_that_ends_late_inside_the_grace_shows_its_overrun(late_campaign: Dataset) -> None:
-    rows = _rows(late_campaign)
+def test_a_run_that_ends_late_inside_the_grace_shows_its_overrun(late_experiment: Dataset) -> None:
+    rows = _rows(late_experiment)
     assert {row["status"] for row in rows} == {"succeeded"}
     late = [row for row in rows if row["solver"] == "test-tardy"]
     on_time = [row for row in rows if row["solver"] == "input-order"]
     assert len(late) == len(on_time) == 2
     for row in late:
-        record = late_campaign.runs[rows.index(row)].record
+        record = late_experiment.runs[rows.index(row)].record
         assert record is not None
         # The kill was set, and the run ended before it: an ordinary success.
         assert record.provenance.hard_limit is not None
@@ -72,8 +72,8 @@ def test_a_run_that_ends_late_inside_the_grace_shows_its_overrun(late_campaign: 
         assert row["overrun_seconds"] == row["wall_seconds"] - LIMIT
 
 
-def test_the_budget_limitation_names_the_solver_that_ran_late(late_campaign: Dataset) -> None:
-    summary = summarize(late_campaign)
+def test_the_budget_limitation_names_the_solver_that_ran_late(late_experiment: Dataset) -> None:
+    summary = summarize(late_experiment)
     (budget,) = [item for item in summary.limitations if item.topic == "budget"]
     assert "Under protocol clock, whose time limit is 0.1 s" in budget.message
     assert "overrun_tolerance 0.05" in budget.message
@@ -84,7 +84,7 @@ def test_the_budget_limitation_names_the_solver_that_ran_late(late_campaign: Dat
     # synthetic datasets below fix the rules with set times.
     walls = [
         wall
-        for row in _rows(late_campaign)
+        for row in _rows(late_experiment)
         if row["solver"] == "input-order" and isinstance(wall := row["wall_seconds"], float)
     ]
     assert len(walls) == 2
@@ -101,7 +101,7 @@ def test_the_budget_limitation_names_the_solver_that_ran_late(late_campaign: Dat
     assert f"Over the {timed} completed runs that lasted at least half" in timing.message
     assert "between 1 and 1 runs executed at once" in timing.message
     # A tolerance wide enough for the late runs leaves nothing to name.
-    lenient = summarize(late_campaign, AnalysisConfig(overrun_tolerance=100.0))
+    lenient = summarize(late_experiment, AnalysisConfig(overrun_tolerance=100.0))
     assert "budget" not in {item.topic for item in lenient.limitations}
 
 
@@ -167,7 +167,7 @@ def test_the_budget_limitation_counts_runs_beyond_the_tolerance_and_states_the_l
     assert {row["time_limit"] for row in rows} == {1.0}
 
 
-def test_a_campaign_inside_its_limits_reports_no_budget_limitation() -> None:
+def test_an_experiment_inside_its_limits_reports_no_budget_limitation() -> None:
     walls = {"a": [0.99, 1.0, 1.01, 1.04], "b": [1.0, 1.0, 1.0, 1.05]}
     summary = summarize(_timed(make_dataset(CELLS), walls))
     assert "budget" not in {item.topic for item in summary.limitations}
@@ -231,43 +231,12 @@ def test_the_timing_limitation_of_a_protocol_with_another_bound_does_not_call_th
     assert timing.message.startswith("Protocol p gives every run the same wall-clock time, so")
 
 
-def _clocked(dataset: Dataset, stated: Sequence[bool | None]) -> Dataset:
-    """Give the completed runs, in turn, the listed statements about their solver's clock."""
-    marks = iter(stated)
-    runs = []
-    for item in dataset.runs:
-        record = item.record
-        if record is not None:
-            provenance = replace(record.provenance, shared_clock=next(marks))
-            record = replace(record, provenance=provenance)
-        runs.append(replace(item, record=record))
-    return replace(dataset, runs=tuple(runs))
-
-
-def test_the_clock_limitation_reports_records_that_do_not_all_state_a_shared_clock() -> None:
-    walls = {"a": [1.0] * 4, "b": [1.0] * 4}
-    timed = _timed(make_dataset(CELLS), walls)
-    mixed = summarize(_clocked(timed, [True, True, True, None, None, False, True, True]))
-    (clock,) = [item for item in mixed.limitations if item.topic == "clock"]
-    assert clock.message.startswith(
-        "Under protocol p, 5 of the 8 completed runs state that the clock of their solver "
-        "started with the engine's, at the start of the attempt, and 3 do not state where it "
-        "started."
-    )
-    # Records that agree, all stating it or none, leave nothing to report.
-    for stated in ([True] * 8, [None] * 8):
-        agreed = summarize(_clocked(timed, stated))
-        assert "clock" not in {item.topic for item in agreed.limitations}
-    # Without a time limit no clock bounds a run.
-    untimed = summarize(_clocked(make_dataset(CELLS), [True] * 4 + [None] * 4))
-    assert "clock" not in {item.topic for item in untimed.limitations}
-
-
-def test_a_campaign_states_the_shared_clock_of_every_completed_run(late_campaign: Dataset) -> None:
-    records = [run.record for run in late_campaign.runs if run.record is not None]
+def test_an_experiment_states_the_shared_clock_of_every_completed_run(
+    late_experiment: Dataset,
+) -> None:
+    records = [run.record for run in late_experiment.runs if run.record is not None]
     assert len(records) == 4
     assert all(record.provenance.shared_clock is True for record in records)
-    assert "clock" not in {item.topic for item in summarize(late_campaign).limitations}
 
 
 def _failed(
@@ -286,7 +255,7 @@ def _failed(
             done = next(run.record for run in dataset.runs if run.record is not None)
             failure = FailureRecord(
                 run_id=item.run_id,
-                campaign="synthetic",
+                experiment="synthetic",
                 config_hash="0" * 64,
                 problem=done.problem,
                 solver=next(entry for entry in dataset.solvers if entry.name == item.solver),
@@ -296,6 +265,7 @@ def _failed(
                 category=Category.TERMINAL,
                 error=RunError(kinds[item.solver][index], "ended"),
                 provenance=replace(done.provenance, attempt=2, wall_seconds=3.0),
+                solve_started=kinds[item.solver][index] is not ErrorKind.STARTUP,
             )
             earlier = () if first is None else (_earlier(failure, first),)
             item = replace(item, failures=(*earlier, failure))  # noqa: PLW2901
@@ -311,6 +281,7 @@ def _earlier(failure: FailureRecord, kind: ErrorKind) -> FailureRecord:
         category=Category.RECOVERABLE,
         error=RunError(kind, "ended"),
         provenance=provenance,
+        solve_started=kind is not ErrorKind.STARTUP,
     )
 
 
@@ -429,7 +400,7 @@ def test_the_overrun_tolerance_is_a_share_of_the_limit_that_is_not_negative() ->
             AnalysisConfig(overrun_tolerance=invalid)  # type: ignore[arg-type]
 
 
-def test_the_run_of_a_dataset_loaded_from_disk_keeps_its_notes(late_campaign: Dataset) -> None:
-    noted = {run.solver: run.record.notes for run in late_campaign.runs if run.record is not None}
+def test_the_run_of_a_dataset_loaded_from_disk_keeps_its_notes(late_experiment: Dataset) -> None:
+    noted = {run.solver: run.record.notes for run in late_experiment.runs if run.record is not None}
     assert any(note.startswith("the run took") for note in noted["test-tardy"])
     assert noted["input-order"] == ()

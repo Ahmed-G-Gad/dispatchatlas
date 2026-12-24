@@ -11,9 +11,9 @@ from dispatchatlas.analysis.config import AnalysisConfig
 from dispatchatlas.analysis.dataset import load_dataset
 from dispatchatlas.analysis.summary import summarize
 from dispatchatlas.core.errors import ConfigError
-from tests.analysis.analysis_data import campaign_dir, make_dataset
+from tests.analysis.analysis_data import experiment_dir, make_dataset
 
-__all__ = ["campaign_dir"]
+__all__ = ["experiment_dir"]
 
 # On problem i, a scores 10 + i, b 11 + 1.1 i, and c 13 + 1.3 i: a beats both.
 CELLS = {
@@ -69,8 +69,8 @@ def test_a_baseline_without_shared_problems_is_refused() -> None:
         compare_to_baselines(dataset, "a", ["b", "c"])
 
 
-def test_a_real_campaign_against_its_baselines(campaign_dir: Path) -> None:
-    comparison = compare_to_baselines(load_dataset(campaign_dir), "hc")
+def test_a_real_experiment_against_its_baselines(experiment_dir: Path) -> None:
+    comparison = compare_to_baselines(load_dataset(experiment_dir), "hc")
     assert comparison.baselines == ("input-order", "random-search", "shortest-processing-time")
     assert all(row.left == "hc" and row.pairs == 7 for row in comparison.rows)
     assert all(row.win_share >= 0.5 for row in comparison.rows)

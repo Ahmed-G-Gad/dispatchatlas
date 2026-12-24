@@ -10,7 +10,7 @@ from dispatchatlas.core.solver import SolverInfo
 from dispatchatlas.solvers.multiobjective._loop import (
     Evolution,
     GenerationalSelection,
-    Member,
+    Individual,
     MultiObjectiveEvolution,
     feasible_first,
     keep,
@@ -24,19 +24,25 @@ __all__ = ["Nsga2"]
 class _CrowdingSelection(GenerationalSelection):
     """Crowded binary tournaments and survival by fronts and crowding distance."""
 
-    def prepare(self, population: list[Member]) -> list[Member]:
+    def prepare(self, population: list[Individual]) -> list[Individual]:
         return self.survive([], population)
 
-    def parents(self, population: Sequence[Member], index: int) -> tuple[Member, Member]:
+    def parents(
+        self, population: Sequence[Individual], index: int
+    ) -> tuple[Individual, Individual]:
         del index
         return tournament(population, self.rng), tournament(population, self.rng)
 
-    def survive(self, population: list[Member], offspring: list[Member]) -> list[Member]:
+    def survive(
+        self, population: list[Individual], offspring: list[Individual]
+    ) -> list[Individual]:
         return feasible_first([*population, *offspring], self.size, _crowding)
 
 
-def _crowding(members: list[Member], size: int) -> list[Member]:
-    return keep(members, crowding_survival([member.vector for member in members], size))
+def _crowding(individuals: list[Individual], size: int) -> list[Individual]:
+    return keep(
+        individuals, crowding_survival([individual.vector for individual in individuals], size)
+    )
 
 
 @dataclass(frozen=True)
@@ -48,12 +54,12 @@ class Nsga2(MultiObjectiveEvolution):
     non-dominated rank wins, and on equal ranks the larger crowding distance.
     Parents and children are then sorted into non-dominated fronts, whole
     fronts survive in rank order, and the front that does not fit keeps its
-    members of largest crowding distance, the boundary points of every
+    individuals of largest crowding distance, the boundary points of every
     objective first. Deadline overruns are handled by the constrained
     domination of the same paper (see :mod:`dispatchatlas.solvers.multiobjective`).
 
     With one objective the fronts are groups of equal values, and the method
-    is a (mu + mu) evolutionary algorithm that keeps the best members.
+    is a (mu + mu) evolutionary algorithm that keeps the best individuals.
     """
 
     info: ClassVar[SolverInfo] = SolverInfo(

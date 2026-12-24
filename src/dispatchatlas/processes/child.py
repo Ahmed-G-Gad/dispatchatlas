@@ -33,7 +33,7 @@ of numerical libraries as the process saw them), ``peak_rss_bytes``,
 The module imports the standard library and the leaf modules of this
 package only: a process started for every call should not pay for loading
 the library's solvers. For the same reason the error-naming rule of
-:func:`dispatchatlas.campaigns.execution.exception_error` is repeated here
+:func:`dispatchatlas.experiments.execution.exception_error` is repeated here
 rather than imported.
 """
 

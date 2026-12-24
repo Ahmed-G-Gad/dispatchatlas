@@ -1,4 +1,4 @@
-"""Tests of the population metaheuristics on priority vectors."""
+"""Tests of the swarm metaheuristics on priority vectors."""
 
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ IDS = [
     "jaya",
 ]
 
-# Evaluations per iteration with the default population of 20: a fixed count,
+# Evaluations per iteration with the default swarm of 20: a fixed count,
 # or the inclusive range of a method whose trials depend on its draws.
 PER_ITERATION: dict[str, tuple[int, int]] = {
     **dict.fromkeys(IDS, (20, 20)),
@@ -161,7 +161,7 @@ class SphereSwarm(Swarm):
 def sphere_swarm(method: SwarmMethod, stop: StopCriteria, seed: int = 0) -> SphereSwarm:
     """Return an initialised sphere swarm inside an open search, ready to iterate."""
     problem = Problem("free", tuple(Task.on(f"t{i}", "m", 1) for i in range(10)), (Resource("m"),))
-    return SphereSwarm(Search(problem, stop, seed, method.info), method.population_size)
+    return SphereSwarm(Search(problem, stop, seed, method.info), method.swarm_size)
 
 
 def value(result: object) -> float:
@@ -181,7 +181,7 @@ def test_the_package_registers_the_fourteen_methods():
         assert info.stochastic
         assert info.iterative
         assert info.summary.endswith(".")
-        assert info.parameters["population_size"] == 20
+        assert info.parameters["swarm_size"] == 20
         assert info.parameters["rule"] == "random-key"
         assert info.parameters["modes"] == "keys"
         assert "bean1994genetic" in info.references
@@ -191,9 +191,9 @@ def test_the_package_registers_the_fourteen_methods():
 @pytest.mark.parametrize(
     ("solver_id", "parameters"),
     [
-        ("grey-wolf-optimizer", {"population_size": 2}),
-        ("jaya", {"population_size": 1}),
-        ("jaya", {"population_size": 2.5}),
+        ("grey-wolf-optimizer", {"swarm_size": 2}),
+        ("jaya", {"swarm_size": 1}),
+        ("jaya", {"swarm_size": 2.5}),
         ("jaya", {"rule": "smallest-value"}),
         ("jaya", {"modes": "random"}),
         ("whale-optimization-algorithm", {"spiral_shape": 0.0}),
@@ -286,14 +286,14 @@ def test_bound_reflects_components_into_the_unit_interval():
     assert folded[5] < 1.0
 
 
-def test_magnitudes_rank_deadline_misses_after_every_feasible_member():
+def test_magnitudes_rank_deadline_misses_after_every_feasible_candidate():
     scores = [Score(0.0, 5.0), Score(2.0, 1.0), Score(0.0, 7.0), Score(1.0, 3.0)]
     assert magnitudes(scores) == [5.0, 9.0, 7.0, 8.0]
     assert magnitudes([Score(2.0, 1.0), Score(1.0, 9.0)]) == [2.0, 1.0]
 
 
 def test_the_elite_memory_keeps_the_best_vectors_in_order():
-    swarm_ = sphere_swarm(Jaya(population_size=3), StopCriteria(max_iterations=1))
+    swarm_ = sphere_swarm(Jaya(swarm_size=3), StopCriteria(max_iterations=1))
     target = swarm_.target
     first, _ = swarm_.evaluate(target + 0.05)
     for offset in (0.15, 0.1, 0.05, 0.12):
@@ -306,11 +306,11 @@ def test_the_elite_memory_keeps_the_best_vectors_in_order():
 
 @dataclass(frozen=True)
 class Recorder(SwarmMethod):
-    """Records the budget progress at every iteration and moves one member."""
+    """Records the budget progress at every iteration and moves one vector."""
 
     seen: list[float] | None = None
 
-    info: ClassVar[SolverInfo] = method_info("recorder", "Recorder", "Moves one member.")
+    info: ClassVar[SolverInfo] = method_info("recorder", "Recorder", "Moves one vector.")
 
     def step(self, swarm: Swarm) -> None:
         assert self.seen is not None
@@ -328,7 +328,7 @@ class Recorder(SwarmMethod):
 )
 def test_progress_is_the_budget_fraction_used_after_initialisation(stop, expected):
     seen: list[float] = []
-    method = Recorder(population_size=20, seen=seen)
+    method = Recorder(swarm_size=20, seen=seen)
     method.solve(random_problem(1, tasks=6, max_modes=1, pools=0), stop)
     assert seen == pytest.approx(expected)
 
@@ -341,7 +341,7 @@ class Delayed(SwarmMethod):
     delay: float = 0.0
     at: int = 1
 
-    info: ClassVar[SolverInfo] = method_info("delayed", "Delayed", "Moves one member.")
+    info: ClassVar[SolverInfo] = method_info("delayed", "Delayed", "Moves one vector.")
 
     def step(self, swarm: Swarm) -> None:
         assert self.seen is not None
@@ -353,7 +353,7 @@ class Delayed(SwarmMethod):
 
 def _delayed(stop: StopCriteria, *, delay: float, at: int = 1):
     seen: list[float] = []
-    method = Delayed(population_size=20, seen=seen, delay=delay, at=at)
+    method = Delayed(swarm_size=20, seen=seen, delay=delay, at=at)
     result = method.solve(random_problem(1, tasks=6, max_modes=1, pools=0), stop)
     return seen, result
 
@@ -463,7 +463,7 @@ def test_the_leader_moves_collapse_to_the_leaders_mean_at_the_end():
     assert np.allclose(swarm_.positions, expected)
 
 
-def test_the_chain_moves_each_member_halfway_to_the_one_ahead():
+def test_the_chain_moves_each_vector_halfway_to_the_one_ahead():
     method = SalpSwarmAlgorithm()
     swarm_ = sphere_swarm(method, StopCriteria(max_iterations=5), seed=2)
     with swarm_.search:
@@ -485,7 +485,7 @@ def test_the_chain_moves_each_member_halfway_to_the_one_ahead():
     ],
     ids=["teaching-learning", "jaya", "marine-predators", "bee-colony"],
 )
-def test_greedy_rules_never_worsen_a_member(method):
+def test_greedy_rules_never_worsen_a_vector(method):
     swarm_ = sphere_swarm(method, StopCriteria(max_iterations=30), seed=4)
     with swarm_.search:
         swarm_.initialize()
@@ -496,7 +496,7 @@ def test_greedy_rules_never_worsen_a_member(method):
             assert all(a <= b for a, b in zip(swarm_.scores, before, strict=True))
 
 
-def test_the_bee_colony_restarts_one_stagnant_member_per_iteration():
+def test_the_bee_colony_restarts_one_stagnant_vector_per_iteration():
     method = ArtificialBeeColony(limit=1)
     swarm_ = sphere_swarm(method, StopCriteria(max_iterations=10), seed=5)
     with swarm_.search:

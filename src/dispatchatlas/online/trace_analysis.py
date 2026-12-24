@@ -1,4 +1,4 @@
-"""What one run shows about a trace: its decision points, failures, starts and load.
+"""What one run shows about a trace: its decision points, events, starts, load and placement.
 
 The functions compute these measures from the records of one run on the trace:
 
@@ -11,7 +11,14 @@ The functions compute these measures from the records of one run on the trace:
   that the dispatcher's answers decided.
 - :func:`failures_and_down_time` counts the failures and the down time of each tier.
 - :func:`failure_hits` counts the failures that hit a running or planned task.
+- :func:`event_mix` counts the events by kind and tier, and those that open a pass.
 - :func:`utilisation` compares the load offered with the load served.
+- :func:`work_shares` gives the share of the finished work that each tier has done.
+- :func:`realised_ccr` gives the communication-to-computation ratio on the placement of the run,
+  split into the part that grows with the data volumes and the part of the latencies.
+
+:mod:`dispatchatlas.online.arrival_gaps` measures the gaps between the arrivals, for which no run is
+needed.
 
 Under a planner that only seeds, such as :class:`~dispatchatlas.online.planners.OnlineEft`, the
 placements of a pass are the cost of one greedy plan. A failure at time zero states that its node
@@ -25,12 +32,14 @@ mapping, like the records of a run.
 from __future__ import annotations
 
 import statistics
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from typing import Any
 
+from dispatchatlas.benchmarks.characterize import features
 from dispatchatlas.core.errors import ModelError
-from dispatchatlas.core.model import Problem
+from dispatchatlas.core.model import Problem, Scalar
 from dispatchatlas.online._common import (
     non_negative,
     pass_field,
@@ -39,18 +48,28 @@ from dispatchatlas.online._common import (
     positive,
 )
 from dispatchatlas.online._engine import TIME_TOLERANCE
-from dispatchatlas.online.events import Failure, Trace, down_intervals, is_initial_outage
+from dispatchatlas.online.events import (
+    Arrival,
+    EventKind,
+    Failure,
+    Trace,
+    down_intervals,
+    is_initial_outage,
+)
 from dispatchatlas.online.planning import PassOutcome, Plan
 from dispatchatlas.online.runner import OnlineResult, PlatformLike, online_problem
 from dispatchatlas.online.state import AttemptOutcome
 
 __all__ = [
     "decision_points",
+    "event_mix",
     "failure_hits",
     "failures_and_down_time",
+    "realised_ccr",
     "search_per_pass",
     "start_shares",
     "utilisation",
+    "work_shares",
 ]
 
 
@@ -113,8 +132,8 @@ def search_per_pass(
         the medians. When some row does, ``tasks_median``, ``placements_median`` and
         ``window_median``. Under ``per_rate``, keyed by the rate to six significant digits,
         ``greedy_plans_median``, the greedy plans that fit in a window, and
-        ``assigned_evaluations_median``, the evaluations with a named node for every task that fit
-        in a window. Both are 0 when no row enters the medians.
+        ``assigned_evaluations_median``, the evaluations with an explicitly assigned node for
+        every task that fit in a window. Both are 0 when no row enters the medians.
 
     Raises:
         ModelError: If a rate is not positive and finite.
@@ -211,10 +230,10 @@ def failure_hits(
     """Return the failures of each tier and those that hit a running or planned task.
 
     A failure of a node hits a running task when an attempt runs on the node at that time. It hits a
-    planned task when the plan current just before that time places on the node a task that has not
-    started by then, so a task that the failure interrupts counts as running alone. A task that
-    another node starts at the time of the failure has not started before it. The current plan is
-    that of the last pass that began before the failure, if the runner adopted it before the
+    planned task when the plan that is current just before that time places on the node a task that
+    has not started by then, so a task that the failure interrupts counts as running alone. A task
+    that another node starts at the time of the failure has not started before it. The current plan
+    is that of the last pass that began before the failure, if the runner adopted it before the
     failure. A task whose mode the plan leaves to the runner, a negative entry, is not counted as
     planned.
 
@@ -290,7 +309,10 @@ def failure_hits(
 
 
 def _current_plan(result: OnlineResult, plans: Sequence[Plan | None], at: float) -> Plan | None:
-    """Return the plan in force just before ``at``: a pass that begins withdraws the one before."""
+    """Return the plan that is current just before ``at``.
+
+    A pass that begins withdraws the plan of the one before.
+    """
     for position in reversed(range(len(plans))):
         row = result.passes[position]
         if pass_number(row, position, "began") < at - TIME_TOLERANCE:
@@ -298,6 +320,54 @@ def _current_plan(result: OnlineResult, plans: Sequence[Plan | None], at: float)
             adopted = pass_field(row, position, "outcome", str) == PassOutcome.ADOPTED
             return plans[position] if in_time and adopted else None
     return None
+
+
+def event_mix(
+    result: OnlineResult, trace: Trace, node_tiers: Mapping[str, str], end: float
+) -> dict[str, dict[str, int]]:
+    """Return the events of a trace until ``end`` by kind and tier, and how many open a pass.
+
+    An event opens a pass when a pass of the run begins at its time, whether or not the pass has a
+    task to plan. Under a :class:`~dispatchatlas.online.runner.PassRule` a quiet event therefore
+    counts among them when another event of the same instant opens the pass. The runner applies the
+    events up to 1e-9 after a step together with that step, so a pass whose time lies this little
+    before its event counts as well.
+
+    A failure at time zero states that its node starts down, and it is left out. The repair that
+    ends such an outage is counted.
+
+    Args:
+        result: The run.
+        trace: The run's trace.
+        node_tiers: Tier of each node.
+        end: Time the count stops at, for example the end of a run. An event at this time, or up to
+            1e-9 after it, counts.
+
+    Returns:
+        ``events`` and ``opening_a_pass``, two counts, under ``"arrival"`` and, for each tier such
+        as ``fog``, under ``"fog failure"`` and ``"fog repair"``. A kind without an event has zeros.
+
+    Raises:
+        ModelError: If ``node_tiers`` lacks a node that fails in the trace.
+        SerializationError: If a pass lacks the time at which it began.
+    """
+    _check_nodes(trace, node_tiers)
+    began = sorted(pass_number(row, k, "began") for k, row in enumerate(result.passes))
+    kinds = [EventKind.ARRIVAL.value]
+    for tier in sorted(set(node_tiers.values())):
+        kinds += [f"{tier} {EventKind.FAILURE.value}", f"{tier} {EventKind.REPAIR.value}"]
+    mix = {kind: {"events": 0, "opening_a_pass": 0} for kind in kinds}
+    for event in trace.events:
+        if event.time > end + TIME_TOLERANCE:
+            break
+        if is_initial_outage(event):
+            continue
+        kind = event.kind.value
+        row = mix[kind if isinstance(event, Arrival) else f"{node_tiers[event.subject]} {kind}"]
+        row["events"] += 1
+        after = bisect_left(began, event.time - TIME_TOLERANCE)
+        row["opening_a_pass"] += after < bisect_right(began, event.time + TIME_TOLERANCE)
+    return mix
 
 
 def _check_nodes(trace: Trace, node_tiers: Mapping[str, str]) -> None:
@@ -351,3 +421,109 @@ def utilisation(
         "offered": work / (throughput * span) if span > 0 else None,
         "served": work / (throughput * end) if end > 0 else None,
     }
+
+
+def work_shares(
+    result: OnlineResult, problem: Problem, speeds: Mapping[str, float] | None = None
+) -> dict[str, float]:
+    """Return the share of the finished work of a run that each tier has done.
+
+    The work of a finished attempt is its duration times the speed of the cores it held, as in
+    :func:`utilisation`. Work of lost attempts is left out, so a task that is lost and runs again
+    counts for the tier on which it finishes alone.
+
+    Args:
+        result: The run.
+        problem: The run's problem, from :func:`~dispatchatlas.online.runner.online_problem`.
+        speeds: Speed of one core per tier. A tier without an entry has speed 1, a choice of this
+            library, whatever speed its nodes record. ``None`` (the default) takes the speed of
+            each node from its ``"speed"`` metadata entry, 1 when absent, as
+            :class:`~dispatchatlas.benchmarks.continuum.Platform` does.
+
+    Returns:
+        The share of every tier that has a node. The shares sum to 1, and all of them are 0 when no
+        work is finished.
+
+    Raises:
+        ModelError: If a speed is not a positive finite number, or ``speeds`` names a tier that no
+            node has.
+    """
+    tier_of = {node.id: node.endpoint for node in problem.resources}
+    if speeds is None:
+        speed_of = {
+            node.id: _speed(node.metadata.get("speed", 1.0), f"the speed of node {node.id!r}")
+            for node in problem.resources
+        }
+    else:
+        given = {t: positive(s, f"the speed of a {t} core") for t, s in speeds.items()}
+        unknown = sorted(set(given) - set(tier_of.values()))
+        if unknown:
+            raise ModelError(f"the speeds name tiers that no node has: {unknown}")
+        speed_of = {node: given.get(tier, 1.0) for node, tier in tier_of.items()}
+    index = problem.task_index
+    work = dict.fromkeys(sorted(set(tier_of.values())), 0.0)
+    for task_id, mode, start, end, outcome in result.attempts:
+        if outcome == AttemptOutcome.FINISHED:
+            for node, units in problem.tasks[index[task_id]].modes[mode].demands.items():
+                work[tier_of[node]] += (end - start) * units * speed_of[node]
+    total = sum(work.values())
+    return {tier: done / total if total > 0.0 else 0.0 for tier, done in work.items()}
+
+
+def _speed(value: Scalar, what: str) -> float:
+    """Return the speed that a node records, refusing anything but a positive finite number."""
+    if isinstance(value, str):
+        raise ModelError(f"{what} must be a number, got {value!r}")
+    return positive(value, what)
+
+
+def realised_ccr(result: OnlineResult, problem: Problem) -> dict[str, float]:
+    """Return the communication-to-computation ratio on the placement that a run made.
+
+    The ratio is the ``ccr`` of :func:`~dispatchatlas.benchmarks.characterize.features` on the
+    problem whose tasks keep one mode each, the mode in which the run finished them: the mean
+    transfer time of a dependency over the mean duration of the tasks whose duration is positive. A
+    transfer within one node takes no time. ``features`` on the run's problem itself averages over
+    every mode instead, so it describes the platform and not the placement.
+
+    The transfer time of a dependency that carries data is ``latency + data / bandwidth``, which
+    splits the ratio into two parts. When every data volume is multiplied by one positive factor
+    and the placement stays as it is, the ratio is ``latency + factor * data``. A planner may place
+    the tasks otherwise on other data volumes.
+
+    **Tasks that run again.** A task that a failure interrupts counts once, on the node where it
+    finishes. Its lost attempts add no duration, and the transfers they needed do not count. A task
+    that never finishes has no placement, and it is left out with its dependencies.
+
+    Args:
+        result: The run.
+        problem: The run's problem, from :func:`~dispatchatlas.online.runner.online_problem`.
+
+    Returns:
+        ``ccr``, the ratio, and its two parts ``data`` and ``latency``, which sum to it. All three
+        are 0 without a network, when no data moves between two nodes, and when no finished task
+        has a positive duration.
+
+    Raises:
+        ModelError: If no task of the run finishes.
+    """
+    mode_of = {row[0]: int(row[1]) for row in result.attempts if row[4] == AttemptOutcome.FINISHED}
+    if not mode_of:
+        raise ModelError("no task of the run finishes, so there is no placement to read")
+    placed = replace(
+        problem,
+        tasks=tuple(
+            replace(task, modes=(task.modes[mode_of[task.id]],))
+            for task in problem.tasks
+            if task.id in mode_of
+        ),
+        dependencies=tuple(
+            d for d in problem.dependencies if d.before in mode_of and d.after in mode_of
+        ),
+    )
+    doubled = replace(
+        placed, dependencies=tuple(replace(d, data=2.0 * d.data) for d in placed.dependencies)
+    )
+    ratio = features(placed)["ccr"]
+    data = features(doubled)["ccr"] - ratio
+    return {"ccr": ratio, "data": data, "latency": ratio - data}

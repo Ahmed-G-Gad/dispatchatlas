@@ -1,7 +1,7 @@
 """Representations that map search vectors to task orders and mode choices.
 
 Continuous optimisers (differential evolution, particle swarms, CMA-ES, and
-the population methods in :mod:`dispatchatlas.solvers.swarm`) search over
+the swarm methods in :mod:`dispatchatlas.solvers.swarm`) search over
 real-valued vectors. These helpers turn a vector into a task order and mode
 choices, which the shared schedule builder then decodes.
 """

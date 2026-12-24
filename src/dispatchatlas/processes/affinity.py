@@ -18,7 +18,7 @@ than what was asked.
 
 This module uses the standard library only, so a child process can import it
 in a few milliseconds. Its errors are :class:`RuntimeError` and
-:class:`ValueError`. :mod:`dispatchatlas.campaigns.processors` wraps the same
+:class:`ValueError`. :mod:`dispatchatlas.experiments.processors` wraps the same
 primitives with the library's own errors.
 """
 

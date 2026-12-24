@@ -1,13 +1,13 @@
 """Salp Swarm Algorithm (Mirjalili, Gandomi, Mirjalili, Saremi, Faris and Mirjalili 2017).
 
-The population is a chain. Each iteration first resamples the head of the
+The swarm is a chain. Each iteration first resamples the head of the
 chain around the best vector ``b`` found so far, component by component,
 
     x_0 <- b +/- c1 ((UB - LB) c2 + LB)
 
 with ``c2`` uniform and the sign drawn by a second uniform ``c3`` (Eq. 3.1), and
 ``c1 = 2 e^(-(4 t/T)^2)`` falling from 2 to nearly 0 over the budget (Eq. 3.2).
-Every other member then moves halfway to the member ahead of it,
+Every other candidate solution then moves halfway to the one ahead of it,
 ``x_i <- (x_i + x_(i-1)) / 2`` (Eq. 3.4), in chain order, so each follows the
 already moved one. The new vectors replace the old ones whatever their scores.
 
@@ -36,7 +36,7 @@ __all__ = ["SalpSwarmAlgorithm"]
 class SalpSwarmAlgorithm(SwarmMethod):
     """Salp Swarm Algorithm on priority vectors.
 
-    One evaluation per member and iteration.
+    One evaluation per candidate solution and iteration.
     """
 
     info: ClassVar[SolverInfo] = method_info(
@@ -49,7 +49,7 @@ class SalpSwarmAlgorithm(SwarmMethod):
     )
 
     def step(self, swarm: Swarm) -> None:
-        """Resample the head of the chain, then pull every member to its predecessor."""
+        """Resample the head of the chain, then pull every vector to its predecessor."""
         rng = swarm.rng
         spread = 2.0 * math.exp(-((4.0 * swarm.progress) ** 2))
         sign = np.where(rng.random(swarm.dimension) < 0.5, 1.0, -1.0)

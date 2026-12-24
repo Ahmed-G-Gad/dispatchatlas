@@ -25,7 +25,7 @@ from dispatchatlas.solvers.shop.run import Evaluated, ShopRun
 PAIRED_BUILDERS: tuple[BuilderName, ...] = ("semi-active", "active")
 """The builders under which the families' two representations are compared."""
 
-TIMINGS = frozenset({"decode_seconds", "decode_share", "observer_seconds", "calibration_seconds"})
+TIMINGS = frozenset({"decode_seconds", "decoding_share", "observer_seconds", "calibration_seconds"})
 """The extras that time a run, which differ between any two runs."""
 
 

@@ -1,4 +1,4 @@
-"""Reading a campaign directory into a dataset."""
+"""Reading an experiment directory into a dataset."""
 
 from __future__ import annotations
 
@@ -8,20 +8,20 @@ from pathlib import Path
 import pytest
 
 from dispatchatlas.analysis.dataset import Run, load_dataset
-from dispatchatlas.campaigns import read_plan, read_runs
 from dispatchatlas.core import StopReason
 from dispatchatlas.core.errors import ConfigError, SerializationError
-from tests.analysis.analysis_data import campaign_dir, make_dataset
+from dispatchatlas.experiments import read_plan, read_runs
+from tests.analysis.analysis_data import experiment_dir, make_dataset
 
-__all__ = ["campaign_dir"]
+__all__ = ["experiment_dir"]
 
 
-def test_every_planned_run_appears_in_plan_order(campaign_dir: Path) -> None:
-    dataset = load_dataset(campaign_dir)
-    plan = read_plan(campaign_dir)
+def test_every_planned_run_appears_in_plan_order(experiment_dir: Path) -> None:
+    dataset = load_dataset(experiment_dir)
+    plan = read_plan(experiment_dir)
     assert [run.run_id for run in dataset.runs] == [run.run_id for run in plan.runs]
     assert dataset.counts() == {"succeeded": 56, "infeasible": 0, "failed": 0, "missing": 0}
-    assert dataset.campaign == "tiny"
+    assert dataset.experiment == "tiny"
     assert dataset.config_hash == plan.config_hash
     assert [entry.name for entry in dataset.solvers] == [
         "input-order",
@@ -30,15 +30,15 @@ def test_every_planned_run_appears_in_plan_order(campaign_dir: Path) -> None:
         "shortest-processing-time",
     ]
     assert dataset.objectives == ("makespan",)
-    records = {record.run_id: record for record in read_runs(campaign_dir)}
+    records = {record.run_id: record for record in read_runs(experiment_dir)}
     first = dataset.runs[0]
     assert first.record == records[first.run_id]
     assert first.value("makespan") == records[first.run_id].outcome.value
     assert first.points(("makespan",)) == ((first.value("makespan"),),)
 
 
-def test_cells_hold_the_replicates_of_one_solver_and_problem(campaign_dir: Path) -> None:
-    dataset = load_dataset(campaign_dir)
+def test_cells_hold_the_replicates_of_one_solver_and_problem(experiment_dir: Path) -> None:
+    dataset = load_dataset(experiment_dir)
     problem = dataset.problems[0].id
     cell = dataset.cell("hc", problem, "evals")
     assert [run.replicate for run in cell] == [0, 1, 2]
@@ -46,16 +46,16 @@ def test_cells_hold_the_replicates_of_one_solver_and_problem(campaign_dir: Path)
     assert dataset.cell("hc", "no-such-problem", "evals") == ()
 
 
-def test_missing_records_are_missing_runs(campaign_dir: Path) -> None:
-    dataset = load_dataset(campaign_dir)
+def test_missing_records_are_missing_runs(experiment_dir: Path) -> None:
+    dataset = load_dataset(experiment_dir)
     target = dataset.runs[0]
-    path = next((campaign_dir / "runs").rglob("*.json"))
-    record = load_dataset(campaign_dir)
+    path = next((experiment_dir / "runs").rglob("*.json"))
+    record = load_dataset(experiment_dir)
     assert record.counts()["missing"] == 0
     moved = path.with_suffix(".bak")
     path.rename(moved)
     try:
-        counts = load_dataset(campaign_dir).counts()
+        counts = load_dataset(experiment_dir).counts()
     finally:
         moved.rename(path)
     assert counts["missing"] == 1

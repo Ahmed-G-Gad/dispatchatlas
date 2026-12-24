@@ -5,7 +5,10 @@ parameters and a seed, **published suites** rebuild or read the instances of
 the literature, **file readers** load single instances, and **catalogs** write
 named sets of generated instances to disk. The
 [benchmark catalogue](../catalogue/benchmarks.md) lists everything that is
-registered, with every parameter and source.
+registered, with every parameter and source. The
+[data sources](../catalogue/sources.md) page says where the benchmark data that the
+library reads or restates come from, and which version and terms of use each source
+states.
 
 ## Families
 
@@ -167,6 +170,25 @@ montage = read_pegasus_dax("Montage_25.xml", three_tier_platform())
 print(montage.id)  # Montage_25
 ```
 
+`fetch_workflowsim` downloads such files from the public repository of WorkflowSim
+(Chen and Deelman 2012) at one commit. It compares the size and the SHA-256 digest
+of each file with a table in the library before the file takes its name, and keeps a
+file that is already there and correct. `verify_workflowsim` checks a folder against
+the same table and returns one sentence for every difference:
+
+```python
+from dispatchatlas.benchmarks import fetch_workflowsim, verify_workflowsim
+
+names = ["Montage_25.xml", "CyberShake_30.xml"]
+paths = fetch_workflowsim("workflowsim/config/dax", names)
+print(verify_workflowsim("workflowsim/config/dax", names))  # []
+```
+
+Without names both functions take all 22 files, 13.8 megabytes. The package holds no
+copy of a file. The [data sources](../catalogue/sources.md#workflowsim-files) page
+lists the files and what the repository states about its licence. One of the files,
+`Epigenomics_997.xml`, holds negative sizes, and `read_pegasus_dax` refuses it.
+
 `iter_alibaba_batch` reads the batch jobs of the Alibaba 2018 cluster trace
 (Alibaba Group 2018 and Guo et al. 2019), from the table `batch_task.csv` that
 you download from the trace's repository. It reads the table as a stream, one
@@ -211,11 +233,30 @@ The trace records no data volumes, so every dependency carries the same
 `edge_data`. A job is never completed with invented values: it is skipped
 whole when one of its tasks did not terminate, lacks a start or end time, or
 has a name whose dependencies cannot be decoded, and `on_skip` receives the
-job name and a reason code, so the skipped jobs can be counted. The reader
-relies on the rows of a job being consecutive, as they are in the trace, and
-each problem takes the name of its job as its id. A path stays open until the
-iteration ends or the returned generator is closed. The
-[reference of the module](../api/benchmarks.md) states every rule.
+job name and a reason code, so the skipped jobs can be counted. A skipped job
+arrived as well, and `on_start` receives the name and the first recorded task
+start of every job that has one, read or skipped. The table has no submit time, so
+these starts stand for the arrivals:
+
+```python
+from collections import deque
+
+from dispatchatlas.online.arrival_gaps import arrival_gaps
+
+starts = []
+jobs = iter_alibaba_batch(
+    "batch_task.csv",
+    three_tier_platform(),
+    on_start=lambda job, start: starts.append(start),
+)
+deque(jobs, maxlen=0)  # read the whole table and keep no problem
+print(arrival_gaps(starts, windows=(300, 1800), grid=(0, 1, 2, 5)))
+```
+
+The reader relies on the rows of a job being consecutive, as they are in the
+trace, and each problem takes the name of its job as its id. A path stays open
+until the iteration ends or the returned generator is closed. The [reference of
+the module](../api/benchmarks.md) states every rule.
 
 ### Generated workflow instances
 
@@ -281,18 +322,30 @@ dmu41 = demirkol_job_shop("dmu41")  # 20 jobs, 15 machines, two machine sets
 same = suites.load("demirkol-job-shop", "dmu41")
 ```
 
-`dispatchatlas.benchmarks.compilations` records two dated compilations of best known
-bounds for `ta01` to `ta80` and `dmu01` to `dmu80`, each as it stood on its date. They stay
-separate: `compilation_bounds` returns what one lists, and `best_known` returns the tighter
-upper and lower bound of the two with the compilation that lists each, and the trivial lower
-bound of the instance, the larger of the greatest machine load and the greatest job length:
+`dispatchatlas.benchmarks.bound_lists` records two dated lists of best-known bounds for
+`ta01` to `ta80` and `dmu01` to `dmu80`, each as it stood on its date. They stay separate:
+`listed_bounds` returns the bounds of one list, and `best_known` returns the tighter upper
+and lower bound of the two with the list that holds each, and the trivial lower bound of
+the instance, the larger of the greatest machine load and the greatest job length:
 
 ```python
-from dispatchatlas.benchmarks.compilations import best_known, upper_equals_trivial_lower_bound
+from dispatchatlas.benchmarks.bound_lists import best_known, upper_equals_trivial_lower_bound
 
 known = best_known("taillard-job-shop")["ta73"]
 print(known.upper, known.upper_sources, known.trivial_lower)
 print(upper_equals_trivial_lower_bound("taillard-job-shop", "ta73"))
+```
+
+`dispatchatlas.benchmarks.published_results` holds the makespans that three articles print for
+their own methods, two averages on `ta01` to `ta50` and one best makespan on `dmu66` to `dmu80`.
+They were reached on other machines and under other stop rules, so they serve for orientation
+and not for a test:
+
+```python
+from dispatchatlas.benchmarks.published_results import published_results
+
+result = published_results("taillard-job-shop")["peng2015tabu"]
+print(result.method, result.statistic, result.runs, result.makespans["ta21"])
 ```
 
 ## Published suites
@@ -337,7 +390,7 @@ j301 = load_instance("j301_1.sm")
 ```
 
 Every reader builds its problem with the same builders as the generated
-families, so a read instance and a generated one have the same shape, and a
+families, so a read instance and a generated one have the same structure, and a
 malformed file raises `SerializationError` naming the file and the offending
 value. PSPLIB instances drop their dummy source and sink. A nonrenewable
 resource that can constrain a schedule is refused, since the model has
@@ -368,8 +421,8 @@ materialize(problems, "instances/continuum")
 again = load_directory("instances/continuum")
 ```
 
-A campaign reads a written catalog as a `directory` source, or builds a
-catalog itself as a `catalog` source (see [Campaigns](campaigns.md)).
+An experiment reads a written catalog as a `directory` source, or builds a
+catalog itself as a `catalog` source (see [Experiments](experiments.md)).
 
 An `ArtifactManifest` covers generated files of any other kind, such as
 workflow documents and traces. It records the kind, parameters, seeds,

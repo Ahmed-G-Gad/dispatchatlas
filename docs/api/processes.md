@@ -1,6 +1,6 @@
 # Processes
 
-Pinned child processes and the tools around them: the runner of calls, the child side of a call, the rows file, processor sets, process groups, process snapshots, memory, detached launch, and watching a run. The [guide](../guide/processes.md) explains how they fit together.
+Pinned child processes and the tools around them: the runner of calls, the child side of a call, the rows file, processor sets, process groups, a snapshot of the machine's processes, memory, detached launch, and watching a run. The [guide](../guide/processes.md) explains how they fit together.
 
 ::: dispatchatlas.processes
     options:
@@ -16,7 +16,7 @@ Pinned child processes and the tools around them: the runner of calls, the child
 
 ::: dispatchatlas.processes.groups
 
-::: dispatchatlas.processes.snapshots
+::: dispatchatlas.processes.snapshot
 
 ::: dispatchatlas.processes.memory
 

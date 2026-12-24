@@ -93,9 +93,9 @@ def _record(result: OnlineResult, *without: str) -> dict[str, Any]:
 @pytest.mark.parametrize(
     ("planner", "expected"),
     [
-        (OnlineEft(), "5e946defdf92e9c72a0b43736d76b38ca2d8f91c837d4b99e7e4c62aa9efa0b5"),
-        (EventHeft(), "f9abe3ccb62a606dde5245d65b7602ccb6bc68b6cae5f98904996c444fdd7334"),
-        (None, "29ba92a11c2e16c9638996070594d74aa8c5919587b2c0263737e1047e3fdece"),
+        (OnlineEft(), "4142ce6af03ad307534f2e5cc7789c03881cbcb1acb6285ca6f9e26afc45fd22"),
+        (EventHeft(), "0bc0b3b4b81292e0a7acf78ddcd2ffac3b4561bbc1aca6b38c7d209ce86e9b6d"),
+        (None, "a0f424ac136a66b2b899e45a2f4d73c62f36b38eaf61360c317f6cfef979ff1e"),
     ],
 )
 def test_a_run_without_a_rule_keeps_its_records(planner: Any, expected: str):

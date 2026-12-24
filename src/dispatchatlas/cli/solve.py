@@ -123,7 +123,7 @@ def _solve(arguments: argparse.Namespace) -> int:
         emit_json(summary)
     else:
         _print(summary, result)
-    _verdict(result, violations)
+    _require_consistent(result, violations)
     return 0
 
 
@@ -184,7 +184,7 @@ def _print(summary: dict[str, Any], result: SolveResult) -> None:
     emit_fields(rows)
 
 
-def _verdict(result: SolveResult, violations: Sequence[Violation]) -> None:
+def _require_consistent(result: SolveResult, violations: Sequence[Violation]) -> None:
     """Fail unless the result is consistent: a schedule its status admits, or a proof.
 
     Raises:

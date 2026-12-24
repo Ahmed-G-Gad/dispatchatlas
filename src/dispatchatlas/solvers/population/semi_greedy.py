@@ -94,7 +94,7 @@ def exchange_mutation(order: Sequence[int], levels: Sequence[int], rng: random.R
     return result
 
 
-type _Member = tuple[Score, list[int]]
+type _Individual = tuple[Score, list[int]]
 
 
 @dataclass(frozen=True)
@@ -109,15 +109,15 @@ class SemiGreedyGeneticAlgorithm:
 
     1. **start**: ``population_size`` orders drawn by
        :func:`semi_greedy_order` with the upward ranks of HEFT as weights.
-    2. **selection**: each parent is the better of two members drawn uniformly
+    2. **selection**: each parent is the better of two individuals drawn uniformly
        with replacement, one of the two at random on a tie.
     3. **crossover**: with probability ``crossover_rate``, two parents give two
        children by :func:`exchange_crossover`, otherwise the children copy them.
     4. **mutation**: with probability ``mutation_rate`` per child, one
        :func:`exchange_mutation`, which changes nothing when the two tasks
        drawn lie on different levels.
-    5. **survival**: the best ``population_size`` of the members and the
-       ``offspring_size`` children form the next population, members before
+    5. **survival**: the best ``population_size`` of the individuals and the
+       ``offspring_size`` children form the next population, individuals before
        children on ties.
 
     One generation is one iteration, and every child costs one evaluation. A
@@ -144,7 +144,7 @@ class SemiGreedyGeneticAlgorithm:
       wheel here is proportional to the upward rank.
 
     Attributes:
-        population_size: Members per generation, at least 2.
+        population_size: Individuals per generation, at least 2.
         crossover_rate: Probability that two parents are crossed.
         mutation_rate: Probability that a child is mutated.
         offspring_size: Children per generation, at least 1, or ``None`` for
@@ -187,27 +187,27 @@ class SemiGreedyGeneticAlgorithm:
                 return search.result()
             weights = upward_ranks(problem)
             population = [
-                self._member(search, semi_greedy_order(levels, weights, search.rng))
+                self._individual(search, semi_greedy_order(levels, weights, search.rng))
                 for _ in range(self.population_size)
             ]
             while True:
                 search.next_iteration()
                 children = self._children(search, population, levels)
-                population = sorted([*population, *children], key=lambda member: member[0])[
+                population = sorted([*population, *children], key=lambda individual: individual[0])[
                     : self.population_size
                 ]
         return search.result()
 
     @staticmethod
-    def _member(search: Search, order: list[int]) -> _Member:
+    def _individual(search: Search, order: list[int]) -> _Individual:
         return search.evaluate(order), order
 
     def _children(
-        self, search: Search, population: Sequence[_Member], levels: Sequence[int]
-    ) -> list[_Member]:
+        self, search: Search, population: Sequence[_Individual], levels: Sequence[int]
+    ) -> list[_Individual]:
         rng = search.rng
         size = self.population_size if self.offspring_size is None else self.offspring_size
-        children: list[_Member] = []
+        children: list[_Individual] = []
         while len(children) < size:
             first, second = self._select(population, rng), self._select(population, rng)
             pair: tuple[Sequence[int], Sequence[int]] = (first, second)
@@ -216,12 +216,12 @@ class SemiGreedyGeneticAlgorithm:
             for order in pair[: size - len(children)]:
                 mutate = rng.random() < self.mutation_rate
                 child = exchange_mutation(order, levels, rng) if mutate else list(order)
-                children.append(self._member(search, child))
+                children.append(self._individual(search, child))
         return children
 
     @staticmethod
-    def _select(population: Sequence[_Member], rng: random.Random) -> list[int]:
-        """Return the better of two members drawn with replacement, either one on a tie."""
+    def _select(population: Sequence[_Individual], rng: random.Random) -> list[int]:
+        """Return the better of two individuals drawn with replacement, either one on a tie."""
         one = population[rng.randrange(len(population))]
         two = population[rng.randrange(len(population))]
         # Both draws are uniform, so taking the first on a tie is a random choice.

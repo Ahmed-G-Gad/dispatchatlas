@@ -14,7 +14,7 @@ body:
     attributes:
       label: How to reproduce it
       description: >-
-        The smallest code, command, problem document, or campaign file that
+        The smallest code, command, problem document, or experiment file that
         shows the problem, with the seed and stop criteria you used.
       render: python
     validations:

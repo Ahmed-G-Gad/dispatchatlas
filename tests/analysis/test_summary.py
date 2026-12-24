@@ -1,4 +1,4 @@
-"""The summary pipeline, on a real tiny campaign and on hand-computed synthetic runs."""
+"""The summary pipeline, on a real tiny experiment and on hand-computed synthetic runs."""
 
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ from dispatchatlas.analysis.dataset import load_dataset
 from dispatchatlas.analysis.stats.nonparametric import friedman_test, wilcoxon_signed_rank
 from dispatchatlas.analysis.summary import summarize
 from dispatchatlas.core.errors import ConfigError
-from tests.analysis.analysis_data import Entry, campaign_dir, make_dataset
+from tests.analysis.analysis_data import Entry, experiment_dir, make_dataset
 
-__all__ = ["campaign_dir"]
+__all__ = ["experiment_dir"]
 
 type Cells = dict[str, dict[str, list[Entry]]]
 
@@ -28,8 +28,8 @@ ORDERED = {
 MEAN_GAPS = {("a", "b"): 1.35, ("a", "c"): 4.05, ("b", "c"): 2.7}
 
 
-def test_summary_of_a_real_campaign(campaign_dir: Path) -> None:
-    dataset = load_dataset(campaign_dir)
+def test_summary_of_a_real_experiment(experiment_dir: Path) -> None:
+    dataset = load_dataset(experiment_dir)
     summary = summarize(dataset)
     assert (summary.protocol, summary.objective, summary.sense) == ("evals", "makespan", "min")
     assert len(summary.cells) == 4 * 7
@@ -124,7 +124,7 @@ def test_design_limitations_are_reported() -> None:
     }
     summary = summarize(make_dataset(cells, deterministic="c"), AnalysisConfig(replicate_floor=5))
     topics = {item.topic: item.message for item in summary.limitations}
-    assert "1 of 13 planned runs have no record yet" in topics["campaign"]
+    assert "1 of 13 planned runs have no record yet" in topics["experiment"]
     assert "p2, p3" in topics["ranking"]
     assert "fewer than 6 shared problems" in topics["pairwise"]
     assert "a (2), b (2)" in topics["replicates"]

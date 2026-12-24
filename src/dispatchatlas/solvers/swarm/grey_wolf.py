@@ -2,7 +2,7 @@
 
 Each iteration moves every vector to the mean of three points, one drawn around
 each of the three best vectors evaluated so far (Eqs. 3.5 to 3.7). The point
-drawn around such a leader ``L`` is ``L - A * |C * L - x|`` for the member ``x``,
+drawn around such a leader ``L`` is ``L - A * |C * L - x|`` for the vector ``x``,
 with ``A = 2 a r1 - a`` and ``C = 2 r2`` for fresh uniform vectors ``r1`` and
 ``r2`` (Eqs. 3.3 and 3.4), drawn anew for every leader. The coefficient ``a``
 falls linearly from 2 to 0 over the budget, so the points spread beyond the
@@ -30,7 +30,7 @@ LEADERS = 3
 class GreyWolfOptimizer(SwarmMethod):
     """Grey Wolf Optimizer on priority vectors.
 
-    One evaluation per member and iteration.
+    One evaluation per candidate solution and iteration.
     """
 
     info: ClassVar[SolverInfo] = method_info(
@@ -41,7 +41,7 @@ class GreyWolfOptimizer(SwarmMethod):
         "the budget.",
         "mirjalili2014grey",
     )
-    minimum_population: ClassVar[int] = LEADERS
+    minimum_size: ClassVar[int] = LEADERS
 
     def step(self, swarm: Swarm) -> None:
         """Move every vector towards the three best vectors found so far."""

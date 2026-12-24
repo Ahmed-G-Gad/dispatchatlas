@@ -318,24 +318,28 @@ def test_reference_set_takes_the_best_then_the_most_distant():
     solver = ScatterSearch(population_size=10, reference_size=4, quality_size=2)
     reference = solver.reference_set(candidates, [])
     assert len(reference) == 4
-    assert [member.score for member in reference] == sorted(member.score for member in reference)
-    quality = sorted(candidates, key=lambda member: member.score)[:2]
-    keys = {member.key for member in quality}
-    assert keys <= {member.key for member in reference}
-    spread = {member.key: min(distance(member, best) for best in quality) for member in candidates}
-    diverse = [spread[member.key] for member in reference if member.key not in keys]
-    rest = [spread[member.key] for member in candidates if member.key not in keys]
+    assert [solution.score for solution in reference] == sorted(
+        solution.score for solution in reference
+    )
+    quality = sorted(candidates, key=lambda solution: solution.score)[:2]
+    keys = {solution.key for solution in quality}
+    assert keys <= {solution.key for solution in reference}
+    spread = {
+        solution.key: min(distance(solution, best) for best in quality) for solution in candidates
+    }
+    diverse = [spread[solution.key] for solution in reference if solution.key not in keys]
+    rest = [spread[solution.key] for solution in candidates if solution.key not in keys]
     assert max(diverse) == max(rest)
 
 
 def test_reference_set_keeps_the_given_solutions():
     space = space_for(random_problem(2, tasks=8, max_modes=2))
     candidates = [space.random_start() for _ in range(12)]
-    worst = max(candidates, key=lambda member: member.score)
+    worst = max(candidates, key=lambda solution: solution.score)
     solver = ScatterSearch(population_size=12, reference_size=5, quality_size=3)
     reference = solver.reference_set(candidates, [worst])
     assert worst in reference
-    assert len({member.key for member in reference}) == len(reference) == 5
+    assert len({solution.key for solution in reference}) == len(reference) == 5
 
 
 # ------------------------------------------- semi-greedy genetic algorithm

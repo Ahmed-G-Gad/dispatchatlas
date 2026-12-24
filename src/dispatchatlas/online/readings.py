@@ -64,8 +64,8 @@ class OverBudgetPass:
     Attributes:
         index: The index of the pass in the run.
         began: The decision time at which it began.
-        outcome: ``"overrun"``, or ``"overtaken"`` when an event came before its charged time had
-            elapsed.
+        outcome: ``"overrun"``, or ``"interrupted"`` when an event came before its charged time
+            had elapsed.
         charged: The simulated seconds it was charged, the budget's seconds when it has any.
         wall: The measured seconds of the planner's call.
         placements: The placements it made.
@@ -88,7 +88,7 @@ class OverBudgetPasses:
         share: The share of them over budget, or ``None`` for a run without a pass.
         clock: The mode of the run's clock, or ``None`` when the record does not name it.
         median_wall_ratio: The median of ``wall / charged`` over the passes over budget, or
-            ``None`` without one. It is also ``None`` under a counted clock, whose charge is
+            ``None`` without one. It is also ``None`` under a work-based clock, whose charge is
             simulated time and does not compare with the measured seconds of the host.
         max_wall_ratio: The largest ``wall / charged``, or ``None`` in the same cases.
         over_budget: The passes over budget, in the order of the run.
@@ -175,7 +175,7 @@ def over_budget_passes(result: OnlineResult) -> OverBudgetPasses:
     """Return the passes of a run that exceeded their budget, with their charge and wall time.
 
     A pass over budget is one whose ``over_budget`` is true. Its outcome alone does not tell,
-    because an event that comes before its charged time has elapsed relabels it ``"overtaken"``.
+    because an event that comes before its charged time has elapsed relabels it ``"interrupted"``.
     Under a measured clock the ratio of the wall time to the charge says by how much the planner
     exceeded the budget.
 

@@ -24,7 +24,7 @@ Solver ids:
 - ``brkga``, :class:`Brkga`: elite, mutants, and biased crossover of random-key
   chromosomes (Gonçalves and Resende 2011).
 - ``umda``, :class:`Umda`: an independent normal model per key, estimated from
-  the best members (Mühlenbein and Paaß 1996, Larrañaga and Lozano 2002).
+  the best individuals (Mühlenbein and Paaß 1996, Larrañaga and Lozano 2002).
 - ``scatter-search``, :class:`ScatterSearch`: a reference set of good and
   diverse solutions, combined pairwise and improved (Glover 1998, and Martí,
   Laguna and Glover 2006).

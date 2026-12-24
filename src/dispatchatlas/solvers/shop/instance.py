@@ -1,6 +1,6 @@
 """The job-shop view of a problem, which the schedule builders of this package read.
 
-A problem has the ``"job-shop"`` shape of :data:`~dispatchatlas.core.model.SHAPES`
+A problem has the ``"job-shop"`` structure of :data:`~dispatchatlas.core.model.PROBLEM_STRUCTURES`
 when its dependencies join the tasks into chains and every task runs in one mode
 on one machine. :class:`JobShop` reads such a problem as a job shop: each chain is
 a job, and its tasks, in chain order, are the job's operations. The view holds
@@ -10,7 +10,7 @@ numbers indexed by task index, for their loops, and the slot layout that job
 sequences permute and random keys sort over, :attr:`JobShop.slot_job`, as a
 NumPy array.
 
-The shape leaves open the features that change when an operation may start or
+The structure leaves open the features that change when an operation may start or
 which schedules are feasible, such as lags, setups, and deadlines. The builders
 model none of them, so :meth:`JobShop.from_problem` refuses each, and
 :data:`JOB_SHOP_FEATURES` lists the features the view accepts.
@@ -24,7 +24,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from dispatchatlas.core.errors import ModelError
-from dispatchatlas.core.model import FEATURES, SHAPES, Problem
+from dispatchatlas.core.model import FEATURES, PROBLEM_STRUCTURES, Problem
 
 __all__ = ["JOB_SHOP_FEATURES", "JobShop"]
 
@@ -40,7 +40,7 @@ declare all four in :attr:`~dispatchatlas.core.solver.SolverInfo.supports`.
 
 @dataclass(frozen=True, eq=False)
 class JobShop:
-    """A problem with the job-shop shape, read as jobs of operations on machines.
+    """A problem with the job-shop structure, read as jobs of operations on machines.
 
     Build one with :meth:`from_problem`, which checks the problem. Every per-task
     tuple is indexed by task index, the position of the task in ``problem.tasks``,
@@ -80,7 +80,7 @@ class JobShop:
     def from_problem(cls, problem: Problem) -> JobShop:
         """Read ``problem`` as a job shop.
 
-        The problem must have the ``"job-shop"`` shape, and every feature it has
+        The problem must have the ``"job-shop"`` structure, and every feature it has
         must be in :data:`JOB_SHOP_FEATURES`. The view refuses these features,
         which its builders do not model:
 
@@ -95,7 +95,7 @@ class JobShop:
         - ``"cumulative"``: the view's machines have capacity 1, as in a job
           shop.
         - ``"modes"`` and ``"multi-resource"``: a problem with either lacks the
-          shape, which gives every task one mode on one machine.
+          structure, which gives every task one mode on one machine.
 
         Args:
             problem: The problem.
@@ -104,12 +104,12 @@ class JobShop:
             The view.
 
         Raises:
-            ModelError: If the problem lacks the shape or has a refused feature,
-                with one issue for the shape and one for each refused feature.
+            ModelError: If the problem lacks the structure or has a refused feature,
+                with one issue for the structure and one for each refused feature.
         """
         issues: list[str] = []
-        if "job-shop" not in problem.shapes:
-            issues.append(f"it lacks the 'job-shop' shape: {SHAPES['job-shop']}")
+        if "job-shop" not in problem.structures:
+            issues.append(f"it lacks the 'job-shop' structure: {PROBLEM_STRUCTURES['job-shop']}")
         for name in sorted(problem.features - JOB_SHOP_FEATURES):
             issues.append(
                 f"it has the feature {name!r}, which the view does not model: " + FEATURES[name]

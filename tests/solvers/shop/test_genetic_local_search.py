@@ -100,10 +100,10 @@ def _digest(problem: Problem, result: SolveResult) -> str:
 
 # ------------------------------------------------------------- off changes nothing
 
-# What the algorithm returned on ta01 before it had a local search, at seed 11, 300 evaluations,
-# a population of 8 and a mutation rate of 0.5: the schedule, the trace, the untimed extras and
-# the counts, hashed.
-BEFORE: dict[tuple[str, str], str] = {
+# What the algorithm without the local search returns on ta01 at seed 11, 300 evaluations, a
+# population of 8 and a mutation rate of 0.5: the schedule, the trace, the untimed extras and the
+# counts, hashed.
+WITHOUT_LOCAL_SEARCH: dict[tuple[str, str], str] = {
     ("keys", "semi-active"): "a02806c1e0aa35e73b7e0e65e301c16d18bdfe5e7874bd233f5bb31f643ae482",
     ("sequence", "semi-active"): "409d3d3185fe693e8b8c3d1300adf2a4a2fe83d752d6867066a55e6cef8ff2de",
     ("keys", "active"): "6c600bbb0b7352fb4d60e4528bb1e99bbecde3e108c95e38590ad0d79ac1adc3",
@@ -115,7 +115,7 @@ BEFORE: dict[tuple[str, str], str] = {
 
 @pytest.mark.parametrize("builder", BUILDERS)
 @pytest.mark.parametrize("representation", REPRESENTATIONS)
-def test_without_the_local_search_a_run_returns_what_it_returned_before(
+def test_without_the_local_search_a_run_is_that_of_the_plain_algorithm(
     representation: RepresentationName, builder: BuilderName
 ) -> None:
     problem = ta01().problem
@@ -127,7 +127,7 @@ def test_without_the_local_search_a_run_returns_what_it_returned_before(
     assert default == named
     assert not default.local_search
     result = default.solve(problem, stop, seed=11)
-    assert _digest(problem, result) == BEFORE[representation, builder]
+    assert _digest(problem, result) == WITHOUT_LOCAL_SEARCH[representation, builder]
     assert "descent_evaluations" not in result.extras
     assert "descent_moves" not in result.extras
 
@@ -209,24 +209,24 @@ def test_the_descent_never_worsens_an_individual_and_leaves_its_genotype() -> No
                 genotype, before = decoded.genotype, _copy(decoded.genotype)
                 sequence = decoded.sequence.copy()
                 tally = _Tally()
-                member = _improve(run, decoded, tally)
+                individual = _improve(run, decoded, tally)
                 # Baldwinian: the genotype and its job sequence stay as they were.
-                assert member.genotype is genotype
+                assert individual.genotype is genotype
                 assert np.array_equal(genotype, before)
-                assert np.array_equal(member.sequence, sequence)
+                assert np.array_equal(individual.sequence, sequence)
                 assert np.array_equal(run.representation.sequence(genotype), sequence)
                 # The fitness is the improved schedule's, and never worse than the decode.
-                assert member.score <= decoded.score
-                assert member.score.value == max(member.decoded.ends)
-                found = heads_tails(shop, machine_orders(shop, member.decoded))
+                assert individual.score <= decoded.score
+                assert individual.score.value == max(individual.decoded.ends)
+                found = heads_tails(shop, machine_orders(shop, individual.decoded))
                 assert found is not None
-                assert member.decoded.starts == found[0]
+                assert individual.decoded.starts == found[0]
                 # One evaluation for the decode and one for each neighbour.
                 assert run.search.evaluations == 1 + tally.evaluations
                 assert tally.evaluations >= tally.moves
                 assert run.search.best is not None
-                assert run.search.best.score <= member.score
-                improved += member.score < decoded.score
+                assert run.search.best.score <= individual.score
+                improved += individual.score < decoded.score
     assert improved > 40
 
 
@@ -237,13 +237,15 @@ def test_both_variants_apply_the_same_descent_to_their_equal_schedules(
     for seed in range(4):
         for shop in (ta01(), *_cases()[1:8]):
             runs = [_run(shop, variant, builder, seed=seed) for variant in REPRESENTATIONS]
-            members = []
+            individuals = []
             for run in runs:
                 tally = _Tally()
                 genotypes = [run.representation.initial(run.operators) for _ in range(3)]
                 improved = [_improve(run, run.evaluate(g), tally) for g in genotypes]
-                members.append((improved, tally, run.search.evaluations))
-            (keys, keys_tally, keys_count), (sequences, sequences_tally, sequences_count) = members
+                individuals.append((improved, tally, run.search.evaluations))
+            (keys, keys_tally, keys_count), (sequences, sequences_tally, sequences_count) = (
+                individuals
+            )
             # Equal schedules decoded, so equal descents: the same schedules, scores and counts.
             assert [m.decoded.starts for m in keys] == [m.decoded.starts for m in sequences]
             assert [m.score for m in keys] == [m.score for m in sequences]
@@ -269,7 +271,7 @@ def test_both_variants_run_alike_while_the_budget_ends_inside_the_initial_popula
         ShopSteadyStateGa(variant, builder, 30, local_search=True) for variant in REPRESENTATIONS
     ]
     keys, sequence = (variant.solve(problem, stop, seed=5) for variant in variants)
-    # The decodes and descents of the first members use the whole budget: no child is bred.
+    # The decodes and descents of the first individuals use the whole budget: no child is bred.
     assert keys.iterations == sequence.iterations == 0
     assert _digest(problem, keys) == _digest(problem, sequence)
 
@@ -366,7 +368,7 @@ _FRESH = """
 import json
 import sys
 
-from dispatchatlas.campaigns.execution import warm_up
+from dispatchatlas.experiments.execution import warm_up
 from dispatchatlas.core import StopCriteria
 from dispatchatlas.solvers.shop.genetic import ShopSteadyStateGa
 from tests.helpers import small_job_shop

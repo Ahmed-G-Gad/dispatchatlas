@@ -23,11 +23,12 @@ comparison through :func:`~dispatchatlas.analysis.stats.distributions.t_sf`, as 
 p-value. The tests are a selection heuristic: the level ``alpha`` is that of each
 comparison, with no correction for the number of comparisons or of tests
 (López-Ibáñez et al. 2016, p. 47). Because the ranks are taken within an instance, a
-raw cost such as a makespan serves as the cost of an experiment.
+raw cost such as a makespan serves as the cost of a run.
 
 The race never starts a solver. The caller supplies ``run_batch``, which takes the
-experiments of one step and returns their costs, so the caller decides where and how
-they run. One experiment is one run, and the budget of a race counts runs.
+tuning experiments of one step and returns their costs, so the caller decides where
+and how they run. A tuning experiment is one run. This module calls it an experiment,
+as irace does. The budget of a race counts runs.
 
 An elitist race (López-Ibáñez et al. 2016, p. 49) starts from elite configurations
 that carry the costs they already have on earlier instances. Those costs are not
@@ -84,6 +85,9 @@ class Block[I]:
 @dataclass(frozen=True, slots=True)
 class Experiment[I]:
     """One run for the caller to perform: a configuration applied to an instance.
+
+    This is a tuning experiment. The class
+    :class:`dispatchatlas.experiments.config.Experiment` compares solvers.
 
     Attributes:
         configuration: The configuration to run.

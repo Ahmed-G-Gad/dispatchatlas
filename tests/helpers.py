@@ -1,9 +1,11 @@
-"""Problem factories shared by the test suite."""
+"""Problem factories and the list of public modules, shared by the test suite."""
 
 from __future__ import annotations
 
+import pkgutil
 import random
 
+import dispatchatlas
 from dispatchatlas.core import (
     Dependency,
     Link,
@@ -14,6 +16,16 @@ from dispatchatlas.core import (
     SetupTimes,
     Task,
 )
+
+
+def public_modules() -> list[str]:
+    """Return the name of every public module, the package first."""
+    names = [
+        info.name
+        for info in pkgutil.walk_packages(dispatchatlas.__path__, "dispatchatlas.")
+        if not any(part.startswith("_") for part in info.name.split("."))
+    ]
+    return ["dispatchatlas", *sorted(names)]
 
 
 def chain_problem() -> Problem:

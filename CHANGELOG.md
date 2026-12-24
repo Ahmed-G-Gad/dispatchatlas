@@ -56,17 +56,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `dispatchatlas.online.trace_analysis`, measures of a trace from one run:
   decision points, the plans that fit in a planning window, starts, failures,
   down time, and utilisation. `RecordingPlanner` keeps the plans of any planner.
+- `event_mix`, `work_shares` and `realised_ccr`, in
+  `dispatchatlas.online.trace_analysis`, read a run: the events by kind and tier
+  with those that open a pass, the share of the finished work of each tier, and
+  the communication-to-computation ratio on the placement of the run, split into
+  a data part and a latency part.
+- `arrival_gaps`, in the new module `dispatchatlas.online.arrival_gaps`, gives the
+  dispersion index of the arrivals in windows of given lengths and the discrete
+  hazard of the gaps between them, each beside its value for a Poisson process
+  whose times are cut to whole units.
+- `iter_alibaba_batch` takes `on_start`, which receives the name and the first
+  recorded task start of every job that has one, read or skipped. Calls without
+  it are unchanged.
 - `dispatchatlas.online.readings` reads finished runs of the online loop:
   `over_budget_passes`, `answered_starts`, `reference_recovery` with
   `restricted_mean_recovery` and `restricted_mean_recovery_difference`,
   `pass_costs` and `pass_cost_share`.
 - `paired_contrast` and `contrast_family`, in the new module
   `dispatchatlas.analysis.stats.contrasts`, read paired differences from their
-  signed-rank interval against a margin as material, direction, equivalence,
+  signed-rank interval against a margin as above-margin, direction, equivalence,
   opposite or inconclusive. The intervals of a family share its level by
   Bonferroni's inequality, and p-values adjusted by Holm's correction stand
   beside them. `group_median_interval` does the same over one median per
   problem instance.
+- `fetch_workflowsim` downloads the Pegasus DAX files of the WorkflowSim
+  repository at one commit and checks the size and SHA-256 digest of each before
+  it is written, and `verify_workflowsim` checks a folder of them. The new module
+  `dispatchatlas.benchmarks.workflowsim` holds the table of the 22 files and what
+  the repository states about its licence. The package holds no copy of a file.
+- `published_results`, in the new module `dispatchatlas.benchmarks.published_results`,
+  gives the makespans that three articles print for their own methods on ta01 to ta50
+  and dmu66 to dmu80, each with the statistic, the number of runs and the table.
+- The documentation has a page on data sources: the benchmark data that the
+  library reads or restates, where they come from, and the version and terms of
+  use that each source states.
 
 ### Changed
 
@@ -74,9 +97,100 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   join two tasks' locations instead of visiting every pair of locations. A
   workflow of 5,000 tasks on 500 nodes is read in under a minute, and its ranks
   take under a second. Values are unchanged.
+- What the library called a campaign is now called an experiment, in code, in files,
+  in keys and in messages. The module of the machine's processes is
+  `dispatchatlas.processes.snapshot` and its function is `list_processes`. Other names
+  follow the terms of the field in the same way. A dated compilation of bounds is a
+  bound list. The shape that a solver requires of a problem is a structure. A planning
+  pass that an event overtook is interrupted. The size of a swarm is `swarm_size`. The
+  ledger of a result folder is its inventory, and the verdict of a replay is its
+  outcome. Code and pickles that use an old name, and the result folders of version
+  0.1.0, do not work with this version. Experiment files, problems, schedules and
+  results of version 0.1.0 that hold none of the old words stay valid. The table gives
+  the old and the new names.
+
+  | Version 0.1.0 | New name |
+  | --- | --- |
+  | the package `dispatchatlas.campaigns` and its modules | `dispatchatlas.experiments`, with the same module names |
+  | the module `dispatchatlas.cli.campaign` | `dispatchatlas.cli.experiment` |
+  | the module `dispatchatlas.processes.snapshots` | `dispatchatlas.processes.snapshot` |
+  | the class `Campaign` | `Experiment` |
+  | the class `CampaignPower` | `ExperimentPower` |
+  | `load_campaign`, `loads_campaign` | `load_experiment`, `loads_experiment` |
+  | `campaign_from_dict`, `campaign_to_dict` | `experiment_from_dict`, `experiment_to_dict` |
+  | `check_campaign`, `read_campaign` | `check_experiment`, `read_experiment` |
+  | `campaign_directory` | `experiment_directory` |
+  | `paired_campaign_power` | `paired_experiment_power` |
+  | the function `snapshot` | `list_processes` |
+  | the constants `CAMPAIGN_FILE`, `CAMPAIGN_SCHEMA` | `EXPERIMENT_FILE`, `EXPERIMENT_SCHEMA` |
+  | the keyword `campaign` of `plan`, `prepare`, `check_compatibility`, `estimate`, `run`, `replay`, `campaign_to_dict` and `Store.open` | `experiment` |
+  | the keyword `campaign_id` of `campaign_directory` | `experiment_id` |
+  | the keyword `campaign_directory` of `write_bundle` | `experiment_directory` |
+  | the attribute `campaign` of `Dataset` | `experiment` |
+  | the field `campaign` of `Plan`, `Prepared`, `RunRecord`, `FailureRecord`, `SessionRecord`, `RunSummary`, `CheckReport`, `ReplayReport` and `Summary` | `experiment` |
+  | the method id `paired-campaign-power` | `paired-experiment-power` |
+  | the command `dispatchatlas campaign` | `dispatchatlas experiment` |
+  | the file `campaign.json` of a result folder | `experiment.json` |
+  | the schema `dispatchatlas.campaign/1` | `dispatchatlas.experiment/1` |
+  | the key `campaign` in every written file and in the output with `--json` | `experiment` |
+  | the limitation topic `campaign` of an analysis | `experiment` |
+  | the loggers `dispatchatlas.campaigns` and below | `dispatchatlas.experiments` and below |
+  | `examples/campaigns/`, `examples/campaign_analysis.py` | `examples/experiments/`, `examples/experiment_analysis.py` |
+  | the bibliography file `campaigns.toml` in the package | `experiments.toml` |
+  | the documentation pages `guide/campaigns` and `api/campaigns` | `guide/experiments` and `api/experiments` |
+  | the module `dispatchatlas.benchmarks.compilations` | `dispatchatlas.benchmarks.bound_lists` |
+  | the classes `Compilation`, `CompiledBound` | `BoundList`, `ListedBound` |
+  | the functions `compilations`, `compilation_bounds` | `bound_lists`, `listed_bounds` |
+  | the keyword `compilation` of `compilation_bounds`, the field `compilation` of `CompiledBound` | `bound_list` |
+  | the data folder `bounds/compilations` in the package, the table `compilation` of its files | `bounds/lists`, `bound_list` |
+  | the constant `SHAPES` | `PROBLEM_STRUCTURES` |
+  | the attribute `shapes` of `Problem`, the field `shape` of `SolverInfo` | `structures`, `structure` |
+  | the keys `shape`, `shape_description` in the output of `solvers` with `--json` | `structure`, `structure_description` |
+  | `PassOutcome.OVERTAKEN`, the outcome `overtaken` of a pass row | `PassOutcome.INTERRUPTED`, `interrupted` |
+  | the parameter `population_size` of the swarm methods, `particle-swarm-optimization` and `clpso` | `swarm_size` |
+  | the attribute `minimum_population` of `SwarmMethod` | `minimum_size` |
+  | the function `initial_population` of `dispatchatlas.solvers.continuous.core` | `initial_points` |
+  | the class `Member` of `dispatchatlas.solvers.learning.hyper_heuristic` | `Individual` |
+  | the extras `elite_members`, `mutant_members` of `shop-brkga` | `elite_individuals`, `mutant_individuals` |
+  | the extra `decode_share` of the job-shop solvers | `decoding_share` |
+  | the finding code `records-set-aside`, the count `set_aside` of a check | `records-out-of-place`, `out_of_place` |
+  | the class `Ledger`, the method `ledger` of `Store`, the keyword `ledger` of its methods | `Inventory`, `inventory`, `inventory` |
+  | the class `Verdict` | `ReplayOutcome` |
+  | the field `verdict` of `ReplayEntry`, the keyword `verdict` of `ReplayReport.count` | `outcome` |
+  | the key `verdict` in the output of `experiment replay` with `--json` | `outcome` |
+  | the lines `verdicts` of `experiment replay` and `verdict` of `check` | `outcomes`, `outcome` |
+
+  The other finding codes that remain keep their names. The schema numbers of plans and
+  records, and the versions of a bundle manifest and of the record of an online run, stay
+  as they are, so a number does not tell a file of version 0.1.0 from one of this
+  version. Seeds do not depend on the changed names. Config hashes and run ids do not
+  either, unless an experiment gives a swarm method its size, because the name of a
+  given parameter is part of the configuration. The digest of a whole plan or record
+  depends on the names, because the key is part of the document.
+  `dispatchatlas.tuning.Experiment`, one run of a race, is another class and keeps its
+  name.
+- The readers of plans, run records, failure records and session records require
+  every field they read, and refuse a file that lacks one. The two fields that the
+  library writes only when they apply stay optional: `bounds` of an outcome and
+  `time_cap` of a provenance block. `RunRecord.identity_hash`,
+  `FailureRecord.solve_started` and `SessionRecord.plan_digest` have no default. The
+  comparison of two sessions counts an entry that only one of them states as a
+  difference, and `experiment check` lists an entry that `plan.json` lacks under
+  `plan-entries-differ`. Two finding codes, `records-without-identity-hash` and
+  `sessions-fields-unstated`, and the limitation topic `clock` of an analysis named
+  records that lack a field, and are removed.
+- `run` and `experiment run` refuse a directory that holds results and gives no
+  configuration that can be read. The config hash of `plan.json` decides when
+  `experiment.json` is missing or cannot be read. A result folder of version 0.1.0 is
+  such a directory. It needs another output directory, or `--fresh`, which discards its
+  results and leaves its file `campaign.json` in place.
 
 ### Fixed
 
+- The package ships the notices of the data it holds. The notice of OR-Library is
+  `LICENSES/OR-Library.txt`. The notes beside the job shops of Demirkol, Mehta and
+  Uzsoy and beside the bounds of the ScheduleOpt collection link the text of their
+  licence, CC BY-SA 4.0.
 - `upward_ranks` averages the communication cost of an edge over pairs of modes
   at two different locations, as HEFT's source defines it. It also averaged the
   zero cost of pairs on one resource, which understated communication. `heft`

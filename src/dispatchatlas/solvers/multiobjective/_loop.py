@@ -24,8 +24,8 @@ Constraint handling follows the constrained domination of Deb, Pratap,
 Agarwal and Meyarivan (2002): a schedule that meets every hard deadline is
 better than one that does not, and of two that do not, the one with the
 smaller total overrun is better. Environmental selection therefore applies a
-method's rule to the feasible members and fills any remaining places with the
-infeasible members of smallest overrun, and every mating key starts with the
+method's rule to the feasible individuals and fills any remaining places with the
+infeasible individuals of smallest overrun, and every mating key starts with the
 overrun.
 
 Methods differ only in their selection, which subclasses of
@@ -59,7 +59,7 @@ from dispatchatlas.solvers.search import Search
 __all__ = [
     "Evolution",
     "GenerationalSelection",
-    "Member",
+    "Individual",
     "MultiObjectiveEvolution",
     "Selection",
     "SteadyStateSelection",
@@ -74,7 +74,7 @@ RETRIES = 8
 """Most extra moves a child identical to a parent receives before it is evaluated anyway."""
 
 
-class Member:
+class Individual:
     """An evaluated genome.
 
     Attributes:
@@ -84,7 +84,7 @@ class Member:
         violation: Total hard-deadline overrun, zero when feasible.
         fitness: Mating key set by the method's selection. A binary tournament
             prefers the smaller key. It starts with the overrun, so feasible
-            members always win against infeasible ones.
+            individuals always win against infeasible ones.
     """
 
     __slots__ = ("fitness", "modes", "sequence", "vector", "violation")
@@ -109,7 +109,7 @@ class Member:
 
     @property
     def genome(self) -> Genome:
-        """The decisions of the member: its sequence and its modes."""
+        """The decisions of the individual: its sequence and its modes."""
         return self.sequence, self.modes
 
 
@@ -167,28 +167,28 @@ class Evolution:
 
     # ------------------------------------------------------------ genomes
 
-    def evaluate(self, sequence: Sequence[int], modes: Sequence[int]) -> Member:
+    def evaluate(self, sequence: Sequence[int], modes: Sequence[int]) -> Individual:
         """Decode and score a genome. Counts as one evaluation."""
         candidate = self.search.assess(self.items.tasks(sequence), modes)
-        return Member(
+        return Individual(
             tuple(sequence),
             tuple(modes),
             self.search.vector(candidate),
             candidate.score.violation,
         )
 
-    def random_member(self) -> Member:
+    def random_individual(self) -> Individual:
         """Evaluate a random precedence-feasible sequence with random modes."""
         return self.evaluate(
             self.items.random_sequence(self.rng), random_modes(self.problem, self.rng)
         )
 
-    def offspring(self, first: Member, second: Member) -> Member:
+    def offspring(self, first: Individual, second: Individual) -> Individual:
         """Vary two parents into a child and evaluate it."""
         sequence, modes = self.vary(first, second)
         return self.evaluate(sequence, modes)
 
-    def vary(self, first: Member, second: Member) -> tuple[list[int], list[int]]:
+    def vary(self, first: Individual, second: Individual) -> tuple[list[int], list[int]]:
         """Return the sequence and modes of a child of two parents, as the module describes."""
         rng = self.rng
         sequence: list[int]
@@ -234,9 +234,9 @@ class Evolution:
         completes.
         """
         if not self.movable:
-            self.random_member()
+            self.random_individual()
             return
-        population = selection.prepare([self.random_member() for _ in range(selection.size)])
+        population = selection.prepare([self.random_individual() for _ in range(selection.size)])
         while True:
             self.search.next_iteration()
             population = selection.generation(population)
@@ -260,14 +260,16 @@ class Selection(ABC):
         self.rng = evolution.rng
         self.size = size
 
-    def prepare(self, population: list[Member]) -> list[Member]:
+    def prepare(self, population: list[Individual]) -> list[Individual]:
         """Return the evaluated initial population ready for mating. Unchanged by default."""
         return population
 
-    def parents(self, population: Sequence[Member], index: int) -> tuple[Member, Member]:
+    def parents(
+        self, population: Sequence[Individual], index: int
+    ) -> tuple[Individual, Individual]:
         """Return the parents of the ``index``-th child of a generation.
 
-        By default two distinct members drawn uniformly at random.
+        By default two distinct individuals drawn uniformly at random.
         """
         del index
         if len(population) < 2:
@@ -276,14 +278,14 @@ class Selection(ABC):
         return population[first], population[second]
 
     @abstractmethod
-    def generation(self, population: list[Member]) -> list[Member]:
+    def generation(self, population: list[Individual]) -> list[Individual]:
         """Breed one generation and return the population that survives it."""
 
 
 class GenerationalSelection(Selection):
     """A method that breeds a whole generation, then selects among parents and children."""
 
-    def generation(self, population: list[Member]) -> list[Member]:
+    def generation(self, population: list[Individual]) -> list[Individual]:
         """Breed ``size`` children, then apply :meth:`survive`."""
         evolution = self.evolution
         offspring = [
@@ -292,14 +294,16 @@ class GenerationalSelection(Selection):
         return self.survive(population, offspring)
 
     @abstractmethod
-    def survive(self, population: list[Member], offspring: list[Member]) -> list[Member]:
+    def survive(
+        self, population: list[Individual], offspring: list[Individual]
+    ) -> list[Individual]:
         """Return the next population, chosen from the parents and their children."""
 
 
 class SteadyStateSelection(Selection):
     """A method that lets each child compete for a place as soon as it is born."""
 
-    def generation(self, population: list[Member]) -> list[Member]:
+    def generation(self, population: list[Individual]) -> list[Individual]:
         """Breed ``size`` children one at a time, applying :meth:`admit` after each."""
         evolution = self.evolution
         for index in range(self.size):
@@ -308,48 +312,50 @@ class SteadyStateSelection(Selection):
         return population
 
     @abstractmethod
-    def admit(self, population: list[Member], child: Member, index: int) -> list[Member]:
+    def admit(
+        self, population: list[Individual], child: Individual, index: int
+    ) -> list[Individual]:
         """Return the population after ``child``, bred for slot ``index``, competed for a place."""
 
 
-def tournament(population: Sequence[Member], rng: random.Random) -> Member:
-    """Return the member of smaller fitness key among two drawn uniformly with replacement."""
+def tournament(population: Sequence[Individual], rng: random.Random) -> Individual:
+    """Return the individual of smaller fitness key among two drawn uniformly with replacement."""
     first = population[rng.randrange(len(population))]
     second = population[rng.randrange(len(population))]
     return second if second.fitness < first.fitness else first
 
 
-def keep(members: Sequence[Member], survivors: Survivors) -> list[Member]:
-    """Return the selected members with their mating keys, prefixed by a zero overrun."""
-    kept: list[Member] = []
+def keep(individuals: Sequence[Individual], survivors: Survivors) -> list[Individual]:
+    """Return the selected individuals with their mating keys, prefixed by a zero overrun."""
+    kept: list[Individual] = []
     for index, key in zip(survivors.indices, survivors.keys, strict=True):
-        member = members[index]
-        member.fitness = (0.0, *key)
-        kept.append(member)
+        individual = individuals[index]
+        individual.fitness = (0.0, *key)
+        kept.append(individual)
     return kept
 
 
 def feasible_first(
-    pool: Sequence[Member],
+    pool: Sequence[Individual],
     size: int,
-    select: Callable[[list[Member], int], list[Member]],
-) -> list[Member]:
+    select: Callable[[list[Individual], int], list[Individual]],
+) -> list[Individual]:
     """Apply constrained domination to an environmental selection.
 
-    ``select(feasible, count)`` chooses ``count`` of the feasible members, at
-    most their number. When fewer than ``size`` members are feasible, the
-    infeasible members of smallest overrun fill the remaining places.
+    ``select(feasible, count)`` chooses ``count`` of the feasible individuals, at
+    most their number. When fewer than ``size`` individuals are feasible, the
+    infeasible individuals of smallest overrun fill the remaining places.
     """
-    feasible = [member for member in pool if member.feasible]
+    feasible = [individual for individual in pool if individual.feasible]
     kept = select(feasible, min(size, len(feasible))) if feasible else []
     if len(kept) < size:
         infeasible = sorted(
-            (member for member in pool if not member.feasible),
-            key=lambda member: member.violation,
+            (individual for individual in pool if not individual.feasible),
+            key=lambda individual: individual.violation,
         )
-        for member in infeasible[: size - len(kept)]:
-            member.fitness = (member.violation,)
-            kept.append(member)
+        for individual in infeasible[: size - len(kept)]:
+            individual.fitness = (individual.violation,)
+            kept.append(individual)
     return kept
 
 
@@ -360,7 +366,7 @@ class MultiObjectiveEvolution(ABC):
     Subclasses provide :attr:`info` and :meth:`selection`.
 
     Attributes:
-        population_size: Members of the population, at least 2. Methods that
+        population_size: Individuals of the population, at least 2. Methods that
             decompose the objective space with the Das and Dennis lattice use
             the largest lattice with at most this many points.
         crossover_rate: Probability that a child is a crossover of its parents.

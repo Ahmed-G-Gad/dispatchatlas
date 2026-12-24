@@ -248,7 +248,7 @@ def test_the_suite_and_its_own_bounds_are_unchanged() -> None:
     assert suites.suite(SUITE).references == ("taillard1993benchmarks", "beasley1990orlibrary")
 
 
-def test_a_bound_without_sources_is_what_it_was() -> None:
+def test_a_bound_without_sources_holds_two_empty_tuples() -> None:
     assert Bound().upper_sources == () == Bound().lower_sources
     assert Bound(186, 193, True) == Bound(186, 193, True, "makespan", (), ())
     for bound in suites.suite("taillard-open-shop").bounds.values():

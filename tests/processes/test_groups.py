@@ -13,7 +13,7 @@ import pytest
 from dispatchatlas.processes import groups
 from dispatchatlas.processes.child import SCHEMA
 from dispatchatlas.processes.groups import ProcessGroup, group_name, join_group
-from dispatchatlas.processes.snapshots import end_process
+from dispatchatlas.processes.snapshot import end_process
 from tests.processes.helpers import ROOT, gone, posix_only, wait_for, windows_only
 
 

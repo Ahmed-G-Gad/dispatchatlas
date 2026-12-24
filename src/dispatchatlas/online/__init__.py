@@ -35,11 +35,15 @@ kept:
   bounds on the mean response time of workflows of a trace.
 - :mod:`~dispatchatlas.online.clairvoyant`: :func:`clairvoyant_heft`, a
   schedule made with every event of a trace known.
-- :mod:`~dispatchatlas.online.trace_analysis`: decision points, failures,
-  starts and utilisation of a trace, from the records of one run.
+- :mod:`~dispatchatlas.online.trace_analysis`: decision points, events,
+  failures, starts, utilisation, the work of each tier and the
+  communication-to-computation ratio of a trace, from the records of one run.
+- :mod:`~dispatchatlas.online.arrival_gaps`: the gaps between arrivals beside
+  those of a Poisson process.
 
 The package sits above :mod:`dispatchatlas.solvers`, whose schedule builder
-it uses, and below :mod:`dispatchatlas.campaigns`.
+it uses, and :mod:`dispatchatlas.benchmarks`, whose instance features it uses,
+and below :mod:`dispatchatlas.experiments`.
 """
 
 from dispatchatlas.online.clairvoyant import ClairvoyantSchedule, PlacedTask, clairvoyant_heft

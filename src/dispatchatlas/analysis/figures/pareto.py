@@ -63,7 +63,7 @@ class ParetoFronts:
         problem: Problem id.
         objectives: The two objectives, in the problem's order.
         senses: Their senses.
-        surfaces: One surface per solver with planned runs, in campaign order.
+        surfaces: One surface per solver with planned runs, in experiment order.
         aggregation: ``"median"`` or ``"best"``.
     """
 

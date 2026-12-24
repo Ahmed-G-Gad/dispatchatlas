@@ -877,11 +877,7 @@ def _check_same_run(record: Mapping[str, Any], runs: Path, rows: Path) -> None:
             for name in sorted(set(old_stamp) | set(stamp)):
                 _note_change(changes, f"stamp {name}", old_stamp.get(name), stamp.get(name))
             _note_change(changes, "workers", first.get("workers"), record["workers"])
-            old_cpus = first.get("cpus")
-            # Runs begun before the record named the slots' processors, whatever the pinning,
-            # hold ``None`` for each slot of an unpinned run: they name nothing to compare.
-            if not (isinstance(old_cpus, list) and all(cpu is None for cpu in old_cpus)):
-                _note_change(changes, "cpus", old_cpus, record["cpus"])
+            _note_change(changes, "cpus", first.get("cpus"), record["cpus"])
     elif stamp and rows.exists():
         missing = object()
         seen: dict[str, Any] = {}

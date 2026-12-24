@@ -1,4 +1,4 @@
-"""Rendering: every catalog figure from a real campaign, determinism, layout, and TeX."""
+"""Rendering: every catalog figure from a real experiment, determinism, layout, and TeX."""
 
 from __future__ import annotations
 
@@ -41,18 +41,6 @@ from dispatchatlas.analysis.figures import (
     render_figures,
 )
 from dispatchatlas.analysis.figures.drawing import bounds
-from dispatchatlas.campaigns import (
-    Campaign,
-    Execution,
-    FamilySource,
-    FileSource,
-    Protocol,
-    RunRecord,
-    SolverSpec,
-    read_failures,
-    read_runs,
-    run,
-)
 from dispatchatlas.core import (
     ConfigError,
     Problem,
@@ -66,6 +54,18 @@ from dispatchatlas.core import (
     save_problem,
 )
 from dispatchatlas.core.schedule import Assignment
+from dispatchatlas.experiments import (
+    Execution,
+    Experiment,
+    FamilySource,
+    FileSource,
+    Protocol,
+    RunRecord,
+    SolverSpec,
+    read_failures,
+    read_runs,
+    run,
+)
 from dispatchatlas.references import cite
 from dispatchatlas.solvers import default_registry
 from tests.analysis.test_figures import failure, record, results, trace
@@ -91,7 +91,7 @@ class Refusing:
 
 
 @pytest.fixture(scope="module")
-def campaign(tmp_path_factory: pytest.TempPathFactory) -> Path:
+def experiment(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Run cheap solvers, one of them multi-objective and one failing, on small problems.
 
     The problem ``late`` has a deadline no schedule meets, so every run on it
@@ -106,7 +106,7 @@ def campaign(tmp_path_factory: pytest.TempPathFactory) -> Path:
     save_problem(late, root / "late.json")
     registry = default_registry(plugins=False)
     registry.register(Refusing)
-    definition = Campaign(
+    definition = Experiment(
         id="figures",
         seed=5,
         instances=(
@@ -136,8 +136,8 @@ def _spec_of(stem: str) -> str:
     return "pareto-fronts" if stem.startswith("pareto-front-") else stem
 
 
-def test_every_catalog_figure_renders_in_both_formats(campaign: Path, tmp_path: Path) -> None:
-    paths = render_figures(load_dataset(campaign), tmp_path / "figures")
+def test_every_catalog_figure_renders_in_both_formats(experiment: Path, tmp_path: Path) -> None:
+    paths = render_figures(load_dataset(experiment), tmp_path / "figures")
     assert sorted(paths) == sorted(p for p in (tmp_path / "figures").iterdir())
     stems = _stems(paths)
     order = [spec.id for spec in CATALOG]
@@ -159,17 +159,17 @@ def test_every_catalog_figure_renders_in_both_formats(campaign: Path, tmp_path: 
     assert "Gould &amp; Scott 2016" in profile
 
 
-def test_records_and_failures_render_the_same_figures(campaign: Path, tmp_path: Path) -> None:
-    from_dataset = render_figures(load_dataset(campaign), tmp_path / "dataset")
-    reader = results(read_runs(campaign), read_failures(campaign))
+def test_records_and_failures_render_the_same_figures(experiment: Path, tmp_path: Path) -> None:
+    from_dataset = render_figures(load_dataset(experiment), tmp_path / "dataset")
+    reader = results(read_runs(experiment), read_failures(experiment))
     from_records = render_figures(reader, tmp_path / "records")
     assert _stems(from_records) == _stems(from_dataset)
-    sequence = render_figures(list(read_runs(campaign)), tmp_path / "sequence")
+    sequence = render_figures(list(read_runs(experiment)), tmp_path / "sequence")
     assert _stems(sequence) == _stems(from_dataset)
 
 
-def test_rendering_is_byte_identical(campaign: Path, tmp_path: Path) -> None:
-    dataset = load_dataset(campaign)
+def test_rendering_is_byte_identical(experiment: Path, tmp_path: Path) -> None:
+    dataset = load_dataset(experiment)
     first = render_figures(dataset, tmp_path / "one")
     second = render_figures(dataset, tmp_path / "two")
     assert [path.name for path in first] == [path.name for path in second]
@@ -177,8 +177,8 @@ def test_rendering_is_byte_identical(campaign: Path, tmp_path: Path) -> None:
         assert one.read_bytes() == two.read_bytes()
 
 
-def test_the_figure_ranks_agree_with_the_summary(campaign: Path) -> None:
-    dataset = load_dataset(campaign)
+def test_the_figure_ranks_agree_with_the_summary(experiment: Path) -> None:
+    dataset = load_dataset(experiment)
     summary = summarize(dataset)
     diagram = average_ranks(dataset)
     expected = {row.solver: row.average_rank for row in summary.solver_summaries}
@@ -201,9 +201,9 @@ def test_the_figure_ranks_agree_with_the_summary(campaign: Path) -> None:
     ],
 )
 def test_the_figures_follow_the_analysis_settings(
-    campaign: Path, tmp_path: Path, settings: AnalysisConfig
+    experiment: Path, tmp_path: Path, settings: AnalysisConfig
 ) -> None:
-    dataset = load_dataset(campaign)
+    dataset = load_dataset(experiment)
     summary = summarize(dataset, settings)
     diagram = average_ranks(dataset, settings)
     expected = {row.solver: row.average_rank for row in summary.solver_summaries}
@@ -230,9 +230,9 @@ def _bundle_files(directory: Path) -> dict[str, bytes]:
     }
 
 
-def test_the_bundle_writes_and_lists_the_figures(campaign: Path, tmp_path: Path) -> None:
+def test_the_bundle_writes_and_lists_the_figures(experiment: Path, tmp_path: Path) -> None:
     settings = AnalysisConfig(resamples=100, alpha=0.1)
-    bundle = write_bundle(campaign, tmp_path / "bundle", settings)
+    bundle = write_bundle(experiment, tmp_path / "bundle", settings)
     manifest = json.loads((bundle / "manifest.json").read_text())
     assert manifest["figures"]["rendered"] is True
     for name in ("performance-profile.svg", "performance-profile.tex", "gantt.svg"):
@@ -240,7 +240,7 @@ def test_the_bundle_writes_and_lists_the_figures(campaign: Path, tmp_path: Path)
         assert (bundle / relative).is_file()
         assert relative in manifest["files"]
     focused = replace(settings, protocol="evals")
-    diagram = average_ranks(load_dataset(campaign).select(protocols=["evals"]), focused)
+    diagram = average_ranks(load_dataset(experiment).select(protocols=["evals"]), focused)
     drawn = (bundle / "figures/evals/critical-difference.svg").read_text(encoding="ascii")
     assert drawn == plot_critical_difference(diagram).svg()
     index = (bundle / "index.md").read_text(encoding="utf-8")
@@ -254,7 +254,7 @@ def test_the_bundle_writes_and_lists_the_figures(campaign: Path, tmp_path: Path)
         assert f"  - {cite(key)}" in index
     assert "flow-shop-4x3-1: [svg](figures/evals/pareto-front-flow-shop-4x3-1.svg)" in index
     assert index.index("**Performance profile**") < index.index("**Gantt chart**")
-    again = write_bundle(campaign, tmp_path / "again", settings)
+    again = write_bundle(experiment, tmp_path / "again", settings)
     assert _bundle_files(again) == _bundle_files(bundle)
 
 
@@ -392,9 +392,9 @@ def _latex(directory: Path, name: str, text: str) -> subprocess.CompletedProcess
 
 
 @pytest.mark.skipif(shutil.which("pdflatex") is None, reason="pdflatex is not installed")
-def test_every_tex_figure_compiles(campaign: Path, tmp_path: Path) -> None:
+def test_every_tex_figure_compiles(experiment: Path, tmp_path: Path) -> None:
     paths = [
-        path for path in render_figures(load_dataset(campaign), tmp_path) if path.suffix == ".tex"
+        path for path in render_figures(load_dataset(experiment), tmp_path) if path.suffix == ".tex"
     ]
     documents = [path.read_text(encoding="ascii") for path in paths]
     work = tmp_path / "latex"

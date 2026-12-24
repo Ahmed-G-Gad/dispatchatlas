@@ -20,7 +20,7 @@ or both. The context refuses an evaluation that would exceed the placement
 cap, or, in ``counted`` mode, the seconds, by raising
 :class:`BudgetExhausted`. A planner checks :attr:`PlanningContext.remaining`
 first. A pass that lets the exception escape, or whose measured time
-exceeds the seconds, **overruns**: it loses its window, nothing it computed
+exceeds the seconds, **overruns**: it is discarded, nothing it computed
 is adopted, and the pass is recorded with the whole budget as its charge.
 Answers preempt every pass, so an overrun does not delay them.
 
@@ -46,7 +46,7 @@ from dispatchatlas.core.errors import ModelError
 from dispatchatlas.core.model import Dependency, Mode, Problem, Scalar, Task
 from dispatchatlas.online._engine import (
     Model,
-    dispatch_rollout,
+    place_by_earliest_finish,
     place_in_order,
     predicted_finishes,
 )
@@ -77,14 +77,14 @@ class PassOutcome(StrEnum):
     """What became of a planning pass.
 
     - ``adopted``: its plan took effect when its charged time had elapsed.
-    - ``overtaken``: an event came first, and it adopted nothing.
+    - ``interrupted``: an event came first, and it adopted nothing.
     - ``overrun``: it exceeded its budget and adopted nothing. A pass row's
-      ``over_budget`` keeps this verdict when an event later overtakes the pass.
+      ``over_budget`` stays true when an event later interrupts the pass.
     - ``declined``: the planner returned no plan.
     """
 
     ADOPTED = "adopted"
-    OVERTAKEN = "overtaken"
+    INTERRUPTED = "interrupted"
     OVERRUN = "overrun"
     DECLINED = "declined"
 
@@ -97,8 +97,8 @@ class PlanningClock:
     """How planning time is charged in simulated time.
 
     Attributes:
-        mode: ``"counted"`` charges a pass ``placements / rate``, and
-            ``"measured"`` charges its wall time.
+        mode: ``"counted"``, the work-based clock, charges a pass
+            ``placements / rate``, and ``"measured"`` charges its wall time.
         rate: Placements per second. Infinite makes counted planning, and
             every dispatcher's answer, free.
     """
@@ -110,9 +110,9 @@ class PlanningClock:
         if self.mode not in ("counted", "measured"):
             raise ModelError(f"clock mode must be 'counted' or 'measured', got {self.mode!r}")
         if isinstance(self.rate, bool) or not isinstance(self.rate, (int, float)):
-            raise ModelError(f"clock rate must be a number, got {self.rate!r}")
+            raise ModelError(f"placement rate must be a number, got {self.rate!r}")
         if math.isnan(self.rate) or self.rate <= 0.0:
-            raise ModelError(f"clock rate must be positive, got {self.rate!r}")
+            raise ModelError(f"placement rate must be positive, got {self.rate!r}")
 
     def counted(self, placements: int) -> float:
         """Return the charged time of ``placements`` placements."""
@@ -422,7 +422,7 @@ class PlanningContext:
         """
         self.charge(self.seed_cost)
         builder = self._base.copy()
-        placed = dispatch_rollout(
+        placed = place_by_earliest_finish(
             self._model, builder, self.tasks, self.state.ready_since, self.allowed, self.now
         )
         plan = Plan(tuple(t for t, _ in placed), tuple(m for _, m in placed))

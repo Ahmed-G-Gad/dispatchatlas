@@ -90,15 +90,15 @@ def test_unsupported_features_are_refused() -> None:
     assert "'network'" in str(caught.value)
 
 
-def test_a_problem_without_the_required_shape_is_refused() -> None:
+def test_a_problem_without_the_required_structure_is_refused() -> None:
     fork = Problem(
         "fork",
         tasks=(Task.on("a", "m1", 1), Task.on("b", "m2", 1), Task.on("c", "m3", 1)),
         resources=(Resource("m1"), Resource("m2"), Resource("m3")),
         dependencies=(Dependency("a", "b"), Dependency("a", "c")),
     )
-    assert "job-shop" not in fork.shapes
-    needs = _info(shape="job-shop")
+    assert "job-shop" not in fork.structures
+    needs = _info(structure="job-shop")
     Search(small_job_shop(), StopCriteria(max_evaluations=1), 0, needs)
     with pytest.raises(UnsupportedProblemError, match="does not model features") as caught:
         Search(fork, StopCriteria(max_evaluations=1), 0, needs)

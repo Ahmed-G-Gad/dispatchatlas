@@ -1,0 +1,30 @@
+# Best makespans on Demirkol, Mehta and Uzsoy's job shops dmu66 to dmu80, as Zhang et al. (2007)
+# print them for their tabu search, over three runs per instance (p. 3239). The article names
+# the instances DUM66 to DUM80. Its Table 6 prints 51 instances of this suite, those on which the
+# method improved the upper bound known at the time. All of dmu66 to dmu80 are among them. The
+# article calls the neighbourhood new, and the library's tabu search calls it N7.
+# dispatchatlas.benchmarks.published_results reads and checks this file.
+
+[zhang2007tabu]
+source = "zhang2007tabu"
+method = "tabu search with a new neighbourhood (TSED)"
+statistic = "best"
+runs = 3
+where = "Table 6, p. 3240, column New UB"
+
+[zhang2007tabu.makespans]
+dmu66 = 5797
+dmu67 = 5872
+dmu68 = 5834
+dmu69 = 5794
+dmu70 = 5954
+dmu71 = 6278
+dmu72 = 6520
+dmu73 = 6249
+dmu74 = 6316
+dmu75 = 6236
+dmu76 = 6893
+dmu77 = 6868
+dmu78 = 6846
+dmu79 = 7055
+dmu80 = 6719

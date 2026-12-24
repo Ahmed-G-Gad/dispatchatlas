@@ -1,8 +1,8 @@
-"""Campaign results as analysis data.
+"""Experiment results as analysis data.
 
-:func:`load_dataset` reads a campaign directory written by
-:func:`dispatchatlas.campaigns.run` through the readers of
-:mod:`dispatchatlas.campaigns.store`, and returns a :class:`Dataset` that holds
+:func:`load_dataset` reads an experiment directory written by
+:func:`dispatchatlas.experiments.run` through the readers of
+:mod:`dispatchatlas.experiments.store`, and returns a :class:`Dataset` that holds
 one :class:`Run` for every run of the plan, in plan order, whether or not the
 run completed.
 
@@ -12,7 +12,7 @@ Every planned run has one of four statuses:
 - ``"infeasible"``: the run completed, but its schedule breaks a constraint,
   such as a hard deadline, or the solver returned no schedule.
 - ``"failed"``: every attempt of the run failed.
-- ``"missing"``: the run has no record yet, because the campaign is still
+- ``"missing"``: the run has no record yet, because the experiment is still
   running or was interrupted.
 
 The analysis counts the last three as failures and never drops them: success
@@ -27,14 +27,14 @@ scores the run by that incumbent instead of the worst value. What its search
 found after the time limit is never a score.
 
 A run that stopped on a time cap of its solver
-(:attr:`~dispatchatlas.campaigns.config.SolverSpec.time_caps`) is *censored*
+(:attr:`~dispatchatlas.experiments.config.SolverSpec.time_caps`) is *censored*
 (:attr:`Run.censored`). It completed, so every count keeps its status and
 every analysis keeps its recorded outcome, but the search it made falls short
 of the one its protocol asked for. A run that reached its evaluation limit
 is not censored, and its outcome states the evaluations and the stop reason.
 
 :func:`load_dataset` also checks the directory
-(:func:`~dispatchatlas.campaigns.checking.check_campaign`) and keeps the
+(:func:`~dispatchatlas.experiments.checking.check_experiment`) and keeps the
 report in :attr:`Dataset.check`, from which the analysis takes the findings
 it does not report itself.
 """
@@ -47,10 +47,13 @@ from functools import cached_property
 from pathlib import Path
 from typing import Literal
 
-from dispatchatlas.campaigns.checking import CheckReport, check_campaign
-from dispatchatlas.campaigns.config import Protocol
-from dispatchatlas.campaigns.planning import Plan, PlannedProblem
-from dispatchatlas.campaigns.records import (
+from dispatchatlas.core.errors import ConfigError
+from dispatchatlas.core.logs import get_logger
+from dispatchatlas.core.solver import StopReason, TracePoint
+from dispatchatlas.experiments.checking import CheckReport, check_experiment
+from dispatchatlas.experiments.config import Protocol
+from dispatchatlas.experiments.planning import Plan, PlannedProblem
+from dispatchatlas.experiments.records import (
     ErrorKind,
     FailureRecord,
     Incumbent,
@@ -60,10 +63,7 @@ from dispatchatlas.campaigns.records import (
     SessionRecord,
     SolverEntry,
 )
-from dispatchatlas.campaigns.store import read_failures, read_plan, read_runs, read_sessions
-from dispatchatlas.core.errors import ConfigError
-from dispatchatlas.core.logs import get_logger
-from dispatchatlas.core.solver import StopReason, TracePoint
+from dispatchatlas.experiments.store import read_failures, read_plan, read_runs, read_sessions
 
 __all__ = ["RUN_STATUSES", "Dataset", "Run", "RunStatus", "load_dataset"]
 
@@ -81,7 +81,7 @@ class Run:
 
     Attributes:
         run_id: Run id from the plan.
-        solver: Solver name: the campaign label, or the solver id.
+        solver: Solver name: the experiment label, or the solver id.
         problem: Problem id.
         protocol: Protocol name.
         replicate: Replicate number, from 0.
@@ -120,10 +120,10 @@ class Run:
     def censored(self) -> bool:
         """Whether the run stopped on a time cap rather than on the limits of its protocol.
 
-        A cap (:attr:`~dispatchatlas.campaigns.config.SolverSpec.time_caps`)
+        A cap (:attr:`~dispatchatlas.experiments.config.SolverSpec.time_caps`)
         is the time limit of the runs it names when the protocol sets none or
         a longer one, and the record states it
-        (:attr:`~dispatchatlas.campaigns.records.Provenance.time_cap`). The run
+        (:attr:`~dispatchatlas.experiments.records.Provenance.time_cap`). The run
         is censored when its record states a cap and its solver stopped for
         its time limit: how far it got is a lower bound on the search that
         the protocol asked for. A run that reached its evaluation limit is
@@ -261,18 +261,18 @@ class Run:
 
 @dataclass(frozen=True)
 class Dataset:
-    """The runs of a campaign, with the plan that explains them.
+    """The runs of an experiment, with the plan that explains them.
 
     Build one with :func:`load_dataset`, and narrow it with :meth:`select`.
 
     Attributes:
-        plan: The campaign's plan, complete even after a selection.
+        plan: The experiment's plan, complete even after a selection.
         runs: The selected runs, in plan order.
-        solvers: The selected solvers, in campaign order.
+        solvers: The selected solvers, in experiment order.
         problems: The selected problems, in plan order.
-        protocols: The selected protocols, in campaign order.
+        protocols: The selected protocols, in experiment order.
         sessions: The runner sessions that produced the results.
-        check: What the check of the campaign directory found when the
+        check: What the check of the experiment directory found when the
             dataset was loaded, for the whole directory whatever the
             selection. ``None`` for a dataset that was not loaded from a
             directory or was loaded without the check.
@@ -287,13 +287,13 @@ class Dataset:
     check: CheckReport | None = field(default=None, compare=False)
 
     @property
-    def campaign(self) -> str:
-        """Campaign id."""
-        return self.plan.campaign
+    def experiment(self) -> str:
+        """Experiment id."""
+        return self.plan.experiment
 
     @property
     def config_hash(self) -> str:
-        """Config hash of the campaign."""
+        """Config hash of the experiment."""
         return self.plan.config_hash
 
     @property
@@ -406,19 +406,19 @@ class Dataset:
 
 
 def load_dataset(directory: str | Path, *, check: bool = True) -> Dataset:
-    """Read a campaign directory into a dataset.
+    """Read an experiment directory into a dataset.
 
     Args:
-        directory: A campaign directory, ``<root>/<campaign id>``, as
-            :func:`dispatchatlas.campaigns.run` writes it.
+        directory: An experiment directory, ``<root>/<experiment id>``, as
+            :func:`dispatchatlas.experiments.run` writes it.
         check: Check the directory with
-            :func:`~dispatchatlas.campaigns.checking.check_campaign` and keep
+            :func:`~dispatchatlas.experiments.checking.check_experiment` and keep
             the report in :attr:`Dataset.check`. The check reads every
             record once more, before the dataset reads them, and its report
             holds none, so it adds to the time of the load and not to its
             peak memory. It does not derive the plan again from the stored
-            campaign, which would need the campaign's instance files and
-            solvers, but ``dispatchatlas campaign check`` does. A blocking
+            experiment, which would need the experiment's instance files and
+            solvers, but ``dispatchatlas experiment check`` does. A blocking
             finding is logged as a warning.
 
     Returns:
@@ -430,7 +430,7 @@ def load_dataset(directory: str | Path, *, check: bool = True) -> Dataset:
             or no longer matches its result hash.
     """
     folder = Path(directory)
-    report = check_campaign(folder, replan=False) if check else None
+    report = check_experiment(folder, replan=False) if check else None
     plan = read_plan(folder)
     records = {record.run_id: record for record in read_runs(folder)}
     failures: dict[str, list[FailureRecord]] = {}

@@ -430,7 +430,7 @@ def id_from_name(name: str) -> str:
     Every run of characters other than ASCII letters, ASCII digits, ``.``,
     ``_``, and ``-`` becomes one ``-``. Then ``-``, ``.``, and ``_`` are
     dropped from the start, and ``-`` and ``.`` from the end. An id of this
-    form can name a file, as the result store of a campaign requires of a
+    form can name a file, as the result store of an experiment requires of a
     problem id.
     """
     return _UNSAFE_IN_ID.sub("-", name).lstrip("-._").rstrip("-.")

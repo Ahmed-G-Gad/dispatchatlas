@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from dispatchatlas.campaigns.processors import allowed_cpus
+from dispatchatlas.experiments.processors import allowed_cpus
 from dispatchatlas.processes.affinity import pinning_refusal_text
-from dispatchatlas.processes.snapshots import is_running
+from dispatchatlas.processes.snapshot import is_running
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -24,7 +24,7 @@ windows_only = pytest.mark.skipif(
 )
 posix_only = pytest.mark.skipif(sys.platform == "win32", reason="sessions are a POSIX facility")
 needs_proc = pytest.mark.skipif(
-    not Path("/proc/self/stat").exists(), reason="the /proc snapshot is a Linux facility"
+    not Path("/proc/self/stat").exists(), reason="the process table in /proc is a Linux facility"
 )
 
 

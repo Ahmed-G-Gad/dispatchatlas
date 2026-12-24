@@ -1,4 +1,4 @@
-"""The job shops of Demirkol, Mehta and Uzsoy: the stored files, their shapes, and their digests.
+"""The job shops of Demirkol, Mehta and Uzsoy: the stored files, their structure, and their digests.
 
 The oracle below parses the packaged files with the library's OR-Library reader and with plain
 token splitting, so the loader of :mod:`dispatchatlas.benchmarks.demirkol` is checked against
@@ -121,6 +121,7 @@ def test_the_files_are_those_that_were_downloaded() -> None:
         assert hashlib.sha256(raw).hexdigest() == recorded[f"{name}.txt"], name
     assert "af68a647c1d62a342b596d23dcb57011715f3ffd" in notice
     assert "CC-BY-SA-4.0" in notice
+    assert "https://creativecommons.org/licenses/by-sa/4.0/" in notice
 
 
 def test_a_known_instance_has_the_first_job_of_its_file() -> None:

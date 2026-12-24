@@ -83,9 +83,9 @@ def measured() -> OnlineResult:
     )
 
 
-def test_a_pass_over_budget_that_an_event_overtakes_is_still_listed():
-    # Two seconds buy 2 placements. Pass 0 needs 6 and the failure at 3 overtakes it, pass 1 needs
-    # 3 and overruns, and pass 2 needs 2 and is adopted (see test_runner.py).
+def test_a_pass_over_budget_that_an_event_interrupts_is_still_listed():
+    # Two seconds buy 2 placements. Pass 0 needs 6 and the failure at 3 interrupts it, pass 1
+    # needs 3 and overruns, and pass 2 needs 2 and is adopted (see test_runner.py).
     run = run_online(TwoNodes(), fork_trace(), OnlineEft(), clock=SLOW, budget=Budget(seconds=2.0))
     read = over_budget_passes(run)
     assert read.passes == 3
@@ -94,10 +94,11 @@ def test_a_pass_over_budget_that_an_event_overtakes_is_still_listed():
         OverBudgetPass(
             index, began, outcome, 2.0, run.passes[index]["wall"], run.passes[index]["placements"]
         )
-        for index, began, outcome in [(0, 0.0, "overtaken"), (1, 3.0, "overrun")]
+        for index, began, outcome in [(0, 0.0, "interrupted"), (1, 3.0, "overrun")]
     )
     assert len(read.over_budget) == run.summary["over_budget"] > run.summary["overrun"]
-    # The charge of a counted clock is simulated time, so no ratio to the host's seconds is given.
+    # The charge of a work-based clock is simulated time, so no ratio to the host's seconds is
+    # given.
     assert read.clock == "counted"
     assert read.median_wall_ratio is None
     assert read.max_wall_ratio is None

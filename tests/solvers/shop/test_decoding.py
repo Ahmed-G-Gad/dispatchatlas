@@ -114,7 +114,7 @@ INFO = SolverInfo(
     family="random-sampling",
     summary="Decodes the job sequences it is given.",
     supports=JOB_SHOP_FEATURES,
-    shape="job-shop",
+    structure="job-shop",
 )
 
 

@@ -806,7 +806,7 @@ class SqueakyWheel:
 
     An item thus needs high blame over several cycles to travel from the back
     of the sequence to the front, the published "sticky sort", and items that
-    stop receiving blame sink as others overtake them. The first sequence ranks
+    stop receiving blame sink as others rise above them. The first sequence ranks
     items by upward rank. After ``restart_after`` cycles without a new best
     schedule the cycle restarts from a random sequence, as the authors restart
     periodically. Items are jobs in permutation problems and tasks otherwise.

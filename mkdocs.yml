@@ -105,7 +105,7 @@ nav:
       - Data model: guide/model.md
       - Benchmarks: guide/benchmarks.md
       - Solvers: guide/solvers.md
-      - Campaigns: guide/campaigns.md
+      - Experiments: guide/experiments.md
       - Online scheduling: guide/online.md
       - Pinned child processes: guide/processes.md
       - Analysis: guide/analyzing.md
@@ -114,6 +114,7 @@ nav:
   - Catalogues:
       - Solvers: catalogue/solvers.md
       - Benchmarks: catalogue/benchmarks.md
+      - Data sources: catalogue/sources.md
       - Bibliography: catalogue/bibliography.md
   - API reference:
       - api/index.md
@@ -128,7 +129,7 @@ nav:
       - Job shop methods: api/solvers-shop.md
       - Online scheduling: api/online.md
       - Processes: api/processes.md
-      - Campaigns: api/campaigns.md
+      - Experiments: api/experiments.md
       - Tuning: api/tuning.md
       - Analysis: api/analysis.md
       - Statistics: api/analysis-stats.md

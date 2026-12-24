@@ -52,14 +52,14 @@ class ShopAnnealing:
     **Moves.** A move of random keys redraws one key (``key_move="redraw"``) or
     perturbs two keys by normal steps of standard deviation ``key_step``,
     reflected into [0, 1] (``"perturb"``). A move of a job sequence is one
-    insert or one swap (``sequence_move``). Each key move is matched to a
+    insert or one swap (``sequence_move``). Each key move is paired with a
     sequence move: the redrawn key to the insert, and the two perturbed keys to
     the swap, for a ``key_step`` that
     :func:`~dispatchatlas.solvers.shop.distance.calibrate_step` sets so that
     their median distance is the swap's. The defaults are the redrawn key and
     the insert, a pair without a step to set. ``sequence_move="mixed"``, a swap
     or an insert with probability one half each, is accepted, but no key move
-    is matched to it.
+    is paired with it.
 
     **Temperatures.** After its first evaluation the run calibrates, inside
     :meth:`~dispatchatlas.solvers.shop.run.ShopRun.calibration`: it draws
@@ -154,7 +154,7 @@ class ShopAnnealing:
             "bierwirth1995generalized",
         ),
         supports=JOB_SHOP_FEATURES,
-        shape="job-shop",
+        structure="job-shop",
     )
 
     def __post_init__(self) -> None:

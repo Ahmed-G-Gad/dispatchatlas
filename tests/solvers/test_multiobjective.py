@@ -38,7 +38,7 @@ from dispatchatlas.solvers.multiobjective import (
 )
 from dispatchatlas.solvers.multiobjective._loop import (
     Evolution,
-    Member,
+    Individual,
     feasible_first,
     keep,
     tournament,
@@ -119,8 +119,8 @@ def random_archive(problem: Problem, seed: int, budget: int) -> tuple[tuple[floa
     return tuple(search.vector(candidate) for candidate in search.front())
 
 
-def member(vector: tuple[float, ...], violation: float = 0.0) -> Member:
-    return Member((0,), (0,), vector, violation)
+def individual(vector: tuple[float, ...], violation: float = 0.0) -> Individual:
+    return Individual((0,), (0,), vector, violation)
 
 
 # --------------------------------------------------------- shared helpers
@@ -371,7 +371,7 @@ def test_angle_penalized_distance_moves_from_convergence_to_spread() -> None:
     assert rvea_survival(RVEA_POINTS, vectors, gammas, progress=1.0) == [0, 2, 4]
 
 
-def test_angle_penalized_selection_prefers_feasible_members_within_a_group() -> None:
+def test_angle_penalized_selection_prefers_feasible_individuals_within_a_group() -> None:
     vectors = unit_vectors(das_dennis(2, 2))
     gammas = smallest_angles(vectors)
     violations = [0.0, 1.0, 0.0, 0.0, 5.0]
@@ -465,21 +465,23 @@ def test_age_survival_scores_the_first_front_and_ranks_later_fronts_by_proximity
 # ---------------------------------------------------------- the shared loop
 
 
-def test_constrained_domination_ranks_infeasible_members_by_overrun() -> None:
+def test_constrained_domination_ranks_infeasible_individuals_by_overrun() -> None:
     pool = [
-        member((1.0, 2.0)),
-        member((0.0, 0.0), 3.0),
-        member((2.0, 1.0)),
-        member((0.0, 1.0), 1.0),
+        individual((1.0, 2.0)),
+        individual((0.0, 0.0), 3.0),
+        individual((2.0, 1.0)),
+        individual((0.0, 1.0), 1.0),
     ]
     kept = feasible_first(
         pool,
         3,
-        lambda members, size: keep(members, crowding_survival([m.vector for m in members], size)),
+        lambda individuals, size: keep(
+            individuals, crowding_survival([m.vector for m in individuals], size)
+        ),
     )
     assert kept == [pool[0], pool[2], pool[3]]
     assert [m.fitness[0] for m in kept] == [0.0, 0.0, 1.0]
-    # The infeasible member wins a tournament only when it is drawn twice.
+    # The infeasible individual wins a tournament only when it is drawn twice.
     assert pool[2].fitness < pool[3].fitness
     rng = random.Random(0)
     wins = sum(tournament([pool[2], pool[3]], rng) is pool[3] for _ in range(2000))
@@ -490,7 +492,7 @@ def test_variation_keeps_sequences_feasible_and_differs_from_the_parents() -> No
     problem = random_problem(3, tasks=10, max_modes=3, pools=1, density=0.3)
     search = Search(problem, StopCriteria(max_evaluations=10_000), 0, Nsga2.info)
     evolution = Evolution(search, crossover_rate=0.9, mutation_rate=0.2, mode_mutation=1.0)
-    parents = [evolution.random_member() for _ in range(6)]
+    parents = [evolution.random_individual() for _ in range(6)]
     items = evolution.items
     pick = random.Random(0)
     for _ in range(200):
@@ -512,7 +514,7 @@ def test_progress_follows_the_deterministic_budget() -> None:
     evolution = Evolution(search, 0.9, 0.2, 1.0)
     assert evolution.progress() == 0.0
     for _ in range(4):
-        evolution.random_member()
+        evolution.random_individual()
     assert evolution.progress() == pytest.approx(0.4)
 
 
@@ -633,7 +635,7 @@ def test_reference_methods_size_their_population_from_the_lattice() -> None:
     assert MoeaD().solve(offloading(), stop, 1).extras["population"] == 40
 
 
-def test_one_generation_breeds_one_child_per_member() -> None:
+def test_one_generation_breeds_one_child_per_individual() -> None:
     problem = offloading()
     for factory in (Nsga2, Nsga3, MoeaD, Spea2, Ibea, SmsEmoa, Rvea, AgeMoea2):
         result = factory(population_size=10).solve(problem, StopCriteria(max_iterations=3), 1)

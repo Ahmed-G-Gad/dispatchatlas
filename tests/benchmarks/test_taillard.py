@@ -407,8 +407,8 @@ def test_a_problem_that_is_not_a_job_shop_has_no_route_digest():
         resources=(Resource("m0"), Resource("m1")),
         dependencies=(Dependency("a0", "a1"),),
     )
-    assert "job-shop" not in several_modes.shapes
-    assert "job-shop" in ungrouped.shapes
+    assert "job-shop" not in several_modes.structures
+    assert "job-shop" in ungrouped.structures
     with pytest.raises(ModelError, match="is not a job shop"):
         job_shop_route_digest(several_modes)
     with pytest.raises(ModelError, match="is not a job shop"):

@@ -246,23 +246,23 @@ class Summary:
     """Every result of :func:`~dispatchatlas.analysis.summary.summarize` for one protocol.
 
     Attributes:
-        campaign: Campaign id.
+        experiment: Experiment id.
         protocol: The analysed protocol.
         objective: The analysed objective.
         sense: Its sense.
         config: The configuration used.
-        solvers: Analysed solvers, in campaign order.
+        solvers: Analysed solvers, in experiment order.
         problems: Analysed problems, in plan order.
         blocks: The problems every analysed solver is planned on.
         cells: One summary per planned solver and problem.
-        solver_summaries: One summary per solver, in campaign order.
+        solver_summaries: One summary per solver, in experiment order.
         pairwise: One comparison per pair of solvers sharing a problem.
         omnibus: The omnibus tests, or ``None`` when they do not apply.
         critical_difference: The post-hoc test, or ``None``.
         limitations: The caveats that qualify these results.
     """
 
-    campaign: str
+    experiment: str
     protocol: str
     objective: str
     sense: Sense
@@ -297,7 +297,7 @@ class BaselineComparison:
 
     Attributes:
         focal: The solver under study. Every row has it on the left.
-        baselines: The baselines, in campaign order.
+        baselines: The baselines, in experiment order.
         protocol: The analysed protocol.
         objective: The analysed objective.
         sense: Its sense.

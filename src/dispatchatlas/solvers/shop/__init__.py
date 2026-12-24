@@ -1,12 +1,12 @@
 """Solvers for the job shop.
 
 A job shop is a problem whose tasks form chains, the jobs, and whose tasks each
-have one mode that runs them on one machine, the shape ``"job-shop"`` of
-:data:`~dispatchatlas.core.model.SHAPES`. A solver of this package names the
-shape in :attr:`~dispatchatlas.core.solver.SolverInfo.shape`, so the search
+have one mode that runs them on one machine, the structure ``"job-shop"`` of
+:data:`~dispatchatlas.core.model.PROBLEM_STRUCTURES`. A solver of this package names the
+structure in :attr:`~dispatchatlas.core.solver.SolverInfo.structure`, so the search
 raises :class:`~dispatchatlas.core.errors.UnsupportedProblemError` for a
-problem without it, and a campaign excludes the pairing and records the
-missing shape.
+problem without it, and an experiment excludes the pairing and records the
+missing structure.
 
 :func:`register` adds the solvers of the package to a registry.
 """

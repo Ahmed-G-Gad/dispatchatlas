@@ -10,10 +10,10 @@ project scheduling, and the placement of tasks across an edge-fog-cloud
 continuum. Benchmark families generate problems from a seed, and published
 suites such as Taillard's are rebuilt exactly. Every solver, from dispatching
 rules to metaheuristics and exact models, runs under the same stop criteria
-and counts its evaluations the same way, so budgets are comparable. Campaigns
+and counts its evaluations the same way, so budgets are comparable. Experiments
 run every solver on every problem with paired seeds, record each run, resume
 after an interruption, and replay runs to check that they reproduce. The
-analysis turns a campaign into tables and figures, with every p-value next to
+analysis turns an experiment into tables and figures, with every p-value next to
 an effect size and a confidence interval.
 
 Documentation: <https://dispatchatlas.ahmedgad.com>
@@ -81,12 +81,12 @@ feasible 361.0 2000 evaluation-limit
 `check_schedule` returns the violated constraints, none here. Equal inputs and
 seed give the same schedule. The
 [examples](https://github.com/ahmed-g-gad/dispatchatlas/tree/main/examples)
-compare solvers against a proven optimum, run and analyse a campaign, and
+compare solvers against a proven optimum, run and analyse an experiment, and
 place requests on a continuum under two objectives.
 
 ## Quickstart on the command line
 
-The same problem from the shell, then a small campaign from the repository's
+The same problem from the shell, then a small experiment from the repository's
 examples: run it, analyse it, and replay it.
 
 ```bash
@@ -94,9 +94,9 @@ dispatchatlas benchmarks generate job-shop --seed 1 --set jobs=6 --set machines=
 dispatchatlas solve results/js.json --solver tabu-search --max-evaluations 2000 --seed 3 --output results/tabu.json
 dispatchatlas check results/js.json results/tabu.json
 
-dispatchatlas campaign run examples/campaigns/quickstart.toml --output results
+dispatchatlas experiment run examples/experiments/quickstart.toml --output results
 dispatchatlas analyze results/quickstart --output results/quickstart-analysis
-dispatchatlas campaign replay results/quickstart
+dispatchatlas experiment replay results/quickstart
 ```
 
 `dispatchatlas solvers list`, `dispatchatlas benchmarks list`, and
@@ -129,17 +129,18 @@ explains its options with `--help`.
 - **82 solvers**, among them dispatching rules, list heuristics such as HEFT,
   and constructive heuristics such as NEH and beam search. Local search ranges from
   hill climbing and simulated annealing to tabu search, iterated greedy, and
-  ALNS. Population methods include genetic, memetic, and ant colony
+  ALNS. Population-based methods include genetic, memetic, and ant colony
   algorithms, BRKGA, differential evolution, CMA-ES, and particle swarms.
   Multi-objective algorithms include NSGA-II, NSGA-III, MOEA/D, and SMS-EMOA.
   The registry also holds learning methods, hyper-heuristics, exact CP-SAT,
   time-indexed MILP, and enumeration solvers, and a matheuristic. Nine
   work on job shops only: random sampling, simulated annealing, a steady-state
   genetic algorithm, and a particle swarm, each written once for random keys and
-  for job sequences and run on common random numbers, and, as context, a tabu
-  search over machine orders, a BRKGA with a local search, two Giffler-Thompson
-  dispatching rules, and an insertion heuristic. Each solver declares the
-  problem features it models and the sources it follows.
+  for job sequences and run on common random numbers, and, as published
+  comparison methods, a tabu search over machine orders, a BRKGA with a local
+  search, two Giffler-Thompson dispatching rules, and an insertion heuristic.
+  Each solver declares the problem features it models and the sources it
+  follows.
 - **9 objectives**: makespan, total completion time, total flow time, mean
   response time, total tardiness, maximum lateness, tardy tasks, energy, and
   cost. A plugin can register more.
@@ -149,7 +150,7 @@ explains its options with `--help`.
   time. The greedy online earliest-finish reference and the warm restart of any
   solver are included. Every raw record of a run, with response times and the
   recovery after each event, goes into one compressed file per job.
-- **Campaigns** described in TOML or JSON: every solver on every problem under
+- **Experiments** described in TOML or JSON: every solver on every problem under
   every stopping protocol, paired seeds, worker processes with hard time
   limits and retries, one JSON record per run, resumption, and replay.
 - **Statistics** for comparing algorithms over many problems: Friedman and
@@ -184,3 +185,7 @@ for the community standards. Report security issues as described in
 ## License
 
 DispatchAtlas is released under the [MIT License](https://github.com/ahmed-g-gad/dispatchatlas/blob/main/LICENSE.txt).
+The job shops of Demirkol, Mehta and Uzsoy and one table of bounds in the package
+are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The
+[data sources](https://dispatchatlas.ahmedgad.com/catalogue/sources/) page names
+them.

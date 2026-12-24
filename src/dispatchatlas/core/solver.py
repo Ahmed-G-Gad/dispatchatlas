@@ -2,7 +2,7 @@
 
 A solver is any object with an :attr:`info` attribute and a
 :meth:`~Solver.solve` method. The library's own solvers and third-party plugins
-implement the same contract, so campaigns and analyses treat them alike.
+implement the same contract, so experiments and analyses treat them alike.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any, Literal, Protocol, runtime_checkable
 
 from dispatchatlas.core._frozen import FrozenMap
 from dispatchatlas.core.errors import ModelError
-from dispatchatlas.core.model import FEATURES, SHAPES, Scalar
+from dispatchatlas.core.model import FEATURES, PROBLEM_STRUCTURES, Scalar
 
 if TYPE_CHECKING:
     from dispatchatlas.core.model import Problem
@@ -44,8 +44,8 @@ SOLVER_FAMILIES: Mapping[str, str] = FrozenMap(
         "list-scheduling": "Ranks tasks, then maps each to the resource that finishes it first.",
         "constructive": "Builds a schedule step by step with look-ahead or insertion.",
         "local-search": "Improves one solution through neighbourhood moves.",
-        "population": "Evolves a population of solutions through variation and selection.",
-        "swarm": "Moves a population of real-valued priority vectors by update rules.",
+        "population": "Evolves a population of individuals through variation and selection.",
+        "swarm": "Moves a swarm of candidate solutions by update rules.",
         "multi-objective": "Approximates the Pareto front of several objectives.",
         "exact": "Proves optimality or infeasibility with a mathematical model.",
         "matheuristic": "Improves a solution by solving restricted subproblems exactly.",
@@ -244,7 +244,7 @@ class StopCriteria:
         """Return the criteria that are set, as a JSON-ready dictionary.
 
         :attr:`schedule` is written only when it is not the default, so it
-        enters the identity of a campaign only when a protocol sets it.
+        enters the identity of an experiment only when a protocol sets it.
         """
         values = {
             name: getattr(self, name)
@@ -402,9 +402,9 @@ class SolverInfo:
         requires: Optional-dependency extras the solver needs, for example
             ``("exact",)``.
         parameters: Default values of the solver's parameters.
-        shape: The structural shape every problem must have for the solver to model
-            it, a key of :data:`~dispatchatlas.core.model.SHAPES`, or ``None`` for a
-            solver that needs none. A problem that lacks the shape is unsupported.
+        structure: The structure every problem must have for the solver to model
+            it, a key of :data:`~dispatchatlas.core.model.PROBLEM_STRUCTURES`, or ``None`` for a
+            solver that needs none. A problem that lacks the structure is unsupported.
     """
 
     id: str
@@ -418,7 +418,7 @@ class SolverInfo:
     supports: frozenset[str] = frozenset(FEATURES)
     requires: tuple[str, ...] = ()
     parameters: Mapping[str, Any] = field(default_factory=dict, hash=False)
-    shape: str | None = None
+    structure: str | None = None
 
     def __post_init__(self) -> None:
         if not _SLUG.match(self.id):
@@ -430,8 +430,8 @@ class SolverInfo:
         unknown = set(self.supports) - set(FEATURES)
         if unknown:
             raise ModelError(f"solver {self.id!r} declares unknown features {sorted(unknown)}")
-        if self.shape is not None and self.shape not in SHAPES:
-            raise ModelError(f"solver {self.id!r} declares unknown shape {self.shape!r}")
+        if self.structure is not None and self.structure not in PROBLEM_STRUCTURES:
+            raise ModelError(f"solver {self.id!r} declares unknown structure {self.structure!r}")
         object.__setattr__(self, "references", tuple(self.references))
         object.__setattr__(self, "supports", frozenset(self.supports))
         object.__setattr__(self, "requires", tuple(self.requires))
@@ -441,16 +441,16 @@ class SolverInfo:
         """Return what keeps this solver from modelling ``problem``.
 
         The result holds the features of ``problem`` that the solver does not model and,
-        when the solver requires a :attr:`shape` that ``problem`` lacks, the name of that
-        shape.
+        when the solver requires a :attr:`structure` that ``problem`` lacks, the name of that
+        structure.
         """
         missing = problem.features - self.supports
-        if self.shape is not None and self.shape not in problem.shapes:
-            return missing | {self.shape}
+        if self.structure is not None and self.structure not in problem.structures:
+            return missing | {self.structure}
         return missing
 
     def accepts(self, problem: Problem) -> bool:
-        """Return whether this solver models every feature of ``problem`` and its shape."""
+        """Return whether this solver models every feature of ``problem`` and its structure."""
         return not self.unsupported(problem)
 
 
@@ -461,7 +461,7 @@ class Solver(Protocol):
     A solver may also define ``warm_up()``, a method without arguments that
     returns nothing and does what the solver does once in a process before it
     can solve, such as importing a backend. A caller that times a run calls
-    it before the clock of the run starts, as the campaign engine does, so
+    it before the clock of the run starts, as the experiment engine does, so
     that this work is inside the time limit of no run. ``solve`` works
     whether or not ``warm_up`` was called.
     """

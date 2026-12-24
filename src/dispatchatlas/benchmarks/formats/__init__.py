@@ -2,7 +2,7 @@
 
 Each reader turns the text of one instance into a
 :class:`~dispatchatlas.core.model.Problem` built with the same builders as the
-generated families, so a read instance and a generated one have the same shape.
+generated families, so a read instance and a generated one have the same structure.
 The formats, by name:
 
 - ``orlib-job-shop``: OR-Library job shops, read by :func:`read_orlib_job_shop`.

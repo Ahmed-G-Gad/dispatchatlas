@@ -1,15 +1,15 @@
 """What the figures read: every planned run, judged by one outcome policy.
 
-:func:`observe` turns the results of a campaign into :class:`Observations`,
+:func:`observe` turns the results of an experiment into :class:`Observations`,
 one :class:`Observation` per planned run. It accepts:
 
 - an analysis :class:`~dispatchatlas.analysis.dataset.Dataset`, whose runs
   already carry their status and which also knows the runs that never
   completed or never started.
-- a sequence of :class:`~dispatchatlas.campaigns.records.RunRecord`.
+- a sequence of :class:`~dispatchatlas.experiments.records.RunRecord`.
 - any object with a ``runs`` attribute holding run records and, optionally,
   a ``failures`` attribute holding
-  :class:`~dispatchatlas.campaigns.records.FailureRecord` objects.
+  :class:`~dispatchatlas.experiments.records.FailureRecord` objects.
 
 **Outcome policy.** It is the analysis package's: a run *succeeds* when it
 completed with a feasible schedule and a value. An *infeasible* run (its
@@ -50,10 +50,10 @@ from typing import Literal
 from dispatchatlas.analysis.config import AnalysisConfig
 from dispatchatlas.analysis.dataset import Dataset, RunStatus
 from dispatchatlas.analysis.stats.ranks import Sense
-from dispatchatlas.campaigns.records import FailureRecord, RunRecord
 from dispatchatlas.core.errors import ConfigError, ModelError
 from dispatchatlas.core.logs import get_logger
 from dispatchatlas.core.objectives import get_objective
+from dispatchatlas.experiments.records import FailureRecord, RunRecord
 
 __all__ = [
     "AGGREGATIONS",
@@ -90,7 +90,7 @@ class Observation:
 
     Attributes:
         run_id: Run id.
-        solver: Solver name: the campaign label, or the solver id.
+        solver: Solver name: the experiment label, or the solver id.
         problem: Problem id.
         protocol: Protocol name.
         replicate: Replicate number, from 0.
@@ -158,7 +158,7 @@ class Observation:
 
 @dataclass(frozen=True)
 class Observations:
-    """The planned runs of a campaign, as the figures read them.
+    """The planned runs of an experiment, as the figures read them.
 
     Build one with :func:`observe`, and focus it with :meth:`configured`,
     :meth:`select`, :meth:`restrict`, and :meth:`analysing`.
@@ -166,9 +166,9 @@ class Observations:
     Attributes:
         runs: One entry per planned run, ordered by problem, replicate,
             solver, and protocol.
-        solvers: Solver names, in campaign order.
+        solvers: Solver names, in experiment order.
         problems: Problem ids, in plan order.
-        protocols: Protocol names, in campaign order.
+        protocols: Protocol names, in experiment order.
         objectives: Each problem's objectives, primary first, where known.
         sizes: Each problem's number of tasks, where known.
         target: The analysed objective, or ``None`` for each problem's
@@ -346,7 +346,7 @@ class Observations:
 
 
 def observe(source: object) -> Observations:
-    """Return the planned runs of a campaign's results, with their status.
+    """Return the planned runs of an experiment's results, with their status.
 
     Args:
         source: An analysis dataset, a sequence of run records, an object

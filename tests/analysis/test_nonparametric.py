@@ -787,7 +787,7 @@ def test_a_tied_sample_at_the_exact_limit_is_exact_and_one_above_it_is_normal():
     assert wilcoxon_signed_rank([*at_limit, 40.0]).method == "normal"
 
 
-def test_ten_tied_pairs_no_longer_take_the_normal_approximation():
+def test_ten_tied_pairs_take_the_exact_conditional_null():
     differences, statistic, normal = WILCOXON_NORMAL[0]
     result = wilcoxon_signed_rank(differences)
     assert (result.statistic, result.method) == (statistic, "exact-conditional")
@@ -1006,9 +1006,9 @@ def test_nemenyi_critical_difference_value_and_alpha_lookup():
 
 ONE_SIDED: tuple[Alternative, ...] = ("greater", "less")
 
-# The two-sided test on `_battery`, as the implementation computed it before it took an
-# alternative: (name, statistic, p-value, pairs, zeros, method), to the last bit.
-WILCOXON_TWO_SIDED_BEFORE = [
+# The two-sided test on `_battery` with zeros left out: (name, statistic, p-value, pairs,
+# zeros, method), to the last bit.
+WILCOXON_TWO_SIDED = [
     ("one positive pair", 0.0, 1.0, 1, 0, "exact"),
     ("one negative pair", 0.0, 1.0, 1, 0, "exact"),
     ("four untied pairs", 2.0, 0.375, 4, 0, "exact"),
@@ -1153,9 +1153,9 @@ def _one_sided_enumeration(differences: Sequence[float]) -> tuple[float, float, 
 
 
 @pytest.mark.parametrize(
-    ("name", "statistic", "p_value", "pairs", "zeros", "method"), WILCOXON_TWO_SIDED_BEFORE
+    ("name", "statistic", "p_value", "pairs", "zeros", "method"), WILCOXON_TWO_SIDED
 )
-def test_two_sided_results_are_unchanged_by_the_new_arguments(
+def test_the_two_sided_test_without_zeros_is_the_default_of_both_arguments(
     name, statistic, p_value, pairs, zeros, method
 ):
     differences = _battery()[name]
@@ -1173,7 +1173,7 @@ def test_two_sided_results_are_unchanged_by_the_new_arguments(
         assert found == (statistic, wanted, pairs, zeros, method)
 
 
-def test_the_result_keeps_its_five_fields_in_order_and_adds_two_defaulted_ones_last():
+def test_the_fields_of_the_result_have_an_order_and_the_last_two_have_defaults():
     names = [field.name for field in fields(WilcoxonResult)]
     assert names == [
         "statistic",
@@ -1184,9 +1184,9 @@ def test_the_result_keeps_its_five_fields_in_order_and_adds_two_defaulted_ones_l
         "alternative",
         "zero_method",
     ]
-    legacy = WilcoxonResult(2.0, 0.375, 4, 0, "exact")
-    assert (legacy.alternative, legacy.zero_method) == ("two-sided", "wilcox")
-    assert legacy == wilcoxon_signed_rank([1.0, -2.0, 3.0, 4.0])
+    defaults = WilcoxonResult(2.0, 0.375, 4, 0, "exact")
+    assert (defaults.alternative, defaults.zero_method) == ("two-sided", "wilcox")
+    assert defaults == wilcoxon_signed_rank([1.0, -2.0, 3.0, 4.0])
 
 
 @pytest.mark.parametrize(("differences", "statistic", "greater", "less"), WILCOXON_ONE_SIDED_EXACT)
@@ -1621,7 +1621,7 @@ def test_exact_reaches_past_the_limit_without_the_normal_approximation(alternati
     order = sorted(range(len(values)), key=lambda i: abs(values[i]))
     positive = float(sum(r for r, i in zip(ranks, order, strict=True) if values[i] > 0))
     assert exact.p_value == pytest.approx(_integer_p(ranks, positive, alternative), rel=1e-10)
-    # the default keeps the normal approximation above the limit, as before
+    # the default is the normal approximation above the limit
     assert wilcoxon_signed_rank(values, alternative=alternative).method == "normal"
 
 

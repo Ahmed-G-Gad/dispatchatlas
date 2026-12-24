@@ -1043,7 +1043,7 @@ def test_milp_never_claims_optimality_under_a_short_time_limit():
 
 
 def scripted_cbc(monkeypatch, status: int, sol_status: int, log: str) -> None:
-    """Make PuLP's CBC command solve for real but report a scripted verdict and log."""
+    """Make PuLP's CBC command solve for real but report a scripted status and log."""
     import pulp  # noqa: PLC0415 (optional dependency)
 
     class Scripted(pulp.COIN_CMD):  # type: ignore[misc]  # PuLP ships no type hints

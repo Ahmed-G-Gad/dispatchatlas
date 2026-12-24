@@ -28,7 +28,7 @@ allows another evaluation. Schedules that change a parameter over the run
 read :meth:`Search.progress`.
 
 A search created inside :func:`listening` also reports every new incumbent to
-a listener, as an :class:`Improvement`. The campaign engine listens in this
+a listener, as an :class:`Improvement`. The experiment engine listens in this
 way to keep what a run had found when the run is killed.
 """
 
@@ -163,8 +163,8 @@ class Search:
 
     Raises:
         UnsupportedProblemError: If the problem has features the solver does not
-            declare in ``info.supports``, or lacks the shape the solver requires in
-            ``info.shape``.
+            declare in ``info.supports``, or lacks the structure the solver requires in
+            ``info.structure``.
         SolverError: If an iterative solver receives unbounded stop criteria.
     """
 

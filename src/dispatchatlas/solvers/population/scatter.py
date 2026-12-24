@@ -180,21 +180,21 @@ class ScatterSearch:
         chosen = list(kept)
         keys = {solution.key for solution in chosen}
         pool: list[Solution] = []
-        for solution in sorted(candidates, key=lambda member: member.score):
+        for solution in sorted(candidates, key=lambda solution: solution.score):
             if solution.key not in keys:
                 keys.add(solution.key)
                 pool.append(solution)
         while len(chosen) < self.quality_size and pool:
             chosen.append(pool.pop(0))
         while len(chosen) < self.reference_size and pool:
-            spreads = [min(distance(solution, member) for member in chosen) for solution in pool]
+            spreads = [min(distance(solution, other) for other in chosen) for solution in pool]
             chosen.append(pool.pop(spreads.index(max(spreads))))
-        return sorted(chosen, key=lambda member: member.score)
+        return sorted(chosen, key=lambda solution: solution.score)
 
     def _best_distinct(self, solutions: Sequence[Solution]) -> list[Solution]:
         best: list[Solution] = []
         keys: set[tuple[tuple[int, ...], tuple[int, ...] | None]] = set()
-        for solution in sorted(solutions, key=lambda member: member.score):
+        for solution in sorted(solutions, key=lambda solution: solution.score):
             if solution.key not in keys:
                 keys.add(solution.key)
                 best.append(solution)

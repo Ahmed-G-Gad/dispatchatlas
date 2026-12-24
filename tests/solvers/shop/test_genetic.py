@@ -50,8 +50,8 @@ from tests.solvers.shop.contract import check_contract
 from tests.solvers.shop.families import PAIRED_BUILDERS, Recording, one_job, untimed
 from tests.solvers.shop.instances import ta01
 
-# The matched pairs of moves: one key redrawn with the insert, two keys perturbed with the swap.
-MATCHED: list[tuple[KeyMove, SequenceMove]] = [("redraw", "insert"), ("perturb", "swap")]
+# The paired moves: one key redrawn with the insert, two keys perturbed with the swap.
+PAIRED_MOVES: list[tuple[KeyMove, SequenceMove]] = [("redraw", "insert"), ("perturb", "swap")]
 
 # A step of two perturbed keys within the range that calibrate_step gives on Taillard's shops.
 STEP = 0.6
@@ -92,79 +92,81 @@ def _steps(evaluations: int, population: int = POPULATION) -> int:
 # --------------------------------------------------------- the replacement rule
 
 
-def _member(label: str, value: float, violation: float = 0.0) -> Evaluated[str]:
-    """Return a placeholder for an evaluated member: a label for its genotype, and its score."""
+def _individual(label: str, value: float, violation: float = 0.0) -> Evaluated[str]:
+    """Return a placeholder for an evaluated individual: a label for its genotype, and its score."""
     return Evaluated(
         label, np.empty(0, dtype=np.intp), Score(violation, value), Decoded((), (), (), ())
     )
 
 
 def _population(*values: float) -> _Population[str]:
-    """Return a population whose members a, b, c, ... have these values, a the oldest."""
-    return _Population([_member(chr(ord("a") + slot), v) for slot, v in enumerate(values)])
+    """Return a population whose individuals a, b, c, ... have these values, a the oldest."""
+    return _Population([_individual(chr(ord("a") + slot), v) for slot, v in enumerate(values)])
 
 
 def _labels(population: _Population[str]) -> str:
-    return "".join(member.genotype for member in population.members)
+    return "".join(individual.genotype for individual in population.individuals)
 
 
-def test_a_child_replaces_the_worst_member_when_it_is_no_worse() -> None:
+def test_a_child_replaces_the_worst_individual_when_it_is_no_worse() -> None:
     population = _population(5, 9, 7, 3)
     assert population.worst() == 1
-    assert population.admit(_member("e", 8))
+    assert population.admit(_individual("e", 8))
     assert _labels(population) == "aecd"
-    # Equal to the worst member, which is now e, it is no worse and replaces it.
-    assert population.admit(_member("f", 8))
+    # Equal to the worst individual, which is now e, it is no worse and replaces it.
+    assert population.admit(_individual("f", 8))
     assert _labels(population) == "afcd"
-    # Worse than the worst member, it is dropped.
-    assert not population.admit(_member("g", 9))
+    # Worse than the worst individual, it is dropped.
+    assert not population.admit(_individual("g", 9))
     assert _labels(population) == "afcd"
-    assert [member.score.value for member in population.members] == [5, 8, 7, 3]
+    assert [individual.score.value for individual in population.individuals] == [5, 8, 7, 3]
 
 
-def test_among_equal_worst_members_the_oldest_is_replaced() -> None:
+def test_among_equal_worst_individuals_the_oldest_is_replaced() -> None:
     population = _population(4, 6, 6, 2)
     # b and c tie at 6, and b is older.
     assert population.worst() == 1
-    assert population.admit(_member("e", 6))
+    assert population.admit(_individual("e", 6))
     assert _labels(population) == "aecd"
     # Now c is older than e, though e sits in the lower slot: age decides, not the slot.
     assert population.worst() == 2
-    assert population.admit(_member("f", 6))
+    assert population.admit(_individual("f", 6))
     assert _labels(population) == "aefd"
     assert population.worst() == 1
-    assert population.admit(_member("g", 6))
+    assert population.admit(_individual("g", 6))
     assert _labels(population) == "agfd"
     assert population.worst() == 2
 
 
 def test_a_dropped_child_leaves_the_ages_as_they_were() -> None:
     population = _population(4, 6, 6, 2)
-    assert not population.admit(_member("e", 7))
+    assert not population.admit(_individual("e", 7))
     assert _labels(population) == "abcd"
     assert population.worst() == 1
-    assert population.admit(_member("f", 6))
+    assert population.admit(_individual("f", 6))
     assert _labels(population) == "afcd"
 
 
-def test_equal_members_are_replaced_in_the_order_they_came() -> None:
+def test_equal_individuals_are_replaced_in_the_order_they_came() -> None:
     population = _population(6, 6, 6, 6)
     order = []
     for label in "efghijkl":
         order.append(population.worst())
-        assert population.admit(_member(label, 6))
-    # The initial members are older the earlier they come, and each child is the youngest.
+        assert population.admit(_individual(label, 6))
+    # The initial individuals are older the earlier they come, and each child is the youngest.
     assert order == [0, 1, 2, 3, 0, 1, 2, 3]
 
 
 def test_an_overrun_of_a_deadline_is_worse_than_any_value() -> None:
-    population = _Population([_member("a", 5), _member("b", 0, violation=1.0), _member("c", 7)])
+    population = _Population(
+        [_individual("a", 5), _individual("b", 0, violation=1.0), _individual("c", 7)]
+    )
     assert population.worst() == 1
-    assert not population.admit(_member("d", 0, violation=2.0))
-    assert population.admit(_member("e", 0, violation=1.0))
+    assert not population.admit(_individual("d", 0, violation=2.0))
+    assert population.admit(_individual("e", 0, violation=1.0))
     assert _labels(population) == "aec"
     # A smaller overrun is better than e's, however large its value, but still worse than none.
-    assert population.admit(_member("f", 99, violation=0.5))
+    assert population.admit(_individual("f", 99, violation=0.5))
     assert _labels(population) == "afc"
     assert population.worst() == 1
 
@@ -186,7 +188,7 @@ def test_the_fitter_winner_is_the_first_parent_and_equal_ones_come_by_slot() -> 
     # Winners 4 and 1 both have 3: the lower slot is first, whichever tournament it won.
     assert population.parents([4], [1]) == (1, 4)
     assert population.parents([1], [4]) == (1, 4)
-    # A member that wins both tournaments is both parents.
+    # An individual that wins both tournaments is both parents.
     assert population.parents([3, 3], [3]) == (3, 3)
     # A contestant may be drawn twice.
     assert population.parents([0, 0], [3, 3]) == (0, 3)
@@ -213,13 +215,13 @@ def test_both_variants_start_from_the_same_population(
         decoder.decode(SequenceRepresentation(shop).initial(operators)) for _ in range(POPULATION)
     ]
     for run in (keys_run, sequence_run):
-        members = run[:POPULATION]
-        assert [e.digest for e in members] == [schedule_digest(d) for d in drawn]
-        assert [(e.decoded.sequence, e.decoded.starts, e.decoded.ends) for e in members] == [
+        individuals = run[:POPULATION]
+        assert [e.digest for e in individuals] == [schedule_digest(d) for d in drawn]
+        assert [(e.decoded.sequence, e.decoded.starts, e.decoded.ends) for e in individuals] == [
             (d.sequence, d.starts, d.ends) for d in drawn
         ]
-        # Members are evaluated as solutions of their own, children as moves of a parent.
-        assert all(e.parent is None for e in members)
+        # Individuals are evaluated as solutions of their own, children as moves of a parent.
+        assert all(e.parent is None for e in individuals)
         assert all(e.parent is not None for e in run[POPULATION:])
 
 
@@ -272,7 +274,7 @@ def test_without_crossover_or_mutation_the_operator_stream_is_drawn_for_the_popu
 )
 def test_every_genetic_run_ends_at_its_evaluation_limit(evaluations: int) -> None:
     for builder in PAIRED_BUILDERS:
-        for key_move, sequence_move in MATCHED:
+        for key_move, sequence_move in PAIRED_MOVES:
             results = [
                 solver.solve(small_job_shop(), StopCriteria(max_evaluations=evaluations), seed=9)
                 for solver in _variants(
@@ -450,7 +452,7 @@ def _replay(
 
     The replay is written from the rules, not from the solver's code: a naive population of
     the evaluations the run made, its tournaments read from the control numbers, and a linear
-    scan for the worst member. Every iteration must have had the parents the replay names,
+    scan for the worst individual. Every iteration must have had the parents the replay names,
     handed to the operators in the order the replay says, with the operators called exactly
     when the control numbers say, and every child that the replay admits must be the child the
     run admitted: the replacement share of the result proves it.
@@ -460,20 +462,20 @@ def _replay(
     crossings = iter(breeding.crossings.get(run.representation, []))
     mutations = iter(breeding.mutations.get(run.representation, []))
     size, contests = solver.population_size, solver.tournament_size
-    members = [b.evaluated for b in births[:size] if b.evaluated is not None]
-    assert len(members) == size
+    individuals = [b.evaluated for b in births[:size] if b.evaluated is not None]
+    assert len(individuals) == size
     assert all(b.parent is None for b in births[:size])
-    # The birth number of each slot's member: the lower, the older.
+    # The birth number of each slot's individual: the lower, the older.
     born = list(range(size))
     entries = size
     control = np.random.default_rng(derive_seed(seed, CONTROL_STREAM))
     replay = Replay()
 
     def fitness(slot: int) -> tuple[float, int]:
-        return members[slot].score.value, slot
+        return individuals[slot].score.value, slot
 
     def staleness(slot: int) -> tuple[float, int]:
-        return members[slot].score.value, -born[slot]
+        return individuals[slot].score.value, -born[slot]
 
     for birth in births[size:]:
         draws = control.random(2 * contests + 2).tolist()
@@ -483,13 +485,13 @@ def _replay(
         replay.same_parent += first == second
         replay.tied_parents += first != second and fitness(first)[0] == fitness(second)[0]
         replay.flipped += (first, second) != winners
-        parent = members[first]
+        parent = individuals[first]
         assert birth.parent is parent
         genotype = parent.genotype
         if draws[-2] < solver.crossover_rate:
             crossing = next(crossings)
             assert crossing.first is parent.genotype
-            assert crossing.second is members[second].genotype
+            assert crossing.second is individuals[second].genotype
             assert crossing.inheritance == solver.inheritance
             genotype = crossing.child
         if draws[-1] < solver.mutation_rate:
@@ -504,10 +506,10 @@ def _replay(
             break
         replay.children += 1
         worst = max(range(size), key=staleness)
-        values = [member.score.value for member in members]
+        values = [individual.score.value for individual in individuals]
         replay.tied_worst += values.count(values[worst]) > 1
         if child.score.value <= values[worst]:
-            members[worst], born[worst] = child, entries
+            individuals[worst], born[worst] = child, entries
             entries += 1
             replay.entered += 1
     assert next(crossings, None) is None
@@ -562,7 +564,7 @@ def test_every_child_is_bred_from_the_parents_the_control_stream_names(
             total.tied_parents += replay.tied_parents
             total.same_parent += replay.same_parent
             total.flipped += replay.flipped
-    # The replay has power: ties, repeated members and parents out of order all came up.
+    # The replay has power: ties, repeated individuals and parents out of order all came up.
     assert total.tied_worst > 0
     assert total.flipped > 0
     if contests > 1:
@@ -625,7 +627,7 @@ def test_a_child_takes_everything_from_the_first_parent_or_from_the_second_at_th
 
 
 @pytest.mark.parametrize("sequence_crossover", ["ppx", "jox"])
-@pytest.mark.parametrize(("key_move", "sequence_move"), MATCHED)
+@pytest.mark.parametrize(("key_move", "sequence_move"), PAIRED_MOVES)
 def test_a_mutation_is_one_move_of_the_variant_tuned_kind(
     key_move: KeyMove,
     sequence_move: SequenceMove,
@@ -696,7 +698,7 @@ def test_the_genetic_algorithm_replays_from_its_seed() -> None:
 
 
 @pytest.mark.parametrize("sequence_crossover", ["ppx", "jox"])
-@pytest.mark.parametrize(("key_move", "sequence_move"), [*MATCHED, ("redraw", "mixed")])
+@pytest.mark.parametrize(("key_move", "sequence_move"), [*PAIRED_MOVES, ("redraw", "mixed")])
 @pytest.mark.parametrize("builder", BUILDERS)
 def test_the_genetic_algorithm_passes_the_contract(
     builder: BuilderName,
@@ -792,7 +794,7 @@ def test_a_population_may_be_smaller_than_a_tournament() -> None:
         assert result.stop_reason is StopReason.EVALUATION_LIMIT
 
 
-def test_a_run_stops_when_its_first_member_reaches_the_target() -> None:
+def test_a_run_stops_when_its_first_individual_reaches_the_target() -> None:
     for solver in _variants("active", population_size=POPULATION):
         result = solver.solve(
             small_job_shop(), StopCriteria(max_evaluations=200, target=1e9), seed=1
@@ -841,7 +843,7 @@ def test_the_genetic_algorithm_declares_what_it_models_and_cites_the_bibliograph
     info = ShopSteadyStateGa.info
     assert info.id == "shop-steady-state-ga"
     assert info.family in SOLVER_FAMILIES
-    assert info.shape == "job-shop"
+    assert info.structure == "job-shop"
     assert info.supports == JOB_SHOP_FEATURES
     assert info.accepts(small_job_shop())
     assert not info.accepts(random_problem(2, tasks=8, max_modes=2, pools=1))

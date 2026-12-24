@@ -1,4 +1,4 @@
-"""The statistical comparison of the solvers of a campaign, under one protocol.
+"""The statistical comparison of the solvers of an experiment, under one protocol.
 
 :func:`summarize` follows the non-parametric protocol for comparing
 algorithms over several problems (Demšar 2006, Derrac et al. 2011):
@@ -39,9 +39,9 @@ algorithms over several problems (Demšar 2006, Derrac et al. 2011):
    time limit executed under,
    problems left out of the ranks, too few shared problems for the paired
    test to reach significance, cells below a replicate floor, tests that
-   could not run, and what the check of the campaign directory found beyond
-   these (:func:`~dispatchatlas.campaigns.checking.check_campaign`), such as
-   an altered campaign file, cells with records for only some of their
+   could not run, and what the check of the experiment directory found beyond
+   these (:func:`~dispatchatlas.experiments.checking.check_experiment`), such as
+   an altered experiment file, cells with records for only some of their
    runs, traces that cannot be read against time, or sessions on other
    code.
 
@@ -88,9 +88,9 @@ from dispatchatlas.analysis.stats.nonparametric import (
 )
 from dispatchatlas.analysis.stats.power import attainable_floor
 from dispatchatlas.analysis.stats.ranks import Sense, oriented_ranks, rank_block, ties
-from dispatchatlas.campaigns import fairness
-from dispatchatlas.campaigns.fairness import ProtocolOutcomes
 from dispatchatlas.core.errors import ConfigError
+from dispatchatlas.experiments import fairness
+from dispatchatlas.experiments.fairness import ProtocolOutcomes
 
 __all__ = ["summarize"]
 
@@ -99,7 +99,7 @@ def summarize(dataset: Dataset, config: AnalysisConfig | None = None) -> Summary
     """Compare the solvers of a dataset under one protocol.
 
     Args:
-        dataset: The campaign's runs, from
+        dataset: The experiment's runs, from
             :func:`~dispatchatlas.analysis.dataset.load_dataset`.
         config: The analysis settings. The defaults analyse the only
             protocol on the primary objective.
@@ -129,7 +129,7 @@ def summarize(dataset: Dataset, config: AnalysisConfig | None = None) -> Summary
     pairwise = _pairwise(scores, solvers, problems, scope.sense, settings, limitations)
     limitations[:0] = _design_limitations(scope, settings, problems, blocks, pairwise)
     return Summary(
-        campaign=dataset.campaign,
+        experiment=dataset.experiment,
         protocol=scope.protocol,
         objective=scope.objective,
         sense=scope.sense,
@@ -475,7 +475,7 @@ def _design_limitations(
         )
         found.append(
             Limitation(
-                "campaign",
+                "experiment",
                 f"{counts['missing']} of {planned} planned runs have no record yet. They count "
                 "as failures. Their cells of solver and problem, each with its number of such "
                 f"runs: {named}.",
@@ -510,7 +510,7 @@ def _design_limitations(
                 f"{unstarted} of the failed runs ended at the start-up limit: their worker did "
                 "not begin the solve in time, which says nothing about their solver. They "
                 "count as the worst value until another attempt completes. Running the "
-                "campaign again with retry_failed (--retry-failed on the command line) gives "
+                "experiment again with retry_failed (--retry-failed on the command line) gives "
                 "them one.",
             )
         )
@@ -596,9 +596,9 @@ _OWN_FINDINGS = frozenset(
         "replicates-below-floor",
     }
 )
-"""The findings of the campaign check that the analysis states in limitations of its own.
+"""The findings of the experiment check that the analysis states in limitations of its own.
 
-They are, in the same order, the topics ``campaign``, ``failures``,
+They are, in the same order, the topics ``experiment``, ``failures``,
 ``stop-reasons``, ``budget``, and ``replicates``, which count over the
 analysed solvers and problems and with the settings of the analysis.
 """
@@ -611,21 +611,21 @@ def _shown(items: Sequence[str]) -> str:
 
 
 def _check_limitations(scope: Scope) -> list[Limitation]:
-    """Carry what the check of the campaign directory found and the analysis does not state.
+    """Carry what the check of the experiment directory found and the analysis does not state.
 
     The dataset holds the report of
-    :func:`~dispatchatlas.campaigns.checking.check_campaign` when it was
+    :func:`~dispatchatlas.experiments.checking.check_experiment` when it was
     loaded from a directory. Each of its blocking findings and limitations
     becomes a limitation whose topic is the code of the finding, unless it
     concerns another protocol than the analysed one or is one the analysis
     states itself (``_OWN_FINDINGS``). Notes are left out. A finding
-    covers the whole campaign directory, whatever solvers and problems the
+    covers the whole experiment directory, whatever solvers and problems the
     analysis selects.
 
     Two findings are carried without the items that the analysis names in
     a limitation of its own, and are left out when no item remains: of the
     cells with a record for only some of their runs, the cells with a run
-    without a record, which the limitation ``campaign`` names, and of the
+    without a record, which the limitation ``experiment`` names, and of the
     solvers without a record, those whose every run failed, which the
     limitation ``failures`` counts by solver.
     """
@@ -661,7 +661,7 @@ def _check_limitations(scope: Scope) -> list[Limitation]:
         )
         listed = f" The items {which}: {_shown(items)}." if items else ""
         weight = (
-            " The check of the campaign directory counts this as blocking: the results are "
+            " The check of the experiment directory counts this as blocking: the results are "
             "not ready to be used."
             if finding.severity == "blocking"
             else ""
@@ -745,7 +745,7 @@ def _fairness_limitations(scope: Scope, outcomes: ProtocolOutcomes) -> list[Limi
                 f"Under protocol {scope.protocol}, the time limit ended completed runs of "
                 f"solvers declared deterministic that run once per problem: {cut}. A run that "
                 "the time limit ends depends on the speed and load of the machine, and one run "
-                "does not show by how much. Setting replicate_timed = true in the campaign file "
+                "does not show by how much. Setting replicate_timed = true in the experiment file "
                 "gives such a solver every replicate.",
             )
         )
@@ -775,10 +775,7 @@ def _time_limitations(
     The ``budget`` limitation names the solvers whose completed runs took
     more wall time than the limit allows with ``overrun_tolerance``, as the
     assessment of the outcomes counts them, by the rule of the engine's note
-    on a run (:func:`~dispatchatlas.campaigns.execution.overran`). The
-    ``clock`` limitation counts the completed runs whose records state that
-    the solver's clock started at the start of the attempt, when only some
-    of them do. The
+    on a run (:func:`~dispatchatlas.experiments.execution.overran`). The
     ``timing`` limitation states under which load the completed runs that
     lasted at least half of the time limit executed: the spread of their
     processor share and of the number of runs executing at once. Shorter
@@ -803,22 +800,6 @@ def _time_limitations(
                 f"{config.overrun_tolerance:g} allows: " + ", ".join(late) + ". These runs "
                 "searched for longer than the protocol states, and their results are compared "
                 "as they are.",
-            )
-        )
-    shared = sum(
-        1 for run in completed if run.record is not None and run.record.provenance.shared_clock
-    )
-    if 0 < shared < len(completed):
-        found.append(
-            Limitation(
-                "clock",
-                f"Under protocol {scope.protocol}, {shared} of the {len(completed)} completed "
-                "runs state that the clock of their solver started with the engine's, at the "
-                f"start of the attempt, and {len(completed) - shared} do not state where it "
-                "started. A solver whose clock starts later, after its set-up, has the whole "
-                "time limit for its search and reports an elapsed time without that set-up, so "
-                "the time limit and the elapsed times of the two groups may not measure the "
-                "same thing.",
             )
         )
     # A run that ended long before the limit was not bounded by the clock, and

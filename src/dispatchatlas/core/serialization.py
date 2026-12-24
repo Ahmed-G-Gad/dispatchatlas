@@ -1,7 +1,7 @@
 """JSON formats for problems, schedules, and solver results, and canonical hashing.
 
 Problem documents are the interchange format of DispatchAtlas: generators
-write them, campaigns store them, and every solver reads them. Fields equal to
+write them, experiments store them, and every solver reads them. Fields equal to
 their default are omitted, so small problems stay readable.
 
 Example document::

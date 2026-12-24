@@ -1,4 +1,4 @@
-"""The bounds on the mean response time: hand values, brute force, and simulated runs."""
+"""The bounds on the mean response time: hand values, brute force, and runs of the loop."""
 
 from __future__ import annotations
 
@@ -165,7 +165,7 @@ def test_no_schedule_of_a_tiny_trace_beats_the_bound(seed: int):
 
 @pytest.mark.parametrize("seed", range(4))
 @pytest.mark.parametrize("load", [0.4, 1.5])
-def test_no_simulated_run_beats_the_bound(seed: int, load: float):
+def test_no_run_beats_the_bound(seed: int, load: float):
     platform, trace = continuum_case(seed, applications=8, load=load)
     names = [arrival.workflow.id for arrival in trace.arrivals]
     schedule = clairvoyant_heft(platform, trace)

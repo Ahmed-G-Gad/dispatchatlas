@@ -47,7 +47,7 @@ estimates and the exact heads of swaps that the descent ranks and does not apply
 counted, so an evaluation limit does not bound the work between two evaluations. A time limit
 is checked before every decode and before every swap the descent applies, so a run ends within
 the work between two of those checks of its limit. The result's extras add ``decodes``,
-``descent_moves``, ``elite_members`` and ``mutant_members``.
+``descent_moves``, ``elite_individuals`` and ``mutant_individuals``.
 
 **Streams.** The operator stream draws the whole initial population before any other draw,
 then the mutants and the crossings of each generation. The control stream draws the parents of
@@ -82,9 +82,9 @@ from dispatchatlas.solvers.shop.tabu import critical_block_descent
 
 __all__ = ["ShopBrkga", "adjust_keys", "start_sequence"]
 
-# The members of the elite and of the mutants when a count or a fraction is not given: the
+# The size of the elite and of the mutants when a count or a fraction is not given: the
 # settings of Gonçalves and Resende (2014, Table 2) for the job shop.
-_MEMBERS = 10
+_DEFAULT_PART = 10
 
 
 def start_sequence(shop: JobShop, orders: Sequence[Sequence[int]]) -> NDArray[np.intp]:
@@ -260,7 +260,7 @@ class ShopBrkga:
             "nowicki1996fast",
         ),
         supports=JOB_SHOP_FEATURES,
-        shape="job-shop",
+        structure="job-shop",
     )
 
     def __post_init__(self) -> None:
@@ -337,8 +337,8 @@ class ShopBrkga:
         search.extras.update(
             decodes=search.evaluations - tally.moves,
             descent_moves=tally.moves,
-            elite_members=elite,
-            mutant_members=mutants,
+            elite_individuals=elite,
+            mutant_individuals=mutants,
         )
         return search.result()
 
@@ -346,7 +346,7 @@ class ShopBrkga:
         """Draw the whole initial population, then decode and improve its chromosomes in order."""
         representation, operators = run.representation, run.operators
         chromosomes = [representation.initial(operators) for _ in range(self.population_size)]
-        return [self._member(run, keys, None, tally) for keys in chromosomes]
+        return [self._individual(run, keys, None, tally) for keys in chromosomes]
 
     def _generation(
         self, run: ShopRun[Keys], population: Sequence[Evaluated[Keys]], tally: _Tally
@@ -360,14 +360,14 @@ class ShopBrkga:
         elite_count, mutant_count = self.partition()
         ranked = sorted(
             range(len(population)),
-            key=lambda member: (
-                population[member].score.violation,
-                population[member].score.value,
-                member,
+            key=lambda individual: (
+                population[individual].score.violation,
+                population[individual].score.value,
+                individual,
             ),
         )
-        elite = [population[member] for member in ranked[:elite_count]]
-        others = [population[member] for member in ranked[elite_count:]]
+        elite = [population[individual] for individual in ranked[:elite_count]]
+        others = [population[individual] for individual in ranked[elite_count:]]
         offspring = len(population) - elite_count - mutant_count
         favoured = control.integers(len(elite), size=offspring).tolist()
         alternative = control.integers(len(others), size=offspring).tolist()
@@ -381,12 +381,12 @@ class ShopBrkga:
             )
             for first, second in zip(favoured, alternative, strict=True)
         ]
-        members = list(elite)
-        members.extend(self._member(run, keys, None, tally) for keys in mutants)
-        members.extend(self._member(run, keys, parent, tally) for keys, parent in children)
-        return members
+        individuals = list(elite)
+        individuals.extend(self._individual(run, keys, None, tally) for keys in mutants)
+        individuals.extend(self._individual(run, keys, parent, tally) for keys, parent in children)
+        return individuals
 
-    def _member(
+    def _individual(
         self,
         run: ShopRun[Keys],
         keys: Keys,
@@ -436,7 +436,7 @@ def _share(count: int | None, fraction: float | None, size: int) -> float:
     """Return the fraction of a population of ``size`` that a count or a fraction stands for."""
     if fraction is not None:
         return fraction
-    return (_MEMBERS if count is None else count) / size
+    return (_DEFAULT_PART if count is None else count) / size
 
 
 def _check_count(name: str, value: object, least: int) -> None:

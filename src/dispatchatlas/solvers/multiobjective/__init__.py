@@ -32,7 +32,7 @@ scored on every objective the problem declares.
 Deb, Pratap, Agarwal and Meyarivan (2002): a schedule that meets every
 deadline is better than one that does not, and of two that do not, the one
 with the smaller total overrun is better. Each method applies its own rule to
-the feasible members and fills the rest of the population with the members of
+the feasible individuals and fills the rest of the population with the individuals of
 smallest overrun.
 
 **Result.** The front of a result is the run's archive: the non-dominated

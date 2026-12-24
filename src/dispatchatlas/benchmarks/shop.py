@@ -17,7 +17,7 @@ The builders (:func:`flow_shop_problem` and its siblings) turn plain matrices
 into problems. The families, the exact Taillard instances in
 :mod:`dispatchatlas.benchmarks.taillard`, and the file readers in
 :mod:`dispatchatlas.benchmarks.formats` all use them, so a shop instance has the
-same shape whatever its origin:
+same structure whatever its origin:
 
 - Machines are unary resources ``m0``, ``m1``, ... and jobs are task groups
   ``j0``, ``j1``, .... Indices are zero-padded to a common width, so ids sort in

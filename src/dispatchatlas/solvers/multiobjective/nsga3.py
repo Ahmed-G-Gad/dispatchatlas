@@ -9,7 +9,7 @@ from dispatchatlas.core.solver import SolverInfo
 from dispatchatlas.solvers.multiobjective._loop import (
     Evolution,
     GenerationalSelection,
-    Member,
+    Individual,
     MultiObjectiveEvolution,
     feasible_first,
 )
@@ -30,12 +30,14 @@ class _NichingSelection(GenerationalSelection):
         count = evolution.objectives
         self.references = das_dennis(simplex_divisions(count, size), count)
 
-    def survive(self, population: list[Member], offspring: list[Member]) -> list[Member]:
+    def survive(
+        self, population: list[Individual], offspring: list[Individual]
+    ) -> list[Individual]:
         return feasible_first([*population, *offspring], self.size, self._niche)
 
-    def _niche(self, members: list[Member], size: int) -> list[Member]:
-        vectors = [member.vector for member in members]
-        return [members[i] for i in niching_survival(vectors, size, self.references, self.rng)]
+    def _niche(self, individuals: list[Individual], size: int) -> list[Individual]:
+        vectors = [individual.vector for individual in individuals]
+        return [individuals[i] for i in niching_survival(vectors, size, self.references, self.rng)]
 
 
 @dataclass(frozen=True)
@@ -49,12 +51,12 @@ class Nsga3(MultiObjectiveEvolution):
     sorted into non-dominated fronts, whole fronts survive in rank order, and
     the front that does not fit is filled by niching: objectives are
     normalised by the ideal point and the intercepts of the hyperplane through
-    the extreme points, every member joins its nearest reference line, and the
-    least represented reference points receive members first. Deadline
+    the extreme points, every individual joins its nearest reference line, and the
+    least represented reference points receive individuals first. Deadline
     overruns are handled by constrained domination.
 
     With one objective the lattice is a single reference point and the method
-    keeps the best members, breaking ties among equal values at random.
+    keeps the best individuals, breaking ties among equal values at random.
     """
 
     info: ClassVar[SolverInfo] = SolverInfo(

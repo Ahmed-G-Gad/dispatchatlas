@@ -27,7 +27,7 @@ from dispatchatlas.processes.calls import (
     run_calls,
 )
 from dispatchatlas.processes.rows import RowWriter, TornRowsError, read_rows
-from dispatchatlas.processes.snapshots import descendants, is_running, snapshot
+from dispatchatlas.processes.snapshot import descendants, is_running, list_processes
 from tests.processes.helpers import (
     ROOT,
     gone,
@@ -438,11 +438,11 @@ def test_a_resume_that_differs_from_the_first_run_is_refused(tmp_path: Path) -> 
     with pytest.raises(ConfigError, match="workers: 2 then, 1 now"):
         _run([_echo(0), _echo(1)], other, workers=1, **_unpinned(2))
 
-    older = tmp_path / "older.jsonl"  # written before the runs sidecar existed
-    with RowWriter(older, fsync=False) as writer:
+    alone = tmp_path / "alone.jsonl"  # a rows file without its runs sidecar
+    with RowWriter(alone, fsync=False) as writer:
         writer.write({"key": ["e", 0], "rev": "a"})
     with pytest.raises(ConfigError, match="stamp rev: 'a' in the rows, 'b' now"):
-        _run([_echo(1)], older, stamp={"rev": "b"})
+        _run([_echo(1)], alone, stamp={"rev": "b"})
 
 
 @needs_pinning
@@ -574,14 +574,14 @@ def test_a_start_that_fails_after_the_child_exists_leaves_no_process(
             raise RuntimeError("cannot return to the runner's processors")
 
     monkeypatch.setattr(calls, "confined", restore_fails)
-    before = {info.pid for info in descendants(os.getpid(), snapshot())}
+    before = {info.pid for info in descendants(os.getpid(), list_processes())}
     rows = tmp_path / "rows.jsonl"
     report: CallReport = _within(60, lambda: _run([_sleep_call(["s", 0], 30.0)], rows))
     assert report.failures == 1
     assert _errors(rows)[0]["type"] == "StartFailed"
     left = [
         info.pid
-        for info in descendants(os.getpid(), snapshot())
+        for info in descendants(os.getpid(), list_processes())
         if info.pid not in before and is_running(info.pid)
     ]
     assert all(gone(pid, within=5) for pid in left), left

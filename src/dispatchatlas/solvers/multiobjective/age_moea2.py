@@ -10,7 +10,7 @@ from dispatchatlas.core.solver import SolverInfo
 from dispatchatlas.solvers.multiobjective._loop import (
     Evolution,
     GenerationalSelection,
-    Member,
+    Individual,
     MultiObjectiveEvolution,
     feasible_first,
     keep,
@@ -24,19 +24,23 @@ __all__ = ["AgeMoea2"]
 class _GeometrySelection(GenerationalSelection):
     """Tournaments on rank and survival score, and survival by the estimated front geometry."""
 
-    def prepare(self, population: list[Member]) -> list[Member]:
+    def prepare(self, population: list[Individual]) -> list[Individual]:
         return self.survive([], population)
 
-    def parents(self, population: Sequence[Member], index: int) -> tuple[Member, Member]:
+    def parents(
+        self, population: Sequence[Individual], index: int
+    ) -> tuple[Individual, Individual]:
         del index
         return tournament(population, self.rng), tournament(population, self.rng)
 
-    def survive(self, population: list[Member], offspring: list[Member]) -> list[Member]:
+    def survive(
+        self, population: list[Individual], offspring: list[Individual]
+    ) -> list[Individual]:
         return feasible_first([*population, *offspring], self.size, _geometry)
 
 
-def _geometry(members: list[Member], size: int) -> list[Member]:
-    return keep(members, age_survival([member.vector for member in members], size))
+def _geometry(individuals: list[Individual], size: int) -> list[Individual]:
+    return keep(individuals, age_survival([individual.vector for individual in individuals], size))
 
 
 @dataclass(frozen=True)
@@ -56,8 +60,8 @@ class AgeMoea2(MultiObjectiveEvolution):
     ideal point in the ``p``-norm. The front that does not fit keeps its best
     scores. Deadline overruns are handled by constrained domination.
 
-    With one objective the first front holds the members of best value and
-    later fronts are ordered by value, so the method keeps the best members.
+    With one objective the first front holds the individuals of best value and
+    later fronts are ordered by value, so the method keeps the best individuals.
     """
 
     info: ClassVar[SolverInfo] = SolverInfo(
@@ -66,7 +70,7 @@ class AgeMoea2(MultiObjectiveEvolution):
         family="multi-objective",
         summary="Breeds task sequences and modes by binary tournaments on rank and survival "
         "score, fits the curvature of the first non-dominated front by Newton's method, and "
-        "keeps members by their geodesic spread on the fitted surface and, in later fronts, by "
+        "keeps individuals by their geodesic spread on the fitted surface and, in later fronts, by "
         "proximity to the ideal point.",
         references=(
             "panichella2022improved",

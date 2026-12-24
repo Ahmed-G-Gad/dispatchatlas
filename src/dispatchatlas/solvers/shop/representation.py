@@ -28,7 +28,7 @@ one position to another position where the sequence changes, so neither draws
 a null move. Whether the schedule changes is not imposed but measured, by the
 observers of :mod:`~dispatchatlas.solvers.shop.observers`: a key that passes
 only keys of its own job leaves the job sequence as it was. The two kinds of key
-move are matched to the two sequence moves: one key redrawn moves one job to a
+move are paired with the two sequence moves: one key redrawn moves one job to a
 random place, as an insert does, and two keys perturbed move two jobs, as a swap
 does, by a step that :func:`~dispatchatlas.solvers.shop.distance.calibrate_step`
 sets so that their median distance is the swap's.
@@ -389,17 +389,17 @@ class KeyRepresentation(Representation[Keys]):
     :func:`parameterised_uniform_crossover`: each key of the child comes from the
     first parent with probability ``inheritance``.
 
-    **The two kinds of key move**, each matched to a move of
+    **The two kinds of key move**, each paired with a move of
     :class:`SequenceRepresentation`:
 
     - one key redrawn, ``key_move="redraw"`` with ``key_count=1``, the insert's
-      match. On random keys the key takes a uniformly random rank among the
+      counterpart. On random keys the key takes a uniformly random rank among the
       others, so its job moves to a random place as an insert moves it, and the
       distance the move goes has the insert's distribution, but for a chance of
       one in the number of slots that the key keeps its rank. It has no step to
       set.
     - two keys perturbed, ``key_move="perturb"`` with ``key_count=2``, the swap's
-      match. Two jobs move, as in a swap, and
+      counterpart. Two jobs move, as in a swap, and
       :func:`~dispatchatlas.solvers.shop.distance.calibrate_step` sets
       ``key_step``, within (0, 1], so that the median distance of the move is the
       swap's.
@@ -565,7 +565,7 @@ class SequenceRepresentation(Representation[NDArray[np.intp]]):
     of two positions that hold the same job, or an insert whose job passes only
     occurrences of itself. Each move is therefore uniform over the swaps, or the
     inserts, that change the sequence. ``"mixed"`` first draws a swap or an
-    insert with probability one half each. The insert's match among the key
+    insert with probability one half each. The insert's counterpart among the key
     moves is one key redrawn, and the swap's two keys perturbed by a calibrated
     step (:class:`KeyRepresentation`).
 

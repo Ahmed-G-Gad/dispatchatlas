@@ -115,7 +115,7 @@ def _refused() -> list[Any]:
     """Problems the view refuses, each with the start of every issue it reports."""
     base = _two_jobs()
     _, a1, b0, b1 = base.tasks
-    shape = "it lacks the 'job-shop' shape"
+    structure = "it lacks the 'job-shop' structure"
     cases = [
         (
             "lags",
@@ -164,29 +164,29 @@ def _refused() -> list[Any]:
                 tasks=(Task.on("a0", "m0", 2, demand=1.0), a1, b0, b1),
                 resources=(Resource("m0", capacity=2.0), Resource("m1")),
             ),
-            [shape, "it has the feature 'cumulative'"],
+            [structure, "it has the feature 'cumulative'"],
         ),
         (
             "modes",
             replace(
                 base, tasks=(Task("a0", (Mode(2, {"m0": 1.0}), Mode(3, {"m1": 1.0}))), a1, b0, b1)
             ),
-            [shape, "it has the feature 'modes'"],
+            [structure, "it has the feature 'modes'"],
         ),
         (
             "multi-resource",
             replace(base, tasks=(Task("a0", (Mode(2, {"m0": 1.0, "m1": 1.0}),)), a1, b0, b1)),
-            [shape, "it has the feature 'multi-resource'"],
+            [structure, "it has the feature 'multi-resource'"],
         ),
         (
             "fork",
             replace(base, dependencies=(Dependency("a0", "a1"), Dependency("a0", "b0"))),
-            [shape],
+            [structure],
         ),
         (
             "join",
             replace(base, dependencies=(Dependency("a0", "a1"), Dependency("b0", "a1"))),
-            [shape],
+            [structure],
         ),
         (
             "every refusal at once",
@@ -197,7 +197,7 @@ def _refused() -> list[Any]:
                 setups=SetupTimes({("m0", "a0", "b1"): 1.0}),
             ),
             [
-                shape,
+                structure,
                 "it has the feature 'deadline'",
                 "it has the feature 'lags'",
                 "it has the feature 'setups'",
@@ -232,7 +232,7 @@ def test_a_feature_refusal_states_what_the_feature_means() -> None:
 
 def test_a_flow_shop_is_refused_for_its_one_job_order() -> None:
     problem = taillard_flow_shop("ta001")
-    assert "job-shop" in problem.shapes
+    assert "job-shop" in problem.structures
     with pytest.raises(ModelError) as caught:
         JobShop.from_problem(problem)
     assert [issue.split(",")[0] for issue in caught.value.issues] == [

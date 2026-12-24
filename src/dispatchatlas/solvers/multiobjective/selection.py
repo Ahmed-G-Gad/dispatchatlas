@@ -3,8 +3,8 @@
 Every function here is pure and works on objective vectors in minimisation
 form, as :meth:`~dispatchatlas.solvers.search.Search.vector` returns them.
 Functions that break ties at random take the run's generator. The solvers in
-this package call them on the feasible members of a population. Infeasible
-members are ranked by deadline overrun before any of these rules applies.
+this package call them on the feasible individuals of a population. Infeasible
+individuals are ranked by deadline overrun before any of these rules applies.
 
 Contents, by method:
 
@@ -15,7 +15,7 @@ Contents, by method:
 - SPEA2: strength fitness with nearest-neighbour density, and archive
   truncation.
 - IBEA: additive epsilon indicator fitness and its update on removal.
-- SMS-EMOA: exact hypervolume contributions and the choice of the member to
+- SMS-EMOA: exact hypervolume contributions and the choice of the individual to
   discard.
 - MOEA/D: the Tchebycheff scalarisation and weight neighbourhoods.
 - RVEA: angle-penalised distance and reference-vector adaptation.
@@ -104,12 +104,12 @@ HYPERVOLUME_MARGIN = 0.1
 
 @dataclass(frozen=True, slots=True)
 class Survivors:
-    """The members an environmental selection keeps, with their mating keys.
+    """The individuals an environmental selection keeps, with their mating keys.
 
     Attributes:
-        indices: Positions of the kept members in the pool, in selection order.
-        keys: One key per kept member, aligned with ``indices``. A binary
-            tournament prefers the member with the smaller key.
+        indices: Positions of the kept individuals in the pool, in selection order.
+        keys: One key per kept individual, aligned with ``indices``. A binary
+            tournament prefers the individual with the smaller key.
     """
 
     indices: tuple[int, ...]
@@ -371,8 +371,8 @@ def niching_survival(
             break
     if not last:
         return chosen
-    members = [*chosen, *last]
-    normalized, _ = hyperplane_normalize([points[index] for index in members])
+    individuals = [*chosen, *last]
+    normalized, _ = hyperplane_normalize([points[index] for index in individuals])
     niche: list[int] = []
     distance: list[float] = []
     for point in normalized:
@@ -387,7 +387,7 @@ def niching_survival(
     for position in range(len(chosen)):
         counts[niche[position]] += 1
     waiting: dict[int, list[int]] = {}
-    for position in range(len(chosen), len(members)):
+    for position in range(len(chosen), len(individuals)):
         waiting.setdefault(niche[position], []).append(position)
     active = list(range(len(references)))
     picked: list[int] = []
@@ -404,7 +404,7 @@ def niching_survival(
         else:
             position = candidates[rng.randrange(len(candidates))]
         candidates.remove(position)
-        picked.append(members[position])
+        picked.append(individuals[position])
         counts[reference] += 1
     return chosen + picked
 

@@ -2,23 +2,23 @@
 
 Each iteration has three phases:
 
-1. Every member ``x`` proposes a copy of itself with one uniformly drawn
+1. Every candidate solution ``x`` proposes a copy of itself with one uniformly drawn
    component ``k`` moved to ``x_k + phi (x_k - y_k)``, where ``y`` is another
-   uniformly drawn member and ``phi`` is uniform in ``[-1, 1]``, and keeps it
-   only if it is better.
-2. As many members as the population holds are drawn, with replacement and
+   uniformly drawn candidate solution and ``phi`` is uniform in ``[-1, 1]``, and keeps
+   it only if it is better.
+2. As many candidate solutions as the swarm holds are drawn, with replacement and
    with probability ``p_i = f_i / sum_j f_j``, and each makes the same kind of
    proposal. The quality is ``f = 1 / (1 + v)`` for a number ``v >= 0`` and
-   ``f = 1 + |v|`` otherwise, where ``v`` is the member's
+   ``f = 1 + |v|`` otherwise, where ``v`` is the candidate solution's
    :func:`~dispatchatlas.solvers.swarm._engine.magnitudes` value, and the
    probabilities are fixed when the phase starts.
-3. The member whose proposals failed most often in a row, the lowest index on
-   ties, is replaced by a uniformly random vector if that count has reached
-   ``limit``. At most one member is replaced per iteration.
+3. The candidate solution whose proposals failed most often in a row, the lowest index
+   on ties, is replaced by a uniformly random vector if that count has reached
+   ``limit``. At most one candidate solution is replaced per iteration.
 
-An iteration therefore costs two evaluations per member, plus one when a member
-is replaced. ``limit`` defaults to the number of members times the vector
-length, the setting commonly recommended for the method.
+An iteration therefore costs two evaluations per candidate solution, plus one when a
+candidate solution is replaced. ``limit`` defaults to the number of candidate solutions
+times the vector length, the setting commonly recommended for the method.
 """
 
 from __future__ import annotations
@@ -39,8 +39,8 @@ class ArtificialBeeColony(SwarmMethod):
     """Artificial Bee Colony on priority vectors.
 
     Attributes:
-        limit: Failed proposals in a row after which a member is replaced by a
-            random vector. ``None`` uses the population size times the vector
+        limit: Failed proposals in a row after which a candidate solution is replaced by
+            a random vector. ``None`` uses the swarm size times the vector
             length.
     """
 
@@ -49,8 +49,8 @@ class ArtificialBeeColony(SwarmMethod):
     info: ClassVar[SolverInfo] = method_info(
         "artificial-bee-colony",
         "Artificial Bee Colony",
-        "Moves one random component of each vector towards or away from a random member, "
-        "repeats this for members drawn in proportion to their quality, keeps only "
+        "Moves one random component of each vector towards or away from a random one, "
+        "repeats this for vectors drawn in proportion to their quality, keeps only "
         "improvements, and restarts the vector that failed to improve longest.",
         "karaboga2007powerful",
         "deb2000efficient",
@@ -65,7 +65,7 @@ class ArtificialBeeColony(SwarmMethod):
             raise ValueError(f"limit must be at least 1, got {limit!r}")
 
     def step(self, swarm: Swarm) -> None:
-        """Run the three phases: every member, members drawn by quality, restart."""
+        """Run the three phases: every vector, vectors drawn by quality, restart."""
         rng = swarm.rng
         size = swarm.size
         for index in range(size):
@@ -83,7 +83,7 @@ class ArtificialBeeColony(SwarmMethod):
 
     @staticmethod
     def _propose(swarm: Swarm, index: int) -> None:
-        """Move one random component of member ``index`` relative to another member."""
+        """Move one random component of vector ``index`` relative to another vector."""
         rng = swarm.rng
         other = int(rng.integers(swarm.size - 1))
         other += other >= index

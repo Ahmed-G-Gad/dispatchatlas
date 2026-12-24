@@ -379,7 +379,7 @@ def test_the_insertion_completes_within_a_limit_of_one_evaluation() -> None:
     assert result.stop_reason is StopReason.COMPLETED
 
 
-def test_a_problem_without_the_job_shop_shape_is_refused() -> None:
+def test_a_problem_without_the_job_shop_structure_is_refused() -> None:
     problem = random_problem(1, tasks=8, max_modes=1, pools=0)
     assert not WernerWinklerInsertion.info.accepts(problem)
     with pytest.raises(UnsupportedProblemError):
@@ -408,7 +408,7 @@ def test_the_insertion_is_labelled_as_the_basic_form_without_a_beam() -> None:
     assert "without beam search" in info.summary
     assert "no beam search" in (WernerWinklerInsertion.__doc__ or "")
     assert info.family == "constructive"
-    assert info.shape == "job-shop"
+    assert info.structure == "job-shop"
     assert info.supports == JOB_SHOP_FEATURES
     assert not info.stochastic
     assert not info.iterative

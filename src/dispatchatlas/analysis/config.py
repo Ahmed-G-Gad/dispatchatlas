@@ -20,8 +20,8 @@ from typing import Any, Literal
 from dispatchatlas.analysis.stats.bootstrap import IntervalMethod
 from dispatchatlas.analysis.stats.corrections import CORRECTIONS, Correction
 from dispatchatlas.analysis.stats.ranks import Sense, check_sense
-from dispatchatlas.campaigns.execution import OVERRUN_MARGIN
 from dispatchatlas.core.errors import ConfigError
+from dispatchatlas.experiments.execution import OVERRUN_MARGIN
 
 __all__ = ["AnalysisConfig", "CellStatistic", "Omnibus", "ReferenceRule", "TimeoutScore"]
 
@@ -43,7 +43,7 @@ class AnalysisConfig:
     """Settings of an analysis. Every field has a default.
 
     Attributes:
-        protocol: Protocol to analyse. ``None`` analyses the campaign's only
+        protocol: Protocol to analyse. ``None`` analyses the experiment's only
             protocol, and a bundle then analyses every protocol in turn.
         objective: Objective to compare solvers on. ``None`` takes the
             primary objective, which the analysed problems must share.
@@ -57,7 +57,7 @@ class AnalysisConfig:
         seed: Seed of the bootstrap and of the power simulation.
         interval: Bootstrap interval, ``"bca"`` or ``"percentile"``.
         correction: Multiple-comparison correction of the pairwise tests.
-        omnibus: Omnibus test that gates the Nemenyi post-hoc test.
+        omnibus: Omnibus test whose rejection the Nemenyi post-hoc test needs.
         statistic: How the replicates of a cell become one value, where a
             failed run counts as the worst value: ``"mean"`` makes any
             failure decisive, ``"median"`` needs failures in half of the
@@ -100,10 +100,10 @@ class AnalysisConfig:
             a completed run may pass the limit before the limitations name
             the run: 0.05 allows 5 % more wall time than the limit. The
             default is the share of the engine's note on a run,
-            :data:`~dispatchatlas.campaigns.execution.OVERRUN_MARGIN`, and
+            :data:`~dispatchatlas.experiments.execution.OVERRUN_MARGIN`, and
             the engine's clock margin applies beside any share, so a wall
             time within
-            :data:`~dispatchatlas.campaigns.execution.CLOCK_MARGIN_SECONDS`
+            :data:`~dispatchatlas.experiments.execution.CLOCK_MARGIN_SECONDS`
             of the limit is never named. Nothing is excluded or rescored.
     """
 

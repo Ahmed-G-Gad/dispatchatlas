@@ -14,7 +14,7 @@ trees of :mod:`~dispatchatlas.solvers.learning.trees`, by genetic programming
   one evaluation.
 - **Initialisation.** ``population`` rules by ramped half-and-half.
 - **Breeding.** A generation breeds ``offspring_multiplier * population``
-  children, each from winners of tournaments of ``tournament_size`` members:
+  children, each from winners of tournaments of ``tournament_size`` individuals:
   subtree crossover of two winners with probability ``crossover_rate``,
   subtree mutation of one with probability ``mutation_rate``, otherwise a copy
   of one. A child deeper than ``max_depth`` is replaced by a new ramped
@@ -26,10 +26,10 @@ trees of :mod:`~dispatchatlas.solvers.learning.trees`, by genetic programming
   index, of the task that the rule picks in the situation. Rules with equal
   characterisations count as equivalent, so a child whose characterisation
   occurs in the population or in an earlier child is dropped. The others are
-  ranked by their estimated score, the mean score of the ``neighbours`` members
+  ranked by their estimated score, the mean score of the ``neighbours`` individuals
   of the current population whose characterisations are nearest in Euclidean
   distance, and evaluated in that order until, together with the ``elites``
-  best members carried over unchanged, they fill the next population. New
+  best individuals carried over unchanged, they fill the next population. New
   random rules fill any remaining places. Zhang et al. (2021) screen offspring
   of scheduling rules with this surrogate as well.
 
@@ -70,7 +70,7 @@ if TYPE_CHECKING:
 __all__ = [
     "TIE_TOLERANCE",
     "GpHyperHeuristic",
-    "Member",
+    "Individual",
     "Rule",
     "characterise",
     "decision_situations",
@@ -172,7 +172,7 @@ class Rule:
 
 
 @dataclass(frozen=True, slots=True)
-class Member:
+class Individual:
     """An evaluated rule of the population.
 
     Attributes:
@@ -201,12 +201,12 @@ class GpHyperHeuristic:
         crossover_rate: Probability that a child is a subtree crossover.
         mutation_rate: Probability that a child is a subtree mutation. With
             ``crossover_rate`` it sums to at most 1, and the rest is copying.
-        tournament_size: Members drawn, with replacement, per tournament.
-        elites: Best members carried into the next generation, fewer than
+        tournament_size: Individuals drawn, with replacement, per tournament.
+        elites: Best individuals carried into the next generation, fewer than
             ``population``.
         offspring_multiplier: Children bred per generation, as a multiple of
             ``population``.
-        neighbours: Nearest population members whose mean score estimates a
+        neighbours: Nearest individuals whose mean score estimates a
             child's score.
         situations: Decision situations of the phenotypic characterisation.
         situation_size: Largest number of tasks in a decision situation, at
@@ -287,7 +287,7 @@ class _Evolution:
         self.situations = decision_situations(
             problem.size, settings.situations, settings.situation_size, self.rng
         )
-        self.best: Member | None = None
+        self.best: Individual | None = None
 
     def run(self) -> None:
         """Evolve generations until the run raises ``Exhausted``."""
@@ -305,18 +305,18 @@ class _Evolution:
         priorities = tuple(np.where(np.isnan(values), -math.inf, values).tolist())
         return Rule(tree, priorities, characterise(priorities, self.situations, self.durations))
 
-    def evaluate(self, rule: Rule) -> Member:
+    def evaluate(self, rule: Rule) -> Individual:
         """Build and score the list schedule of a rule: one evaluation."""
         order = list_order(self.search.problem, rule.priorities, self.durations)
-        member = Member(rule, self.search.evaluate(order))
-        if self.best is None or member.score < self.best.score:
-            self.best = member
-        return member
+        individual = Individual(rule, self.search.evaluate(order))
+        if self.best is None or individual.score < self.best.score:
+            self.best = individual
+        return individual
 
-    def breed(self, population: Sequence[Member]) -> list[Rule]:
+    def breed(self, population: Sequence[Individual]) -> list[Rule]:
         """Breed the generation's children, without characterisations already present."""
         children: list[Rule] = []
-        seen = {member.rule.characterisation for member in population}
+        seen = {individual.rule.characterisation for individual in population}
         for _ in range(self.settings.offspring_multiplier * self.settings.population):
             self.search.check()
             child = self.rule(self.child(population))
@@ -325,7 +325,7 @@ class _Evolution:
                 children.append(child)
         return children
 
-    def child(self, population: Sequence[Member]) -> Tree:
+    def child(self, population: Sequence[Individual]) -> Tree:
         """Breed one child tree by crossover, mutation, or copying."""
         settings = self.settings
         rng = self.rng
@@ -341,8 +341,8 @@ class _Evolution:
             return ramped_half_and_half(rng)
         return tree
 
-    def tournament(self, population: Sequence[Member]) -> Tree:
-        """Return the tree of the best of ``tournament_size`` members drawn with replacement."""
+    def tournament(self, population: Sequence[Individual]) -> Tree:
+        """Return the tree of the best of ``tournament_size`` individuals drawn with replacement."""
         rng = self.rng
         winner = population[rng.randrange(len(population))]
         for _ in range(self.settings.tournament_size - 1):
@@ -351,27 +351,31 @@ class _Evolution:
                 winner = rival
         return winner.rule.tree
 
-    def estimate(self, rule: Rule, population: Sequence[Member]) -> Score:
-        """Return the mean score of the members nearest to ``rule`` in characterisation."""
+    def estimate(self, rule: Rule, population: Sequence[Individual]) -> Score:
+        """Return the mean score of the individuals nearest to ``rule`` in characterisation."""
         nearest = sorted(
             population,
-            key=lambda member: math.dist(member.rule.characterisation, rule.characterisation),
+            key=lambda individual: math.dist(
+                individual.rule.characterisation, rule.characterisation
+            ),
         )[: self.settings.neighbours]
         return Score(
-            math.fsum(member.score.violation for member in nearest) / len(nearest),
-            math.fsum(member.score.value for member in nearest) / len(nearest),
+            math.fsum(individual.score.violation for individual in nearest) / len(nearest),
+            math.fsum(individual.score.value for individual in nearest) / len(nearest),
         )
 
     def next_population(
-        self, population: Sequence[Member], children: Sequence[Rule]
-    ) -> list[Member]:
+        self, population: Sequence[Individual], children: Sequence[Rule]
+    ) -> list[Individual]:
         """Carry the elites over and evaluate the children in surrogate order until full."""
         size = self.settings.population
-        members = sorted(population, key=lambda member: member.score)[: self.settings.elites]
+        individuals = sorted(population, key=lambda individual: individual.score)[
+            : self.settings.elites
+        ]
         for child in sorted(children, key=lambda item: self.estimate(item, population)):
-            if len(members) >= size:
+            if len(individuals) >= size:
                 break
-            members.append(self.evaluate(child))
-        while len(members) < size:
-            members.append(self.evaluate(self.rule(ramped_half_and_half(self.rng))))
-        return members
+            individuals.append(self.evaluate(child))
+        while len(individuals) < size:
+            individuals.append(self.evaluate(self.rule(ramped_half_and_half(self.rng))))
+        return individuals

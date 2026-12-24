@@ -1,6 +1,6 @@
 """Statistical kernels: plain numbers in, small frozen results out.
 
-The kernels know nothing about campaigns. The rank tests, effect sizes, and
+The kernels know nothing about experiments. The rank tests, effect sizes, and
 corrections are pure Python and verified against reference values computed
 with SciPy. The bootstrap, the Bayesian tests, and the power simulation draw
 from ``numpy.random.default_rng(seed)``.
@@ -23,7 +23,7 @@ from ``numpy.random.default_rng(seed)``.
 - :mod:`~dispatchatlas.analysis.stats.bayesian`: Bayesian sign and signed-rank tests.
 - :mod:`~dispatchatlas.analysis.stats.corrections`: multiple-comparison corrections.
 - :mod:`~dispatchatlas.analysis.stats.power`: power and sample size of the paired test, and the
-  simulated power of the paired signed-rank decisions of a campaign.
+  simulated power of the paired signed-rank decisions of an experiment.
 """
 
 from dispatchatlas.analysis.stats.bayesian import (
@@ -106,11 +106,11 @@ from dispatchatlas.analysis.stats.nonparametric import (
     wilcoxon_signed_rank,
 )
 from dispatchatlas.analysis.stats.power import (
-    CampaignPower,
+    ExperimentPower,
     PowerAssessment,
     attainable_floor,
     detectable_effect_size,
-    paired_campaign_power,
+    paired_experiment_power,
     required_paired_count,
     wilcoxon_power,
 )
@@ -130,12 +130,12 @@ __all__ = [
     "Alternative",
     "BayesianResult",
     "BootstrapInterval",
-    "CampaignPower",
     "ContrastFamily",
     "ContrastPValues",
     "Correction",
     "Differences",
     "EquivalenceOutcome",
+    "ExperimentPower",
     "FriedmanResult",
     "GroupMedianInterval",
     "ImanDavenportResult",
@@ -182,8 +182,8 @@ __all__ = [
     "normal_ppf",
     "normal_sf",
     "oriented_ranks",
-    "paired_campaign_power",
     "paired_contrast",
+    "paired_experiment_power",
     "paired_outcomes",
     "paired_win_share",
     "pooled_median",

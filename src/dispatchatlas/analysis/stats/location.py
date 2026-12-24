@@ -176,7 +176,7 @@ def hodges_lehmann_shift(differences: Iterable[float]) -> float:
     them negates it.
 
     Args:
-        differences: One finite difference per matched pair, at least one.
+        differences: One finite difference per pair, at least one.
 
     Returns:
         The median of the Walsh averages.
@@ -261,7 +261,7 @@ def signed_rank_interval(
     there.
 
     Args:
-        differences: One finite difference per matched pair, at least one.
+        differences: One finite difference per pair, at least one.
         confidence: The confidence level, strictly between 0 and 1. The ``(1 - 2 alpha)``
             interval of two one-sided tests at level ``alpha`` has confidence ``1 - 2 alpha``.
         zero_method: ``"pratt"`` or ``"wilcox"``, as in

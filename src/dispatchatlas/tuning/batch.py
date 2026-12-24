@@ -1,10 +1,11 @@
-"""Running the experiments of iterated racing in worker processes, keeping rows for a resume.
+"""Running tuning experiments in worker processes, keeping rows for a resume.
 
 :func:`process_run_batch` returns a ``run_batch`` for
 :meth:`~dispatchatlas.tuning.irace.IteratedRacing.tune` (or
-:func:`~dispatchatlas.tuning.racing.race`) that runs the experiments of a step in
-worker processes, through :func:`~dispatchatlas.processes.calls.run_calls`, and
-appends one row for each to a rows file.
+:func:`~dispatchatlas.tuning.racing.race`) that runs the experiments of a step of
+iterated racing in worker processes, through
+:func:`~dispatchatlas.processes.calls.run_calls`, and appends one row for each to a
+rows file.
 
 - **Experiments.** One experiment is one :class:`~dispatchatlas.processes.calls.Call`:
   a child process of its own, pinned to a processor of its own unless ``pin`` is false. The child

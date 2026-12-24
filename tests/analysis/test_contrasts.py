@@ -64,7 +64,7 @@ def test_a_level_outside_its_range_is_refused(alpha):
 @pytest.mark.parametrize(
     ("low", "high", "supported", "decision"),
     [
-        (1.1, 2.0, True, "material"),
+        (1.1, 2.0, True, "above-margin"),
         (1.1, 2.0, False, "direction"),
         (1.0, 2.0, True, "direction"),  # a bound equal to the margin is not above it
         (0.1, 1.0, True, "direction"),
@@ -129,13 +129,13 @@ def test_the_p_values_of_six_differences_above_the_margin():
     assert read.p_values == ContrastPValues(1 / 64, 1 / 64, 1.0)
 
 
-def test_a_clear_gain_is_material_only_with_the_support_of_the_group_medians():
+def test_a_clear_gain_is_above_the_margin_only_with_the_support_of_the_group_medians():
     values = _spread(3.0, 0.5, 30)
     confidence = simultaneous_confidence(0.05, 3)
     without = paired_contrast("x", values, 1.0, confidence)
     grouped = paired_contrast("x", _grouped(values, 3), 1.0, confidence)
     assert without.decision == "direction"
-    assert grouped.decision == "material"
+    assert grouped.decision == "above-margin"
     assert grouped.interval == without.interval
     assert grouped.p_values == without.p_values
     assert grouped.p_values.above_margin < 0.05 / 3
@@ -144,7 +144,7 @@ def test_a_clear_gain_is_material_only_with_the_support_of_the_group_medians():
     assert grouped.groups.supported
 
 
-def test_a_gain_that_most_groups_do_not_share_is_not_material():
+def test_a_gain_that_most_groups_do_not_share_is_not_above_the_margin():
     # Two groups of 40 clear gains outweigh eight groups of one loss each in the pooled interval,
     # and not among the ten medians.
     groups = {f"gain{k}": _spread(3.0, 0.5, 40) for k in range(2)}

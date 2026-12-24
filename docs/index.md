@@ -6,10 +6,10 @@ project scheduling, and the placement of tasks across an edge-fog-cloud
 continuum. Benchmark families generate problems from a seed, and published
 suites such as Taillard's are rebuilt exactly. Every solver, from dispatching
 rules to metaheuristics and exact models, runs under the same stop criteria
-and counts its evaluations the same way, so budgets are comparable. Campaigns
+and counts its evaluations the same way, so budgets are comparable. Experiments
 run every solver on every problem with paired seeds, record each run, resume
 after an interruption, and replay runs to check that they reproduce. The
-analysis turns a campaign into tables and figures, with every p-value next to
+analysis turns an experiment into tables and figures, with every p-value next to
 an effect size and a confidence interval.
 
 ```python
@@ -39,15 +39,15 @@ feasible 361.0 2000 evaluation-limit
 - [**Benchmarks**](guide/benchmarks.md): seeded benchmark families, published
   suites rebuilt offline or read from their files, instance catalogs written
   to disk with checksums, and descriptive instance features.
-- [**Solvers**](guide/solvers.md): heuristics, local search, population and
+- [**Solvers**](guide/solvers.md): heuristics, local search, evolutionary and
   swarm methods, multi-objective algorithms, learning methods, and exact
   solvers behind one contract with exact budgets and seeded determinism.
 - [**Online scheduling**](guide/online.md): workflows arriving and nodes
   failing over time, planners charged for their computation in simulated
   time, and every raw record of a run, with recovery after each event.
-- [**Campaigns**](guide/campaigns.md): experiments described in a file, with
-  fair comparisons verified from the plan, paired seeds, hard time limits,
-  resumption, and replay.
+- [**Experiments**](guide/experiments.md): every solver on every problem,
+  described in one file, with fair comparisons verified from the plan, paired
+  seeds, hard time limits, resumption, and replay.
 - [**Analysis**](guide/analyzing.md): rank tests, corrections, effect sizes,
   bootstrap intervals, quality indicators, tables, and figures, collected in a
   reproducible bundle.
@@ -55,10 +55,12 @@ feasible 361.0 2000 evaluation-limit
 ## Where to go next
 
 - [Getting started](getting-started.md) installs the library and walks through
-  a first problem and a first campaign.
+  a first problem and a first experiment.
 - The [solver catalogue](catalogue/solvers.md) and the
   [benchmark catalogue](catalogue/benchmarks.md) list everything that is
-  registered, generated from the code.
+  registered, generated from the code. The [data sources](catalogue/sources.md)
+  page says where the benchmark data come from, and which version and terms of use
+  each source states.
 - The [command line](cli.md) reference documents every command.
 - [Extending](extending.md) shows how to add a solver, a benchmark family, or
   an objective, in a separate package if you like.

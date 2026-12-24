@@ -19,6 +19,6 @@ dispatchatlas references --solver nsga-ii --solver heft --format bibtex > method
 dispatchatlas references --suite taillard-flow-shop --format bibtex > benchmarks.bib
 ```
 
-The analysis bundle of a campaign lists, in its `index.md`, the sources of
+The analysis bundle of an experiment lists, in its `index.md`, the sources of
 every statistical method and figure it used. The full list is in the
 [bibliography](catalogue/bibliography.md).

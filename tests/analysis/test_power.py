@@ -1,6 +1,6 @@
 """Power of the Wilcoxon signed-rank test: floors, an analytic case, and monotonicity.
 
-The power of a paired campaign is checked against an independent count: its p-values are compared
+The power of a paired experiment is checked against an independent count: its p-values are compared
 with a full enumeration of the sign assignments, written here without the library's ranks.
 """
 
@@ -20,13 +20,13 @@ from dispatchatlas.analysis.stats.nonparametric import (
     wilcoxon_signed_rank,
 )
 from dispatchatlas.analysis.stats.power import (
-    CampaignPower,
-    _campaigns,
+    ExperimentPower,
+    _experiments,
     _family_p_values,
     _rejection_threshold,
     attainable_floor,
     detectable_effect_size,
-    paired_campaign_power,
+    paired_experiment_power,
     required_paired_count,
     wilcoxon_power,
 )
@@ -185,7 +185,7 @@ def test_invalid_arguments_are_refused(call, arguments):
 # Twelve differences in quarters, exact in binary: tied magnitudes, zeros of the test of a
 # difference (0), and zeros of each equivalence test (-0.5 and 0.5 against a margin of 0.5).
 _TIED = [0.0, 0.25, -0.25, 0.5, 0.5, -0.5, 0.0, 1.25, 0.75, -1.0, 2.0, 0.25]
-_CAMPAIGN_REFERENCES = [97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151]
+_EXPERIMENT_REFERENCES = [97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151]
 
 
 def _enumerated_p_value(values: list[float], alternative: str) -> float:
@@ -210,11 +210,11 @@ def _enumerated_p_value(values: list[float], alternative: str) -> float:
     return hits / len(sums)
 
 
-def test_campaign_p_values_equal_the_library_tests_and_an_enumeration():
+def test_experiment_p_values_equal_the_library_tests_and_an_enumeration():
     margin = 0.5
     shuffled = _TIED[::-1]
-    campaign = np.array([_TIED, shuffled])
-    difference, equivalence, medians = _family_p_values(campaign, margin)
+    experiment = np.array([_TIED, shuffled])
+    difference, equivalence, medians = _family_p_values(experiment, margin)
     for values, p_difference, p_equivalence, median in zip(
         (_TIED, shuffled), difference, equivalence, medians, strict=True
     ):
@@ -232,21 +232,21 @@ def test_campaign_p_values_equal_the_library_tests_and_an_enumeration():
         assert median == 0.25
 
 
-def test_campaign_differences_lie_on_the_grid_of_the_references():
-    references = np.array(_CAMPAIGN_REFERENCES, dtype=float)
+def test_experiment_differences_lie_on_the_grid_of_the_references():
+    references = np.array(_EXPERIMENT_REFERENCES, dtype=float)
     for runs in (3, 4):
-        (block,) = _campaigns(references, 0.4, 2.0, runs, 2, 0.5, 0.5, 5.0, 6, 9)
+        (block,) = _experiments(references, 0.4, 2.0, runs, 2, 0.5, 0.5, 5.0, 6, 9)
         assert block.shape == (6, 2, len(references))
         # The medians of integer runs are integers or, for an even count, half-integers.
         steps = block * references / 100.0 * 2.0
         assert np.allclose(steps, np.rint(steps), atol=1e-9)
     assert any(
         np.any(block == 0.0)
-        for block in _campaigns(references, 0.0, 1.0, 3, 1, 0.0, 0.0, 5.0, 40, 3)
+        for block in _experiments(references, 0.0, 1.0, 3, 1, 0.0, 0.0, 5.0, 40, 3)
     )
 
 
-def test_campaign_power_is_seeded_and_monotone_in_the_shift():
+def test_experiment_power_is_seeded_and_monotone_in_the_shift():
     settings: dict[str, Any] = {
         "margin": 0.5,
         "runs": 5,
@@ -258,7 +258,7 @@ def test_campaign_power_is_seeded_and_monotone_in_the_shift():
         "seed": 21,
     }
     results = [
-        paired_campaign_power(_CAMPAIGN_REFERENCES, shift, 1.0, **settings)
+        paired_experiment_power(_EXPERIMENT_REFERENCES, shift, 1.0, **settings)
         for shift in (0.0, 0.5, 1.0, 2.0)
     ]
     for field in ("difference", "holm_difference", "supported"):
@@ -271,15 +271,15 @@ def test_campaign_power_is_seeded_and_monotone_in_the_shift():
         assert result.holm_equivalence <= result.equivalence
     # Equivalence is likelier at no shift than at four margins away.
     assert results[0].equivalence > results[-1].equivalence
-    again = paired_campaign_power(_CAMPAIGN_REFERENCES, 1.0, 1.0, **settings)
+    again = paired_experiment_power(_EXPERIMENT_REFERENCES, 1.0, 1.0, **settings)
     assert again == results[2]
-    assert isinstance(again, CampaignPower)
+    assert isinstance(again, ExperimentPower)
     assert (again.instances, again.families, again.runs, again.replicates) == (12, 2, 5, 120)
 
 
 def test_a_single_family_is_not_adjusted():
-    result = paired_campaign_power(
-        _CAMPAIGN_REFERENCES, 0.5, 1.0, margin=0.5, runs=3, replicates=40, seed=2
+    result = paired_experiment_power(
+        _EXPERIMENT_REFERENCES, 0.5, 1.0, margin=0.5, runs=3, replicates=40, seed=2
     )
     assert result.families == 1
     assert result.holm_difference == result.difference
@@ -306,7 +306,7 @@ def test_a_single_family_is_not_adjusted():
         {"seed": -1},
     ],
 )
-def test_invalid_campaign_arguments_are_refused(arguments):
+def test_invalid_experiment_arguments_are_refused(arguments):
     call = {
         "references": [100, 120],
         "shift": 0.0,
@@ -316,4 +316,4 @@ def test_invalid_campaign_arguments_are_refused(arguments):
         "replicates": 2,
     } | arguments
     with pytest.raises(ConfigError):
-        paired_campaign_power(**call)
+        paired_experiment_power(**call)

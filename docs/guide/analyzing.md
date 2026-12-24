@@ -1,6 +1,6 @@
 # Analysis
 
-The analysis reads a campaign directory and compares its solvers over its
+The analysis reads an experiment directory and compares its solvers over its
 problems with the non-parametric protocol for comparing algorithms (Demšar
 2006 and Derrac et al. 2011). It writes every table, figure, and caveat to one
 bundle, and records its settings so that the bundle can be produced again
@@ -36,7 +36,7 @@ the plan, so a solver cannot look better by failing on hard problems.
 
 A failed run whose last attempt was killed at its hard limit may hold the
 incumbent its search had reported when its time limit passed (see
-[What a killed run keeps](campaigns.md#execution)). The setting
+[What a killed run keeps](experiments.md#execution)). The setting
 `timeout_score` chooses its score. With `"worst"`, the default, it scores as
 the worst value, like any other failure. With `"incumbent"`, a killed run
 that held a feasible incumbent at its time limit scores that incumbent's
@@ -59,7 +59,7 @@ scored by its incumbent holds that incumbent's objective values, and in
 A failed run whose last attempt ended at the start-up limit says nothing
 about its solver: its worker did not begin the solve in time. It counts as
 the worst value like any other failure, and a limitation of its own
-(`startup`) states how many runs it concerns. Running the campaign again
+(`startup`) states how many runs it concerns. Running the experiment again
 with `--retry-failed` gives them another attempt.
 
 The `failures` limitation counts the failed runs of each solver by the kind
@@ -83,7 +83,7 @@ the failure record is where to look.
 A time limit is cooperative: a solver checks it between evaluations, a
 heuristic that builds one schedule checks none, and a run that ends late but
 before its hard limit is recorded as an ordinary success (see
-[What the time limit cannot stop](campaigns.md#execution)). The analysis
+[What the time limit cannot stop](experiments.md#execution)). The analysis
 therefore compares the wall time the engine measured for every run with the
 time limit of its protocol. `runs.csv` holds, for every run:
 
@@ -108,42 +108,35 @@ worker process and, on POSIX systems, of the child processes it waited for.
 On Windows a solver whose backend runs as a program of its own, as `milp`
 does with CBC, shows a share near 0 while that program computes.
 
-Three limitations summarise the timing of the analysed protocol when it
-sets a time limit. `budget` names every solver whose completed runs took
-more wall time than `time_limit + max(0.05, overrun_tolerance * time_limit)`
-seconds, with how many of its completed runs did and the largest ratio of
-wall time to limit. The rule is the one of the engine's note on a run, and
-its 0.05 seconds are the margin within which the engine's clock cannot tell
-a run from its limit. Such a
-run searched for longer than the protocol states. It is neither excluded nor
-rescored. `timing` states the load that the completed runs which lasted at
-least half of the time limit executed under: the range and median of their
-processor share, the lowest and highest median share of a solver, and the
-range and median of the number of runs executing at once. When the time
-limit is the protocol's only bound, every run has the same wall-clock time
-and searches as far as the processor time it received allows, so solvers
-whose shares differ for want of a processor were not given the same budget.
-When the protocol also bounds evaluations or iterations, that holds for the
-runs the time limit stopped. Shorter runs are left out: the clock did not
-bound them, and processor time advances in steps, of about 16 milliseconds
-on Windows, so the `cpu_share` of a run shorter than a few tenths of a
-second is coarse. `clock` appears when only some of the completed runs
-state, in their provenance, that their solver's clock started at the start
-of the attempt (`shared_clock`): a solver whose clock starts after its
-set-up has the whole time limit for its search, so the time limit and the
-elapsed times of the two groups may not measure the same thing. A directory
-whose records all state it, or none, has no such limitation.
+Two limitations summarise the timing of the analysed protocol when it sets a
+time limit. `budget` names every solver whose completed runs took more wall
+time than `time_limit + max(0.05, overrun_tolerance * time_limit)` seconds,
+with how many of its completed runs did and the largest ratio of wall time to
+limit. The rule is the one of the engine's note on a run, and its 0.05 seconds
+are the margin within which the engine's clock cannot tell a run from its
+limit. Such a run searched for longer than the protocol states. It is neither
+excluded nor rescored. `timing` states the load that the completed runs which
+lasted at least half of the time limit executed under: the range and median of
+their processor share, the lowest and highest median share of a solver, and
+the range and median of the number of runs executing at once. When the time
+limit is the protocol's only bound, every run has the same wall-clock time and
+searches as far as the processor time it received allows, so solvers whose
+shares differ for want of a processor were not given the same budget. When the
+protocol also bounds evaluations or iterations, that holds for the runs the
+time limit stopped. Shorter runs are left out: the clock did not bound them,
+and processor time advances in steps, of about 16 milliseconds on Windows, so
+the `cpu_share` of a run shorter than a few tenths of a second is coarse.
 
 ### The plan's notes and the stop reasons
 
-Two more limitations come from the fairness assessment of the campaign (see
-[Fair comparison](campaigns.md#fair-comparison)). Each `plan` limitation is a
+Two more limitations come from the fairness assessment of the experiment (see
+[Fair comparison](experiments.md#fair-comparison)). Each `plan` limitation is a
 note of the plan on the analysed protocol and solvers: solvers whose `threads`
 differ under a time limit, and iterative solvers declared deterministic that
-run once under a time limit although the campaign has more replicates. The
+run once under a time limit although the experiment has more replicates. The
 result of such a run depends on the machine wherever the time limit ends it,
 and its single run cannot show the spread that the replicates of the other
-solvers show. `replicate_timed = true` in the campaign file gives it every
+solvers show. `replicate_timed = true` in the experiment file gives it every
 replicate. A solver declared deterministic that is not iterative, such as a
 constructive rule or an exact solver, is reported the same way only when the
 time limit ended one of its completed runs, with its runs counted by stop
@@ -159,8 +152,8 @@ limit used, so the protocol did not bound the two alike. The patience of a
 protocol counts iterations, which each solver defines, and exact solvers
 ignore it. The runs are compared as they are. The `budget` counts and these
 come from one function,
-`dispatchatlas.campaigns.fairness.assess_outcomes(plan, records)`, which
-returns them for every protocol of a campaign.
+`dispatchatlas.experiments.fairness.assess_outcomes(plan, records)`, which
+returns them for every protocol of an experiment.
 
 ## The statistical comparison
 
@@ -195,24 +188,24 @@ unless the settings name another:
    share and the concurrency the runs of a timed protocol executed under,
    problems left out of the ranks, too few shared problems for a paired test
    to reach significance, cells below a replicate floor, tests that could
-   not run, and what the check of the campaign directory found beyond these.
+   not run, and what the check of the experiment directory found beyond these.
 
-Loading a campaign directory runs the
-[check of the directory](campaigns.md#checking-a-campaign-directory), the one
-behind `dispatchatlas campaign check`, without planning the campaign again.
-The dataset keeps the report (`Dataset.check`), a blocking finding is logged
-as a warning, and each blocking finding and limitation for the analysed
+Loading an experiment directory runs the
+[check of the directory](experiments.md#checking-an-experiment-directory), the
+one behind `dispatchatlas experiment check`, without planning the experiment
+again. The dataset keeps the report (`Dataset.check`), a blocking finding is
+logged as a warning, and each blocking finding and limitation for the analysed
 protocol becomes a limitation whose topic is the code of the finding, such as
 `recipe-altered`, `cells-partial`, `trace-time-axis`, or
 `sessions-differ-code`. A finding covers the whole directory, whatever
 solvers and problems the analysis selects. Five findings are left out,
 because the analysis states them itself over the analysed solvers and
-problems and with its own settings: runs without a record (`campaign`),
+problems and with its own settings: runs without a record (`experiment`),
 failed runs (`failures`), divergent stop reasons (`stop-reasons`), wall times
 beyond the limit (`budget`), and cells below the replicate floor
 (`replicates`). Two more are carried without the items those limitations
 name: `cells-partial` without the cells that have a run without a record,
-which `campaign` names, and `solver-without-records` without the solvers
+which `experiment` names, and `solver-without-records` without the solvers
 whose every run failed, which `failures` counts. `load_dataset(directory,
 check=False)` skips the check. The check reads every record once more,
 before the dataset reads them, and keeps none, so it adds to the time of a
@@ -245,10 +238,10 @@ comparisons only, the many-to-one family (Demšar 2006).
 
 `contrast_family` in `dispatchatlas.analysis.stats` answers a further question:
 is a difference large enough to matter? The analyst fixes a margin, and the
-signed-rank interval of each contrast reads as `material` (above the margin),
+signed-rank interval of each contrast reads as `above-margin`,
 `direction` (above zero), `equivalence` (within the margin on both sides),
-`opposite` (below zero), or `inconclusive`. `material` also needs the support of
-the medians of grouped differences, such as one median per problem instance, so
+`opposite` (below zero), or `inconclusive`. `above-margin` also needs the support
+of the medians of grouped differences, such as one median per problem instance, so
 differences without groups read as `direction` at most. The intervals of a
 family share its level by Bonferroni's inequality.
 
@@ -293,7 +286,7 @@ default:
 | `seed` | `0` | seed of the bootstrap and of the power simulation |
 | `interval` | `"bca"` | bootstrap interval: `"bca"` or `"percentile"` |
 | `correction` | `"holm"` | `"none"`, `"bonferroni"`, `"holm"`, `"hochberg"`, `"shaffer"`, or `"finner"` |
-| `omnibus` | `"iman-davenport"` | the test that gates the Nemenyi test, or `"friedman"` |
+| `omnibus` | `"iman-davenport"` | the test whose rejection the Nemenyi test needs, or `"friedman"` |
 | `statistic` | `"mean"` | how replicates become one score. With `"median"`, failures decide the cell only when they reach half of the runs |
 | `timeout_score` | `"worst"` | how a run killed at its hard limit is scored: as the worst value, or with `"incumbent"` by the feasible incumbent it held when its time limit passed |
 | `overrun_tolerance` | `0.05` | share of the time limit by which the wall time of a completed run may pass the limit before the `budget` limitation names it, beside the engine's clock margin of 0.05 seconds, which always applies. Nothing is excluded |
@@ -308,7 +301,7 @@ default:
 | `focal`, `baselines` | none | a solver under study, and its baselines (default: every other solver) |
 
 On the command line the settings come from `--config FILE`, a TOML or JSON
-file of these fields, overridden by the options. The quickstart campaign's
+file of these fields, overridden by the options. The quickstart experiment's
 flow shops have optimal makespans of 591, 554, and 581, proven by the
 `enumeration` solver, so they make exact references:
 
@@ -376,9 +369,9 @@ each family's functions compute its data and draw it separately (see the
     manifest.json             settings, versions, environment, and file digests
 ```
 
-The manifest records the campaign's id, config hash, seed, replicates, the
+The manifest records the experiment's id, config hash, seed, replicates, the
 digest of the run ids and seeds of the analysed plan (`runs_digest`), and
-run counts by status, and, when the campaign sets them, its `seed_namespace`,
+run counts by status, and, when the experiment sets them, its `seed_namespace`,
 `replicate_timed`, and the solvers' own replicate counts
 (`solver_replicates`). It also holds the full settings, the DispatchAtlas
 version, the environment and, for each protocol, the replicates behind each

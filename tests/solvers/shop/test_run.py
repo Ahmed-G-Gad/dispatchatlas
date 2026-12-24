@@ -222,8 +222,8 @@ def test_finish_writes_the_runs_measures() -> None:
         assert extras["calibration_evaluations"] == 0
         assert isinstance(extras["decode_seconds"], float)
         assert extras["decode_seconds"] > 0.0
-        assert isinstance(extras["decode_share"], float)
-        assert 0.0 < extras["decode_share"] <= 1.0
+        assert isinstance(extras["decoding_share"], float)
+        assert 0.0 < extras["decoding_share"] <= 1.0
         assert "observed_evaluations" not in extras
 
 
@@ -316,7 +316,7 @@ def test_observer_time_counts_toward_neither_the_decoding_nor_the_evaluations(
     # two readings, and the measures two readings more.
     assert run.decode_seconds == 10.0
     assert run.observer_seconds == 10 * 1001.0 + 1.0
-    share = result.extras["decode_share"]
+    share = result.extras["decoding_share"]
     assert isinstance(share, float)
     assert 10.0 / (result.elapsed - run.observer_seconds) <= share <= 1.0
 

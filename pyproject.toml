@@ -9,7 +9,11 @@ description = "Reproducible benchmarking of scheduling algorithms, from classic 
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
-license-files = ["LICENSE.txt"]
+license-files = [
+  "LICENSE.txt",
+  "LICENSES/OR-Library.txt",
+  "src/dispatchatlas/data/instances/demirkol-job-shop/NOTICE.txt",
+]
 authors = [{ name = "Ahmed G. Gad", email = "me@ahmedgad.com" }]
 keywords = [
   "scheduling",
@@ -85,6 +89,7 @@ include = [
   "mkdocs.yml",
   "README.md",
   "LICENSE.txt",
+  "LICENSES",
   "CHANGELOG.md",
   "CITATION.cff",
   "CONTRIBUTING.md",

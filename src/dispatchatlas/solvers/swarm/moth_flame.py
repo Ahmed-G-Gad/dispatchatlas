@@ -1,10 +1,10 @@
 """Moth-Flame Optimization (Mirjalili 2015).
 
 The method keeps a sorted memory of the best vectors ever evaluated, as many as
-the population (the paper merges the moved population with the memory and
+the swarm holds (the paper merges the moved swarm with the memory and
 keeps the best, which amounts to the same set). Each iteration uses the first
 ``F = round(N - t (N - 1) / T)`` entries of that memory, a count falling
-linearly from the population size ``N`` to 1 (Eq. 3.14). Member ``i`` moves
+linearly from the swarm size ``N`` to 1 (Eq. 3.14). Candidate solution ``i`` moves
 along a logarithmic spiral around entry ``m``, the one at position
 ``min(i, F - 1)`` (Eqs. 3.12 and 3.13),
 
@@ -12,7 +12,7 @@ along a logarithmic spiral around entry ``m``, the one at position
 
 with shape ``b`` and, per component, ``s = (r - 1) u + 1`` for a fresh uniform
 ``u``, so ``s`` lies in ``[r, 1]`` where ``r`` falls linearly from -1 to -2
-over the budget. As ``F`` shrinks, more members share the best entries. The
+over the budget. As ``F`` shrinks, more candidate solutions share the best entries. The
 moved vectors replace the old ones whatever their scores.
 """
 
@@ -34,7 +34,7 @@ __all__ = ["MothFlameOptimization"]
 class MothFlameOptimization(SwarmMethod):
     """Moth-Flame Optimization on priority vectors.
 
-    One evaluation per member and iteration.
+    One evaluation per candidate solution and iteration.
 
     Attributes:
         spiral_shape: The constant ``b`` of the logarithmic spiral (Eq. 3.12).

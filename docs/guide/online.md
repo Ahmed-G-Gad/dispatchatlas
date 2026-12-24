@@ -139,16 +139,16 @@ The runner's rules, each stated in `dispatchatlas.online.runner`:
    that much later. Without a planner (`planner=None`) every task is decided
    this way.
 3. **Every uncommitted task is planned again** at each event.
-4. **Overtaking**: an event before a pass is adopted, or at the same instant,
-   overtakes it, and it adopts nothing.
-5. **Overrun**: a pass that exceeds its `Budget` loses its window and adopts
+4. **Interruption**: an event before a pass is adopted, or at the same instant,
+   interrupts it, and it adopts nothing.
+5. **Overrun**: a pass that exceeds its `Budget` is discarded and adopts
    nothing. Its charge is recorded as the whole budget, and answers continue
    as they do during any pass.
 
 By default every event opens a pass. `run_online(..., pass_rule=PassRule(quiet_repairs={"edge"}))`
 opens one only at an arrival, at a failure of a node that runs a task or on
 which the current plan places one, and at a repair of a node outside the tiers
-in `quiet_repairs`. Any other event neither withdraws the plan nor overtakes
+in `quiet_repairs`. Any other event neither withdraws the plan nor interrupts
 the pass in progress. A node whose failure opens no pass takes no task until it
 is repaired, and a node whose repair opens no pass joins at the next pass. The
 run's configuration records the rule.
@@ -175,10 +175,10 @@ that a planner's schedule of one workflow at time zero is its own and not a
 hybrid with the dispatcher's answers. A first pass that overruns or declines
 leaves the start to the answers.
 
-The `PlanningClock` turns placements into time. `counted` charges a pass
-`placements / rate` seconds, so runs reproduce exactly on any machine and in
-unit tests. `measured` charges the planner's wall time, for runs on the
-machine the results describe. An infinite rate makes planning free: each plan
+The `PlanningClock` turns placements into time. `counted`, the work-based clock,
+charges a pass `placements / rate` seconds, so runs reproduce exactly on any
+machine and in unit tests. `measured` charges the planner's wall time, for runs on
+the machine the results describe. An infinite rate makes planning free: each plan
 is adopted at its event, before the dispatcher answers any task.
 
 `OnlineEft` is the greedy reference: at every event it ranks every task again
@@ -205,7 +205,7 @@ event interrupted.
 A pass that exceeds its budget is charged the budget's seconds, or its own
 charge under a budget without a seconds bound, and keeps its measured `wall`
 beside that charge. Its row's `over_budget` stays true when a later event
-relabels it `overtaken`, and the summary's `over_budget` counts those
+relabels it `interrupted`, and the summary's `over_budget` counts those
 passes, while `overrun` counts the outcomes. `write_records` and
 `RecordWriter` write one gzip-compressed JSON-lines file per job, a header
 line then one line per run, atomically. `read_records` refuses a torn line.
@@ -253,4 +253,52 @@ window after each of them, the share of the starts within these windows, the
 failures and the down time of each tier, the failures that hit a running or
 planned task, and the load offered and served.
 `RecordingPlanner` wraps any planner and keeps its plans, which `failure_hits`
-needs.
+needs. Three more functions of the module read what happened in a run and where:
+
+```python
+from dispatchatlas.online.trace_analysis import event_mix, realised_ccr, work_shares
+
+run, problem = runs[0], online_problem(static, trace)
+tiers = {node.id: node.tier for node in static.resources}
+print(event_mix(run, trace, tiers, end=run.summary["end"]))
+print(work_shares(run, problem))
+print(realised_ccr(run, problem))
+```
+
+`event_mix` counts the arrivals, and the failures and repairs of each tier, up to
+a given time, and how many of them open a pass. A failure at time zero says that
+its node starts down, and it is left out. `work_shares` gives the share of the
+finished work that each tier has done. It takes the speeds from the nodes unless
+the caller gives a speed per tier. `realised_ccr` gives the
+communication-to-computation ratio on the nodes where the tasks finished, and
+splits it into the part that grows with the data volumes and the part of the
+latencies. A task that fails and runs again counts once, on the node where it
+finishes.
+
+## Gaps between arrivals
+
+`dispatchatlas.online.arrival_gaps` compares recorded arrival times with a Poisson
+process of the same rate. It needs no run. The times are whole numbers of a time
+unit, such as seconds, and the caller chooses the counting windows and the gaps to
+look at:
+
+```python
+from dispatchatlas.online.arrival_gaps import arrival_gaps
+
+seconds = [0, 2, 2, 3, 9, 10, 10, 17, 24, 25, 31]
+measured = arrival_gaps(seconds, windows=(5, 10), grid=(0, 1, 2))
+print(measured["dispersion"])
+print(measured["hazard"])
+```
+
+The dispersion index is the variance of the number of arrivals in a window over
+its mean, and it is 1 for a Poisson process (Rajdl, Lansky and Kostal 2020). The
+hazard at a gap is the share of the gaps at least that long which last exactly
+that long. It estimates the discrete hazard that Berger and Schmid (2018) define,
+as the complement of the conditional probability of surviving longer in Wang, Li
+and Reddy (2019, Eq. 6 of arXiv:1708.04649). Each estimate stands beside the value
+of a Poisson process whose times are cut to whole units, since the cut can put
+several arrivals into one unit. The [reference of the module](../api/online.md)
+derives these values.
+[Workloads read onto a platform](benchmarks.md#workloads-read-onto-a-platform)
+shows how to take the arrival times of the Alibaba trace.

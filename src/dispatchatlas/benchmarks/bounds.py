@@ -1,6 +1,6 @@
-"""Reference values of a suite: the best known bounds, with every source's printed values.
+"""Reference values of a suite: the best-known bounds, with every source's printed values.
 
-The best known bounds on the optimal makespan of a benchmark instance move as work is
+The best-known bounds on the optimal makespan of a benchmark instance move as work is
 published, and the sources that list them disagree. This module reads the bounds recorded for
 a suite in ``dispatchatlas/data/bounds`` as :class:`~dispatchatlas.benchmarks.suites.Bound`
 objects that keep the values of every source beside the reference value:
@@ -57,7 +57,7 @@ from dispatchatlas.references import bibliography
 __all__ = ["BoundKind", "load_bounds", "reference_values"]
 
 type BoundKind = Literal["upper", "lower"]
-"""Which reference bound of an instance: the best known upper or the best known lower bound."""
+"""Which reference bound of an instance: the best-known upper or the best-known lower bound."""
 
 _INSTANCE_KEYS = ("upper", "lower", "optimal")
 _SOURCE_KEYS = frozenset({"upper", "lower", "found_upper", "where"})
@@ -98,12 +98,12 @@ def reference_values(suite_id: str, kind: BoundKind) -> Mapping[str, float]:
     """Return the reference upper or lower bound of each instance that has recorded bounds.
 
     The mapping serves as :attr:`~dispatchatlas.analysis.config.AnalysisConfig.references`,
-    for the relative percentage deviation against the best known upper bound or the best known
+    for the relative percentage deviation against the best-known upper bound or the best-known
     lower bound.
 
     Args:
         suite_id: Id of a suite, for example ``"taillard-job-shop"``.
-        kind: ``"upper"`` for the best known upper bound, ``"lower"`` for the best known lower
+        kind: ``"upper"`` for the best-known upper bound, ``"lower"`` for the best-known lower
             bound.
 
     Returns:

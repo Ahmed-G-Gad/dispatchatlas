@@ -45,7 +45,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "FEATURES",
-    "SHAPES",
+    "PROBLEM_STRUCTURES",
     "Dependency",
     "Link",
     "Metadata",
@@ -80,10 +80,10 @@ FEATURES: Mapping[str, str] = FrozenMap(
 """Names of the structural features a problem can exhibit, with their meaning.
 
 Solvers declare the features they model in :attr:`SolverInfo.supports`, and
-campaigns refuse to pair a solver with a problem that has an unsupported one.
+experiments refuse to pair a solver with a problem that has an unsupported one.
 """
 
-SHAPES: Mapping[str, str] = FrozenMap(
+PROBLEM_STRUCTURES: Mapping[str, str] = FrozenMap(
     {
         "job-shop": (
             "The tasks form chains, the jobs, and every task has one mode that runs it on "
@@ -91,13 +91,13 @@ SHAPES: Mapping[str, str] = FrozenMap(
         ),
     }
 )
-"""Names of the structural shapes a problem can have, with their meaning.
+"""Names of the structures a problem can have, with their meaning.
 
-A shape describes the whole problem, where a feature (see :data:`FEATURES`) marks one
-property of it. :attr:`Problem.shapes` lists the shapes a problem has. A solver that
-works on one shape only names it in :attr:`SolverInfo.shape`, and campaigns refuse to
-pair it with a problem that lacks the shape. A feature that the definition of a shape
-does not name, such as release times or lags, does not decide the shape; a solver
+A structure describes the whole problem, where a feature (see :data:`FEATURES`) marks one
+property of it. :attr:`Problem.structures` lists the structures a problem has. A solver that
+works on one structure only names it in :attr:`SolverInfo.structure`, and experiments refuse to
+pair it with a problem that lacks the structure. A feature that the definition of a structure
+does not name, such as release times or lags, does not decide the structure. A solver
 leaves the features it does not model out of :attr:`SolverInfo.supports`.
 """
 
@@ -658,14 +658,14 @@ class Problem:
         return frozenset(found)
 
     @cached_property
-    def shapes(self) -> frozenset[str]:
-        """The structural shapes the problem has. See :data:`SHAPES`.
+    def structures(self) -> frozenset[str]:
+        """The structures the problem has. See :data:`PROBLEM_STRUCTURES`.
 
         A problem has ``"job-shop"`` when its dependencies join the tasks into disjoint
         chains, the jobs, so that every task has at most one predecessor and at most one
         successor, and every task has a single mode that demands a single resource, which
         is a machine: one of the :attr:`exclusive_resources`, where tasks never overlap.
-        Release times, due dates, groups, and the other features do not decide the shape.
+        Release times, due dates, groups, and the other features do not decide the structure.
         """
         found: set[str] = set()
         if _is_job_shop(self):
@@ -720,7 +720,7 @@ class Problem:
         return clone
 
     def summary(self) -> dict[str, Any]:
-        """Return summary counts that describe the problem's size and shape."""
+        """Return summary counts that describe the problem's size and structure."""
         return {
             "id": self.id,
             "family": self.family,

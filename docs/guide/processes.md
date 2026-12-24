@@ -1,10 +1,10 @@
 # Pinned child processes
 
-A campaign runs the library's solvers on a plan. Some experiments instead
-need to run *their own* functions, thousands of times, each on a processor of
-its own, with one record per run that survives a crash: a timing study of a
-custom algorithm, a measurement wrapper around an external tool, a parameter
-sweep that does not fit a campaign file. `dispatchatlas.processes` provides that:
+An experiment runs the library's solvers on a plan. Other work calls *your own*
+functions thousands of times, each call on a processor of its own, with one
+record per run that survives a crash: a timing study of a custom algorithm, a
+measurement wrapper around an external tool, a parameter sweep that does not
+fit an experiment file. `dispatchatlas.processes` provides that:
 
 - `run_calls` runs a list of calls, each a function called once in a fresh
   child process, and appends the mapping each returns as one line of a rows
@@ -17,7 +17,7 @@ sweep that does not fit a campaign file. `dispatchatlas.processes` provides that
 - tools to launch a run detached from its shell, watch it, list processes,
   and end them on request.
 
-Use a [campaign](campaigns.md) when the work is solvers on instances under
+Use an [experiment](experiments.md) when the work is solvers on instances under
 protocols: it plans, checks fairness, and replays. Use `run_calls` when the
 work is your function and the row is yours to define.
 
@@ -86,7 +86,7 @@ its `stamp`, its number of workers, and its processors. A resume whose stamp,
 workers, or processors differ from the first line's raises `ConfigError`
 naming each difference, so one file never mixes code revisions or load
 conditions by accident. `allow_changed_run=True` resumes anyway. A rows file
-written before the runs sidecar existed is checked against the stamp fields
+that was copied without its runs sidecar is checked against the stamp fields
 of its rows.
 
 By default the runner adds what it knows about the call under `row["run"]`
@@ -217,7 +217,7 @@ shuffles within each class, for example to start the longest calls first.
 A run of days should not depend on the shell that started it:
 
 ```bash
-dispatchatlas processes launch --log results/driver.log --cwd . -- python driver.py
+dispatchatlas processes launch --log results/run.log --cwd . -- python run_experiments.py
 dispatchatlas processes watch --pid <printed pid> --rows results/rows.jsonl --cpus 4-7 --status results/status.log
 ```
 
@@ -275,7 +275,7 @@ Their results go into `stamp`, so every row carries them.
 | --- | --- | --- | --- |
 | pinning and read-back | `SetProcessAffinityMask` (one processor group) | `sched_setaffinity` | refused, so use `pin=False` |
 | process group | named kill-on-close job object | session, ended with the parent | session, ended with the parent |
-| snapshot | Toolhelp | `/proc` | empty |
+| list of processes | Toolhelp | `/proc` | empty |
 | whether a process runs | `GetExitCodeProcess` | `kill`, then the `/proc` state | `kill`, then the `sysctl` state |
 | peak memory | peak working set | `VmHWM` | `ru_maxrss` |
 | available memory | `GlobalMemoryStatusEx` | `MemAvailable` | `None` |
@@ -286,7 +286,7 @@ Their results go into `stamp`, so every row carries them.
 import sys
 from pathlib import Path
 
-from dispatchatlas.campaigns.environment import git_state
+from dispatchatlas.experiments.environment import git_state
 from dispatchatlas.processes import Call, CallsStoppedError, interleaved, run_calls
 
 calls = [

@@ -4,7 +4,7 @@ The library logs through the standard :mod:`logging` module under the
 ``dispatchatlas`` logger and sends nothing to a stream of its own accord, so
 applications decide what is shown. :func:`configure_logging` is a convenience
 for scripts and the command line. :class:`SessionLog` writes what is logged
-during one piece of work, such as a campaign session, to a file with UTC time
+during one piece of work, such as an experiment session, to a file with UTC time
 stamps, and :class:`Lowered` lets chosen loggers record from a lower level
 meanwhile. Neither changes what the other handlers show.
 """

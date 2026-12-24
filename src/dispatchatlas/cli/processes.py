@@ -19,7 +19,12 @@ from dispatchatlas.cli._common import (
 from dispatchatlas.processes.affinity import parse_cpus
 from dispatchatlas.processes.launching import launch_detached
 from dispatchatlas.processes.rows import TornRowsError, count_lines, read_rows, repair_rows
-from dispatchatlas.processes.snapshots import descendants, end_process, interpreters_on, snapshot
+from dispatchatlas.processes.snapshot import (
+    descendants,
+    end_process,
+    interpreters_on,
+    list_processes,
+)
 from dispatchatlas.processes.watching import run_watch
 
 __all__ = ["register"]
@@ -41,7 +46,7 @@ def register(commands: Commands) -> None:
         _launch,
         "Start a command detached from this shell, its output appended to a log.",
         epilog="examples:\n"
-        f"  {PROG} processes launch --log run.log --cwd . -- python driver.py --workers 8",
+        f"  {PROG} processes launch --log run.log --cwd . -- python run_experiments.py --workers 8",
     )
     launch.add_argument("--log", required=True, help="file the command's output is appended to")
     launch.add_argument("--cwd", default=".", help="working directory of the command")
@@ -141,7 +146,7 @@ def _watch(arguments: argparse.Namespace) -> int:
 
 
 def _list(arguments: argparse.Namespace) -> int:
-    listed = snapshot()
+    listed = list_processes()
     if arguments.children_of is not None:
         listed = descendants(arguments.children_of, listed)
     if arguments.interpreters_on is not None:

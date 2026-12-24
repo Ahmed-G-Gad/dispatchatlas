@@ -14,9 +14,9 @@ From the command line::
 
 prints :func:`format_status` once per poll and appends it to ``--status``,
 and stops after the first poll that finds the runner gone unless ``--keep``.
-Where :func:`~dispatchatlas.processes.snapshots.snapshot` is unsupported
+Where :func:`~dispatchatlas.processes.snapshot.list_processes` is unsupported
 (macOS), the process counts are zero. Whether the runner is alive is still
-probed directly (:func:`~dispatchatlas.processes.snapshots.is_running`).
+probed directly (:func:`~dispatchatlas.processes.snapshot.is_running`).
 """
 
 from __future__ import annotations
@@ -33,13 +33,13 @@ from pathlib import Path
 from dispatchatlas.processes.affinity import parse_cpus
 from dispatchatlas.processes.memory import available_memory_bytes
 from dispatchatlas.processes.rows import count_lines
-from dispatchatlas.processes.snapshots import (
+from dispatchatlas.processes.snapshot import (
     ProcessInfo,
     _is_interpreter,
     descendants,
     interpreters_on,
     is_running,
-    snapshot,
+    list_processes,
 )
 
 __all__ = ["Status", "format_status", "main", "watch"]
@@ -57,7 +57,7 @@ class Status:
             two per busy slot with a Windows virtual-environment launcher.
         live_interpreters: Those of them that are Python interpreters, by
             name or executable as for
-            :func:`~dispatchatlas.processes.snapshots.interpreters_on`
+            :func:`~dispatchatlas.processes.snapshot.interpreters_on`
             (launchers included).
         foreign_interpreters: Python interpreters on the watched processors
             that are neither the runner, its descendants, the watcher, nor
@@ -105,7 +105,7 @@ def watch(
     lines, offset = 0, 0
     polls = 0
     while True:
-        listed = snapshot()
+        listed = list_processes()
         alive = is_running(pid)
         tree = descendants(pid, listed)
         children = tuple(info for info in tree if is_running(info.pid)) if alive else ()
@@ -147,7 +147,7 @@ def _interpreter_ancestors(pid: int, listed: Sequence[ProcessInfo]) -> set[int]:
     of an interpreter is a launcher named like an interpreter, which shares
     its mask. It is part of the process watched, not a foreign one. An
     interpreter is told by its name or its executable, as in
-    :func:`~dispatchatlas.processes.snapshots.interpreters_on`.
+    :func:`~dispatchatlas.processes.snapshot.interpreters_on`.
     """
     by_pid = {info.pid: info for info in listed}
     found: set[int] = set()

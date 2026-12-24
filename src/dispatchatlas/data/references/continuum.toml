@@ -1,7 +1,8 @@
 # Sources of the continuum model, the workflow generators, the readers of WfCommons
 # instances, Pegasus DAX files, and the Alibaba 2018 cluster trace, the platform with
-# Azure machine values, the fitted availability models of the online generators, and
-# the lower bound on the mean response time of a trace.
+# Azure machine values, the fitted availability models of the online generators,
+# the lower bound on the mean response time of a trace, and the estimates of the gaps
+# between arrivals.
 # The random task-graph generator of the workflow family is topcuoglu2002performance,
 # defined in solvers-rules.toml.
 
@@ -12,12 +13,26 @@ title = "Alibaba Cluster Trace Program: cluster-trace-v2018"
 venue = "GitHub repository alibaba/clusterdata"
 url = "https://github.com/alibaba/clusterdata"
 
+[berger2018semiparametric]
+authors = "M. Berger and M. Schmid"
+year = 2018
+title = "Semiparametric regression for discrete time-to-event data"
+venue = "Statistical Modelling 18(3-4):322-345"
+doi = "10.1177/1471082X17748084"
+
 [bharathi2008characterization]
 authors = "S. Bharathi, A. Chervenak, E. Deelman, G. Mehta, M.-H. Su and K. Vahi"
 year = 2008
 title = "Characterization of scientific workflows"
 venue = "Proceedings of the Third Workshop on Workflows in Support of Large-Scale Science (WORKS), 1-10"
 doi = "10.1109/WORKS.2008.4723958"
+
+[chen2012workflowsim]
+authors = "W. Chen and E. Deelman"
+year = 2012
+title = "WorkflowSim: A toolkit for simulating scientific workflows in distributed environments"
+venue = "Proceedings of the 8th IEEE International Conference on E-Science (e-Science), 1-8"
+doi = "10.1109/eScience.2012.6404430"
 
 [coleman2021wfchef]
 authors = "T. Coleman, H. Casanova and R. Ferreira da Silva"
@@ -89,6 +104,13 @@ title = "A survey on mobile edge computing: The communication perspective"
 venue = "IEEE Communications Surveys & Tutorials 19(4):2322-2358"
 doi = "10.1109/COMST.2017.2745201"
 
+[rajdl2020fano]
+authors = "K. Rajdl, P. Lansky and L. Kostal"
+year = 2020
+title = "Fano Factor: A Potentially Useful Information"
+venue = "Frontiers in Computational Neuroscience 14:569049"
+doi = "10.3389/fncom.2020.569049"
+
 [schrage1968proof]
 authors = "L. Schrage"
 year = 1968
@@ -116,3 +138,10 @@ year = 2022
 title = "COSCO: Container Orchestration Using Co-Simulation and Gradient Based Optimization for Fog Computing Environments"
 venue = "IEEE Transactions on Parallel and Distributed Systems 33(1):101-116"
 doi = "10.1109/TPDS.2021.3087349"
+
+[wang2019machine]
+authors = "P. Wang, Y. Li and C. K. Reddy"
+year = 2019
+title = "Machine Learning for Survival Analysis: A Survey"
+venue = "ACM Computing Surveys 51(6):1-36"
+doi = "10.1145/3214306"

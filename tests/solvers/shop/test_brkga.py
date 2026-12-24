@@ -236,7 +236,7 @@ def test_the_algorithm_declares_what_it_models_and_cites_the_bibliography() -> N
     info = ShopBrkga.info
     assert info.id == "shop-brkga"
     assert info.family in SOLVER_FAMILIES
-    assert info.shape == "job-shop"
+    assert info.structure == "job-shop"
     assert info.supports == JOB_SHOP_FEATURES
     assert info.accepts(small_job_shop())
     assert not info.accepts(random_problem(2, tasks=8, max_modes=2, pools=1))
@@ -510,10 +510,12 @@ def test_the_active_builder_can_give_a_longer_schedule_than_the_improved_one() -
 SMALL: dict[str, Any] = {"population_size": 8, "elite_count": 2, "mutant_count": 2}
 
 
-def _member(solver: ShopBrkga, run: ShopRun[Keys], keys: Keys) -> tuple[Evaluated[Keys], _Tally]:
+def _individual(
+    solver: ShopBrkga, run: ShopRun[Keys], keys: Keys
+) -> tuple[Evaluated[Keys], _Tally]:
     """Decode and improve one chromosome as a generation does, and return what it counted."""
     tally = _Tally()
-    return solver._member(run, keys, None, tally), tally
+    return solver._individual(run, keys, None, tally), tally
 
 
 def _cases_with_chromosomes() -> list[tuple[JobShop, int]]:
@@ -528,32 +530,37 @@ def test_the_local_search_never_worsens_a_chromosome_and_counts_its_swaps() -> N
         keys = _keys(shop, index)
         plain = giffler_thompson(shop, KeyRepresentation(shop).sequence(keys))
         run = _run(shop)
-        member, tally = _member(solver, run, keys)
-        assert member.score.value <= max(plain.ends)
-        assert member.score.value == max(member.decoded.ends)
+        individual, tally = _individual(solver, run, keys)
+        assert individual.score.value <= max(plain.ends)
+        assert individual.score.value == max(individual.decoded.ends)
         # One evaluation for the decode and one for each swap, and the best schedule of the
         # run is the improved one.
         assert run.search.evaluations == 1 + tally.moves
         assert run.search.best is not None
-        assert run.search.best.score == member.score
+        assert run.search.best.score == individual.score
         again = critical_block_descent(shop, machine_orders(shop, plain), _run(shop))
         assert tally.moves == again.moves
-        assert member.decoded.starts == again.decoded.starts
-        improved += member.score.value < max(plain.ends)
+        assert individual.decoded.starts == again.decoded.starts
+        improved += individual.score.value < max(plain.ends)
     assert improved > 20
 
 
 @pytest.mark.parametrize("builder", BUILDERS)
-def test_the_sequence_of_a_member_is_the_one_its_keys_sort_into(builder: BuilderName) -> None:
+def test_the_sequence_of_an_individual_is_the_one_its_keys_sort_into(builder: BuilderName) -> None:
     for shop, index in _cases_with_chromosomes()[::4]:
         keys = _keys(shop, index)
-        member, _ = _member(ShopBrkga(builder=builder, **SMALL), _run(shop, builder=builder), keys)
+        individual, _ = _individual(
+            ShopBrkga(builder=builder, **SMALL), _run(shop, builder=builder), keys
+        )
         representation = KeyRepresentation(shop)
-        assert member.sequence.tolist() == representation.sequence(member.genotype).tolist()
+        assert individual.sequence.tolist() == representation.sequence(individual.genotype).tolist()
         if builder == "semi-active":
-            # The semi-active builder rebuilds the schedule of the member from its keys.
-            rebuilt = JobSequenceDecoder(shop, builder).decode(member.sequence)
-            assert (rebuilt.starts, rebuilt.ends) == (member.decoded.starts, member.decoded.ends)
+            # The semi-active builder rebuilds the schedule of the individual from its keys.
+            rebuilt = JobSequenceDecoder(shop, builder).decode(individual.sequence)
+            assert (rebuilt.starts, rebuilt.ends) == (
+                individual.decoded.starts,
+                individual.decoded.ends,
+            )
 
 
 def test_without_the_write_back_the_keys_stay_and_the_score_is_the_same() -> None:
@@ -563,12 +570,12 @@ def test_without_the_write_back_the_keys_stay_and_the_score_is_the_same() -> Non
     for shop, index in _cases_with_chromosomes():
         keys = _keys(shop, index)
         before = keys.copy()
-        member, _ = _member(kept, _run(shop), keys)
-        other, _ = _member(adjusted, _run(shop), keys)
-        assert member.genotype is keys
+        individual, _ = _individual(kept, _run(shop), keys)
+        other, _ = _individual(adjusted, _run(shop), keys)
+        assert individual.genotype is keys
         assert np.array_equal(keys, before)
-        assert member.sequence.tolist() == KeyRepresentation(shop).sequence(keys).tolist()
-        assert (member.score, member.decoded.starts) == (other.score, other.decoded.starts)
+        assert individual.sequence.tolist() == KeyRepresentation(shop).sequence(keys).tolist()
+        assert (individual.score, individual.decoded.starts) == (other.score, other.decoded.starts)
         moved += not np.array_equal(other.genotype, keys)
     assert moved > 20
 
@@ -580,11 +587,11 @@ def test_without_the_local_search_a_chromosome_is_its_decode(write_back: bool) -
         keys = _keys(shop, index)
         plain = giffler_thompson(shop, KeyRepresentation(shop).sequence(keys))
         run = _run(shop)
-        member, tally = _member(solver, run, keys)
-        assert member.genotype is keys
+        individual, tally = _individual(solver, run, keys)
+        assert individual.genotype is keys
         assert (run.search.evaluations, tally.moves) == (1, 0)
-        assert member.decoded.starts == plain.starts
-        assert member.score.value == max(plain.ends)
+        assert individual.decoded.starts == plain.starts
+        assert individual.score.value == max(plain.ends)
 
 
 def test_a_descent_that_raises_the_objective_leaves_the_chromosome_its_decoded_schedule() -> None:
@@ -606,20 +613,22 @@ def test_a_descent_that_raises_the_objective_leaves_the_chromosome_its_decoded_s
     for objective, value, kept in (("makespan", 105.0, False), ("total_tardiness", 0.0, True)):
         shop = JobShop.from_problem(problem.with_objectives(objective))
         run = _run(shop)
-        member, tally = _member(ShopBrkga(**SMALL), run, keys)
+        individual, tally = _individual(ShopBrkga(**SMALL), run, keys)
         assert tally.moves == 1
-        assert member.score.value == value
-        assert (member.genotype is keys) == kept
+        assert individual.score.value == value
+        assert (individual.genotype is keys) == kept
         assert run.search.best is not None
-        assert run.search.best.score == member.score
+        assert run.search.best.score == individual.score
 
 
 # ------------------------------------------------------------------- the generations
 
 
 def _ranked(population: Sequence[Evaluated[Keys]]) -> list[Evaluated[Keys]]:
-    """Return the members best first, equal scores in the order of the population."""
-    return sorted(population, key=lambda member: (member.score.violation, member.score.value))
+    """Return the individuals best first, equal scores in the order of the population."""
+    return sorted(
+        population, key=lambda individual: (individual.score.violation, individual.score.value)
+    )
 
 
 def test_the_elite_are_copied_unchanged_and_never_worsen_across_generations() -> None:
@@ -633,7 +642,7 @@ def test_the_elite_are_copied_unchanged_and_never_worsen_across_generations() ->
         evaluations, moves = run.search.evaluations, tally.moves
         following = solver._generation(run, population, tally)
         assert len(following) == 12
-        # The elite are the same members, not decoded again, and come first.
+        # The elite are the same individuals, not decoded again, and come first.
         assert all(a is b for a, b in zip(following[:3], _ranked(population)[:3], strict=True))
         # The other nine places hold new chromosomes, each decoded once and then improved.
         assert run.search.evaluations - evaluations - (tally.moves - moves) == 9
@@ -655,7 +664,7 @@ def test_a_generation_decodes_mutants_alone_and_offspring_beside_an_elite_parent
     evaluations = recording.evaluations[run]
     assert len(evaluations) == 12 + 9
     assert all(evaluation.parent is None for evaluation in evaluations[:14])
-    elite = {member.digest: member.score.value for member in _ranked(population)[:3]}
+    elite = {individual.digest: individual.score.value for individual in _ranked(population)[:3]}
     assert len(elite) == 3
     offspring = evaluations[14:]
     assert len(offspring) == 7
@@ -684,7 +693,7 @@ def test_each_offspring_crosses_an_elite_parent_with_a_non_elite_one_in_favour_o
     run, tally = _run(ta01()), _Tally()
     population = solver._initial(run, tally)
     solver._generation(run, population, tally)
-    elite = {id(member.genotype) for member in _ranked(population)[:6]}
+    elite = {id(individual.genotype) for individual in _ranked(population)[:6]}
     assert len(calls) == 48
     assert all(id(first) in elite and id(second) not in elite for first, second, _ in calls)
     assert {id(first) for first, _, _ in calls} == elite
@@ -731,7 +740,7 @@ def test_the_algorithm_passes_the_contract(builder: BuilderName) -> None:
         assert result.extras["observed_evaluations"] == result.evaluations == 40
         # Every evaluation is a decoded chromosome or a swap of a descent.
         assert result.evaluations == _extra(result, "decodes") + _extra(result, "descent_moves")
-        assert (_extra(result, "elite_members"), _extra(result, "mutant_members")) == (2, 2)
+        assert (_extra(result, "elite_individuals"), _extra(result, "mutant_individuals")) == (2, 2)
 
 
 @pytest.mark.parametrize(
@@ -859,7 +868,7 @@ _FRESH = """
 import json
 import sys
 
-from dispatchatlas.campaigns.execution import warm_up
+from dispatchatlas.experiments.execution import warm_up
 from dispatchatlas.core import StopCriteria
 from dispatchatlas.solvers.shop.brkga import ShopBrkga
 from tests.helpers import chain_problem, small_job_shop

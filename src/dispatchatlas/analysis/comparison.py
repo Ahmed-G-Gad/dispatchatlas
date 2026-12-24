@@ -33,7 +33,7 @@ def compare_to_baselines(
     """Compare one solver with each baseline.
 
     Args:
-        dataset: The campaign's runs.
+        dataset: The experiment's runs.
         focal: Name of the solver under study.
         baselines: Names of the baselines. ``None`` takes every other solver
             the configuration selects.

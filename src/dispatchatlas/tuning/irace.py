@@ -33,7 +33,7 @@ One run of :meth:`IteratedRacing.tune`, with ``N_param`` the number of parameter
 5. The run ends when the budget is spent or a race would have no more candidates than
    elites. The elites of the last race are the result.
 
-Every experiment is one run, performed by the caller's ``run_batch``, and every
+Every tuning experiment is one run, performed by the caller's ``run_batch``, and every
 record is returned, so that a study can archive its tuning trace. Every random draw
 comes from a generator derived with
 :func:`~dispatchatlas.core.seeds.derive_seed` from the seed of the run, so the same

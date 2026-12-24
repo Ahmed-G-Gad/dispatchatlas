@@ -8,7 +8,8 @@ Source:    https://github.com/ScheduleOpt/benchmarks, folder
 Commit:    af68a647c1d62a342b596d23dcb57011715f3ffd (2026-11-21)
 Read on:   2026-11-24, from the raw files of that commit, unchanged byte for byte
 Licence:   Creative Commons Attribution-ShareAlike 4.0 International (CC-BY-SA-4.0), the
-           licence of the ScheduleOpt repository. These files stay under that licence;
+           licence of the ScheduleOpt repository. Its text is at
+           https://creativecommons.org/licenses/by-sa/4.0/. These files stay under that licence;
            attribute them to the collection and to the authors above, and share any
            adaptation of them under the same licence.
 Format:    first line "jobs machines"; then one line per job with the "machine time" pair of

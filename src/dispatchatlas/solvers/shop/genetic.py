@@ -1,6 +1,6 @@
 """A steady-state genetic algorithm over random keys or job sequences, a job-shop search family.
 
-:class:`ShopSteadyStateGa` breeds one child per iteration and lets it replace one member of
+:class:`ShopSteadyStateGa` breeds one child per iteration and lets it replace one individual of
 its population. It is written once against
 :class:`~dispatchatlas.solvers.shop.representation.Representation`: the population, the
 tournaments, the choice of the parents, the replacement and the draws from the control stream
@@ -50,24 +50,24 @@ class ShopSteadyStateGa:
     (:meth:`~dispatchatlas.solvers.shop.representation.Representation.initial`) from the
     operator stream, all of them before any other draw from it, and evaluates them in the order
     drawn. Both representations therefore start from the same population, and the first
-    evaluation of the run is its first member. The population index of a member is the number of
-    its slot, which a child keeps when it replaces the member. The members of the initial
-    population are older the earlier they were drawn, and a child that enters is the youngest
-    member. A job shop of one job has a single job sequence, which the run evaluates once
-    before it stops.
+    evaluation of the run is its first individual. The population index of an individual is the
+    number of its slot, which a child keeps when it replaces the individual. The individuals of
+    the initial population are older the earlier they were drawn, and a child that enters is the
+    youngest individual. A job shop of one job has a single job sequence, which the run evaluates
+    once before it stops.
 
     **An iteration** breeds one child, evaluates it, and places it, in this order:
 
     1. It draws ``2 * tournament_size + 2`` uniform numbers from the control stream, in one
        call and whatever the outcomes, so that the runs on the two representations read the
        same numbers at the same iteration. The first ``2 * tournament_size`` are the
-       contestants of two tournaments, drawn with replacement: a number ``u`` names the member
-       of population index ``floor(u * population_size)``. The next number decides the
+       contestants of two tournaments, drawn with replacement: a number ``u`` names the
+       individual of population index ``floor(u * population_size)``. The next number decides the
        crossover, and the last the mutation.
     2. Each tournament selects its fittest contestant: the one of the lowest score and, among
        equal scores, of the lowest population index. The fitter of the two winners is the
        first parent and the other the second. When their scores are equal, the one of the
-       lower population index is the first. A member that wins both tournaments is both
+       lower population index is the first. An individual that wins both tournaments is both
        parents.
     3. When the crossover number lies below ``crossover_rate``, the child is the
        representation's recombination of the first and the second parent, in this order.
@@ -76,10 +76,10 @@ class ShopSteadyStateGa:
        changes the child.
     5. The child is evaluated, with the first parent as its parent for the observer, whatever
        the draws decided: a child that equals its first parent counts as an evaluation too.
-    6. The child replaces the worst member of the population when its score is no worse than
-       that member's. The worst member has the highest score and, among members of equal
-       score, is the oldest. A child of a worse score than the worst member is dropped.
-       Neither representation rejects duplicates: a child equal to a member enters the
+    6. The child replaces the worst individual of the population when its score is no worse than
+       that individual's. The worst individual has the highest score and, among individuals of
+       equal score, is the oldest. A child of a worse score than the worst individual is dropped.
+       Neither representation rejects duplicates: a child equal to an individual enters the
        population like any other.
 
     **Recombination.** Each representation recombines in its own way, with the fitter parent
@@ -93,19 +93,19 @@ class ShopSteadyStateGa:
     the child does. ``sequence_crossover="jox"`` selects the job-based order crossover
     (:func:`~dispatchatlas.solvers.shop.representation.job_order_crossover`, Ono, Yamamura and
     Kobayashi 1996, doi:10.1109/ICEC.1996.542658) instead, in which a job keeps its positions
-    in the first parent with that probability, so that its match to the keys' crossover is
+    in the first parent with that probability, so that its counterpart to the keys' crossover is
     weaker.
 
     **Mutation.** A move of random keys redraws one key (``key_move="redraw"``) or perturbs
     two keys by normal steps of standard deviation ``key_step``, reflected into [0, 1]
     (``"perturb"``). A move of a job sequence is one insert or one swap (``sequence_move``).
-    Each key move is matched to a sequence move, as in
+    Each key move is paired with a sequence move, as in
     :class:`~dispatchatlas.solvers.shop.annealing.ShopAnnealing`: the redrawn key to the
     insert, and the two perturbed keys to the swap, for a ``key_step`` that
     :func:`~dispatchatlas.solvers.shop.distance.calibrate_step` sets so that their median
     distance is the swap's. The defaults are the redrawn key and the insert, a pair without a
     step to set. ``sequence_move="mixed"``, a swap or an insert with probability one half
-    each, is accepted, but no key move is matched to it.
+    each, is accepted, but no key move is paired with it.
 
     **Budget.** The initial population counts toward the budget like every other evaluation,
     and every iteration evaluates one child, so a run under an evaluation limit makes exactly
@@ -113,7 +113,7 @@ class ShopSteadyStateGa:
     and an iteration limit counts children.
 
     **Local search.** With ``local_search``, the run is a Baldwinian memetic algorithm: every
-    evaluated genotype, a member of the initial population or a child, is decoded by the
+    evaluated genotype, an individual of the initial population or a child, is decoded by the
     builder as above, and the machine orders of its schedule then go to
     :func:`~dispatchatlas.solvers.shop.tabu.critical_block_descent`, the descent of
     :class:`~dispatchatlas.solvers.shop.brkga.ShopBrkga`. It is a best-improvement descent
@@ -142,19 +142,19 @@ class ShopSteadyStateGa:
     the swaps it applied.
 
     Besides the measures of the run and of its
-    :class:`~dispatchatlas.solvers.shop.observers.TrajectoryObserver`, which sees every member
-    of the initial population and every child, as a move of its first parent, the extras of
-    the result hold ``replacement_share`` once a child has been evaluated: the share of the
-    children that entered the population.
+    :class:`~dispatchatlas.solvers.shop.observers.TrajectoryObserver`, which sees every
+    individual of the initial population and every child, as a move of its first parent, the
+    extras of the result hold ``replacement_share`` once a child has been evaluated: the share of
+    the children that entered the population.
 
     Attributes:
         representation: ``"keys"`` or ``"sequence"``
             (:data:`~dispatchatlas.solvers.shop.family.REPRESENTATIONS`).
         builder: The schedule builder, one of
             :data:`~dispatchatlas.solvers.shop.decoding.BUILDERS`.
-        population_size: The number of members, an integer of at least 2.
+        population_size: The number of individuals, an integer of at least 2.
         tournament_size: The number of contestants of each tournament, an integer of at
-            least 1. With 1 a parent is a member drawn at random.
+            least 1. With 1 a parent is an individual drawn at random.
         crossover_rate: The probability, in [0, 1], that the child is a recombination of its
             parents and not a copy of the first.
         mutation_rate: The probability, in [0, 1], that one move changes the child.
@@ -192,7 +192,7 @@ class ShopSteadyStateGa:
         family="population",
         summary="Evolves a population of random keys or job sequences one child at a time: "
         "two tournament winners are recombined, the child may be mutated by one move, and it "
-        "replaces the worst member when it is no worse.",
+        "replaces the worst individual when it is no worse.",
         references=(
             "bean1994genetic",
             "bierwirth1995generalized",
@@ -201,7 +201,7 @@ class ShopSteadyStateGa:
             "nowicki1996fast",
         ),
         supports=JOB_SHOP_FEATURES,
-        shape="job-shop",
+        structure="job-shop",
     )
 
     def __post_init__(self) -> None:
@@ -238,12 +238,12 @@ class ShopSteadyStateGa:
         with search:
             # The whole population is drawn before any other draw from the operator stream.
             genotypes = [representation.initial(run.operators) for _ in range(self.population_size)]
-            members = [self._individual(run, genotypes[0], None, tally)]
+            individuals = [self._individual(run, genotypes[0], None, tally)]
             if shop.jobs > 1:
-                members.extend(
+                individuals.extend(
                     self._individual(run, genotype, None, tally) for genotype in genotypes[1:]
                 )
-                self._breed(run, _Population(members), tally)
+                self._breed(run, _Population(individuals), tally)
         run.finish()
         if self.local_search:
             search.extras.update(descent_evaluations=tally.evaluations, descent_moves=tally.moves)
@@ -274,11 +274,14 @@ class ShopSteadyStateGa:
                 *picks, crossing, mutating = control.random(width).tolist()
                 slots = [int(draw * size) for draw in picks]
                 first, second = population.parents(slots[:contests], slots[contests:])
-                parent = population.members[first]
+                parent = population.individuals[first]
                 genotype = parent.genotype
                 if crossing < self.crossover_rate:
                     genotype = representation.recombine(
-                        genotype, population.members[second].genotype, operators, self.inheritance
+                        genotype,
+                        population.individuals[second].genotype,
+                        operators,
+                        self.inheritance,
                     )
                 if mutating < self.mutation_rate:
                     genotype = representation.move(genotype, operators)
@@ -322,36 +325,39 @@ class _Tally:
 
 
 class _Population[G]:
-    """The members of a steady-state population, by slot, and the keys that order them.
+    """The individuals of a steady-state population, by slot, and the keys that order them.
 
-    A slot keeps its number when a child replaces its member, and the number is the member's
-    population index. The age of a member is the order in which it entered the population: the
-    members of the initial population in slot order, then each child that replaced a member.
+    A slot keeps its number when a child replaces its individual, and the number is the
+    individual's population index. The age of an individual is the order in which it entered the
+    population: the individuals of the initial population in slot order, then each child that
+    replaced an individual.
 
     Args:
-        members: The evaluated members of the initial population, in slot order.
+        individuals: The evaluated individuals of the initial population, in slot order.
 
     Attributes:
-        members: The member of each slot.
+        individuals: The individual of each slot.
     """
 
-    __slots__ = ("_age", "_births", "_fit", "members")
+    __slots__ = ("_age", "_births", "_fit", "individuals")
 
-    def __init__(self, members: Sequence[Evaluated[G]]) -> None:
-        self.members = list(members)
+    def __init__(self, individuals: Sequence[Evaluated[G]]) -> None:
+        self.individuals = list(individuals)
         # One key per slot that sorts the slots as selection does: the lowest score first and,
         # among equal scores, the lowest slot.
-        self._fit = [(m.score.violation, m.score.value, slot) for slot, m in enumerate(members)]
+        self._fit = [(m.score.violation, m.score.value, slot) for slot, m in enumerate(individuals)]
         # And one that sorts them as replacement does: the highest score first and, among equal
         # scores, the oldest. A lower birth number is older, so the key holds its negative.
-        self._age = [(m.score.violation, m.score.value, -slot) for slot, m in enumerate(members)]
-        self._births = len(self.members)
+        self._age = [
+            (m.score.violation, m.score.value, -slot) for slot, m in enumerate(individuals)
+        ]
+        self._births = len(self.individuals)
 
     def parents(self, left: Sequence[int], right: Sequence[int]) -> tuple[int, int]:
         """Return the slots of the first and of the second parent of two tournaments.
 
-        Each tournament selects the fittest of the members at its slots, and the fitter of the
-        two winners is the first parent.
+        Each tournament selects the fittest of the individuals at its slots, and the fitter of
+        the two winners is the first parent.
 
         Args:
             left: The slots of the contestants of the first tournament.
@@ -362,21 +368,21 @@ class _Population[G]:
         return (one, other) if fit[one] <= fit[other] else (other, one)
 
     def worst(self) -> int:
-        """Return the slot of the worst member, the oldest of the members of equal score."""
+        """Return the slot of the worst individual, the oldest of the individuals of equal score."""
         age = self._age
         return age.index(max(age))
 
     def admit(self, child: Evaluated[G]) -> bool:
-        """Replace the worst member by ``child`` unless the child's score is worse than its.
+        """Replace the worst individual by ``child`` unless the child's score is worse than its.
 
         Returns:
-            Whether the child replaced the worst member.
+            Whether the child replaced the worst individual.
         """
         slot = self.worst()
         score = child.score
-        if score > self.members[slot].score:
+        if score > self.individuals[slot].score:
             return False
-        self.members[slot] = child
+        self.individuals[slot] = child
         self._fit[slot] = (score.violation, score.value, slot)
         self._age[slot] = (score.violation, score.value, -self._births)
         self._births += 1

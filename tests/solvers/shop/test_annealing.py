@@ -30,8 +30,8 @@ from tests.solvers.shop.contract import check_contract
 from tests.solvers.shop.families import PAIRED_BUILDERS, Recording, one_job, untimed
 from tests.solvers.shop.instances import ta01
 
-# The matched pairs of moves: one key redrawn with the insert, two keys perturbed with the swap.
-MATCHED: list[tuple[KeyMove, SequenceMove]] = [("redraw", "insert"), ("perturb", "swap")]
+# The paired moves: one key redrawn with the insert, two keys perturbed with the swap.
+PAIRED_MOVES: list[tuple[KeyMove, SequenceMove]] = [("redraw", "insert"), ("perturb", "swap")]
 
 # A step of two perturbed keys within the range that calibrate_step gives on Taillard's shops.
 STEP = 0.6
@@ -59,7 +59,7 @@ def _serialised(problem: Problem, result: Any) -> str:
 # ------------------------------------------------------------- common start
 
 
-@pytest.mark.parametrize(("key_move", "sequence_move"), MATCHED)
+@pytest.mark.parametrize(("key_move", "sequence_move"), PAIRED_MOVES)
 @pytest.mark.parametrize("builder", PAIRED_BUILDERS)
 @pytest.mark.parametrize("make", PROBLEMS)
 def test_both_annealing_variants_start_from_the_same_schedule(
@@ -114,7 +114,7 @@ def test_every_annealing_run_ends_at_its_evaluation_limit(evaluations: int) -> N
     # Five samples make ten calibration evaluations: the calibration ends at the eleventh.
     samples = 5
     for builder in PAIRED_BUILDERS:
-        for key_move, sequence_move in MATCHED:
+        for key_move, sequence_move in PAIRED_MOVES:
             results = [
                 solver.solve(small_job_shop(), StopCriteria(max_evaluations=evaluations), seed=9)
                 for solver in _variants(
@@ -158,7 +158,7 @@ def test_the_last_move_is_decided_at_the_final_temperature(make: Callable[[], Pr
 # ------------------------------------------------------------- calibration
 
 
-@pytest.mark.parametrize(("key_move", "sequence_move"), MATCHED)
+@pytest.mark.parametrize(("key_move", "sequence_move"), PAIRED_MOVES)
 def test_the_temperatures_follow_the_calibration_heuristic(
     key_move: KeyMove, sequence_move: SequenceMove, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -327,7 +327,7 @@ def test_annealing_runs_under_an_iteration_or_a_time_limit_alone(
 # ------------------------------------------------------------------ results
 
 
-@pytest.mark.parametrize(("key_move", "sequence_move"), [*MATCHED, ("redraw", "mixed")])
+@pytest.mark.parametrize(("key_move", "sequence_move"), [*PAIRED_MOVES, ("redraw", "mixed")])
 @pytest.mark.parametrize("builder", BUILDERS)
 def test_annealing_passes_the_contract(
     builder: BuilderName, key_move: KeyMove, sequence_move: SequenceMove
@@ -380,7 +380,7 @@ def test_annealing_evaluates_the_single_sequence_of_one_job_and_stops(
     problem = one_job(operations)
     recording = Recording(monkeypatch)
     for builder in BUILDERS:
-        for key_move, sequence_move in MATCHED:
+        for key_move, sequence_move in PAIRED_MOVES:
             for solver in _variants(builder, key_move=key_move, sequence_move=sequence_move):
                 result = solver.solve(problem, StopCriteria(max_evaluations=30), seed=3)
                 assert result.evaluations == 1
@@ -388,7 +388,7 @@ def test_annealing_evaluates_the_single_sequence_of_one_job_and_stops(
                 assert result.value == sum(step + 2 for step in range(operations))
                 assert result.extras["calibration_evaluations"] == 0
                 assert "initial_temperature" not in result.extras
-    assert len(recording.finished) == 2 * len(MATCHED) * len(BUILDERS)
+    assert len(recording.finished) == 2 * len(PAIRED_MOVES) * len(BUILDERS)
 
 
 @pytest.mark.parametrize(

@@ -1,13 +1,13 @@
 """Firefly Algorithm (Yang 2009).
 
-Each iteration moves every vector ``x_i`` towards every member ``x_j`` that
-scored better at the start of the iteration, in member order:
+Each iteration moves every vector ``x_i`` towards every vector ``x_j`` that
+scored better at the start of the iteration, in index order:
 
     x_i <- x_i + beta0 e^(-gamma r^2) (x_j - x_i) + alpha_t (u - 1/2)
 
 where ``r`` is the current distance between the two vectors, ``u`` a fresh
 uniform vector, ``beta0 = 1`` the attraction at zero distance and ``gamma`` how
-fast it decays with distance. A member that no other member beats takes the
+fast it decays with distance. A candidate solution that no other one beats takes the
 random term alone, the paper's rule for the best one. ``gamma = 1`` and
 ``alpha_0 = 0.25`` are the defaults of Yang's reference implementation, and the
 noise weight falls geometrically, ``alpha_t = alpha_0 theta^t`` at iteration
@@ -18,8 +18,8 @@ scale of the search space as the method prescribes.
 Every vector is evaluated once per iteration, after all its moves, as in
 Yang's reference implementation: comparisons use the scores and positions of
 the previous iteration, and a moved vector replaces the old one whatever its
-score. The cost per iteration is therefore one evaluation per member plus a
-number of vector operations quadratic in the population size.
+score. The cost per iteration is therefore one evaluation per candidate solution plus a
+number of vector operations quadratic in the size of the swarm.
 """
 
 from __future__ import annotations

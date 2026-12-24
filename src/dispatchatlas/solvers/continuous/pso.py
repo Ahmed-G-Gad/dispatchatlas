@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 from dispatchatlas.core.solver import SolverInfo
-from dispatchatlas.solvers.continuous.core import Ordered, Run, initial_population
+from dispatchatlas.solvers.continuous.core import Ordered, Run, initial_points
 from dispatchatlas.solvers.continuous.encoded import EncodedSolver
 
 __all__ = ["ParticleSwarmOptimization"]
@@ -33,7 +33,7 @@ class ParticleSwarmOptimization(EncodedSolver):
     random keys they are not clipped. Velocities start uniform within their limits.
 
     Attributes:
-        population_size: Particles.
+        swarm_size: Number of particles.
         inertia_start: Inertia weight at the start of the run.
         inertia_end: Inertia weight at the end of the run.
         cognitive: Acceleration ``c1`` toward the particle's own best.
@@ -42,7 +42,7 @@ class ParticleSwarmOptimization(EncodedSolver):
             each step to the dynamic range of its coordinate.
     """
 
-    population_size: int = 30
+    swarm_size: int = 30
     inertia_start: float = 0.9
     inertia_end: float = 0.4
     cognitive: float = 2.0
@@ -66,8 +66,8 @@ class ParticleSwarmOptimization(EncodedSolver):
 
     def __post_init__(self) -> None:
         super().__post_init__()
-        if self.population_size < 1:
-            raise ValueError("population_size must be at least 1")
+        if self.swarm_size < 1:
+            raise ValueError("swarm_size must be at least 1")
         if not (0.0 <= self.inertia_end <= self.inertia_start):
             raise ValueError("the inertia weight must satisfy 0 <= inertia_end <= inertia_start")
         if self.cognitive < 0.0 or self.social < 0.0:
@@ -82,8 +82,8 @@ class ParticleSwarmOptimization(EncodedSolver):
     def optimize[F: Ordered](self, run: Run[F], rng: random.Random) -> None:
         """Move the swarm until the run is exhausted."""
         box = run.box
-        size = self.population_size
-        positions, fitness = initial_population(run, size, rng)
+        size = self.swarm_size
+        positions, fitness = initial_points(run, size, rng)
         limits = [self.velocity_limit * width for width in box.widths]
         velocities = [[rng.uniform(-limit, limit) for limit in limits] for _ in range(size)]
         bests = [list(position) for position in positions]

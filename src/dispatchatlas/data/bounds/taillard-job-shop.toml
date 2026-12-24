@@ -6,8 +6,8 @@
 # and whether the two are equal (optimal), then one inline table per source, named by its
 # bibliography key, with the values that source prints:
 #
-#   upper        the best known upper bound it lists
-#   lower        the best known lower bound it lists
+#   upper        the best-known upper bound it lists
+#   lower        the best-known lower bound it lists
 #   found_upper  an upper bound it reports as newly found, printed in bold, if any
 #   where        the table and page that print the values
 #

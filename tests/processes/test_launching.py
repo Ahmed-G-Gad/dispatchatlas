@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 
 from dispatchatlas.processes.launching import launch_detached
-from dispatchatlas.processes.snapshots import end_process, is_running
+from dispatchatlas.processes.snapshot import end_process, is_running
 from tests.processes.helpers import ROOT, gone, wait_for, windows_only
 
 

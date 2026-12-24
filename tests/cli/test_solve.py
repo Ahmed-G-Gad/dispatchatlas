@@ -221,4 +221,6 @@ def test_check_rejects_a_document_that_holds_no_schedule(cli: Cli, tmp_path: Pat
     problem = save_problem(chain_problem(), tmp_path / "chain.json")
     result = cli("check", problem, problem)
     assert result.code == 1
-    assert "is not a schedule document, a result document, or a campaign run record" in result.err
+    assert (
+        "is not a schedule document, a result document, or an experiment run record" in result.err
+    )

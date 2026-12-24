@@ -53,7 +53,9 @@ __all__ = [
     "simultaneous_confidence",
 ]
 
-type IntervalDecision = Literal["material", "direction", "equivalence", "opposite", "inconclusive"]
+type IntervalDecision = Literal[
+    "above-margin", "direction", "equivalence", "opposite", "inconclusive"
+]
 """What an interval shows against a margin. See :func:`interval_decision` for each rule."""
 
 type Differences = Sequence[float] | Mapping[str, Sequence[float]]
@@ -167,8 +169,8 @@ def interval_decision(
 
     The rules apply in this order:
 
-    - ``"material"``: ``low`` is above the margin and ``supported`` is true. The shift is shown to
-      be too large to ignore.
+    - ``"above-margin"``: ``low`` is above the margin and ``supported`` is true. The shift is
+      shown to be too large to ignore.
     - ``"direction"``: ``low`` is above the margin without that support, or ``low`` is above zero
       and ``high`` is at least the margin. The shift is shown to be positive and may be too small
       to matter.
@@ -198,7 +200,7 @@ def interval_decision(
     if not low <= high:
         raise ConfigError(f"the bounds {low!r} and {high!r} form no interval")
     if low > bound:
-        return "material" if supported else "direction"
+        return "above-margin" if supported else "direction"
     if low > 0.0 and high >= bound:
         return "direction"
     if -bound < low and high < bound:
@@ -264,7 +266,7 @@ def paired_contrast(
 
     The interval and the p-values are taken over all differences together. For grouped
     differences, :func:`group_median_interval` at the same confidence gives the support that the
-    decision ``"material"`` needs. Differences without groups have no such support, so their
+    decision ``"above-margin"`` needs. Differences without groups have no such support, so their
     decision is at most ``"direction"``. All tests use Pratt's treatment of zeros. At
     ``confidence = 1 - 2 a``, the lower bound of the interval lies above zero, or above the margin,
     when the test of that question rejects at the level ``a``, and the interval lies inside the
@@ -273,7 +275,7 @@ def paired_contrast(
 
     Args:
         name: The label of the contrast.
-        differences: One finite difference per matched pair, at least one, positive where the
+        differences: One finite difference per pair, at least one, positive where the
             first treatment is better. A mapping holds them by group, such as the problem
             instance.
         margin: The largest shift too small to matter, positive and finite, in the units of the

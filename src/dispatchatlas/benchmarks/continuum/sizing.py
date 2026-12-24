@@ -1,11 +1,11 @@
-"""Numbers of nodes per tier, platforms matched to a workflow, and restricted eligibility.
+"""Numbers of nodes per tier, platforms sized for a workflow, and restricted eligibility.
 
 A platform described by the share of its nodes in each tier can have any
 number of nodes. :func:`tier_counts` splits a number of nodes by the shares,
 and :func:`equivalent_cores` gives the throughput of the resulting platform,
 counted in cores of its fastest tier.
 
-:func:`balanced_node_count` matches the number of nodes to a workflow. No
+:func:`balanced_node_count` fits the number of nodes to a workflow. No
 schedule is shorter than the critical path of the workflow, nor shorter than
 its total work divided by the throughput of the platform. The two bounds are
 equal when the throughput, in fastest cores, equals the average parallelism of

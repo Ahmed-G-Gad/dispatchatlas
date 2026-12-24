@@ -162,7 +162,7 @@ def test_a_problem_is_a_job_shop_of_the_requested_size() -> None:
     assert problem.id == "taillard-job-shop-seeded-6x4-3"
     assert problem.family == FAMILY
     assert problem.size == 24
-    assert problem.shapes == {"job-shop"}
+    assert problem.structures == {"job-shop"}
     assert problem.objectives == ("makespan",)
     assert dict(problem.metadata) == {
         "jobs": 6,
@@ -189,7 +189,7 @@ def test_a_problem_is_a_job_shop_of_the_requested_size() -> None:
 def test_the_smallest_sizes_build(jobs: int, machines: int) -> None:
     problem = taillard_job_shop_seeded(jobs, machines, 2)
     assert problem.size == jobs * machines
-    assert problem.shapes == {"job-shop"}
+    assert problem.structures == {"job-shop"}
 
 
 def test_a_problem_decodes_to_a_feasible_schedule() -> None:

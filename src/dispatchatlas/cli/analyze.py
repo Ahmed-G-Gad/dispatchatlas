@@ -1,4 +1,4 @@
-"""``dispatchatlas analyze``: the analysis bundle of a campaign."""
+"""``dispatchatlas analyze``: the analysis bundle of an experiment."""
 
 from __future__ import annotations
 
@@ -14,7 +14,6 @@ from dispatchatlas.analysis import AnalysisConfig, write_bundle
 from dispatchatlas.analysis.bundle import FIGURE_FORMATS, MANIFEST_FILE
 from dispatchatlas.analysis.manifest import MANIFEST_ARTIFACT
 from dispatchatlas.analysis.stats.corrections import CORRECTIONS
-from dispatchatlas.campaigns.store import PLAN_FILE
 from dispatchatlas.cli._common import (
     PROG,
     CommandError,
@@ -28,6 +27,7 @@ from dispatchatlas.cli._common import (
     positive_integer,
 )
 from dispatchatlas.core.errors import ConfigError
+from dispatchatlas.experiments.store import PLAN_FILE
 
 __all__ = ["register"]
 
@@ -58,8 +58,8 @@ def register(commands: Commands) -> None:
         commands,
         "analyze",
         _analyze,
-        "Write the analysis bundle of a campaign: tables, figures, and a manifest.",
-        description="Analyse the runs of a campaign directory and write the analysis bundle: "
+        "Write the analysis bundle of an experiment: tables, figures, and a manifest.",
+        description="Analyse the runs of an experiment directory and write the analysis bundle: "
         "an index, per-protocol tables in Markdown, CSV, and LaTeX, figures, the caveats of "
         "the analysis, and a manifest with the settings and every file's SHA-256 digest. "
         "Settings come from --config, then from the options. With --focal, the bundle also "
@@ -71,7 +71,7 @@ def register(commands: Commands) -> None:
         f"  {PROG} analyze results/shop-baselines --output analysis --focal tabu-search "
         "--baseline random-search",
     )
-    parser.add_argument("campaign_dir", metavar="CAMPAIGN_DIR", help="campaign directory")
+    parser.add_argument("experiment_dir", metavar="EXPERIMENT_DIR", help="experiment directory")
     parser.add_argument("--output", metavar="DIR", required=True, help="bundle directory")
     parser.add_argument(
         "--config",
@@ -175,11 +175,11 @@ def _analysis_config(arguments: argparse.Namespace) -> AnalysisConfig:
 
 
 def _analyze(arguments: argparse.Namespace) -> int:
-    directory = Path(arguments.campaign_dir)
+    directory = Path(arguments.experiment_dir)
     if not (directory / PLAN_FILE).is_file():
         raise CommandError(
-            f"{directory} is not a campaign directory: it has no {PLAN_FILE}",
-            hint=f"pass the directory that '{PROG} campaign run' reported",
+            f"{directory} is not an experiment directory: it has no {PLAN_FILE}",
+            hint=f"pass the directory that '{PROG} experiment run' reported",
         )
     config = _analysis_config(arguments)
     target = write_bundle(
@@ -199,8 +199,8 @@ def _analyze(arguments: argparse.Namespace) -> int:
     report = {
         "directory": target,
         "manifest": target / MANIFEST_FILE,
-        "campaign": manifest["campaign"]["id"],
-        "config_hash": manifest["campaign"]["config_hash"],
+        "experiment": manifest["experiment"]["id"],
+        "config_hash": manifest["experiment"]["config_hash"],
         "protocols": protocols,
         "files": sorted(manifest["files"]),
         "figures": manifest["figures"],
@@ -213,7 +213,7 @@ def _analyze(arguments: argparse.Namespace) -> int:
     emit_fields(
         [
             ("bundle", target),
-            ("campaign", f"{report['campaign']} (config hash {report['config_hash'][:12]})"),
+            ("experiment", f"{report['experiment']} (config hash {report['config_hash'][:12]})"),
             ("protocols", report["protocols"]),
             ("files", f"{len(report['files'])}, listed with their digests in {MANIFEST_FILE}"),
             (

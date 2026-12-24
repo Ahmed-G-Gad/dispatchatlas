@@ -231,7 +231,7 @@ def test_a_rule_completes_within_a_limit_of_one_evaluation(rule: Rule) -> None:
 
 
 @pytest.mark.parametrize("rule", RULES)
-def test_a_problem_without_the_job_shop_shape_is_refused(rule: Rule) -> None:
+def test_a_problem_without_the_job_shop_structure_is_refused(rule: Rule) -> None:
     problem = random_problem(1, tasks=8, max_modes=1, pools=0)
     assert not rule.info.accepts(problem)
     with pytest.raises(UnsupportedProblemError):
@@ -256,7 +256,7 @@ def test_each_rule_describes_itself(rule: Rule, solver_id: str, sources: set[str
     info = rule.info
     assert info.id == solver_id
     assert info.family == "dispatching-rule"
-    assert info.shape == "job-shop"
+    assert info.structure == "job-shop"
     assert info.supports == JOB_SHOP_FEATURES
     assert not info.stochastic
     assert not info.iterative

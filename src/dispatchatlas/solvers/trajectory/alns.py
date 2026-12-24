@@ -8,8 +8,8 @@ wheel in proportion to their weights, destroy and repair independently.
 Destroy operators, on the current decoded schedule:
 
 - **random**: ``q`` items drawn uniformly.
-- **worst**: items whose tasks waited longest after they were ready, the waiting
-  time standing in for the cost an item adds.
+- **worst**: items whose tasks waited longest after they were ready. The waiting
+  time is the measure of the cost an item adds.
 - **related**: the relatedness removal of Shaw (1998): a random item, then items
   related to a random already-removed one, relatedness being closeness of start
   times plus a unit penalty when the two items share no resource.
@@ -106,11 +106,11 @@ def _related_removal(determinism: float) -> _Destroy:
         removed = [rng.choice(current.sequence)]
         remaining = [item for item in current.sequence if item != removed[0]]
         while len(removed) < count:
-            anchor = rng.choice(removed)
+            reference = rng.choice(removed)
 
-            def relatedness(item: int, anchor: int = anchor) -> tuple[float, int]:
-                shared = 0.0 if resources[item] & resources[anchor] else 1.0
-                return abs(starts[item] - starts[anchor]) / horizon + shared, item
+            def relatedness(item: int, reference: int = reference) -> tuple[float, int]:
+                shared = 0.0 if resources[item] & resources[reference] else 1.0
+                return abs(starts[item] - starts[reference]) / horizon + shared, item
 
             remaining.sort(key=relatedness)
             item = _pick(remaining, rng, determinism)

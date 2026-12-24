@@ -1,17 +1,17 @@
 """Teaching-Learning-Based Optimization (Rao, Savsani and Vakharia 2011).
 
-Each iteration runs two greedy phases over the population:
+Each iteration runs two greedy phases over the swarm:
 
-1. Every member ``x`` proposes ``x + r (b - F m)``, where ``b`` is the best
-   member and ``m`` the mean of the population, both taken when the phase
+1. Every candidate solution ``x`` proposes ``x + r (b - F m)``, where ``b`` is the best
+   one and ``m`` the mean of the swarm, both taken when the phase
    starts, ``r`` is a uniform scalar and ``F``, 1 or 2 with equal probability,
    sets how much of the mean is subtracted.
-2. Every member ``x`` then draws another member ``y`` and proposes
+2. Every candidate solution ``x`` then draws another one ``y`` and proposes
    ``x + r (x - y)`` if ``x`` is better than ``y``, otherwise ``x + r (y - x)``:
-   a step away from worse members and towards better ones.
+   a step away from worse candidate solutions and towards better ones.
 
-A proposal replaces the member only if it is better, so each iteration costs
-two evaluations per member. ``r`` and ``F`` are drawn once per proposal.
+A proposal replaces the candidate solution only if it is better, so each iteration costs
+two evaluations per candidate solution. ``r`` and ``F`` are drawn once per proposal.
 Črepinšek, Liu and Mernik (2012) report that the published description omits a
 step of the authors' implementation, gives wrong formulae for the number of
 evaluations, and wrongly presents the method as free of parameters of its own.
@@ -36,14 +36,14 @@ class TeachingLearningBasedOptimization(SwarmMethod):
     info: ClassVar[SolverInfo] = method_info(
         "teaching-learning-based-optimization",
         "Teaching-Learning-Based Optimization",
-        "Moves each vector towards the best member and away from the population mean, "
-        "then towards a better or away from a worse random member, keeping each move "
+        "Moves each vector towards the best vector and away from the mean of the swarm, "
+        "then towards a better or away from a worse random one, keeping each move "
         "only if it improves the vector.",
         "rao2011teaching",
     )
 
     def step(self, swarm: Swarm) -> None:
-        """Run the phase guided by the best member, then the pairwise phase."""
+        """Run the phase guided by the best vector, then the pairwise phase."""
         rng = swarm.rng
         best = swarm.positions[swarm.leader()].copy()
         mean = centroid(swarm.positions)
