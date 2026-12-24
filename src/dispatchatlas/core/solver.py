@@ -44,7 +44,7 @@ SOLVER_FAMILIES: Mapping[str, str] = FrozenMap(
         "list-scheduling": "Ranks tasks, then maps each to the resource that finishes it first.",
         "constructive": "Builds a schedule step by step with look-ahead or insertion.",
         "local-search": "Improves one solution through neighbourhood moves.",
-        "population": "Evolves a population of individuals through variation and selection.",
+        "population": "Improves a set of solutions by variation and selection or a learned model.",
         "swarm": "Moves a swarm of candidate solutions by update rules.",
         "multi-objective": "Approximates the Pareto front of several objectives.",
         "exact": "Proves optimality or infeasibility with a mathematical model.",

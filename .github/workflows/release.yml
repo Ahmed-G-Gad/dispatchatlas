@@ -23,6 +23,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.14.0"
+          require-checksums: true
           python-version: "3.12"
           enable-cache: false
       - name: Check that the tag names the project version
@@ -34,7 +35,7 @@ jobs:
             echo "the tag $TAG does not match the project version $version" >&2
             exit 1
           fi
-      - run: uv build
+      - run: uv build --no-sources
       - run: uvx twine@7.0.0 check --strict dist/*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
