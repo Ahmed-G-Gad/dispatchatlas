@@ -244,14 +244,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   exceeded its budget (its charge is then the budget's seconds, or its own
   charge under a budget without seconds, its measured `wall` beside it), and
   the summary counts them in `over_budget`. An overrun that a later event
-  overtakes is still relabelled `overtaken`, and its `over_budget` keeps the
+  overtakes is relabelled `overtaken`, and its `over_budget` keeps the
   verdict.
 - `exact=True` on `wilcoxon_signed_rank`, `signed_rank_interval` and
   `tost_signed_rank` keeps the exact (or exact conditional) null above
   `WILCOXON_EXACT_LIMIT` non-zero pairs, computed in floating-point
-  probabilities. Up to the limit, and by default, results are unchanged.
-- The docstrings, the method register and the analysis guide now state the
-  `exact=True` rule, and count `WILCOXON_EXACT_LIMIT` in non-zero pairs.
+  probabilities. The default is `exact=False`.
 - `PlanningContext.decode(plan)` builds a plan as `evaluate` does, at the
   same cost, and returns the plan as built: the serial scheme's placement
   order and the node each negative mode took, for a planner that holds the
@@ -260,9 +258,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   computed before any answer and adopted at its decision time whatever its
   charge, which is recorded. `config["start"]` records the start of every run.
 - `PlanningContext.evaluate` records an evaluation that improves the pass's
-  best in `context.anytime`, as its documentation says, so an anytime curve
-  holds every improvement of the pass.
-
+  best in `context.anytime`, so an anytime curve holds every improvement of
+  the pass.
 - A scheduling data model: tasks with alternative modes, renewable resources
   of any capacity, dependencies with time lags and network transfers, release
   times, due dates, hard deadlines, sequence-dependent setups, and permutation
@@ -381,9 +378,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   follows one, the swarm family included, records `schedule_clock` and
   `schedule_progress` in the extras of its result. Under a time limit with
   `"binding"`, a run of an iterative solver is not replayed. Each of these
-  settings enters the config hash only
-  when it is set to other than its default, so a campaign file without them
-  keeps its config hash, seeds, and run ids.
+  settings enters the config hash only when it is set to other than its
+  default, so writing out a default changes no config hash, seed, or run id.
 - `dispatchatlas.campaigns.fairness.assess_outcomes` compares the completed
   runs of a campaign with its plan: for each protocol, the stop reasons of
   the iterative solvers' runs, whether they diverge, the solvers whose runs
@@ -601,8 +597,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   disjunctive graph of a schedule: machine orders, heads and tails, and
   critical blocks.
 - Equivalence statistics, including `t_sf` and `t_ppf`. `wilcoxon_signed_rank`
-  takes `alternative` and `zero_method`, Wilcoxon's or Pratt's treatment of
-  zeros, and keeps every two-sided result as it was. `tost_paired_t`,
+  takes `alternative`, two-sided by default, and `zero_method`, Wilcoxon's or
+  Pratt's treatment of zeros. `tost_paired_t`,
   `tost_signed_rank` and `equivalence_report` test equivalence within a
   margin by two one-sided tests.
 - The reference bounds of Taillard's job shops ta01 to ta50, each with the
@@ -614,8 +610,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A solver entry may cap the time of its runs with `time_caps`, in seconds by
   protocol name and problem id. A capped run stops at its time limit, its
   record states the cap, `Run.censored` reads it, and `estimate` counts the
-  run as timed. A campaign without caps keeps its configuration hash, its
-  documents and its records.
+  run as timed. The caps enter the configuration hash, the documents and the
+  records only when they are set.
 - `dispatchatlas.campaigns.costs`: `CostModel`, the mean seconds per
   evaluation of each group of run records with the count of runs behind it. Also
   added are `first_fitting`, the first of a sequence of candidate configurations
@@ -639,8 +635,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   callback of OR-Tools where it has one, and otherwise from the bound it holds
   with each solution, and states which in `extras["bound_callback"]`. A
   result document and a run record hold them under `bounds` only when there
-  are some, so existing documents, records and hashes do not change. The result
-  hash covers the values of the bounds, not their times.
+  are some. The result hash covers the values of the bounds, not their times.
 - Job-shop random sampling (`shop-random-sampling`) and simulated annealing
   (`shop-simulated-annealing`), each one solver whose control logic runs
   unchanged on random keys or job sequences, with one builder. The two variants
@@ -729,14 +724,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   longer one.
 - `solvers list`, `solvers show` with its JSON document, and the solver
   catalogue state the shape that a solver requires (`SolverInfo.shape`), such as
-  `job-shop`, when it has one. A solver without a shape is listed as it was.
+  `job-shop`, when it has one.
 - `cp-sat` documents and tests its model of workflow placement on the edge-fog-cloud
   continuum as the exact baseline: node choice as modes, node capacities above one
   as cumulative resources, communication delays that depend on the pair of chosen
   nodes and are zero when co-located, releases, and the mean response time of several
   workflows. Its result's `extras` hold `transfer_pairs`,
-  `unlocated_transfers`, `model_variables`, and `model_constraints`. The model is
-  unchanged, and the default stays one worker.
+  `unlocated_transfers`, `model_variables`, and `model_constraints`. The default
+  is one worker.
 - An `online` package that runs an online scheduling loop as a deterministic
   discrete-event simulation. A `Trace` holds the sorted, immutable arrivals of
   workflows and the failures and repairs of nodes, with a SHA-256 content

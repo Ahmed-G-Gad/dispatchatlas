@@ -47,7 +47,7 @@ time limit, in the seconds before the kill, is never a score, so a solver
 that ignores its time limit is compared on the same seconds as one that
 stops on time. The run stays a failed run: the success rates, the
 descriptive statistics of a cell, the deviation table, the indicators, and
-the figures count it as before. The value is the solver's own, with no
+the figures count it as one. The value is the solver's own, with no
 schedule to check it against. Under either choice the limitations state how
 many runs were killed, how many of them held a feasible incumbent when their
 time limit passed, and how many reported an incumbent after it. `runs.csv`

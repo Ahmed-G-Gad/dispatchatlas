@@ -224,8 +224,8 @@ dispatchatlas processes watch --pid <printed pid> --rows results/rows.jsonl --cp
 
 `launch_detached` starts the command with no window and no standard input,
 its output appended to the log, in a process group of its own. On Windows it
-first asks to leave the job of the calling process (which an agent session
-or a CI step may hold with kill-on-close), and says `breakaway no` when the
+first asks to leave the job of the calling process (which a CI step may
+hold with kill-on-close), and says `breakaway no` when the
 job forbids it, since the command then ends with that job. Any other failure
 to start, such as a missing command, is raised.
 

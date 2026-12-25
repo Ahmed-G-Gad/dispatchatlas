@@ -51,7 +51,7 @@ def test_the_equivalence_and_zero_treatment_methods_are_catalogued_with_their_so
         assert "schuirmann1987comparison" in method(identifier).references
     for identifier in ("wilcoxon-pratt-zeros", "tost-signed-rank"):
         assert "pratt1959remarks" in method(identifier).references
-    # The entry that every bundle writes keeps its text.
+    # Every bundle writes this entry.
     assert method("wilcoxon-signed-rank").references == (
         "wilcoxon1945individual",
         "derrac2011practical",

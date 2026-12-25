@@ -1,9 +1,10 @@
-"""The contract check for job-shop solvers, for use before their package registers them.
+"""The contract check for one job-shop solver with chosen parameters.
 
 ``tests/solvers/test_contract.py`` runs every registered solver through the
-contract. A job-shop solver joins the registry with the others of its package,
-so its own tests call :func:`check_contract`, which runs one solver class under a
-small evaluation limit and checks what the contract demands of the result.
+contract with its default parameters. The tests of a job-shop solver call
+:func:`check_contract` for its other parameters and problems. It runs one solver
+class under a small evaluation limit and checks what the contract demands of the
+result.
 """
 
 from __future__ import annotations

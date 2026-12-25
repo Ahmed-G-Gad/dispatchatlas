@@ -197,7 +197,7 @@ def test_run_holds_back_the_runs_that_a_deadline_forbids(cli: Cli, tmp_path: Pat
     assert json_held.code == 0
     document = json_held.json()
     assert (document["attempted"], document["pending"], document["held_back"]) == (6, 0, 0)
-    # Without the option the output has never named a deadline.
+    # Without the option the output names no deadline.
     again = cli("experiment", "run", config, "--output", output, "--json")
     assert "held_back" not in again.json()
     assert "deadline" not in cli("experiment", "run", config, "--output", output).out

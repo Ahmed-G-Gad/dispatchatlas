@@ -133,9 +133,9 @@ canonical JSON of the fields that determine the results, `seed`, `instances`,
 reordering a list changes it too. The optional settings `replicate_timed`,
 `seed_namespace`, a solver's `replicates` and `time_caps`, and a protocol's
 `schedule` enter
-it only when they are set to other than their default, so an experiment file
-that sets none of them has the config hash, the seeds, and the run ids it has
-without them. The experiment `id` only names the directory,
+it only when they are set to other than their default, so writing out a default
+changes no config hash, seed, or run id. The experiment `id` only names the
+directory,
 and `execution` and `metadata` never change a result, so they stay outside
 the hash. The locations of instance files and directories stay outside it
 too: a problem read from a file is identified by the digest of its content,

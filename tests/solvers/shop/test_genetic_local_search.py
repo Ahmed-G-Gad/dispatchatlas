@@ -98,7 +98,7 @@ def _digest(problem: Problem, result: SolveResult) -> str:
     return hashlib.sha256(canonical_json(record).encode()).hexdigest()
 
 
-# ------------------------------------------------------------- off changes nothing
+# ------------------------------------------------------------- without the local search
 
 # What the algorithm without the local search returns on ta01 at seed 11, 300 evaluations, a
 # population of 8 and a mutation rate of 0.5: the schedule, the trace, the untimed extras and the

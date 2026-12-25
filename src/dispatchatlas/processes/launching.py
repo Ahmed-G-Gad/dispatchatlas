@@ -3,8 +3,8 @@
 :func:`launch_detached` starts a command with no console window and no
 standard input, its output appended to a log file, in a process group of its
 own, and does not wait for it. On Windows it first asks to leave the job
-object of the calling process (``CREATE_BREAKAWAY_FROM_JOB``), which an agent
-session or a CI step may hold with kill-on-close. Where the job forbids
+object of the calling process (``CREATE_BREAKAWAY_FROM_JOB``), which a CI step
+may hold with kill-on-close. Where the job forbids
 that, it starts the command inside the job and says so, since the command
 then ends with the job. On POSIX systems the command starts a new session.
 

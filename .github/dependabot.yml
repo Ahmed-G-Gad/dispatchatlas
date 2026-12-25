@@ -15,8 +15,8 @@ updates:
     groups:
       python:
         patterns: ["*"]
-    # pyproject.toml caps these packages. Raising the cap of pulp or highspy waits for the
-    # exact-solver tests.
+    # pyproject.toml caps pulp, highspy, and wfcommons. Raising the cap of pulp or highspy
+    # waits for the exact-solver tests.
     ignore:
       - dependency-name: pulp
         versions: [">=4"]

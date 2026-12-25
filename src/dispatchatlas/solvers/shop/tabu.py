@@ -39,10 +39,9 @@ its heads exactly, builds the schedule with
 :meth:`~dispatchatlas.solvers.search.Search.assess_built`. The start and the orders a
 restart begins from count one evaluation each. The estimates and the
 exact scorings of the candidates of N7 are not counted, so an evaluation limit
-does not bound the work this method does between two evaluations, and in the study
-the wall-clock time of a run limits it. :func:`critical_block_descent` counts the
-same way, for the local search of other methods, or, on request, counts every
-neighbour it evaluates exactly.
+does not bound the work this method does between two evaluations.
+:func:`critical_block_descent` counts the same way, for the local search of other
+methods, or, on request, counts every neighbour it evaluates exactly.
 """
 
 from __future__ import annotations

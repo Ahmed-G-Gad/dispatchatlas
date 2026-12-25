@@ -242,7 +242,7 @@ def test_the_sources_are_entries_of_the_bibliography() -> None:
         assert {item.source for item in bound.upper_sources + bound.lower_sources} == {PENG, GR}
 
 
-def test_the_suite_and_its_own_bounds_are_unchanged() -> None:
+def test_the_suite_holds_no_bounds_of_its_own() -> None:
     assert suites.suite(SUITE).bounds == {}
     assert len(suites.suite(SUITE).instances) == 80
     assert suites.suite(SUITE).references == ("taillard1993benchmarks", "beasley1990orlibrary")

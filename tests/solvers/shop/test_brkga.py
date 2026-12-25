@@ -159,7 +159,7 @@ def test_the_settings_of_the_2014_experiments_are_admitted_as_counts_and_as_frac
     by_count = ShopBrkga(size, elite_count=10, mutant_count=10, inheritance=0.85)
     by_fraction = ShopBrkga(size, elite_fraction=10 / size, mutant_fraction=10 / size)
     assert by_count.partition() == by_fraction.partition() == (10, 10)
-    # The generic algorithm refuses none of them, so none of its checks is widened here.
+    # The generic algorithm admits them too.
     generic = Brkga(
         population_size=size, elite_fraction=10 / size, mutant_fraction=10 / size, inheritance=0.85
     )
