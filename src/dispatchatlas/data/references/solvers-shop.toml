@@ -71,13 +71,6 @@ title = "A discrete particle swarm optimization algorithm for the permutation fl
 venue = "Research and Development in Intelligent Systems XXIII, Springer, 19-31"
 doi = "10.1007/978-1-84628-663-6_2"
 
-[pan2008discrete]
-authors = "Q.-K. Pan, M. F. Tasgetiren and Y.-C. Liang"
-year = 2008
-title = "A discrete particle swarm optimization algorithm for the no-wait flowshop scheduling problem"
-venue = "Computers & Operations Research 35(9):2807-2839"
-doi = "10.1016/j.cor.2006.12.030"
-
 [werner1995insertion]
 authors = "F. Werner and A. Winkler"
 year = 1995

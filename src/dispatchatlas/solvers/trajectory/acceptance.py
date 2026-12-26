@@ -19,8 +19,11 @@ late acceptance hill climbing  it is no worse than the current solution, or than
 =============================  =======================================================
 
 ``Δ`` is how much worse the candidate is (see
-:func:`~dispatchatlas.solvers.trajectory.space.worsening`), so no rule accepts a
-larger deadline overrun and every rule accepts a smaller one. Simulated
+:func:`~dispatchatlas.solvers.trajectory.space.worsening`), so no rule but
+late acceptance accepts a larger deadline overrun, and every rule accepts a
+smaller one. Late acceptance compares whole scores, so it can accept an overrun
+larger than the current one when the solution ``L`` steps earlier had one at
+least as large. Simulated
 annealing, threshold accepting, the great deluge, and record-to-record travel
 measure their tolerances in units of the **move scale**: the mean worsening of
 :data:`CALIBRATION_SAMPLES` random neighbours of the starting solution. That

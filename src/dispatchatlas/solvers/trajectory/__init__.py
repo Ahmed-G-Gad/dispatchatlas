@@ -1,6 +1,7 @@
 """Trajectory metaheuristics: methods that improve one solution at a time.
 
-All of them search item sequences and, for multi-mode tasks, explicit mode
+All of them but ``mode-assignment-tabu``, which keeps one priority list and changes
+modes only, search item sequences and, for multi-mode tasks, explicit mode
 choices, through the moves and the local search of
 :class:`~dispatchatlas.solvers.trajectory.space.SequenceSpace`. They differ in
 how they move and what they accept:

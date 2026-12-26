@@ -20,7 +20,7 @@ A random neighbour draws the move kind uniformly among the kinds the problem
 allows. Solutions compare by :class:`~dispatchatlas.solvers.evaluation.Score`:
 deadline overrun first, then the objective. Rules that weigh *how much* worse a
 candidate is use :func:`worsening`, which is infinite when the overruns differ,
-so a walk always accepts a smaller overrun and never a larger one.
+so they always accept a smaller overrun and never a larger one.
 """
 
 from __future__ import annotations
