@@ -1270,7 +1270,8 @@ class _State:
             return
         if running.timed_out:
             limit = running.call.timeout_seconds or self.timeout
-            self._fail(running, "Timeout", f"the call passed its limit of {limit} s", facts)
+            message = f"the call passed its limit of {limit} s"
+            self._fail(running, "Timeout", message, facts, last_line=reply is not None)
             return
         if reply is None:
             code = running.returncode

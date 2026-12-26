@@ -386,7 +386,14 @@ def _index_markdown(
         f"{'BCa' if config.interval == 'bca' else 'percentile'} bootstrap intervals with "
         f"{config.resamples} resamples and seed {config.seed}. A run without a feasible result "
         "counts as a failure: success rates divide by the planned runs, and scores count a "
-        "failure as the worst value.",
+        "failure as the worst value"
+        + (
+            ", or, for a run killed at its hard limit, as the feasible incumbent it held when "
+            "its time limit passed"
+            if config.timeout_score == "incumbent"
+            else ""
+        )
+        + ".",
     ]
     for section in sections:
         lines.extend(["", section])

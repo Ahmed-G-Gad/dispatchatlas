@@ -218,6 +218,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tasks first, so a planner's runs were not purely its own.
 - A run's progress reports leave at most once per interval, as documented. The
   reporting thread could send one right after the search had sent its own.
+- The record of a call that passes its time limit says in `last_line` whether the
+  child wrote its reply. It always said yes.
+- The index page of an analysis bundle states how a run killed at its hard limit
+  is scored under `timeout_score = "incumbent"`. It named the worst value only.
 
 ## [0.1.0] - 2026-12-16
 

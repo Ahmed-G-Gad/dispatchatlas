@@ -1,9 +1,9 @@
 """Statistical kernels: plain numbers in, small frozen results out.
 
 The kernels know nothing about experiments. The rank tests, effect sizes, and
-corrections are pure Python and verified against reference values computed
-with SciPy. The bootstrap, the Bayesian tests, and the power simulation draw
-from ``numpy.random.default_rng(seed)``.
+corrections are verified against reference values computed with SciPy. The
+bootstrap, the Bayesian tests, and the power simulation draw from
+``numpy.random.default_rng(seed)``.
 
 - :mod:`~dispatchatlas.analysis.stats.distributions`: normal, chi-square, F, and Student t tails.
 - :mod:`~dispatchatlas.analysis.stats.ranks`: ties, midranks, and orientation.

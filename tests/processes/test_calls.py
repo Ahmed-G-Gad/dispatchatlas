@@ -182,6 +182,7 @@ def test_a_call_past_its_time_limit_is_ended(tmp_path: Path) -> None:
     _run(work, rows)
     (record,) = _errors(rows)
     assert record["type"] == "Timeout"
+    assert record["last_line"] is False
     if marker.exists() and (written := marker.read_text(encoding="ascii").strip()):
         assert gone(int(written))
 

@@ -86,7 +86,7 @@ def crowding_distance(points: Sequence[Vector]) -> list[float]:
     """Return the NSGA-II crowding distance of every point in one front.
 
     Boundary points in any coordinate get infinite distance. Coordinates with
-    zero spread contribute nothing.
+    zero spread add nothing to interior points.
     """
     count = len(points)
     if count == 0:
