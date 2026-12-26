@@ -327,7 +327,7 @@ def _inside(figure: Figure) -> None:
             assert 0.0 <= y <= height, (figure.name, pair)
 
 
-def test_many_series_stay_inside_the_canvas(tmp_path: Path) -> None:
+def test_many_series_stay_inside_the_canvas() -> None:
     runs = _many_solvers(40)
     failures = [failure("a-solver-that-always-fails", problem) for problem in ("p1", "p2", "p3")]
     observations = observe(results(runs, failures))

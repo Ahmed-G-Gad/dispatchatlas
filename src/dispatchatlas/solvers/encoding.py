@@ -139,8 +139,8 @@ class VectorEncoding:
     def encode(self, order: Sequence[int], modes: Sequence[int] | None = None) -> list[float]:
         """Return a vector in the unit hypercube that decodes to ``order`` and ``modes``.
 
-        Useful to seed a population with a heuristic solution. A task whose
-        mode is ``None`` or negative gets the key of mode 0. Modes are ignored
+        Useful to seed a population with a heuristic solution. Without
+        ``modes``, and where an entry is negative, a task gets the key of mode 0. Modes are ignored
         when the builder chooses them.
         """
         keys = keys_from_order(order)

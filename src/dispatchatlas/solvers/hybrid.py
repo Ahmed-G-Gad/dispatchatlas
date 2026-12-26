@@ -5,8 +5,9 @@ search (Shaw 1998, Pisinger and Ropke 2010) whose neighbourhoods are solved
 exactly. Each iteration takes the items of the incumbent schedule, tasks or, in
 permutation problems, jobs, in order of their first start, and frees a window
 of ``window`` consecutive ones at a random place. Every other task keeps its
-decisions: its mode, and its order on each resource it uses relative to the
-other kept tasks. The restricted problem is the CP-SAT interval model of the
+decisions: its mode and, on each resource it uses, its place after the kept
+task that starts just before it there, when that task has finished by
+then. The restricted problem is the CP-SAT interval model of the
 ``cp-sat`` solver (see :class:`~dispatchatlas.solvers.exact._cpsat.IntervalModel`)
 with those decisions added as constraints and the incumbent as a hint, so
 CP-SAT places the freed tasks anywhere, in any mode, and retimes the others
@@ -238,8 +239,9 @@ def _restrict(
 ) -> None:
     """Hint the incumbent and keep the decisions of every task outside ``free``.
 
-    A kept task keeps its mode and, on every resource its mode uses, its order
-    relative to the kept tasks that start after it finishes.
+    A kept task keeps its mode. On every resource its mode uses, the kept tasks
+    are taken by start time, and each one stays after the one just before it
+    when that one has finished by its start.
     """
     cp = model.model
     users: dict[str, list[tuple[float, float, int]]] = {}

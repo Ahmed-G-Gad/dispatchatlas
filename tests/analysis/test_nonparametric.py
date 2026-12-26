@@ -1109,7 +1109,7 @@ WILCOXON_ONE_SIDED_NORMAL = [
 
 
 def _battery() -> dict[str, list[float]]:
-    """Return the differences that WILCOXON_TWO_SIDED_BEFORE was computed on."""
+    """Return the differences that WILCOXON_TWO_SIDED was computed on."""
     return {
         "one positive pair": [3.0],
         "one negative pair": [-3.0],

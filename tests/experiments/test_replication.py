@@ -210,7 +210,7 @@ def test_a_solver_replicate_count_must_be_a_positive_integer(value: Any) -> None
 # -------------------------------------------------------------- seed namespace
 
 
-def test_seeds_without_a_namespace_are_those_of_the_main_branch() -> None:
+def test_seeds_without_a_namespace_keep_their_recorded_values() -> None:
     assert run_seed(11, "flow-shop-3x2-1", 0) == 222429825019766731
     assert run_seed(11, "flow-shop-3x2-2", 1) == 6826608615701984612
     assert run_seed(2024, "ta001", 3) == 518631194580767496

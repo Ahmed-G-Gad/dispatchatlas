@@ -201,7 +201,7 @@ def test_exactly_eighteen_instances_are_optimal() -> None:
         assert {item.value for item in bound.lower_sources} == {bound.lower}
 
 
-def test_the_sources_compare_as_the_design_reads_them() -> None:
+def test_the_two_sources_agree_and_differ_as_counted() -> None:
     same = {n for n, r in ROWS.items() if (r.peng_upper, r.peng_lower) == (r.gr_upper, r.gr_lower)}
     upper_only = {
         n for n, r in ROWS.items() if r.peng_upper != r.gr_upper and r.peng_lower == r.gr_lower
