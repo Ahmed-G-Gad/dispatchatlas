@@ -7,6 +7,7 @@ calls the public API and prints the result. It is also available as
 ## Conventions
 
 - Results go to standard output, as aligned text or, with `--json`, as JSON.
+  `processes watch` and `processes end` print text only.
   Log messages and errors go to standard error. `--quiet` keeps only warnings
   and errors, and `--debug` adds debug messages and the traceback of an
   error.

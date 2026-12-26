@@ -7,7 +7,10 @@ edited after it was written is caught even though its run reproduces. It
 never writes to the store.
 
 A run stopped by its wall-clock limit is skipped: how far it got depends on
-the speed and load of the machine. Other runs reproduce exactly on any
+the speed and load of the machine. So is a run of an iterative solver whose
+parameter schedule reads the elapsed time, whatever stopped it
+(:attr:`~dispatchatlas.experiments.records.RunRecord.replayable`). Other runs
+reproduce exactly on any
 machine where the solver's arithmetic does. Transcendental functions of the
 C library may differ in their last bit between platforms, which can steer a
 stochastic search elsewhere. Each mismatch lists the outcome fields that
@@ -183,7 +186,8 @@ def replay(
             entries[item.run_id] = _entry(item, ReplayOutcome.SKIPPED, detail)
         elif not record.replayable:
             detail = (
-                "the only bound of the run's protocol is its time limit, so what the run did "
+                "the only bound of the run's protocol is its time limit, or its schedule is "
+                "'binding' under a time limit, so what the run did "
                 "depended on the machine and does not reproduce"
             )
             entries[item.run_id] = _entry(item, ReplayOutcome.SKIPPED, detail)

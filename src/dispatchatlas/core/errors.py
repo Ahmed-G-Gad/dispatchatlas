@@ -1,8 +1,9 @@
 """Exception hierarchy shared by every DispatchAtlas package.
 
-Every error raised on purpose by the library derives from
-:class:`DispatchAtlasError`, so callers can catch the whole family with one
-clause. The concrete classes also derive from the matching built-in exception
+The exceptions of this module derive from :class:`DispatchAtlasError`, so
+callers can catch the whole family with one clause. A refused argument can also
+raise a plain ``ValueError``, which that clause does not catch. The concrete
+classes also derive from the matching built-in exception
 (``ValueError``, ``RuntimeError``, ``ImportError``), so generic handlers keep
 working.
 """
@@ -21,7 +22,7 @@ __all__ = [
 
 
 class DispatchAtlasError(Exception):
-    """Base class of every error raised on purpose by DispatchAtlas."""
+    """Base class of the exceptions of this module."""
 
 
 class ModelError(DispatchAtlasError, ValueError):

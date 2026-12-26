@@ -20,10 +20,11 @@ arguments, calls the library, and prints the result. The commands::
         analyze EXPERIMENT_DIR --output DIR [analysis options]
         references [KEY ...] [--format text|bibtex]
 
-Results go to standard output, as text or, with ``--json``, as JSON. Log
-messages and errors go to standard error. The exit code is 0 on success, 1
-when the requested operation fails, 2 on a usage error, and 130 when the
-command is interrupted.
+Results go to standard output, as text or, with ``--json``, as JSON.
+``processes watch`` and ``processes end`` print text only. Log messages and
+errors go to standard error. The exit code is 0 on success, 1 when the
+requested operation fails, 2 on a usage error, and 130 when the command is
+interrupted.
 """
 
 from __future__ import annotations

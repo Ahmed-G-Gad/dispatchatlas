@@ -30,7 +30,8 @@ pages for its [statistics](analysis-stats.md) and its
 [figures](analysis-figures.md).
 
 Names that start with an underscore are private and may change without
-notice. Errors the library raises on purpose derive from
+notice. The exceptions of `dispatchatlas.core.errors` derive from
 `DispatchAtlasError`, and also from the matching built-in exception, such as
 `ValueError` for `ConfigError` and `ModelError`, and `ImportError` for
-`MissingDependencyError`.
+`MissingDependencyError`. A refused argument can also raise a plain
+`ValueError`.

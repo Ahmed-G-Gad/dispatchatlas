@@ -2,8 +2,8 @@
 
 Every command writes its result to standard output, as text or, with
 ``--json``, as one JSON document, and writes log messages and errors to
-standard error. Errors are one line with a recovery hint, and ``--debug`` adds
-the traceback.
+standard error. ``processes watch`` and ``processes end`` print text only.
+Errors are one line with a recovery hint, and ``--debug`` adds the traceback.
 """
 
 from __future__ import annotations
