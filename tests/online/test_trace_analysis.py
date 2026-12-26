@@ -631,6 +631,14 @@ def test_the_utilisation_by_hand():
     assert row["served"] == pytest.approx(5 / (4 * 5))
 
 
+def test_the_utilisation_counts_every_core_that_a_task_holds():
+    # a holds two fog cores of speed 2 for 2 s, 8 units of work. The two nodes complete 14 per s.
+    trace = Trace.of([Arrival(0.0, Workflow("w", (_on("a", 2.0, 90.0, cores=2.0),)))])
+    result = run_online(_Linked(), trace, None, clock=FREE)
+    row = utilisation(_Linked(), trace, result, {"fog": 2.0, "cloud": 5.0}, load=0.5)
+    assert row["served"] == pytest.approx(8.0 / (14.0 * 2.0))
+
+
 def test_lost_work_and_an_empty_span_in_the_utilisation():
     # The fork loses b at 3 on n1. Its three finished tasks hold 2 + 3 + 1 seconds of a core.
     result = run_online(TwoNodes(), fork_trace(), None, clock=FREE)

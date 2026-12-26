@@ -258,7 +258,8 @@ reasons diverge, which solvers' runs took more wall time than the time limit
 allows, and which solvers of a conditional note had a run that the time limit
 ended. A run counts as over its time limit by the rule of the engine's note
 on a run: its wall time passes the limit by more than the tolerance, 5 % of
-the limit by default, and by more than 0.05 seconds. A divergence qualifies a
+the limit by default, and by more than 0.05 seconds. The time limit of a run
+whose record states a time cap is the cap. A divergence qualifies a
 comparison and does not refuse it, since a reached target or a proof of
 optimality is a legitimate end. The analysis reports these as limitations
 (see [Analysis](analyzing.md)).
@@ -841,7 +842,8 @@ not:
 - **The budgets.** Under each protocol, the solvers whose completed runs
   took more wall time than the time limit and the tolerance allow, with the
   largest ratio (`--overrun-tolerance`, by default the margin of the
-  engine's note on a run). The check also reports hard limits that differ
+  engine's note on a run). A run whose record states a time cap is compared
+  with the cap. The check also reports hard limits that differ
   among the attempts, those of runs under different time caps being no
   difference. It also reports stop reasons that differ among the runs of the
   iterative solvers.

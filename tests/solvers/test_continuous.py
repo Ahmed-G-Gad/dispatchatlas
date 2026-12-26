@@ -271,6 +271,8 @@ def test_cma_es_strategy_follows_the_default_formulas():
     mu_eff = 1 / sum((w / sum(raw)) ** 2 for w in raw)
     assert strategy.mu_eff == pytest.approx(mu_eff)
     assert strategy.c_sigma == pytest.approx((mu_eff + 2) / (10 + mu_eff + 5))
+    assert strategy.d_sigma == pytest.approx(1 + strategy.c_sigma)  # mu_eff is below n + 2
+    assert strategy.c_c == pytest.approx((4 + mu_eff / 10) / (14 + 2 * mu_eff / 10))
     assert strategy.c_1 == pytest.approx(2 / (11.3**2 + mu_eff))
     assert strategy.c_mu == pytest.approx(2 * (mu_eff - 2 + 1 / mu_eff) / (12**2 + mu_eff))
     assert strategy.chi_n == pytest.approx(math.sqrt(10) * (1 - 1 / 40 + 1 / 2100))
@@ -279,6 +281,11 @@ def test_cma_es_strategy_follows_the_default_formulas():
     assert odd.offspring == 7
     raw = [math.log(4.0) - math.log(i) for i in range(1, 4)]
     assert odd.weights == pytest.approx([w / sum(raw) for w in raw])
+    # A large population adds twice the excess of sqrt((mu_eff - 1) / (n + 1)) over 1.
+    large = Strategy.default(3, 60)
+    excess = math.sqrt((large.mu_eff - 1) / 4) - 1
+    assert excess > 0
+    assert large.d_sigma == pytest.approx(1 + 2 * excess + large.c_sigma)
 
 
 def test_cma_es_step_size_shrinks_on_the_sphere_and_grows_on_a_slope():

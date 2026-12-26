@@ -85,7 +85,8 @@ heuristic that builds one schedule checks none, and a run that ends late but
 before its hard limit is recorded as an ordinary success (see
 [What the time limit cannot stop](experiments.md#execution)). The analysis
 therefore compares the wall time the engine measured for every run with the
-time limit of its protocol. `runs.csv` holds, for every run:
+time limit of its protocol, or with its time cap when the record states one.
+`runs.csv` holds, for every run:
 
 | Column | Meaning |
 | --- | --- |
@@ -112,9 +113,10 @@ Two limitations summarise the timing of the analysed protocol when it sets a
 time limit. `budget` names every solver whose completed runs took more wall
 time than `time_limit + max(0.05, overrun_tolerance * time_limit)` seconds,
 with how many of its completed runs did and the largest ratio of wall time to
-limit. The rule is the one of the engine's note on a run, and its 0.05 seconds
+limit. For a run whose record states a time cap, the cap takes the place of
+`time_limit`, also under a protocol without a time limit. The rule is the one of the engine's note on a run, and its 0.05 seconds
 are the margin within which the engine's clock cannot tell a run from its
-limit. Such a run searched for longer than the protocol states. It is neither
+limit. Such a run searched for longer than its limit allows. It is neither
 excluded nor rescored. `timing` states the load that the completed runs which
 lasted at least half of the time limit executed under: the range and median of
 their processor share, the lowest and highest median share of a solver, and
@@ -258,9 +260,10 @@ on the problem, computed exactly, and by the **IGD** and **IGD+** distances to
 the non-dominated union of all runs. Objectives are normalised to the ideal
 and nadir of that union by default. A run without a feasible result has
 hypervolume 0 and infinite distances. A reference point derived from the data
-moves when solvers are added or removed, so hypervolumes are comparable only
-between results that share their reference points. Set `reference_points` to
-fix them.
+moves when solvers are added or removed, and so does the scale of normalised
+objectives, so hypervolumes are comparable only between results that share both.
+Set `reference_points` to fix the points and `normalize` to `false` to keep the
+objective units.
 
 ### Methods
 

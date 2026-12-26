@@ -14,6 +14,7 @@ import pytest
 from dispatchatlas.core import Dependency, Mode, Problem, Resource, Task
 from dispatchatlas.core.errors import ModelError
 from dispatchatlas.core.model import Scalar
+from dispatchatlas.core.seeds import derive_seed
 from dispatchatlas.online import (
     AlternatingRenewal,
     Arrival,
@@ -51,7 +52,7 @@ from dispatchatlas.online.generators import (
     submitted_arrivals_at_load,
     times_at_rate,
 )
-from tests.online.cases import TwoNodes
+from tests.online.cases import TwoNodes, fork
 
 MODELS: Mapping[str, AlternatingRenewal] = {
     "device": FAILURE_TRACE_ARCHIVE["ldns04"],
@@ -224,14 +225,17 @@ def test_the_outages_of_a_node_depend_on_no_other_node():
     assert of(other, "fog") != of(trace, "fog")
 
 
-def test_a_node_draws_from_the_stream_of_the_other_availability_generator():
-    # the first draw of the stream decides whether the node starts up, and the rest differs
+def test_arrivals_and_outages_draw_from_the_documented_streams():
     model = AlternatingRenewal(Exponential(5.0), Exponential(1.0))
-    nodes = [f"n{i}" for i in range(20)]
-    stationary = stationary_availability_events(dict.fromkeys(nodes, "x"), {"x": model}, 3, 50.0)
-    started_up = availability_events(nodes, model, 3, 50.0)
-    assert stationary != started_up
-    assert not any(is_initial_outage(event) for event in started_up.events)
+    outages = random.Random(derive_seed(3, "online-availability:n"))
+    started_up = availability_events(["n"], model, 3, 50.0)
+    assert down_intervals(started_up)["n"] == model.outages(outages, 50.0)
+    outages = random.Random(derive_seed(3, "online-availability:n"))
+    stationary = stationary_availability_events({"n": "x"}, {"x": model}, 3, 50.0)
+    assert down_intervals(stationary)["n"] == model.stationary_outages(outages, 50.0)
+    arrivals = random.Random(derive_seed(3, "online-arrivals"))
+    (arrival,) = poisson_arrivals([fork()], 2.0, 3).arrivals
+    assert arrival.time == round(arrivals.expovariate(2.0), 6)
 
 
 def test_a_node_that_starts_down_fails_at_time_zero_and_is_repaired():
@@ -368,6 +372,16 @@ def test_injected_failures_fall_on_nodes_that_are_up_and_merge_with_their_outage
     untouched = set(tiers) - {failure.node for failure in injected}
     assert all(before.get(node) == after.get(node) for node in untouched)
     assert inject_failures(base, tiers, MODELS, injections, 8, time_scale=2.0) == (trace, injected)
+
+
+def test_an_injected_failure_draws_its_node_uniformly():
+    tiers = {"f0": "fog", "f1": "fog", "f2": "fog", "c": "cloud"}
+    drawn = [
+        inject_failures(Trace(()), tiers, MODELS, [("fog", 5.0)], seed)[1][0].node
+        for seed in range(3000)
+    ]
+    for node in ("f0", "f1", "f2"):
+        assert drawn.count(node) / 3000 == pytest.approx(1 / 3, abs=0.05)
 
 
 def test_an_injected_outage_joins_the_outages_it_overlaps():
@@ -527,6 +541,13 @@ def test_the_seeds_of_a_failure_prone_trace_are_separate():
     assert _failure_prone(availability_seed=9).trace != base.trace
     assert _failure_prone(injection_seed=9).arrivals == base.arrivals
     assert _failure_prone(arrival_seed=9).arrivals != base.arrivals
+
+
+def test_the_real_time_scale_of_a_failure_prone_trace_changes_the_acceleration_only():
+    hours, days = _failure_prone(), _failure_prone(real_time_scale=86400.0)
+    assert days.trace == hours.trace
+    assert days.intensity.time_scale == hours.intensity.time_scale
+    assert days.intensity.acceleration == pytest.approx(24.0 * hours.intensity.acceleration)
 
 
 def test_rescaling_a_failure_prone_trace_changes_its_failures_only():

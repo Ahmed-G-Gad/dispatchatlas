@@ -410,8 +410,9 @@ def run_calls(
             the call returns (after ``finish`` and ``stamp``).
         cpus: The run's processors: indices, a mask, or text for
             :func:`~dispatchatlas.processes.affinity.parse_cpus`. Each must
-            be one the calling process may use. With ``pin=False`` only
-            their number matters.
+            be one the calling process may use. With ``pin=False`` no
+            process is bound to them and any distinct indices do, but a
+            resume still needs the same ones (see ``allow_changed_run``).
         workers: Worker slots, at most ``len(cpus)``. Slot ``i`` owns
             ``cpus[i]``. Defaults to ``len(cpus)``.
         pin: Pin the runner to the whole set and each child to its slot's

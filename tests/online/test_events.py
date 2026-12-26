@@ -24,13 +24,14 @@ from dispatchatlas.online import (
     availability_events,
     down_intervals,
     is_initial_outage,
+    online_problem,
     poisson_arrivals,
     rate_for_load,
     submitted_arrivals,
     workflow_work,
     workflows_from_problem,
 )
-from tests.online.cases import continuum_case, fork, fork_trace
+from tests.online.cases import TwoNodes, continuum_case, fork, fork_trace
 
 
 def test_a_trace_sorts_its_events_and_applies_repairs_first_at_an_instant():
@@ -221,6 +222,18 @@ def test_a_static_problem_splits_into_workflows_with_offsets():
     )
     with pytest.raises(ModelError, match="joins two workflows"):
         workflows_from_problem(crossing)
+
+
+def test_the_dates_of_a_task_are_offsets_from_the_arrival_of_its_workflow():
+    task = Task.on("a", "n1", 1.0, release=1.0, due=5.0, deadline=9.0)
+    trace = Trace.of([Arrival(10.0, Workflow("w", (task,)))])
+    problem = online_problem(TwoNodes(), trace)
+    (dated,) = problem.tasks
+    assert (dated.release, dated.due, dated.deadline) == (11.0, 15.0, 19.0)
+    # Splitting the problem gives the offsets from the earliest release of the workflow back.
+    ((workflow, submit),) = workflows_from_problem(problem)
+    (back,) = workflow.tasks
+    assert (submit, back.release, back.due, back.deadline) == (11.0, 0.0, 4.0, 8.0)
 
 
 def test_lognormal_validates_its_parameters():

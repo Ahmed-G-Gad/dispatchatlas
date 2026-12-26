@@ -33,8 +33,10 @@ the runs of each solver:
    runs gives each solver's value on the problem, so failures count.
 
 A reference point derived from the data moves when solvers are added or
-removed, so hypervolumes are comparable only between results that share
-their reference points. :func:`ensure_shared_reference_points` checks it.
+removed, and so do the ideal and nadir points that normalise the objectives.
+Hypervolumes are comparable only between results that share their reference
+points and, when normalised, their ideal and nadir points.
+:func:`ensure_shared_reference_points` checks both.
 """
 
 from __future__ import annotations
@@ -304,6 +306,11 @@ def ensure_shared_reference_points(reports: Sequence[IndicatorReport]) -> None:
                 raise ConfigError(
                     f"problem {frame.problem!r} is scored against different reference points. "
                     "Fix them with reference_points to compare the results"
+                )
+            if frame.normalized and (first.ideal, first.nadir) != (frame.ideal, frame.nadir):
+                raise ConfigError(
+                    f"problem {frame.problem!r} is normalised by different ideal and nadir points. "
+                    "Set normalize to false and fix reference_points to compare the results"
                 )
 
 

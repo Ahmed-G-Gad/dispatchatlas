@@ -381,7 +381,9 @@ class IteratedRacing:
             pass through the set (the ``sampleInstances`` option, p. 56). The paper does not
             print its default. The library's choice is ``True``. With ``False`` they come
             in the order given, which lets a caller arrange them in blocks of one instance
-            per class, as the paper advises for classes (p. 47).
+            per class, as the paper advises for classes (p. 47). Races after the first
+            still shuffle the instances the elites have costs on (p. 49), so the blocks
+            hold in the first race only.
     """
 
     space: ParameterSpace

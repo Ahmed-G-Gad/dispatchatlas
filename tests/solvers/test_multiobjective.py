@@ -568,6 +568,31 @@ def test_front_meets_hard_deadlines_that_random_schedules_miss(solver_id: str) -
     assert_valid_front(problem, result.front, result.value)
 
 
+def evolution_for() -> Evolution:
+    problem = offloading()
+    search = Search(problem, StopCriteria(max_evaluations=10), 0, REGISTRY.info("sms-emoa"))
+    return Evolution(search, crossover_rate=0.9, mutation_rate=0.5, mode_mutation=1.0)
+
+
+def test_sms_emoa_removes_the_largest_overrun_first() -> None:
+    selection = SmsEmoa(population_size=4).selection(evolution_for())
+    meets = individual((9.0, 9.0))
+    late, later = individual((2.0, 2.0), 1.0), individual((1.0, 1.0), 5.0)
+    assert selection.admit([later, meets], late, 0) == [meets, late]
+    assert selection.admit([meets, late], later, 0) == [meets, late]
+
+
+def test_moea_d_replaces_every_neighbour_that_the_child_beats_by_overrun_or_value() -> None:
+    # Three weight vectors, all in one neighbourhood.
+    selection = MoeaD(population_size=3, neighbourhood_size=3).selection(evolution_for())
+    worse, better = individual((4.0, 4.0)), individual((1.0, 1.0))
+    late = individual((0.0, 0.0), 2.0)
+    population = selection.prepare([worse, worse, late])
+    assert selection.admit(population, better, 0) == [better] * 3
+    # An overrun loses to a schedule that meets the deadlines, whatever its objectives.
+    assert selection.admit([better] * 3, late, 0) == [better] * 3
+
+
 @pytest.mark.parametrize("solver_id", IDS)
 def test_three_objectives(solver_id: str) -> None:
     problem = offloading().with_objectives("mean_response_time", "energy", "cost")

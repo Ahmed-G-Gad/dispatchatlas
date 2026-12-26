@@ -7,7 +7,9 @@ from typing import Any
 
 import pytest
 
+from dispatchatlas.core import Mode, Task
 from dispatchatlas.core.errors import ConfigError, ModelError
+from dispatchatlas.core.seeds import derive_seed
 from dispatchatlas.core.solver import StopCriteria
 from dispatchatlas.online import (
     Arrival,
@@ -22,6 +24,7 @@ from dispatchatlas.online import (
     TaskStatus,
     Trace,
     WarmRestart,
+    Workflow,
     check_run,
     online_problem,
     run_online,
@@ -63,6 +66,15 @@ def test_the_fork_under_free_planning():
         assert result.summary["lost_work"] == 1.0
         assert result.summary["lost_attempts"] == 1
         assert check_run(online_problem(TwoNodes(), fork_trace()), fork_trace(), result) == ()
+
+
+def test_the_summary_holds_the_mean_and_the_largest_response():
+    trace = Trace.of(
+        Arrival(at, Workflow(name, (Task(name, (Mode(seconds, {"n1": 1.0}),)),)))
+        for name, at, seconds in (("v", 0.0, 2.0), ("w", 3.0, 4.0))
+    )
+    summary = run_online(TwoNodes(), trace, None, clock=FREE).summary
+    assert (summary["mean_response"], summary["max_response"]) == (3.0, 4.0)
 
 
 def test_the_fork_with_one_placement_per_second_under_online_eft():
@@ -316,6 +328,30 @@ def test_the_counted_clock_reproduces_a_run_exactly():
     assert third.attempts != first.attempts or third.passes != first.passes
 
 
+class _Contexts:
+    """Online EFT that keeps the context of every pass."""
+
+    name = "contexts"
+
+    def __init__(self) -> None:
+        self.kept: list[PlanningContext] = []
+
+    def describe(self) -> dict[str, Any]:
+        return {"planner": self.name}
+
+    def plan(self, context: PlanningContext) -> Plan | None:
+        self.kept.append(context)
+        return context.seed_plan()[0]
+
+
+def test_every_pass_draws_from_its_own_seed():
+    planner = _Contexts()
+    run_online(TwoNodes(), fork_trace(), planner, clock=FREE, seed=7)
+    assert [context.seed for context in planner.kept] == [
+        derive_seed(7, "online-pass", k) for k in range(3)
+    ]
+
+
 def test_a_pass_that_exceeds_its_budget_is_discarded():
     result = run_online(
         TwoNodes(), fork_trace(), OnlineEft(), clock=SLOW, budget=Budget(placements=2)
@@ -358,6 +394,27 @@ def test_a_pass_that_exceeds_its_budget_is_discarded():
             assert row["charged"] == 0.0
             assert row["wall"] > row["charged"]
     assert check_run(online_problem(TwoNodes(), fork_trace()), fork_trace(), measured) == ()
+
+
+def test_the_residual_problem_by_hand():
+    # a ran on n1 in [0, 2) and b runs there in [2, 5). At 3 n2 fails, and c is left, on n1 alone.
+    planner = _Contexts()
+    trace = Trace.of([Arrival(0.0, fork()), Failure(3.0, "n2")])
+    run_online(TwoNodes(), trace, planner, clock=FREE)
+    residual = planner.kept[1].residual()
+    rows = {
+        task.id: (task.release, task.deadline, [(m.duration, dict(m.demands)) for m in task.modes])
+        for task in residual.problem.tasks
+    }
+    assert rows == {
+        "a": (2.0, None, [(0.0, {})]),
+        "b": (3.0, 5.0, [(2.0, {"n1": 1.0})]),
+        "c": (3.0, None, [(1.0, {"n1": 1.0})]),
+    }
+    assert [(d.before, d.after) for d in residual.problem.dependencies] == [("a", "c")]
+    assert residual.planned == {2}
+    without = planner.kept[1].residual(deadlines=False)
+    assert all(task.deadline is None for task in without.problem.tasks)
 
 
 def test_an_invalid_plan_is_refused():
@@ -418,6 +475,23 @@ def test_the_state_a_planner_sees_matches_the_rules():
     ]
 
 
+@pytest.mark.parametrize(
+    ("node", "expected"),
+    [
+        ("n2", Plan((2, 3), (0, -1))),  # b runs on n1, c keeps n1, and d is new
+        ("n1", Plan((1, 2, 3), (-1, -1, -1))),  # b is lost, and b and c had n1
+    ],
+)
+def test_the_previous_plan_keeps_the_nodes_that_are_up(node: str, expected: Plan):
+    # The plan at 0 puts a, b and c on n1. At 2.5, a has finished, b runs, and d arrives.
+    late = Workflow("v", (Task("d", (Mode(1.0, {"n1": 1.0}), Mode(1.0, {"n2": 1.0}))),))
+    trace = Trace.of([Arrival(0.0, fork()), Failure(2.5, node), Arrival(2.5, late)])
+    planner = _Contexts()
+    run_online(TwoNodes(), trace, planner, clock=FREE)
+    assert planner.kept[0].previous is None
+    assert planner.kept[1].previous == expected
+
+
 def test_a_trace_naming_an_unknown_node_is_refused():
     trace = Trace.of([Arrival(0.0, fork()), Failure(1.0, "n9")])
     with pytest.raises(ModelError, match="unknown nodes"):
@@ -443,6 +517,41 @@ def test_warm_restart_runs_under_any_one_bound(budget, evaluations):
     planner = WarmRestart("tabu-search", evaluations=evaluations)
     result = run_online(TwoNodes(), fork_trace(), planner, clock=SLOW, budget=budget)
     assert result.summary["unfinished_tasks"] == 0
+
+
+def test_warm_restart_takes_a_better_plan_of_its_solver():
+    # The greedy plan puts the fork on n1 and ends at 6. With b on n2 it ends at 5.
+    trace = Trace.of([Arrival(0.0, fork())])
+    greedy = run_online(TwoNodes(), trace, OnlineEft(), clock=FREE)
+    searched = run_online(
+        TwoNodes(), trace, WarmRestart("tabu-search", evaluations=200), clock=FREE
+    )
+    assert greedy.summary["mean_response"] == 6.0
+    assert searched.summary["mean_response"] == 5.0
+
+
+class _FirstPlan:
+    """Puts b on n2 in the first pass and leaves the later ones to a planner that never searches."""
+
+    name = "first-plan"
+
+    def __init__(self, reuse: bool) -> None:
+        self.later = WarmRestart("tabu-search", evaluations=0, reuse=reuse)
+
+    def describe(self) -> dict[str, Any]:
+        return {"planner": self.name}
+
+    def plan(self, context: PlanningContext) -> Plan | None:
+        return Plan((0, 1, 2), (0, 1, 0)) if context.index == 0 else self.later.plan(context)
+
+
+@pytest.mark.parametrize(("reuse", "finish"), [(True, 5.0), (False, 6.0)])
+def test_warm_restart_keeps_the_current_plan_when_it_is_better(reuse: bool, finish: float):
+    # At 1 a second workflow of one second arrives on n2, and the greedy plan ends the fork at 6.
+    other = Workflow("v", (Task("d", (Mode(1.0, {"n2": 1.0}),)),))
+    trace = Trace.of([Arrival(0.0, fork()), Arrival(1.0, other)])
+    result = run_online(TwoNodes(), trace, _FirstPlan(reuse), clock=FREE)
+    assert result.workflows[0] == ["w", 0.0, finish, finish]
 
 
 def test_a_plan_first_start_adopts_the_first_pass_before_any_answer():
@@ -513,6 +622,16 @@ def test_decode_returns_the_nodes_the_builder_chose_and_records_anytime():
         assert all(m >= 0 for m in built.modes)
         assert built_value == value == again
         assert anytime == [(cost, value)]  # the decode equalled the seed: no new best
+
+
+def test_the_estimate_counts_a_finished_workflow_with_its_realised_response():
+    # v runs in [0, 2) and w, which arrives at 3, in [3, 7): responses 2 and 4.
+    trace = Trace.of(
+        Arrival(at, Workflow(name, (Task(name, (Mode(seconds, {"n1": 1.0}),)),)))
+        for name, at, seconds in (("v", 0.0, 2.0), ("w", 3.0, 4.0))
+    )
+    result = run_online(TwoNodes(), trace, OnlineEft(), clock=FREE)
+    assert [row["estimate_after"] for row in result.passes] == [2.0, 3.0]
 
 
 def test_an_evaluation_that_improves_the_pass_enters_its_anytime_record():

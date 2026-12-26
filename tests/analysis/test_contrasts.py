@@ -129,6 +129,13 @@ def test_the_p_values_of_six_differences_above_the_margin():
     assert read.p_values == ContrastPValues(1 / 64, 1 / 64, 1.0)
 
 
+def test_the_tests_of_a_contrast_rank_zeros_by_pratt():
+    # The three zeros hold the ranks 1 to 3, so 3 and 4 hold the ranks 6 and 7 and sum to 13. Of
+    # the 16 subsets of the ranks 4 to 7, 6 sum to 13 or more. Dropping the zeros would give 5.
+    contrast = paired_contrast("x", [0.0, 0.0, 0.0, -1.0, -2.0, 3.0, 4.0], 10.0, 0.9)
+    assert contrast.p_values.above_zero == 6 / 16
+
+
 def test_a_clear_gain_is_above_the_margin_only_with_the_support_of_the_group_medians():
     values = _spread(3.0, 0.5, 30)
     confidence = simultaneous_confidence(0.05, 3)
@@ -233,6 +240,20 @@ def test_support_needs_an_interval_above_zero_and_a_shift_above_the_margin():
     assert not unbounded.supported
 
 
+def test_support_reads_the_hodges_lehmann_shift_of_the_group_medians():
+    # The median of the medians 0.1, 0.2, 1.1, 5, 6 is 1.1. The median of their 15 Walsh averages
+    # is 2.6, so a margin of 2 lies between the two estimators.
+    groups = {name: [value] for name, value in zip("abcde", (0.1, 0.2, 1.1, 5.0, 6.0), strict=True)}
+    read = group_median_interval(groups, 2.0, 0.9)
+    assert read.interval.low > 0.0
+    assert read.interval.shift == pytest.approx(2.6)
+    assert read.supported
+    # A shift equal to the margin is not above it.
+    level = {name: [1.0] for name in "abcde"}
+    assert group_median_interval(level, 1.0, 0.9).interval.shift == 1.0
+    assert not group_median_interval(level, 1.0, 0.9).supported
+
+
 # -------------------------------------------------------------------- the family
 
 
@@ -263,6 +284,15 @@ def test_holm_steps_down_over_the_family_for_each_question(question):
         running = max(running, min(1.0, (3 - rank) * p[i]))
         expected[i] = running
     assert [getattr(adjusted, question) for adjusted in read.holm] == pytest.approx(expected)
+
+
+def test_a_family_passes_the_exact_null_to_every_contrast():
+    values = [0.1 * step - 1.0 for step in range(1, 61)]
+    family = contrast_family({"x": values, "y": values}, 1.0, 0.1, exact=True)
+    confidence = simultaneous_confidence(0.1, 2)
+    expected = paired_contrast("x", values, 1.0, confidence, exact=True)
+    assert family.contrasts[0] == expected
+    assert expected != paired_contrast("x", values, 1.0, confidence)
 
 
 def test_the_decisions_do_not_use_the_adjusted_p_values():

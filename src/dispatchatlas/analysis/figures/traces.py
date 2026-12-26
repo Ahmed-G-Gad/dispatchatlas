@@ -158,7 +158,9 @@ def _grid(observations: Observations, budget: Budget, points: int) -> list[float
     if last <= first:
         return [first]
     ratio = math.log(last / first)
-    return [first * math.exp(ratio * index / (points - 1)) for index in range(points)]
+    # The last budget is set, not computed: rounding can leave it below what the last run spent.
+    inner = [first * math.exp(ratio * index / (points - 1)) for index in range(points - 1)]
+    return [*inner, last]
 
 
 def _quartiles(values: list[float]) -> tuple[float, float, float]:

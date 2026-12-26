@@ -86,9 +86,10 @@ type ZeroMethod = Literal["wilcox", "pratt"]
 """How the signed-rank test treats differences of zero.
 
 ``"wilcox"`` drops them before ranking, so the other magnitudes are ranked from
-1 (Wilcoxon 1945). ``"pratt"`` ranks the magnitudes with the zeros included,
-which gives the zeros the lowest ranks and moves every other magnitude up by
-their number, and then drops the zeros' ranks from the sums (Pratt 1959).
+1, as Wilcoxon advises (Pratt 1959, p. 655). ``"pratt"`` ranks the magnitudes
+with the zeros included, which gives the zeros the lowest ranks and moves every
+other magnitude up by their number, and then drops the zeros' ranks from the
+sums (Pratt 1959).
 """
 
 WILCOXON_EXACT_LIMIT = 50
@@ -246,7 +247,7 @@ def wilcoxon_signed_rank(
     """Return the Wilcoxon signed-rank test of paired differences.
 
     Differences within :data:`TIE_TOLERANCE` of zero are zeros, which
-    ``zero_method`` treats as Wilcoxon (1945) or Pratt (1959) does. Both
+    ``zero_method`` treats as Wilcoxon advises or as Pratt (1959) does. Both
     midrank the magnitudes of the non-zero differences. Wilcoxon's treatment
     drops the zeros first, so the ranks run from 1. Pratt's ranks the
     magnitudes with the zeros included, so the zeros hold the lowest ranks and
@@ -284,8 +285,8 @@ def wilcoxon_signed_rank(
     Above the limit, unless ``exact`` is set, the normal approximation uses
     the mean ``sum(r) / 2`` and the variance ``sum(r^2) / 4`` of the
     signed-rank sum under that null, for the ranks ``r`` of the non-zero
-    differences, and a continuity correction of 0.5 towards the null
-    (Wilcoxon 1945). Without zeros that Pratt's treatment ranks, they are
+    differences, and a continuity correction of 0.5 towards the null.
+    Without zeros that Pratt's treatment ranks, they are
     ``n(n+1)/4`` and ``n(n+1)(2n+1)/24 - sum(t^3 - t)/48`` over the tie
     groups. Infinite differences are allowed and rank above every finite one.
 

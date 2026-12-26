@@ -10,8 +10,9 @@ their route order, and shortest processing time can rank a job's later
 operation ahead of its earlier one.
 
 - :class:`GtShortestProcessingTime`: in each conflict set the operation with the
-  shortest processing time is scheduled (Smith 1956,
-  doi:10.1002/nav.3800030106).
+  shortest processing time is scheduled (Nguyen et al. 2013, p. 626,
+  doi:10.1109/TEVC.2012.2227326). Smith (1956, p. 62,
+  doi:10.1002/nav.3800030106) proves the ordering for one machine.
 - :class:`GtMostWorkRemaining`: the operation whose job has the most processing
   time left is scheduled. The work left counts the operation's own processing
   time and that of the job's later operations (Demirkol et al. 1998, p. 139,
@@ -108,7 +109,7 @@ class GtShortestProcessingTime:
         family="dispatching-rule",
         summary="Builds one active job-shop schedule with the Giffler-Thompson procedure, "
         "scheduling the operation with the shortest processing time in each conflict set.",
-        references=("giffler1960algorithms", "smith1956various"),
+        references=("giffler1960algorithms", "smith1956various", "nguyen2013computational"),
         stochastic=False,
         iterative=False,
         supports=JOB_SHOP_FEATURES,

@@ -2,6 +2,7 @@
 
 import importlib.util
 import sys
+from itertools import pairwise
 
 import pytest
 
@@ -61,6 +62,39 @@ def test_every_exact_call_costs_one_evaluation_and_never_worsens(seed):
     assert result.iterations == result.extras["exact_calls"] == 8
     assert value_of(result) <= first_schedule_value(problem)
     assert violations(problem, result) == []
+
+
+@pytest.mark.exact
+@requires_ortools
+@pytest.mark.parametrize("seed", range(3))
+def test_tasks_outside_the_window_keep_their_modes_and_resource_orders(seed, monkeypatch):
+    problem = random_problem(seed, tasks=14, max_modes=3, pools=1)
+    calls = []
+    solve_window = RestrictedNeighbourhoodSearch._solve_window
+
+    def record(self, modules, stated, current, free, statement, remaining):
+        found = solve_window(self, modules, stated, current, free, statement, remaining)
+        calls.append((current.decoded, free, found))
+        return found
+
+    monkeypatch.setattr(RestrictedNeighbourhoodSearch, "_solve_window", record)
+    RestrictedNeighbourhoodSearch(window=3).solve(
+        problem, StopCriteria(max_evaluations=9), seed=seed
+    )
+    assert len(calls) == 8
+    for decoded, free, found in calls:
+        assert found is not None
+        kept = [task for task in range(problem.size) if task not in free]
+        assert [found.modes[task] for task in kept] == [decoded.modes[task] for task in kept]
+        place = {task: index for index, task in enumerate(found.order)}
+        users: dict[str, list[int]] = {}
+        for task in sorted(kept, key=lambda k: (decoded.starts[k], decoded.ends[k], k)):
+            for resource in problem.tasks[task].modes[decoded.modes[task]].demands:
+                users.setdefault(resource, []).append(task)
+        for tasks in users.values():
+            for before, after in pairwise(tasks):
+                if decoded.ends[before] <= decoded.starts[after]:
+                    assert place[before] < place[after]
 
 
 @pytest.mark.exact

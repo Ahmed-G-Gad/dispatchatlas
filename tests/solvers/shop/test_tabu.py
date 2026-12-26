@@ -7,6 +7,7 @@ import math
 import subprocess
 import sys
 from collections.abc import Callable, Sequence
+from itertools import combinations, pairwise
 from pathlib import Path
 from typing import Any
 
@@ -273,6 +274,17 @@ def test_the_descent_counts_nothing_when_no_swap_lowers_the_makespan() -> None:
     assert (result.orders, result.makespan, result.moves) == (orders, 14.0, 0)
     assert max(result.decoded.ends) == 14.0
     assert run.search.evaluations == 0
+
+
+def test_the_counting_descent_stops_its_scan_at_the_first_estimate_that_cannot_win() -> None:
+    shop = _known()
+    run = _run(shop)
+    result = critical_block_descent(shop, ORDERS, run, count_neighbours=True)
+    assert (result.orders, result.makespan, result.moves) == (((0, 2, 1), (4, 3), (5, 6, 7)), 14, 2)
+    # Step 1 ranks the estimates 18, 28 and 28. The first is exact, so the scan stops there.
+    # Step 2 has one swap, estimated at 14, on the path of 18. Step 3 has one, estimated at 12,
+    # whose exact makespan of 14 does not lower the makespan. Each of the three counts.
+    assert run.search.evaluations == 3
 
 
 def test_the_descent_stops_where_the_budget_ends() -> None:
@@ -550,6 +562,27 @@ def test_the_tabu_list_forbids_the_reversed_arc_for_the_tenure_of_the_move() -> 
     assert tabu.oldest([(6, 5)], 9) is None
 
 
+def test_each_move_draws_its_tenure_from_the_least_to_the_greatest_both_included(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    tenures: list[int] = []
+    forbid = _TabuList.forbid
+
+    def recorded(
+        self: _TabuList, crossed: Sequence[tuple[int, int]], step: int, tenure: int
+    ) -> None:
+        tenures.append(tenure)
+        forbid(self, crossed, step, tenure)
+
+    monkeypatch.setattr(_TabuList, "forbid", recorded)
+    solver = ShopTabuSearch(tenure_low=3, tenure_high=5)
+    result = solver.solve(_ta01(), StopCriteria(max_evaluations=301), seed=4)
+    assert len(tenures) == _extra(result, "moves")
+    counts = [tenures.count(tenure) for tenure in (3, 4, 5)]
+    assert sum(counts) == len(tenures)
+    assert min(counts) > len(tenures) / 5
+
+
 def test_the_move_of_least_value_wins_among_those_that_are_not_tabu() -> None:
     tabu = _TabuList()
     tabu.forbid([(1, 2)], step=1, tenure=5)
@@ -588,6 +621,51 @@ def test_equal_values_are_told_apart_by_one_draw_from_the_control_stream() -> No
     assert chosen == (int(np.random.default_rng(5).integers(2)), "free")
 
 
+@pytest.mark.parametrize("make", [small_job_shop, _ta01])
+def test_the_n7_walk_applies_the_admissible_move_of_least_exact_makespan(
+    make: Callable[[], Problem], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shop, tenure = JobShop.from_problem(make()), 4
+    schedules = _record_schedules(monkeypatch)
+    solver = ShopTabuSearch("n7", tenure_low=tenure, tenure_high=tenure, max_stagnation=10**9)
+    result = solver.solve(shop.problem, StopCriteria(max_evaluations=200), seed=4)
+    assert _extra(result, "restarts") == 0
+    created: dict[tuple[int, int], int] = {}
+    aspired = forced = insertions = 0
+    best = max(schedules[0].ends)
+    for step, (before, after) in enumerate(pairwise(schedules), start=1):
+        orders = machine_orders(shop, before)
+        heads, _ = _heads_tails(shop, orders)
+        # The exact makespan of each move, the arcs it reverses and its oldest live entry.
+        found: dict[tuple[tuple[int, ...], ...], tuple[float, list[tuple[int, int]], int | None]]
+        found = {}
+        for machine, source, target in n7_moves(shop, orders, critical_blocks(shop, orders, heads)):
+            changed = [list(order) for order in orders]
+            changed[machine].insert(target, changed[machine].pop(source))
+            value = _makespan(shop, changed)
+            if value is None:
+                continue
+            old, new = orders[machine], changed[machine]
+            arcs = [(u, v) for u, v in combinations(old, 2) if new.index(v) < new.index(u)]
+            live = [created[arc] for arc in arcs if created.get(arc, -tenure) + tenure >= step]
+            found[tuple(map(tuple, changed))] = (value, arcs, min(live, default=None))
+        value, arcs, age = found[machine_orders(shop, after)]
+        assert value == max(after.ends)
+        admitted = [v for v, _, oldest in found.values() if oldest is None or v < best]
+        if admitted:
+            assert value == min(admitted)
+            aspired += age is not None
+        else:
+            assert age == min(oldest for _, _, oldest in found.values() if oldest is not None)
+            forced += 1
+        insertions += len(arcs) > 1
+        created.update({(v, u): step for u, v in arcs})
+        best = min(best, value)
+    assert (_extra(result, "aspirations"), _extra(result, "forced_moves")) == (aspired, forced)
+    # The walk applied moves that N5 does not have.
+    assert insertions > 0
+
+
 @pytest.mark.parametrize("restart_swaps", [1, 3])
 def test_a_stagnation_restarts_from_the_best_orders_after_at_most_the_swaps_asked(
     restart_swaps: int, monkeypatch: pytest.MonkeyPatch
@@ -602,16 +680,41 @@ def test_a_stagnation_restarts_from_the_best_orders_after_at_most_the_swaps_aske
     # restart, whose orders lie at most ``restart_swaps`` swaps from the best orders.
     distance = TrajectoryObserver(shop).distance
     best, best_value, restarting = schedules[0], max(schedules[0].ends), False
-    checked = 0
+    apart: list[int] = []
     for decoded in schedules[1:]:
         value = max(decoded.ends)
         if restarting:
-            assert distance(best, decoded) <= restart_swaps
-            checked += 1
+            apart.append(distance(best, decoded))
         restarting = not restarting and value >= best_value
         if value < best_value:
             best, best_value = decoded, value
-    assert checked == _extra(result, "restarts")
+    assert len(apart) == _extra(result, "restarts")
+    # A later swap may undo an earlier one, so some restarts lie nearer.
+    assert max(apart) == restart_swaps
+
+
+def test_a_restart_empties_the_tabu_list(monkeypatch: pytest.MonkeyPatch) -> None:
+    restarted = [False]
+    emptied: list[bool] = []
+    restart, choose = ShopTabuSearch._restart, ShopTabuSearch._choose
+
+    def spied_restart(self: ShopTabuSearch, *args: Any) -> Any:
+        restarted[0] = True
+        return restart(self, *args)
+
+    def spied_choose(
+        self: ShopTabuSearch, run: Any, current: Any, best: float, tabu: _TabuList, step: int
+    ) -> Any:
+        if restarted[0]:
+            emptied.append(not tabu._entries)
+            restarted[0] = False
+        return choose(self, run, current, best, tabu, step)
+
+    monkeypatch.setattr(ShopTabuSearch, "_restart", spied_restart)
+    monkeypatch.setattr(ShopTabuSearch, "_choose", spied_choose)
+    ShopTabuSearch(max_stagnation=3).solve(_ta01(), StopCriteria(max_evaluations=120), seed=1)
+    assert len(emptied) > 10
+    assert all(emptied)
 
 
 # ------------------------------------------------------------------ edge cases

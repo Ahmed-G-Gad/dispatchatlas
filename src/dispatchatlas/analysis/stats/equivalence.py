@@ -207,7 +207,7 @@ def tost_signed_rank(
     equal to its bound, ``-margin`` for the lower test and ``+margin`` for the
     upper one. With Pratt's treatment (Pratt 1959), the default, such a
     difference is ranked with the others and its rank then leaves the sums.
-    With Wilcoxon's treatment (Wilcoxon 1945) it is dropped before ranking.
+    With Wilcoxon's treatment (Pratt 1959, p. 655) it is dropped before ranking.
 
     Args:
         differences: One finite difference per pair, at least one.

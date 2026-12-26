@@ -28,7 +28,10 @@ bound if it reports one as newly found, and ``where``, the table and page::
 
 The bounds recorded are those of Taillard's job shops ta01 to ta50 (suite
 ``"taillard-job-shop"``), from Peng, Lü and Cheng (2015) and Gonçalves and Resende (2014).
-The instances ta51 to ta80 are not included. The recorded bounds are separate from
+The instances ta51 to ta80 are not included. The values are the best of what these two articles
+print. The later lists of :mod:`dispatchatlas.benchmarks.bound_lists` hold tighter bounds for
+some of the instances, so a comparison with the best-known bounds of those dates uses
+:func:`~dispatchatlas.benchmarks.bound_lists.best_known`. The recorded bounds are separate from
 :attr:`~dispatchatlas.benchmarks.suites.Suite.bounds`, which holds the bounds listed with a
 suite's own instance files.
 
@@ -57,7 +60,7 @@ from dispatchatlas.references import bibliography
 __all__ = ["BoundKind", "load_bounds", "reference_values"]
 
 type BoundKind = Literal["upper", "lower"]
-"""Which reference bound of an instance: the best-known upper or the best-known lower bound."""
+"""Which reference bound of an instance: the upper or the lower bound."""
 
 _INSTANCE_KEYS = ("upper", "lower", "optimal")
 _SOURCE_KEYS = frozenset({"upper", "lower", "found_upper", "where"})
@@ -98,12 +101,13 @@ def reference_values(suite_id: str, kind: BoundKind) -> Mapping[str, float]:
     """Return the reference upper or lower bound of each instance that has recorded bounds.
 
     The mapping serves as :attr:`~dispatchatlas.analysis.config.AnalysisConfig.references`,
-    for the relative percentage deviation against the best-known upper bound or the best-known
-    lower bound.
+    for the relative percentage deviation against the best upper bound or the best lower bound
+    that the recorded sources print. The later lists of
+    :mod:`dispatchatlas.benchmarks.bound_lists` may hold a tighter one.
 
     Args:
         suite_id: Id of a suite, for example ``"taillard-job-shop"``.
-        kind: ``"upper"`` for the best-known upper bound, ``"lower"`` for the best-known lower
+        kind: ``"upper"`` for the reference upper bound, ``"lower"`` for the reference lower
             bound.
 
     Returns:

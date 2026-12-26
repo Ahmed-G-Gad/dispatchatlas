@@ -1,8 +1,9 @@
 """Distances between job sequences, and the calibration of the keys' step size.
 
-The distance between two job sequences is the **Kendall tau distance** (Kendall
-1938, doi:10.1093/biomet/30.1-2.81) between the orders in which they place the
-operations: the number of pairs of operations they place in different orders.
+The distance between two job sequences is the **Kendall tau distance** between
+the orders in which they place the operations: the number of pairs of operations
+they place in different orders. Its share of all pairs is a rescaling of
+Kendall's rank correlation (Kendall 1938, doi:10.1093/biomet/30.1-2.81).
 The ``k``-th occurrence of job ``j`` in a sequence stands for the ``k``-th
 operation of ``j``, whose slot is the ``k``-th slot of ``j`` in
 :attr:`~dispatchatlas.solvers.shop.instance.JobShop.slot_job`.

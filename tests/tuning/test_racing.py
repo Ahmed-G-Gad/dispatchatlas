@@ -378,20 +378,17 @@ def test_the_idle_limit_counts_the_tests_after_the_elites_lose_their_protection(
 
 
 def test_a_discard_resets_the_count_of_idle_tests() -> None:
-    # Four candidates: D is worst everywhere, C next, in the first five blocks, so the first
-    # test (5 blocks) discards C and D. With the tied A and B left, nothing is discarded and the
-    # race stops after two idle tests.
-    cost = {"A": 1.0, "B": 1.0, "C": 3.0, "D": 4.0}
-    result = race(
-        named("A", "B", "C", "D"),
-        blocks(20),
-        Table(lambda name, seed: cost[name]),
-        budget=1000,
-        idle_tests=2,
-    )
+    # A and B tie everywhere. C is best in the first block and worst in every later one, so the
+    # tests after 5 and 6 blocks discard nobody and the test after 7 blocks discards C. The count
+    # starts again there, and the race stops at the third idle test after it.
+    def cost(name: str, seed: int) -> float:
+        return 1.0 if name != "C" else 0.5 if seed == 0 else 3.0
+
+    result = race(named("A", "B", "C"), blocks(20), Table(cost), budget=1000, idle_tests=3)
     assert result.ranking == (0, 1)
     assert result.stop == "idle"
-    assert len(result.blocks) == 7  # tests after 5 (discards), 6 and 7 blocks (nobody)
+    assert len(result.blocks) == 10  # idle after 5 and 6 blocks, and after 8, 9 and 10
+    assert result.runs == 3 * 7 + 2 * 3
 
 
 # ------------------------------------------------------------ stops and budget

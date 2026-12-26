@@ -1127,6 +1127,7 @@ def _check_records(
     held: Counter[tuple[str, str]] = Counter()
     shown: dict[str, Counter[tuple[str, str]]] = {}
     examples: dict[str, dict[str, None]] = {}
+    capped: set[str] = set()
     for record in records.values():
         run = plan.run(record.run_id)
         cell = (run.protocol, run.solver)
@@ -1135,6 +1136,7 @@ def _check_records(
         if record.provenance.time_cap is not None:
             # The solver received the cap as its time limit, and its notes count from it.
             stop = replace(stop, time_limit=record.provenance.time_cap)
+            capped.add(run.protocol)
         facts = observations(
             record.outcome,
             stop,
@@ -1191,13 +1193,17 @@ def _check_records(
     outcomes = fairness.assess_outcomes(plan, records.values(), overrun_tolerance=overrun_tolerance)
     for item in outcomes.protocols:
         limit = plan.protocol(item.protocol).stop.time_limit
-        if item.overruns and limit is not None:
+        if item.overruns:
             worst = max(overrun.worst for overrun in item.overruns.values())
+            stated = "" if limit is None else f", whose time limit is {limit:g} s"
+            allowed = "limit"
+            if item.protocol in capped:
+                allowed = "time cap" if limit is None else "limit, or the time cap of a capped run,"
             found.add(
                 "budget-overrun",
-                f"Under protocol {item.protocol}, whose time limit is {limit:g} s, completed "
+                f"Under protocol {item.protocol}{stated}, completed "
                 f"runs of {_count(len(item.overruns), 'solver')} took more wall time than the "
-                "limit and a "
+                f"{allowed} and a "
                 f"tolerance of {outcomes.overrun_tolerance:g} of it allow. The longest took "
                 f"{worst:.3g} times the limit.",
                 (

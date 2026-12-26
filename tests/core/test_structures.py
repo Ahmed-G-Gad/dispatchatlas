@@ -90,7 +90,7 @@ def test_chains_of_tasks_on_machines_are_a_job_shop() -> None:
     assert chain_problem().structures == JOB_SHOP
     # Without dependencies every task is a job of its own.
     assert _problem().structures == JOB_SHOP
-    # A job may come back to a machine it visited.
+    # A job of three tasks, each on a machine of its own.
     assert _three(Dependency("a", "b"), Dependency("b", "c")).structures == JOB_SHOP
     assert isinstance(small_job_shop().structures, frozenset)
 

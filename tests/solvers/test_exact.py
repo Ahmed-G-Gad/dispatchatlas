@@ -1099,12 +1099,21 @@ def test_milp_trusts_cbc_infeasibility_only_before_its_time_limit(monkeypatch, w
 
 @pytest.mark.exact
 @requires_pulp
-def test_milp_does_not_claim_optimality_at_a_positive_gap():
-    problem = core_problem(6).with_objectives("total_completion_time")
-    result = TimeIndexedMilp(relative_gap=0.9).solve(problem, GENEROUS)
-    assert result.status in (Status.OPTIMAL, Status.FEASIBLE)
-    if result.status is Status.OPTIMAL:
-        assert result.bound == pytest.approx(result.value)
+def test_milp_does_not_claim_optimality_at_a_positive_gap(monkeypatch):
+    import pulp  # noqa: PLC0415 (optional dependency)
+
+    # CBC calls a solution within the allowed gap optimal although its bound is lower.
+    log = (
+        "Result - Optimal solution found (within gap tolerance)\n\n"
+        "Objective value:                6.00000000\n"
+        "Lower bound:                    3.500\nGap:                            0.42\n"
+        "Enumerated nodes:               0\n"
+        "Total time (CPU seconds):       0.10   (Wallclock seconds):       0.11\n"
+    )
+    scripted_cbc(monkeypatch, pulp.LpStatusOptimal, pulp.LpSolutionOptimal, log)
+    result = TimeIndexedMilp(relative_gap=0.5).solve(mode_problem(), StopCriteria(time_limit=5.0))
+    assert result.status is Status.FEASIBLE
+    assert 3.499 < bound_of(result) < 3.5
 
 
 @pytest.mark.exact

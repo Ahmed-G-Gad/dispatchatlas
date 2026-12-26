@@ -46,8 +46,9 @@ A plan says what should run. :func:`assess_outcomes` compares the records of
 the completed runs with it, protocol by protocol: for which reasons the runs
 of the iterative solvers ended, since runs of one protocol that ended for
 different reasons did not spend the same budget, which solvers' runs took
-more wall time than the protocol's time limit allows, and which of the
-solvers of a conditional note had a run that the time limit ended.
+more wall time than their time limit allows, and which of the solvers of a
+conditional note had a run that the time limit ended. The time limit of a run
+is the one of its protocol, or the time cap its record states.
 """
 
 from __future__ import annotations
@@ -301,15 +302,17 @@ def conditional_notes(
 
 @dataclass(frozen=True)
 class Overrun:
-    """The completed runs of one solver against the time limit of their protocol.
+    """The completed runs of one solver against their time limits.
+
+    The time limit of a run is the time cap its record states, and without
+    one the time limit of its protocol.
 
     Attributes:
         runs: Completed runs of the solver under the protocol.
-        over: How many of them took more wall time than the time limit with
+        over: How many of them took more wall time than their time limit with
             the tolerance allows, by the rule of
             :func:`~dispatchatlas.experiments.execution.overran`.
-        worst: The longest wall time among those, as a multiple of the time
-            limit.
+        worst: The largest ratio of wall time to time limit among those.
     """
 
     runs: int
@@ -327,9 +330,9 @@ class ProtocolOutcomes:
             order, how many of its runs ended for each stop reason. Solvers
             that are not iterative end when their algorithm does and are
             left out.
-        overruns: For each solver with a completed run over the time limit,
+        overruns: For each solver with a completed run over its time limit,
             in plan order, the count and extent. Empty for a protocol
-            without a time limit.
+            without a time limit whose runs state no time cap.
         unreplicated: For each solver declared deterministic that is not
             iterative, runs once per problem under the protocol's time limit
             although the experiment has more replicates, and has a completed
@@ -429,15 +432,16 @@ def assess_outcomes(
         plan: The plan.
         records: Records of completed runs. A record of a run that is not in
             the plan does not count.
-        overrun_tolerance: Share of the time limit by which the wall time of
-            a completed run may exceed it without counting as over. A run
+        overrun_tolerance: Share of its time limit by which the wall time of
+            a completed run may exceed it without counting as over. The time
+            limit is the time cap where the record states one. A run
             counts as over by the rule of the engine's note on it,
             :func:`~dispatchatlas.experiments.execution.overran`, so a wall
             time within the clock margin of the limit never does.
 
     Returns:
         For each protocol, the stop reasons of the iterative solvers' runs,
-        the solvers whose runs took more wall time than the time limit
+        the solvers whose runs took more wall time than their time limit
         allows, and the solvers declared deterministic that run once and
         are not iterative whose runs the time limit ended.
 
@@ -449,7 +453,7 @@ def assess_outcomes(
     if isinstance(tolerance, bool) or not isinstance(tolerance, (int, float)) or not tolerance >= 0:
         raise ConfigError(f"overrun_tolerance must be zero or a positive number, got {tolerance!r}")
     reasons: dict[tuple[str, str], Counter[str]] = {}
-    walls: dict[tuple[str, str], list[float]] = {}
+    walls: dict[tuple[str, str], list[tuple[float, float | None]]] = {}
     counted = 0
     for record in records:
         if not plan.has_run(record.run_id):
@@ -458,16 +462,23 @@ def assess_outcomes(
         run = plan.run(record.run_id)
         cell = (run.protocol, run.solver)
         reasons.setdefault(cell, Counter())[record.outcome.stop_reason.value] += 1
-        walls.setdefault(cell, []).append(record.provenance.wall_seconds)
+        provenance = record.provenance
+        walls.setdefault(cell, []).append((provenance.wall_seconds, provenance.time_cap))
     protocols: list[ProtocolOutcomes] = []
     for protocol in plan.protocols:
         limit = protocol.stop.time_limit
         overruns: dict[str, Overrun] = {}
         for solver in plan.solvers:
             taken = walls.get((protocol.name, solver.name), [])
-            over = [] if limit is None else [w for w in taken if overran(w, limit, tolerance)]
-            if over and limit is not None:
-                overruns[solver.name] = Overrun(len(taken), len(over), max(over) / limit)
+            # A cap that a record states is the time limit its run received.
+            over = [
+                wall / allowed
+                for wall, cap in taken
+                if (allowed := limit if cap is None else cap) is not None
+                and overran(wall, allowed, tolerance)
+            ]
+            if over:
+                overruns[solver.name] = Overrun(len(taken), len(over), max(over))
         ended = {
             solver.name: dict(sorted(reasons[protocol.name, solver.name].items()))
             for solver in plan.solvers

@@ -9,6 +9,7 @@ from dataclasses import replace
 import pytest
 
 from dispatchatlas.core import (
+    Assignment,
     BoundPoint,
     ConfigError,
     MissingDependencyError,
@@ -16,6 +17,7 @@ from dispatchatlas.core import (
     Schedule,
     SerializationError,
     SolverError,
+    SolveResult,
     Status,
     StopCriteria,
     StopReason,
@@ -103,6 +105,47 @@ def test_outcome_checks_the_schedule_and_recomputes_objectives() -> None:
     assert schedule is not None
     assert outcome.schedule_digest == schedule_digest(schedule)
     assert outcome.evaluations == 20
+
+
+def _claimed(*assignments: Assignment, makespan: float) -> SolveResult:
+    """A solver's result on the chain problem that claims an optimal schedule and a makespan."""
+    result = SOLVERS.create("random-search").solve(chain_problem(), STOP, 3)
+    return replace(
+        result,
+        status=Status.OPTIMAL,
+        schedule=Schedule(assignments),
+        objectives={"makespan": makespan},
+    )
+
+
+def test_the_objective_values_come_from_the_schedule_and_not_from_the_solver() -> None:
+    # Task a runs for 3, then b for 2 on the same machine, and c for 4 on the other.
+    tasks = (Assignment("a", 0, 0, 3), Assignment("b", 0, 3, 5), Assignment("c", 0, 0, 4))
+    outcome, _, notes = describe(chain_problem(), _claimed(*tasks, makespan=4.0))
+    assert outcome.feasible
+    assert outcome.objectives == {"makespan": 5.0}
+    assert outcome.value == 5.0
+    assert notes == ("the solver reported makespan = 4.0, its schedule gives 5.0",)
+
+
+def test_a_schedule_the_check_refuses_is_infeasible_whatever_the_solver_calls_it() -> None:
+    # Task b starts with task a, which it depends on and shares a machine with.
+    tasks = (Assignment("a", 0, 0, 3), Assignment("b", 0, 0, 2), Assignment("c", 0, 0, 4))
+    outcome, _, notes = describe(chain_problem(), _claimed(*tasks, makespan=4.0))
+    assert not outcome.feasible
+    assert outcome.violations == ("capacity", "precedence")
+    assert outcome.objectives == {"makespan": 4.0}
+    assert notes == ("the solver calls its schedule optimal, the check finds it infeasible",)
+
+
+def test_a_malformed_schedule_keeps_the_values_of_the_solver() -> None:
+    tasks = (Assignment("a", 0, 0, 3), Assignment("b", 0, 3, 5))
+    outcome, _, notes = describe(chain_problem(), _claimed(*tasks, makespan=7.0))
+    assert not outcome.feasible
+    assert outcome.objectives == {"makespan": 7.0}
+    assert outcome.value == 7.0
+    assert notes[0].startswith("the schedule is malformed (")
+    assert notes[1] == "the solver calls its schedule optimal, the check finds it infeasible"
 
 
 def test_result_hash_ignores_wall_times_and_extras_only() -> None:

@@ -770,13 +770,15 @@ def _fairness_limitations(scope: Scope, outcomes: ProtocolOutcomes) -> list[Limi
 def _time_limitations(
     scope: Scope, config: AnalysisConfig, outcomes: ProtocolOutcomes
 ) -> list[Limitation]:
-    """Compare the completed runs of a protocol with a time limit against that limit.
+    """Compare the completed runs of a protocol against their time limits.
 
     The ``budget`` limitation names the solvers whose completed runs took
-    more wall time than the limit allows with ``overrun_tolerance``, as the
-    assessment of the outcomes counts them, by the rule of the engine's note
-    on a run (:func:`~dispatchatlas.experiments.execution.overran`). The
-    ``timing`` limitation states under which load the completed runs that
+    more wall time than the limit, or the time cap of a run that has one,
+    allows with ``overrun_tolerance``, as the assessment of the outcomes
+    counts them, by the rule of the engine's note on a run
+    (:func:`~dispatchatlas.experiments.execution.overran`). The ``timing``
+    limitation, given for a protocol with a time limit only, states under
+    which load the completed runs that
     lasted at least half of the time limit executed: the spread of their
     processor share and of the number of runs executing at once. Shorter
     runs are left out of it: the clock did not bound them, and the processor
@@ -784,7 +786,7 @@ def _time_limitations(
     """
     limit = scope.dataset.protocol(scope.protocol).stop.time_limit
     completed = [run for run in scope.dataset.runs if run.record is not None]
-    if limit is None or not completed:
+    if not completed:
         return []
     found: list[Limitation] = []
     late = [
@@ -792,16 +794,23 @@ def _time_limitations(
         for name, item in outcomes.overruns.items()
     ]
     if late:
+        stated = "" if limit is None else f", whose time limit is {limit:g} s"
+        allowed, source = "limit", "protocol states"
+        if any(run.record is not None and run.record.provenance.time_cap for run in completed):
+            allowed = "time cap" if limit is None else "limit, or the time cap of a capped run,"
+            source = "time cap allows" if limit is None else "protocol or their time cap allows"
         found.append(
             Limitation(
                 "budget",
-                f"Under protocol {scope.protocol}, whose time limit is {limit:g} s, completed "
-                f"runs took more wall time than the limit with overrun_tolerance "
+                f"Under protocol {scope.protocol}{stated}, completed "
+                f"runs took more wall time than the {allowed} with overrun_tolerance "
                 f"{config.overrun_tolerance:g} allows: " + ", ".join(late) + ". These runs "
-                "searched for longer than the protocol states, and their results are compared "
+                f"searched for longer than the {source}, and their results are compared "
                 "as they are.",
             )
         )
+    if limit is None:
+        return found
     # A run that ended long before the limit was not bounded by the clock, and
     # its processor time is too short to measure against its wall time.
     timed = [

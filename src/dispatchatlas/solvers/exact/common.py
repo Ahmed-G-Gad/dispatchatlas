@@ -165,8 +165,8 @@ def serial_horizon(problem: Problem, scale: int) -> int:
 
     It holds for every regular objective, one that never improves when a task
     finishes later: decoding the start order of an optimal schedule with the
-    serial schedule-generation scheme starts no task later than that schedule
-    (Kolisch 1996), and starts each task no later than the finish of the tasks
+    serial schedule-generation scheme (Kolisch 1996) starts no task later than
+    that schedule, and starts each task no later than the finish of the tasks
     before it plus its own release, lags, transfers, and setup, which sums to
     at most this bound.
 

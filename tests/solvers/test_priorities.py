@@ -9,6 +9,7 @@ import pytest
 from dispatchatlas.core.model import Dependency, Link, Mode, Network, Problem, Resource, Task
 from dispatchatlas.core.solver import StopCriteria
 from dispatchatlas.online import Arrival, Trace, online_problem
+from dispatchatlas.solvers import default_registry
 from dispatchatlas.solvers.priorities import (
     effective_due_dates,
     longest_tails,
@@ -21,6 +22,7 @@ from dispatchatlas.solvers.rules import Heft
 from tests.helpers import chain_problem, random_problem
 from tests.online.cases import ThreeProcessors, topcuoglu_graph
 
+REGISTRY = default_registry(plugins=False)
 MACHINES = (Resource("m1"), Resource("m2"))
 
 
@@ -149,6 +151,38 @@ def test_heft_reproduces_the_published_example() -> None:
         "n10": (2, 73.0),
     }
     assert max(a.end for a in schedule.assignments) == 80.0
+
+
+@pytest.mark.parametrize(
+    ("solver_id", "expected"),
+    [
+        ("input-order", "bcda"),  # releases 1, 0, 0, 0
+        ("shortest-processing-time", "cadb"),  # durations 3, 5, 2, 4
+        ("longest-processing-time", "bdac"),
+        ("earliest-due-date", "cdab"),  # due dates 20, none, 9, 12
+        ("least-slack", "dcab"),  # latest starts 17, none, 7, 2
+        ("most-work-remaining", "dbac"),  # work left 3, 5, 2, 10, with e in the job of d
+        ("longest-remaining-path", "dbac"),  # tails 3, 5, 2, 10
+    ],
+)
+def test_each_rule_takes_the_tasks_in_its_documented_order(solver_id: str, expected: str) -> None:
+    problem = Problem(
+        "rules",
+        tasks=(
+            Task.on("a", "m1", 3, release=1, due=20),
+            Task.on("b", "m1", 5),
+            Task.on("c", "m1", 2, due=9),
+            Task.on("d", "m1", 4, due=12, group="job"),
+            Task.on("e", "m2", 6, group="job"),
+        ),
+        resources=MACHINES,
+        dependencies=(Dependency("d", "e"),),
+    )
+    result = REGISTRY.create(solver_id).solve(problem, StopCriteria(max_evaluations=1))
+    assert result.schedule is not None
+    # The schedule lists its tasks by start time, and e runs on the other machine.
+    taken = [item.task for item in result.schedule.assignments if item.task != "e"]
+    assert "".join(taken) == expected
 
 
 @pytest.mark.parametrize("seed", range(10))

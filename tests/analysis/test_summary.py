@@ -142,6 +142,28 @@ def test_a_maximised_objective_flips_the_orientation() -> None:
     assert [row.average_rank for row in summary.solver_summaries] == [3.0, 2.0, 1.0]
 
 
+def test_a_failure_is_the_worst_value_of_a_maximised_objective() -> None:
+    cells: Cells = {"a": {"p1": [9.0, "failed"]}, "b": {"p1": [1.0, 2.0]}}
+    summary = summarize(make_dataset(cells), AnalysisConfig(sense="max"))
+    a, b = summary.cells
+    assert (a.score, a.best) == (-math.inf, 9.0)
+    assert (b.score, b.best) == (1.5, 2.0)
+    assert summary.comparison("a", "b").losses == 1
+
+
+def test_tied_problems_leave_the_signed_rank_test_before_ranking() -> None:
+    # Advantages of a over b: 0, 0, 0, -1, -2, 3, 4. Without the ties, the ranks of the wins sum to
+    # 7 and those of the losses to 3, and 5 of the 16 sign assignments sum to at most 3.
+    gaps = [0.0, 0.0, 0.0, -1.0, -2.0, 3.0, 4.0]
+    cells: Cells = {
+        "a": {f"p{i}": [10.0] for i in range(7)},
+        "b": {f"p{i}": [10.0 + gap] for i, gap in enumerate(gaps)},
+    }
+    row = summarize(make_dataset(cells, deterministic="ab")).comparison("a", "b")
+    assert (row.wins, row.losses, row.ties) == (2, 2, 3)
+    assert (row.statistic, row.p_value) == (3.0, 2 * 5 / 16)
+
+
 def test_the_scope_must_be_unambiguous_and_known() -> None:
     two = make_dataset(ORDERED, protocols=("p", "q"))
     with pytest.raises(ConfigError, match="2 protocols"):

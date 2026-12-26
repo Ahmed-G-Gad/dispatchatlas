@@ -21,6 +21,7 @@ from dispatchatlas.analysis.stats.nonparametric import (
 )
 from dispatchatlas.analysis.stats.power import (
     ExperimentPower,
+    _decisions,
     _experiments,
     _family_p_values,
     _rejection_threshold,
@@ -244,6 +245,40 @@ def test_experiment_differences_lie_on_the_grid_of_the_references():
         np.any(block == 0.0)
         for block in _experiments(references, 0.0, 1.0, 3, 1, 0.0, 0.0, 5.0, 40, 3)
     )
+
+
+def test_experiment_decisions_count_every_documented_rule():
+    # All eight differences are positive, so each family has the p-value 1/256 and rejects before
+    # and after Holm.
+    # The median of the first family lies below the margin of 0.5, the second one's lies on it.
+    # Shifted by the margin, only the first family is inside: the second has eight zeros.
+    supported = np.array([[0.25] * 8, [0.5] * 8])
+    assert _decisions(supported, 0.5, 0.05).tolist() == [2, 2, 1, 1, 1]
+    # Five positive differences give 1/32. Two such families pass alone and fail after Holm.
+    assert _decisions(np.ones((2, 5)), 0.5, 0.05).tolist() == [2, 0, 0, 0, 0]
+    # A p-value equal to alpha does not reject.
+    assert _decisions(np.ones((1, 5)), 0.5, 1 / 32).tolist() == [0, 0, 0, 0, 0]
+    # The equivalence p-values are 1/64 and 2/64. Holm's are both 2/64, Bonferroni's second is 4/64.
+    inside = np.array([[0.0] * 6, [0.51, 0.0, 0.0, 0.0, 0.0, 0.0]])
+    assert _decisions(inside, 0.5, 0.05).tolist() == [0, 0, 0, 2, 2]
+    # Beyond the exact limit of 50 instances the null stays exact.
+    difference, equivalence, _ = _family_p_values(np.full((1, 60), 0.25), 0.5)
+    assert difference == [2.0**-60]
+    assert equivalence == [2.0**-60]
+
+
+def test_experiment_differences_have_the_documented_mean_and_variance():
+    # At a large reference the grid is negligible, and one run per variant leaves
+    # D = delta + s (z' - z): mean shift, variance heterogeneity^2 + 2 E[s^2], where a lognormal
+    # s of mean sd has E[s^2] = sd^2 exp(sd_spread^2).
+    references = np.full(50, 1e9)
+    blocks = list(_experiments(references, 0.4, 1.0, 1, 1, 1.5, 0.5, 5.0, 8000, 3))
+    draws = np.concatenate([block.ravel() for block in blocks])
+    assert np.mean(draws) == pytest.approx(0.4, abs=0.02)
+    assert np.var(draws) == pytest.approx(1.5**2 + 2.0 * math.exp(0.25), rel=0.02)
+    # Without noise every run is the integer nearest to its value: 101.6 becomes 102.
+    (block,) = _experiments(np.array([100.0]), 1.6, 0.0, 3, 1, 0.0, 0.0, 0.0, 1, 0)
+    assert block.tolist() == [[[2.0]]]
 
 
 def test_experiment_power_is_seeded_and_monotone_in_the_shift():

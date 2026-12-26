@@ -12,7 +12,16 @@ from typing import Any
 import numpy as np
 import pytest
 
-from dispatchatlas.core import Problem, SolveResult, StopCriteria, StopReason
+from dispatchatlas.core import (
+    Dependency,
+    Problem,
+    Resource,
+    SolveResult,
+    StopCriteria,
+    StopReason,
+    Task,
+    derive_seed,
+)
 from dispatchatlas.core.serialization import canonical_json, schedule_to_dict
 from dispatchatlas.solvers.search import Exhausted, Search
 from dispatchatlas.solvers.shop import tabu
@@ -26,7 +35,7 @@ from dispatchatlas.solvers.shop.genetic import ShopSteadyStateGa, _improve, _Tal
 from dispatchatlas.solvers.shop.graph import heads_tails, machine_orders
 from dispatchatlas.solvers.shop.instance import JobShop
 from dispatchatlas.solvers.shop.observers import TrajectoryObserver
-from dispatchatlas.solvers.shop.run import Evaluated, ShopRun
+from dispatchatlas.solvers.shop.run import CONTROL_STREAM, Evaluated, ShopRun
 from dispatchatlas.solvers.shop.tabu import critical_block_descent
 from tests.helpers import small_job_shop
 from tests.solvers.shop.contract import check_contract
@@ -230,6 +239,29 @@ def test_the_descent_never_worsens_an_individual_and_leaves_its_genotype() -> No
     assert improved > 40
 
 
+def test_a_descent_that_raises_the_objective_leaves_the_individual_its_decoded_schedule() -> None:
+    # Swapping a with b lowers the makespan from 110 to 105, but a then ends at 10, five late.
+    problem = Problem(
+        "tardy",
+        tasks=(
+            Task.on("a", "m0", 5.0, due=5.0),
+            Task.on("b", "m0", 5.0),
+            Task.on("t", "m1", 100.0),
+        ),
+        resources=(Resource("m0"), Resource("m1")),
+        dependencies=(Dependency("b", "t"),),
+    )
+    for objective, value, kept in (("makespan", 105.0, False), ("total_tardiness", 0.0, True)):
+        shop = JobShop.from_problem(problem.with_objectives(objective))
+        run = _run(shop, "sequence")
+        decoded = run.evaluate(np.array([0, 1, 1], dtype=np.intp))
+        tally = _Tally()
+        individual = _improve(run, decoded, tally)
+        assert tally.moves == 1
+        assert individual.score.value == value
+        assert (individual.decoded.starts == decoded.decoded.starts) == kept
+
+
 @pytest.mark.parametrize("builder", BUILDERS)
 def test_both_variants_apply_the_same_descent_to_their_equal_schedules(
     builder: BuilderName,
@@ -318,6 +350,50 @@ def test_an_evaluation_limit_bounds_the_decodes_and_the_descents_together(
     long = _ga(representation).solve(problem, StopCriteria(max_evaluations=900), 3)
     assert long.iterations > 0
     assert _extra(long, "descent_moves") > 0
+
+
+@pytest.mark.parametrize("representation", REPRESENTATIONS)
+def test_the_tournaments_and_the_replacement_rank_the_improved_schedules(
+    representation: RepresentationName, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shop, seed, size = ta01(), 4, 6
+    decodes: list[tuple[Evaluated[Any], Evaluated[Any] | None]] = []
+    evaluate = ShopRun.evaluate
+
+    def recorded(
+        run: ShopRun[Any], genotype: Any, parent: Evaluated[Any] | None = None
+    ) -> Evaluated[Any]:
+        evaluated = evaluate(run, genotype, parent)
+        decodes.append((evaluated, parent))
+        return evaluated
+
+    with monkeypatch.context() as patch:
+        patch.setattr(ShopRun, "evaluate", recorded)
+        _ga(representation).solve(shop.problem, StopCriteria(max_evaluations=900), seed)
+    control = np.random.default_rng(derive_seed(seed, CONTROL_STREAM))
+    # Each slot holds the improved makespan, the number of the individual and its starts.
+    slots: list[tuple[float, int, tuple[float, ...]]] = []
+    improved = 0
+    for number, (decoded, parent) in enumerate(decodes):
+        if number >= size:
+            # Two tournaments of two contestants, the crossover number and the mutation number.
+            picks = [int(draw * size) for draw in control.random(6)[:4]]
+            first = min(picks, key=lambda slot: (slots[slot][0], slot))
+            assert parent is not None
+            assert parent.decoded.starts == slots[first][2], number
+        orders = machine_orders(shop, decoded.decoded)
+        descent = critical_block_descent(shop, orders, _run(shop, representation))
+        improved += descent.makespan < max(decoded.decoded.ends)
+        individual = (descent.makespan, number, descent.decoded.starts)
+        if number < size:
+            slots.append(individual)
+            continue
+        worst = max(range(size), key=lambda slot: (slots[slot][0], -slots[slot][1]))
+        if descent.makespan <= slots[worst][0]:
+            slots[worst] = individual
+    # The check is not vacuous: children were bred, and the descents improved schedules.
+    assert len(decodes) > 3 * size
+    assert improved > size
 
 
 def test_the_memetic_algorithm_replays_from_its_seed() -> None:

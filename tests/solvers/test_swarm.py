@@ -32,14 +32,21 @@ from dispatchatlas.solvers.scheduling import Decoder
 from dispatchatlas.solvers.search import Search
 from dispatchatlas.solvers.swarm import (
     METHODS,
+    ArithmeticOptimizationAlgorithm,
     ArtificialBeeColony,
+    FireflyAlgorithm,
+    GravitationalSearchAlgorithm,
     GreyWolfOptimizer,
+    HarrisHawksOptimization,
     Jaya,
     MarinePredatorsAlgorithm,
+    MothFlameOptimization,
     SalpSwarmAlgorithm,
+    SineCosineAlgorithm,
     Swarm,
     SwarmMethod,
     TeachingLearningBasedOptimization,
+    WhaleOptimizationAlgorithm,
 )
 from dispatchatlas.solvers.swarm._engine import (
     UPPER,
@@ -505,6 +512,126 @@ def test_the_bee_colony_restarts_one_stagnant_vector_per_iteration():
         swarm_.advance()
         method.step(swarm_)
     assert swarm_.calls == 2 * 20 + 1
+
+
+class QuarterDraws:
+    """A generator whose real draws lie a quarter of the way up and whose integers are one."""
+
+    def random(self, size=None):
+        return 0.25 if size is None else np.full(size, 0.25)
+
+    def uniform(self, low, high):
+        return low + 0.25 * (high - low)
+
+    def normal(self, mean, deviation, size):
+        return np.full(size, mean + 0.25 * deviation)
+
+    def standard_normal(self, size):
+        return np.full(size, 0.25)
+
+    def integers(self, high, size=None):
+        return 1 if size is None else np.ones(size, dtype=int)
+
+    def choice(self, options, size, p):
+        return np.ones(size, dtype=int)
+
+
+def pull(x: np.ndarray, s: Swarm) -> np.ndarray:
+    """The step from ``x`` to the best vector, for a swarm of two."""
+    return np.asarray(s.best - x)
+
+
+@pytest.mark.parametrize(
+    ("method", "progress", "rule"),
+    [
+        # r1 = r2 = 1/4, so A = -a / 2 and C = 1/2, with a = 2 at the start and 1 halfway.
+        (
+            GreyWolfOptimizer(),
+            0.0,
+            lambda x, s: np.mean([g + np.abs(g / 2 - x) for g in s.elite(3)], axis=0),
+        ),
+        (
+            GreyWolfOptimizer(),
+            0.5,
+            lambda x, s: np.mean([g + np.abs(g / 2 - x) / 2 for g in s.elite(3)], axis=0),
+        ),
+        # The same A and C. The guide is a random vector at the start, the best one halfway.
+        (
+            WhaleOptimizationAlgorithm(),
+            0.0,
+            lambda x, s: s.positions[1] + np.abs(s.positions[1] / 2 - x),
+        ),
+        (WhaleOptimizationAlgorithm(), 0.5, lambda x, s: s.best + np.abs(s.best / 2 - x) / 2),
+        # Attraction exp(-r^2) at distance r, and noise 1/4 * (1/4 - 1/2).
+        (
+            FireflyAlgorithm(swarm_size=2),
+            0.0,
+            lambda x, s: x + math.exp(-np.sum(pull(x, s) ** 2)) * pull(x, s) - 1 / 16,
+        ),
+        # r = -3/2 halfway, so s = -5/2 * 1/4 + 1 = 3/8.
+        (
+            MothFlameOptimization(),
+            0.5,
+            lambda x, s: np.abs(s.best - x) * math.exp(3 / 8) * math.cos(3 / 4 * math.pi) + s.best,
+        ),
+        # r1 = 1 halfway, the sine of r2 = pi / 2 is 1, and r3 = 1/2.
+        (SineCosineAlgorithm(), 0.5, lambda x, s: x + np.abs(s.best / 2 - x)),
+        # The draw 1/4 exceeds MOA = 0.2 at the start, where MOP = 1, and not 0.55 halfway.
+        (ArithmeticOptimizationAlgorithm(), 0.0, lambda x, s: s.best / 2),
+        (ArithmeticOptimizationAlgorithm(), 0.5, lambda x, s: s.best - (1 - 0.5**0.2) / 2),
+        # E = -1 at the start and -1/2 halfway, and J = 3/2.
+        (
+            HarrisHawksOptimization(),
+            0.0,
+            lambda x, s: s.best - np.mean(s.positions, axis=0) - 1 / 16,
+        ),
+        (HarrisHawksOptimization(), 0.5, lambda x, s: s.best + np.abs(1.5 * s.best - x) / 2),
+        # The best one minus twice the mean.
+        (
+            TeachingLearningBasedOptimization(),
+            0.0,
+            lambda x, s: x + (s.best - 2 * np.mean(s.positions, axis=0)) / 4,
+        ),
+        # c1 = 2 exp(-4) halfway.
+        (SalpSwarmAlgorithm(), 0.5, lambda x, s: s.best + 2 * math.exp(-4) / 4),
+        # P = 1/2, and the uniform and the normal vector are 1/4.
+        (MarinePredatorsAlgorithm(), 0.0, lambda x, s: x + (s.best - x / 4) / 32),
+        # phi = -1/2 moves component 1 halfway to the one of vector 2.
+        (
+            ArtificialBeeColony(),
+            0.0,
+            lambda x, s: np.where(np.arange(len(x)) == 1, (x + s.positions[2]) / 2, x),
+        ),
+        # All the weight is on the best vector, and G = 2 exp(-1) halfway.
+        (
+            GravitationalSearchAlgorithm(swarm_size=2, gain=2.0, gain_decay=2.0),
+            0.5,
+            lambda x, s: x + math.exp(-1) / 2 * pull(x, s) / np.linalg.norm(pull(x, s)),
+        ),
+        (Jaya(), 0.5, lambda x, s: x + (s.best - s.positions[s.laggard()]) / 4),
+    ],
+    ids=lambda case: case.info.id if isinstance(case, SwarmMethod) else None,
+)
+def test_the_first_vector_moves_by_the_documented_formula(method, progress, rule, monkeypatch):
+    swarm_ = sphere_swarm(method, StopCriteria(max_iterations=5), seed=3)
+    proposed = []
+
+    def record(vector):
+        proposed.append(np.array(vector))
+        return proposed[-1], Score(0.0, math.inf)
+
+    with swarm_.search:
+        swarm_.initialize()
+        # The first vector is neither the best nor, in a swarm above two, the worst.
+        assert swarm_.leader() > 0
+        assert (swarm_.laggard() == 0) == (swarm_.size == 2)
+        swarm_.advance()
+        swarm_.progress = progress
+        expected = rule(swarm_.positions[0].copy(), swarm_)
+        monkeypatch.setattr(swarm_, "rng", QuarterDraws())
+        monkeypatch.setattr(swarm_, "evaluate", record)
+        method.step(swarm_)
+    assert np.allclose(proposed[0], expected)
 
 
 # ------------------------------------------------------------------ Lévy

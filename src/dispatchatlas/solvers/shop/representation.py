@@ -396,7 +396,7 @@ class KeyRepresentation(Representation[Keys]):
       counterpart. On random keys the key takes a uniformly random rank among the
       others, so its job moves to a random place as an insert moves it, and the
       distance the move goes has the insert's distribution, but for a chance of
-      one in the number of slots that the key keeps its rank. It has no step to
+      two in the number of slots plus one that the key keeps its rank. It has no step to
       set.
     - two keys perturbed, ``key_move="perturb"`` with ``key_count=2``, the swap's
       counterpart. Two jobs move, as in a swap, and

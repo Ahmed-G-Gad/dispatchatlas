@@ -33,7 +33,7 @@ from dispatchatlas.solvers.constructive import (
 )
 from dispatchatlas.solvers.evaluation import Evaluator, Score
 from dispatchatlas.solvers.search import Exhausted, Search
-from dispatchatlas.solvers.tree_search import MonteCarloTreeSearch, RankReward
+from dispatchatlas.solvers.tree_search import MonteCarloTreeSearch, RankReward, _Node
 from tests.helpers import random_problem
 
 REGISTRY = default_registry(plugins=False)
@@ -420,6 +420,17 @@ def test_rank_rewards_count_the_earlier_scores_beaten():
     assert reward(Score(0.0, 12.0)) == 0.0
     assert reward(Score(0.0, 10.0)) == pytest.approx((1 + 0.5) / 3)
     assert reward(Score(1.0, 1.0)) == 0.0  # any overrun loses to every schedule without one
+
+
+def test_tree_search_descends_to_the_highest_ucb1_value():
+    # Mean rewards 0.6 and 0.5. The bounds add c * sqrt(ln 100 / n), n = 90 and 10.
+    node = _Node([], {0: _Node([1], visits=90, reward=54.0), 1: _Node([0], visits=10, reward=5.0)})
+    node.visits = 100
+    # With c = 0.1 the values are 0.6226 and 0.5679, with c = 1 they are 0.8262 and 1.1786.
+    assert MonteCarloTreeSearch(exploration=0.1)._select(node) == 0
+    assert MonteCarloTreeSearch(exploration=1.0)._select(node) == 1
+    node.children[1].closed = True
+    assert MonteCarloTreeSearch(exploration=1.0)._select(node) == 0
 
 
 def test_tree_search_enumerates_small_problems_and_stops():

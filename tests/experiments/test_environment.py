@@ -512,6 +512,15 @@ def test_a_load_sample_states_the_busy_share_of_the_processors() -> None:
         assert sample["load_average"] >= 0.0
 
 
+def test_the_busy_share_is_the_share_of_the_time_that_was_not_idle(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Of the 200 units between the readings, 50 are idle, so 150 / 200 are busy.
+    readings = iter([(8000.0, 10000.0), (8050.0, 10200.0)])
+    monkeypatch.setattr(environment, "_processor_times", lambda: next(readings))
+    assert sample_load(0.0)["busy"] == 0.75
+
+
 def test_the_processor_time_of_a_guest_is_counted_once() -> None:
     # user nice system idle iowait irq softirq steal guest guest_nice. The kernel
     # counts guest time in user time as well. Between the readings the machine is

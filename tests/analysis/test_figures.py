@@ -34,6 +34,7 @@ from dispatchatlas.analysis.figures import (
     pareto_fronts,
     performance_profile,
     rank_diagram,
+    representative_schedule,
     runtime_distribution,
 )
 from dispatchatlas.analysis.figures.axes import log_axis, numeric_axis, tick_labels
@@ -369,6 +370,42 @@ def test_performance_profile_of_maximised_objectives_and_undefined_ratios() -> N
     assert ratios == {"a": (1.0, 1.25), "b": (1.0, 1.25)}
 
 
+@pytest.mark.usefixtures("yield_objective")
+def test_figures_mirror_a_maximised_objective() -> None:
+    name = "figures_test_yield"
+    runs = [
+        record("a", "p", 100.0, objective=name, points=trace((1, 20.0), (3, 60.0), (10, 100.0))),
+        record("b", "p", 50.0, objective=name, points=trace((2, 0.0), (10, 50.0))),
+    ]
+    boxes = {box.solver: box.stats for box in deviation_distribution(runs).boxes}
+    assert boxes["b"] is not None
+    assert boxes["b"].median == pytest.approx(50.0)
+    # Within tau = 0.5 of the gap a needs 60 and b needs 50, which they reach at 3 and 10.
+    budgets = {curve.solver: curve.budgets for curve in data_profile(runs, accuracy=0.5).curves}
+    assert budgets == {"a": (3.0,), "b": (10.0,)}
+    # The gaps are shares of the span from 0, the worst first value, to 100: 0.8, 0.4, 0.0 for a.
+    curves = {curve.solver: curve for curve in convergence(runs, points=3).curves}
+    assert curves["a"].budgets == pytest.approx((1.0, math.sqrt(10.0), 10.0))
+    assert curves["a"].median == pytest.approx((0.8, 0.4, 0.0))
+    assert curves["b"].median == pytest.approx((1.0, 1.0, 0.5))
+
+
+def test_infeasible_trace_points_and_worse_schedules_are_passed_over() -> None:
+    early = replace(trace((1, 5.0))[0], feasible=False)
+    points = (early, *trace((4, 20.0), (8, 10.0)))
+    (curve,) = data_profile([record("a", "p", 10.0, points=points)], accuracy=0.1).curves
+    assert curve.budgets == (8.0,)
+    schedule = Schedule((Assignment("t", 0, 0.0, 1.0),))
+    runs = [
+        record("a", "p", 12.0, schedule=schedule),
+        record("b", "p", 10.0, replicate=10, schedule=schedule),
+        record("b", "p", 10.0, replicate=2, schedule=schedule),
+    ]
+    chosen = representative_schedule(runs)
+    assert chosen is not None
+    assert (chosen.solver, chosen.replicate) == ("b", 2)
+
+
 def test_performance_profile_aggregation_is_explicit() -> None:
     runs = [
         record("a", "p", 10.0, replicate=0),
@@ -418,6 +455,15 @@ def test_convergence_takes_the_median_gap_and_its_quartiles() -> None:
     assert (curve.lower[-1], curve.upper[-1]) == (lower, upper)
     failed = convergence(results(runs, [failure("b", "p")]), budget="evaluations", points=2)
     assert {c.solver: c.median for c in failed.curves}["b"] == (1.0, 1.0)
+
+
+@pytest.mark.parametrize("last", [8, 1000])
+def test_convergence_ends_at_the_largest_budget_itself(last: int) -> None:
+    # exp(log(last)) lies just below these budgets, where the last improvement is not yet found.
+    runs = [record("a", "p", 10.0, points=trace((1, 20.0), (last, 10.0)))]
+    (curve,) = convergence(runs).curves
+    assert curve.budgets[-1] == last
+    assert curve.median[-1] == 0.0
 
 
 def test_box_statistics_use_inclusive_quartiles() -> None:

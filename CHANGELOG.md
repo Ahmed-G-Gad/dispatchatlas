@@ -216,12 +216,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In the online loop a pass that takes no time is adopted at its decision point,
   before any answer. Under free planning the dispatcher used to start some ready
   tasks first, so a planner's runs were not purely its own.
+- `ensure_shared_reference_points` refuses reports whose objectives are normalised
+  by different ideal and nadir points, as documented. It accepted them when the
+  reference point was fixed, although their hypervolumes are on different scales.
 - A run's progress reports leave at most once per interval, as documented. The
   reporting thread could send one right after the search had sent its own.
 - The record of a call that passes its time limit says in `last_line` whether the
   child wrote its reply. It always said yes.
+- `experiment check` and the `budget` limitation of an analysis compare a run
+  under a time cap with its cap. They compared it with the time limit of its
+  protocol only, so a run that passed its cap was not reported.
 - The index page of an analysis bundle states how a run killed at its hard limit
   is scored under `timeout_score = "incumbent"`. It named the worst value only.
+- A convergence curve ends at the largest budget any run spent. Rounding could
+  place its last point just below, so what a run found at its last evaluation
+  was missing.
 
 ## [0.1.0] - 2026-12-16
 

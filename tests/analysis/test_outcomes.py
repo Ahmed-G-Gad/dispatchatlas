@@ -237,6 +237,23 @@ def test_a_protocol_without_a_time_limit_has_no_overrun() -> None:
     assert "budget" not in _limitations(dataset)
 
 
+def test_a_capped_run_is_compared_with_its_cap_and_not_with_the_longer_limit() -> None:
+    dataset = _dataset(walls={"a": [3.0], "b": [3.0]}, stop=StopCriteria(time_limit=10.0))
+    # Every run lasts 3 seconds of the 10 the protocol allows. The runs of a have a cap of 2.
+    runs = []
+    for run in dataset.runs:
+        assert run.record is not None
+        cap = 2.0 if run.solver == "a" else None
+        provenance = replace(run.record.provenance, time_cap=cap)
+        runs.append(replace(run, record=replace(run.record, provenance=provenance)))
+    dataset = replace(dataset, runs=tuple(runs))
+    outcomes = assess_outcomes(dataset.plan, _records(dataset))
+    assert outcomes.protocol("p").overruns == {"a": Overrun(runs=6, over=6, worst=1.5)}
+    (budget,) = _limitations(dataset)["budget"]
+    assert "the limit, or the time cap of a capped run, with" in budget
+    assert "a in 6 of 6 (up to 1.5 times the limit)" in budget
+
+
 @pytest.mark.parametrize("value", [-0.1, True, "0.05", float("nan")])
 def test_the_overrun_tolerance_must_be_zero_or_positive(value: Any) -> None:
     dataset = _dataset()

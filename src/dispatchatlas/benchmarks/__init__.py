@@ -13,8 +13,8 @@ Rebuild a published instance, or read one from a file::
     ft06 = load_instance("ft06.txt", format="orlib-job-shop")
 
 The submodules hold the rest: :mod:`~dispatchatlas.benchmarks.suites` (reference
-suites and their known bounds), :mod:`~dispatchatlas.benchmarks.bounds` (best-known
-bounds with every source's printed values),
+suites and their known bounds), :mod:`~dispatchatlas.benchmarks.bounds` (the bounds
+that articles print, with every source's values),
 :mod:`~dispatchatlas.benchmarks.demirkol` (the job shops of Demirkol, Mehta and Uzsoy),
 :mod:`~dispatchatlas.benchmarks.bound_lists` (dated lists of best-known bounds and the
 trivial lower bound), :mod:`~dispatchatlas.benchmarks.published_results` (the

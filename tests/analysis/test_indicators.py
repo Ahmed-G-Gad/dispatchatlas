@@ -15,6 +15,7 @@ from dispatchatlas.analysis.indicators import (
     reference_point,
 )
 from dispatchatlas.core.errors import ConfigError
+from dispatchatlas.core.objectives import Objective, register_objective, unregister_objective
 from dispatchatlas.core.pareto import hypervolume
 from tests.analysis.analysis_data import make_dataset
 
@@ -75,6 +76,36 @@ def test_one_run_with_the_pool_as_front_reproduces_the_hand_values():
     assert normalized.reference_points[0].point == pytest.approx((3.2, 3.2))
 
 
+def test_indicators_follow_the_sense_the_scale_and_the_statistic():
+    register_objective(
+        Objective("indicator_test_yield", "max", "count", "A yield.", lambda p, s: 0.0)
+    )
+    try:
+        # Minimised, the yields are -30, -10, and -20: ideal (1, -30), nadir (3, -10).
+        names = ("makespan", "indicator_test_yield")
+        dataset = make_dataset(
+            {
+                "a": {"p1": [[(1.0, 10.0), (3.0, 30.0)]] * 3},
+                "b": {"p1": [[(3.0, 30.0)], [(3.0, 30.0)], [(1.0, 10.0), (3.0, 30.0)]]},
+            },
+            objectives=names,
+        )
+        mean = indicator_report(dataset)
+        median = indicator_report(dataset, AnalysisConfig(statistic="median"))
+    finally:
+        unregister_objective("indicator_test_yield")
+    (frame,) = mean.reference_points
+    assert (frame.ideal, frame.nadir) == ((1.0, -30.0), (3.0, -10.0))
+    # On the unit scale the front is (0, 1), (1, 0) and the reference point (1.1, 1.1). One point
+    # covers 0.1 * 1.1 = 0.11, both cover 0.21, and (1, 0) lies sqrt(2) from (0, 1).
+    assert mean.rows[0].hypervolume == pytest.approx(0.21)
+    assert mean.rows[1].hypervolume == pytest.approx((0.11 + 0.11 + 0.21) / 3.0)
+    assert mean.rows[1].igd == pytest.approx(2.0 * (math.sqrt(2.0) / 2.0) / 3.0)
+    assert mean.rows[1].igd_plus == pytest.approx(2.0 * (1.0 / 2.0) / 3.0)
+    assert median.rows[1].hypervolume == pytest.approx(0.11)
+    assert median.rows[1].igd == pytest.approx(math.sqrt(2.0) / 2.0)
+
+
 def test_failed_runs_count_with_zero_volume_and_infinite_distance():
     dataset = make_dataset(
         {"a": {"p1": [[(1.0, 3.0), (3.0, 1.0)], "failed"]}, "b": {"p1": [(2.0, 2.0), (2.0, 2.0)]}},
@@ -121,3 +152,21 @@ def test_compared_reports_must_share_their_reference_points():
     ensure_shared_reference_points([margin, margin])
     with pytest.raises(ConfigError, match="different reference points"):
         ensure_shared_reference_points([margin, scaled])
+
+
+def test_reports_on_differently_scaled_objectives_are_not_comparable():
+    # The point is fixed, but the front of b widens the scale of p1 from a span of 2 to one of 9.
+    front: list[tuple[float, ...]] = [(1.0, 3.0), (3.0, 1.0)]
+    alone = make_dataset({"a": {"p1": [front]}}, objectives=OBJECTIVES)
+    both = make_dataset(
+        {"a": {"p1": [front]}, "b": {"p1": [[(0.0, 9.0), (9.0, 0.0)]]}}, objectives=OBJECTIVES
+    )
+    fixed = AnalysisConfig(reference_points={"p1": (10.0, 10.0)})
+    reports = [indicator_report(dataset, fixed) for dataset in (alone, both)]
+    assert reports[0].rows[0].hypervolume == pytest.approx(4.5 * 4.5 - 1.0)
+    assert reports[1].rows[0].hypervolume == pytest.approx((9.0 * 9.0 - 4.0) / 81.0)
+    with pytest.raises(ConfigError, match="different ideal and nadir points"):
+        ensure_shared_reference_points(reports)
+    # Without normalisation the fixed point alone makes the hypervolumes comparable.
+    raw = AnalysisConfig(normalize=False, reference_points={"p1": (10.0, 10.0)})
+    ensure_shared_reference_points([indicator_report(dataset, raw) for dataset in (alone, both)])

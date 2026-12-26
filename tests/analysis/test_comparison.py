@@ -45,6 +45,26 @@ def test_p_values_are_adjusted_over_the_baselines_only() -> None:
     assert summary.comparison("a", "b").adjusted_p_value == pytest.approx(3 * 2 / 256)
 
 
+def test_better_than_all_reads_the_chosen_correction_and_level() -> None:
+    # Against each baseline a wins nine of ten problems and loses the one of rank 8. The ranks 1 to
+    # 10 have 25 subsets that sum to at most 8, so p = 50 / 1024 = 0.0488 for both: they pass
+    # alone, and fail after Holm's correction.
+    gaps = {f"p{i}": [100.0 + (-i if i == 8 else i)] for i in range(1, 11)}
+    dataset = make_dataset({"a": {name: [100.0] for name in gaps}, "b": gaps, "c": gaps})
+    holm = compare_to_baselines(dataset, "a")
+    assert [row.p_value for row in holm.rows] == pytest.approx([50 / 1024] * 2)
+    assert [row.adjusted_p_value for row in holm.rows] == pytest.approx([100 / 1024] * 2)
+    assert not holm.better_than_all
+    alone = compare_to_baselines(dataset, "a", config=AnalysisConfig(correction="none"))
+    assert [row.adjusted_p_value for row in alone.rows] == pytest.approx([50 / 1024] * 2)
+    assert alone.better_than_all
+    assert not compare_to_baselines(
+        dataset, "a", config=AnalysisConfig(correction="none", alpha=0.04)
+    ).better_than_all
+    # Losing significantly is no win, whatever the p-value.
+    assert not compare_to_baselines(make_dataset(CELLS), "b", ["a"]).better_than_all
+
+
 def test_missing_or_invalid_baselines_are_refused() -> None:
     dataset = make_dataset(CELLS)
     with pytest.raises(ConfigError, match="unknown baseline 'z'"):

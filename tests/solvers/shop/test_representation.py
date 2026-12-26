@@ -288,6 +288,21 @@ def test_perturbed_keys_are_reflected_into_the_unit_interval_not_clipped() -> No
     assert np.histogram(values, bins=4, range=(0.0, 1.0))[0].min() > 0.2 * values.size
 
 
+def test_a_perturbed_key_moves_by_a_normal_step_of_standard_deviation_key_step() -> None:
+    shop, step = ta01(), 0.02
+    representation = KeyRepresentation(shop, "perturb", step, shop.size)
+    rng = np.random.default_rng(71)
+    # From the middle of the interval no step this small reaches a bound, so none is folded.
+    keys = np.full(shop.size, 0.5)
+    steps = np.concatenate([representation.move(keys, rng) - keys for _ in range(200)])
+    assert abs(steps.mean()) < 0.02 * step
+    assert steps.std() == pytest.approx(step, rel=0.02)
+    # A normal step lies within one standard deviation with probability 0.6827, and within two
+    # with probability 0.9545.
+    assert np.mean(np.abs(steps) < step) == pytest.approx(0.6827, abs=0.01)
+    assert np.mean(np.abs(steps) < 2 * step) == pytest.approx(0.9545, abs=0.01)
+
+
 def test_reflect_folds_values_into_the_unit_interval() -> None:
     values = [0.0, 0.3, 1.0, -0.2, 1.3, 2.5, -1.25, 2.0, 3.0, -3.0, 7.75]
     folded = reflect(values)

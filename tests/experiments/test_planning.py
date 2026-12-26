@@ -317,6 +317,15 @@ def test_objective_caveats_are_recorded_with_their_source() -> None:
     assert plan(tiny_experiment(), registry=REGISTRY).caveats == ()
 
 
+def test_a_multi_objective_solver_has_no_caveat_below_four_objectives() -> None:
+    experiment = replace(
+        tiny_experiment(solvers=(SolverSpec("random-search"), SolverSpec("test-pareto"))),
+        objectives=("makespan", "total_completion_time", "energy"),
+    )
+    caveats = plan(experiment, registry=REGISTRY).caveats
+    assert [caveat.solver for caveat in caveats] == ["random-search"]
+
+
 def test_problem_digests_are_those_of_the_problems_as_solved() -> None:
     experiment = replace(tiny_experiment(), objectives=("total_completion_time",))
     result = plan(experiment, registry=REGISTRY)

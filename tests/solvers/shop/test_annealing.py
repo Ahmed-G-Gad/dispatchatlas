@@ -19,6 +19,7 @@ from dispatchatlas.solvers.shop.family import REPRESENTATIONS, RepresentationNam
 from dispatchatlas.solvers.shop.instance import JobShop
 from dispatchatlas.solvers.shop.representation import (
     KeyMove,
+    KeyRepresentation,
     SequenceMove,
     SequenceRepresentation,
 )
@@ -93,6 +94,20 @@ def test_both_annealing_variants_start_from_the_same_schedule(
     ]
     assert keys.extras["calibration_evaluations"] == 2 * samples
     assert sequence.extras["calibration_evaluations"] == 2 * samples
+
+
+@pytest.mark.parametrize(("key_move", "sequence_move"), PAIRED_MOVES)
+def test_the_walk_moves_by_the_moves_and_the_step_it_is_given(
+    key_move: KeyMove, sequence_move: SequenceMove, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    recording = Recording(monkeypatch)
+    for solver in _variants(key_move=key_move, key_step=STEP, sequence_move=sequence_move):
+        solver.solve(small_job_shop(), StopCriteria(max_evaluations=60), seed=8)
+    keys, sequence = (run.representation for run in recording.finished)
+    assert isinstance(keys, KeyRepresentation)
+    assert (keys.key_move, keys.key_step) == (key_move, STEP)
+    assert isinstance(sequence, SequenceRepresentation)
+    assert sequence.move_kind == sequence_move
 
 
 def test_the_first_solution_is_the_first_draw_of_the_operator_stream() -> None:

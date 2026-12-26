@@ -62,6 +62,16 @@ def test_a_solver_without_succeeded_runs_has_no_deviation():
     assert (a.runs, a.planned, a.arpd, a.rpd_min) == (0, 1, None, None)
 
 
+def test_arpd_leaves_out_failures_and_follows_the_sense():
+    dataset = make_dataset({"a": {"p1": [110.0, "infeasible", "failed", 130.0]}})
+    (row,) = arpd(dataset, AnalysisConfig(references={"p1": 100.0}))
+    assert (row.runs, row.planned) == (2, 4)
+    assert (row.arpd, row.rpd_min, row.rpd_max) == pytest.approx((20.0, 10.0, 30.0))
+    # A larger value is better for a maximised objective, so its deviation is negative.
+    (row,) = arpd(dataset, AnalysisConfig(references={"p1": 100.0}, sense="max"))
+    assert (row.arpd, row.rpd_min, row.rpd_max) == pytest.approx((-20.0, -30.0, -10.0))
+
+
 def test_exact_relative_deviation_equals_the_float_one_after_conversion():
     generator = random.Random(3)
     for _ in range(2000):

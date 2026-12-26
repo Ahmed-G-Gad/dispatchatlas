@@ -106,6 +106,8 @@ def test_the_number_of_candidates_follows_equation_five() -> None:
     assert candidate_count(200, iteration=2, elites=4, seen=12, new_instances=2, **first) == 17
     # A test every 3 instances: nm(1 + 6, 3) = 9 against 5 + 3 2 = 11: 224 / 11 = 20.
     assert candidate_count(200, first_test=5, each_test=3, iteration=2, elites=4, seen=6) == 20
+    # With 12 instances seen the multiple binds: nm(1 + 12, 3) = 15 against 11: 248 / 15 = 16.
+    assert candidate_count(200, first_test=5, each_test=3, iteration=2, elites=4, seen=12) == 16
     # The divisor stops growing at the fifth race: 5 + min(5, j) is 10 from there on.
     assert [candidate_count(300, iteration=j, **first) for j in (1, 2, 3, 4, 5, 6, 9)] == [
         50,
@@ -589,7 +591,7 @@ def test_iterated_racing_finds_the_best_configuration_of_a_noisy_target() -> Non
         baseline.append(random_search(seed, budget))
         right_category += best["m"] == "b"
         # A best configuration costing 0.7 is among the best 1 % of the uniformly random ones
-        # (about 0.46) or only a little worse. The noise makes the neighbouring ordinal level of
+        # (about 0.43) or only a little worse. The noise makes the neighbouring ordinal level of
         # the best one, which costs 0.3 more, hard to rule out.
         assert true_cost(best) < 0.7
     assert right_category >= 7

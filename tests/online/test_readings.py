@@ -26,6 +26,7 @@ from dispatchatlas.online import (
     PlanningContext,
     Trace,
     Workflow,
+    recovery,
     run_online,
 )
 from dispatchatlas.online.readings import (
@@ -279,6 +280,18 @@ def test_the_recovery_against_the_level_of_the_reference():
     ]
 
 
+def test_the_cohort_holds_the_arriving_workflow_and_not_the_one_that_just_finished():
+    # At 2, workflow 0 finishes, workflow 1 is unfinished and workflow 2 arrives.
+    run = _result(
+        workflows=[["0", 0.0, 2.0, 2.0], ["1", 1.0, 9.0, 8.0], ["2", 2.0, 6.0, 4.0]],
+        events=[[2.0, "arrival", "2"]],
+        forecasts=[[2.0, "pre", 0.0, [[1, 9.0]]], [2.0, "post", 0.0, [[1, 9.0], [2, 6.0]]]],
+    )
+    (row,) = reference_recovery(run, run, horizon=10.0, tolerance=0.0)
+    assert row.cohort == 2
+    assert row.level == (8.0 + 4.0) / 2
+
+
 def test_an_event_without_a_recovery_is_censored_at_the_horizon():
     row = _failure(_run([HIT]))
     assert row.recovery_time == 10.0
@@ -313,6 +326,32 @@ def test_the_excess_holds_through_a_forecast_that_cannot_be_read():
     assert _failure(_run([HIT, unread, _settled(4.0)])) == _failure(_run([HIT, _settled(4.0)]))
     row = _failure(_run([unread]))
     assert (row.recovered, row.overshoot, row.degradation) == (False, 0.0, 0.0)
+
+
+def _one_failure(forecasts: list[list[Any]]) -> OnlineResult:
+    """One workflow that arrives at 0 and finishes at 10.8, and a failure at 2 with R- = 10."""
+    return _result(
+        workflows=[["0", 0.0, 10.8, 10.8]],
+        events=[[2.0, "failure", "n1"]],
+        forecasts=[[2.0, "pre", 10.0, [[0, 10.0]]], *forecasts],
+        summary={"end": 11.0},
+    )
+
+
+def test_the_tolerance_of_the_recovery_and_a_forecast_without_a_prediction():
+    hit = [2.0, "post", 12.0, [[0, 12.0]]]
+    near = [4.0, "adopt", 10.4, [[0, 10.4]]]
+    # Within 5% of 10 at 4, after an excess of 2 for 2 s.
+    (row,) = recovery(_one_failure([hit, near]), 0.05)
+    assert (row["recovered"], row["recovery_time"], row["degradation"]) == (True, 2.0, 4.0)
+    # Within 1% never: 2 for 2 s and 0.4 for 7 s, up to the end at 11.
+    (row,) = recovery(_one_failure([hit, near]), 0.01)
+    assert (row["recovered"], row["recovery_time"]) == (False, 9.0)
+    assert row["degradation"] == pytest.approx(4.0 + 0.4 * 7)
+    # A forecast that cannot predict the workflow leaves no degradation.
+    unread = [3.0, "adopt", None, [[0, None]]]
+    (row,) = recovery(_one_failure([hit, unread, near]), 0.05)
+    assert (row["recovered"], row["recovery_time"], row["degradation"]) == (True, 2.0, None)
 
 
 def test_an_event_whose_level_the_reference_cannot_predict_has_no_recovery():

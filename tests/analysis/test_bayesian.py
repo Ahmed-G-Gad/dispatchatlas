@@ -35,6 +35,13 @@ def test_sign_test_posterior_means_are_exact():
     )
 
 
+def test_the_rope_of_the_sign_test_holds_its_bounds_and_the_prior():
+    # -0.5 and 0.5 lie on the bounds of the rope and count inside it, beside 0.1 and the prior.
+    result = bayesian_sign_test([-0.6, -0.5, 0.1, 0.5, 0.7, 0.9], rope=0.5, prior=2.0)
+    means = (result.mean_below, result.mean_rope, result.mean_above)
+    assert means == pytest.approx((1 / 8, 5 / 8, 2 / 8))
+
+
 def test_sign_test_probabilities_match_the_integrated_posterior():
     result = bayesian_sign_test(DIFFERENCES, rope=0.1, samples=20000)
     found = (result.probability_below, result.probability_rope, result.probability_above)

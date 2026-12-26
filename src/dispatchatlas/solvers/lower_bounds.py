@@ -3,7 +3,7 @@
 No solver's result enters these bounds. They need no search, so they apply to problems far beyond
 the reach of the exact solvers, and they tell how much any solver could still gain over a schedule:
 :func:`attainable_improvement` gives that gain in percent of the schedule's makespan. The published
-best-known bounds of benchmark instances are in :mod:`dispatchatlas.benchmarks.bounds`.
+best-known bounds of benchmark instances are in :mod:`dispatchatlas.benchmarks.bound_lists`.
 
 The **work** of a task is its shortest duration, and transfers are left out. The **throughput** of
 a platform is the most work it completes per second. Where every core runs each task at a speed of

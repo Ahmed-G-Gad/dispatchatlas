@@ -244,7 +244,11 @@ def test_a_problem_without_the_job_shop_structure_is_refused(rule: Rule) -> None
 @pytest.mark.parametrize(
     ("rule", "solver_id", "sources"),
     [
-        (GtShortestProcessingTime, "gt-shortest-processing-time", {"smith1956various"}),
+        (
+            GtShortestProcessingTime,
+            "gt-shortest-processing-time",
+            {"smith1956various", "nguyen2013computational"},
+        ),
         (
             GtMostWorkRemaining,
             "gt-most-work-remaining",

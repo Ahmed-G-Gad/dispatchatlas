@@ -2,6 +2,7 @@ import itertools
 import math
 import random
 from collections.abc import Sequence
+from typing import Any
 
 import pytest
 
@@ -19,7 +20,7 @@ from dispatchatlas.solvers import default_registry
 from dispatchatlas.solvers.constructive import AUTO
 from dispatchatlas.solvers.evaluation import Evaluator, Score
 from dispatchatlas.solvers.search import Candidate, Search
-from dispatchatlas.solvers.trajectory import IteratedGreedy, SequenceSpace
+from dispatchatlas.solvers.trajectory import IteratedGreedy, SequenceSpace, acceptance
 from dispatchatlas.solvers.trajectory.acceptance import (
     Improvement,
     LateAcceptance,
@@ -28,7 +29,13 @@ from dispatchatlas.solvers.trajectory.acceptance import (
     Threshold,
     WaterLevel,
 )
-from dispatchatlas.solvers.trajectory.alns import Alns, _pick, _roulette
+from dispatchatlas.solvers.trajectory.alns import (
+    Alns,
+    _pick,
+    _related_removal,
+    _roulette,
+    _worst_removal,
+)
 from dispatchatlas.solvers.trajectory.guided import Penalties, fast_descent
 from dispatchatlas.solvers.trajectory.hyper import HeuristicScores, low_level_heuristics
 from dispatchatlas.solvers.trajectory.mode_tabu import (
@@ -36,7 +43,7 @@ from dispatchatlas.solvers.trajectory.mode_tabu import (
     Neighbour,
     tabu_length_bounds,
 )
-from dispatchatlas.solvers.trajectory.space import Move, move_scale, worsening
+from dispatchatlas.solvers.trajectory.space import Move, Solution, move_scale, worsening
 from dispatchatlas.solvers.trajectory.tabu import TabuSearch, attributes
 from tests.helpers import random_problem
 from tests.solvers.test_constructive import (
@@ -330,6 +337,33 @@ def test_tabu_attributes_record_positions_and_modes():
 # ------------------------------------------------------ method behaviour
 
 
+def test_walks_start_from_tolerances_in_units_of_the_move_scale(monkeypatch):
+    started: list[Any] = []
+    monkeypatch.setattr(
+        acceptance, "walk", lambda space, current, rule: started.append((space, current, rule))
+    )
+    monkeypatch.setattr(acceptance, "move_scale", lambda deltas: 8.0 if len(deltas) == 20 else 0.0)
+
+    def rule_of(solver_id: str, **parameters: float) -> tuple[Score, Any]:
+        solver = REGISTRY.create(solver_id, **parameters)
+        solver.solve(flow_shop(), StopCriteria(max_evaluations=100), seed=1)
+        _, current, rule = started.pop()
+        return current.score, rule
+
+    _, annealing = rule_of("simulated-annealing", initial_acceptance=0.25, cooling=0.9)
+    # A move of the scale passes at first with probability exp(-8 / T) = 0.25.
+    assert math.exp(-8.0 / annealing.temperature) == pytest.approx(0.25)
+    assert (annealing.cooling, annealing.epoch) == (0.9, 4)  # one move per job
+    _, threshold = rule_of("threshold-accepting", initial_threshold=0.5)
+    assert (threshold.threshold, threshold.epoch) == (4.0, 4)
+    start, deluge = rule_of("great-deluge", initial_margin=2.0, rain_speed=0.25)
+    assert (deluge.level, deluge.rain) == (start.value + 16.0, 2.0)
+    start, travel = rule_of("record-to-record-travel", deviation=0.5)
+    assert (travel.record, travel.deviation) == (start, 4.0)
+    start, late = rule_of("late-acceptance-hill-climbing", history=3)
+    assert late.history == [start] * 3
+
+
 def test_iterated_greedy_temperature_follows_the_published_constant():
     # The twelve operations take 79 in total: T * (79 / 12) / 10 with T = 0.4.
     assert IteratedGreedy().acceptance_temperature(flow_shop()) == pytest.approx(0.4 * 79 / 120)
@@ -391,6 +425,23 @@ def test_removal_picks_favour_the_head_of_the_ranking():
     assert _pick([7, 8, 9], FixedRandom(0.9), 1.0) == 9  # 0.9 * 3 = 2.7
 
 
+def test_worst_and_related_removal_take_the_head_of_their_rankings(monkeypatch):
+    # One machine runs p0 to p3 in turn, so they wait 0, 1, 3 and 6. q alone uses the other.
+    problem = Problem(
+        "queue",
+        tasks=(*(Task.on(f"p{i}", "m", i + 1) for i in range(4)), Task.on("q", "n", 1)),
+        resources=(Resource("m"), Resource("n")),
+    )
+    space = space_for(problem)
+    current = space.evaluate((0, 1, 2, 3, 4), None)
+    head = FixedRandom(0.0)
+    monkeypatch.setattr(space.search, "rng", head)
+    assert _worst_removal(6.0)(space, current, 3) == [3, 2, 1]
+    monkeypatch.setattr(head, "choice", lambda options: options[0])
+    # From p0, the start distances are 0.1, 0.3 and 0.6, and 0 plus 1 for q.
+    assert _related_removal(6.0)(space, current, 5) == [0, 1, 2, 3, 4]
+
+
 def test_operator_weights_blend_the_segment_rewards():
     weights = [[1.0, 1.0, 1.0], [1.0, 1.0]]
     rewards = [[33.0, 0.0, 0.0], [9.0, 0.0]]
@@ -436,6 +487,67 @@ def test_tabu_search_counts_one_iteration_per_move():
     result = TabuSearch(candidates=5).solve(problem, StopCriteria(max_iterations=4))
     assert result.iterations == 4
     assert result.evaluations == 1 + 4 * 5
+
+
+def three_jobs() -> Problem:
+    """Jobs of 1, 2 and 3 on one machine. This order gives the least total completion time, 10."""
+    return Problem(
+        "three",
+        tasks=tuple(Task.on(f"t{i}", "m", i + 1) for i in range(3)),
+        resources=(Resource("m"),),
+        objectives=("total_completion_time",),
+    )
+
+
+def test_tabu_search_forbids_restoring_a_lost_position_until_its_tenure_ends(monkeypatch):
+    problem = three_jobs()
+    space = space_for(problem)
+    best = space.evaluate((0, 1, 2), None)
+    tabu = TabuSearch(tenure=2, candidates=2)
+    script: list[Move] = []
+
+    def neighbour(solution):
+        move = script.pop(0)
+        sequence, modes = space.apply(solution.sequence, solution.modes, move)
+        return space.evaluate(sequence, modes), move
+
+    monkeypatch.setattr(space, "neighbour", neighbour)
+    expiry: dict[tuple[int, int, int], int] = {}
+
+    def step(current: Solution, *moves: Move) -> Solution:
+        space.search.next_iteration()
+        script.extend(moves)
+        return tabu._step(space, current, expiry)
+
+    # The swap of the first two jobs takes job 0 from place 0 and job 1 from place 1.
+    first = step(best, Move("swap", 0, 1), Move("swap", 0, 1))
+    assert first.sequence == (1, 0, 2)
+    assert expiry == {(0, 0, 0): 3, (0, 1, 1): 3}
+    # Undoing it scores better, yet it is tabu and only equals the best score.
+    second = step(first, Move("swap", 0, 1), Move("swap", 1, 2))
+    assert second.sequence == (1, 2, 0)
+    # When every candidate is tabu the best of them is taken.
+    third = step(first, Move("swap", 0, 1), Move("swap", 0, 1))
+    assert third.sequence == best.sequence
+    # The tenure of two iterations is over.
+    fourth = step(first, Move("swap", 0, 1), Move("swap", 1, 2))
+    assert fourth.sequence == best.sequence
+
+
+def test_a_tabu_move_that_beats_the_best_score_is_taken(monkeypatch):
+    problem = three_jobs()
+    space = space_for(problem)
+    current = space.evaluate((1, 0, 2), None)
+    moves = [Move("swap", 1, 2), Move("swap", 0, 1)]
+    options = []
+    for move in moves:
+        sequence, modes = space.apply(current.sequence, current.modes, move)
+        solution = space_for(problem).evaluate(sequence, modes)
+        options.append((solution, move))
+    monkeypatch.setattr(space, "neighbour", lambda _: options.pop(0))
+    space.search.next_iteration()
+    chosen = TabuSearch(candidates=2)._step(space, current, {(0, 0, 0): 5, (0, 1, 1): 5})
+    assert chosen.sequence == (0, 1, 2)
 
 
 # --------------------------------------------------- guided local search

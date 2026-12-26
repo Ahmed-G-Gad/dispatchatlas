@@ -11,6 +11,7 @@ from typing import Any, ClassVar
 
 import pytest
 
+from dispatchatlas.analysis import summarize
 from dispatchatlas.analysis.dataset import load_dataset
 from dispatchatlas.core import (
     ConfigError,
@@ -541,6 +542,38 @@ def test_the_check_derives_the_notes_of_a_run_from_its_cap(reached: Path, tmp_pa
     # The note is one the check derives, not one it cannot account for.
     assert "clock-disagreement" in findings
     assert "records-noted" not in findings
+
+
+def test_the_check_and_the_analysis_report_a_run_that_overran_its_cap(
+    reached: Path, tmp_path: Path
+) -> None:
+    directory = shutil.copytree(reached, tmp_path / "capped")
+    (path,) = (path for path in _records(directory) if read(path).provenance.time_cap == 0.15)
+    record = read(path)
+    # The cap is 0.15 seconds and the solver stops after 1.5 seconds, ten times the cap.
+    outcome = replace(record.outcome, elapsed=1.5)
+    facts = observations(
+        outcome, replace(record.protocol.stop, time_limit=0.15), 1.5, iterative=True
+    )
+    assert [kind for kind, _ in facts] == ["overrun"]
+    rewrite(
+        path,
+        lambda held: replace(
+            held,
+            outcome=outcome,
+            provenance=replace(held.provenance, wall_seconds=1.5),
+            notes=tuple(text for _, text in facts),
+        ),
+    )
+    report = check_experiment(directory, registry=REGISTRY)
+    (finding,) = report.find("budget-overrun")
+    assert finding.protocol == "evals"
+    assert finding.items == ("test-slow: 1 of 2 runs, the longest 10 times the limit",)
+    assert "took more wall time than the time cap and a tolerance" in finding.message
+    limitations = summarize(load_dataset(directory)).limitations
+    (budget,) = [item.message for item in limitations if item.topic == "budget"]
+    assert "than the time cap with overrun_tolerance 0.05 allows: test-slow in 1 of 2" in budget
+    assert "timing" not in {item.topic for item in limitations}
 
 
 def test_a_capped_run_that_never_stops_is_killed_at_its_hard_limit(tmp_path: Path) -> None:
