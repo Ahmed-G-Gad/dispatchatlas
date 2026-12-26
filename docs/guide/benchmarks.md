@@ -38,6 +38,8 @@ The built-in families cover:
   `hybrid-flow-shop`. Processing times follow Taillard (1993), integers drawn
   uniformly from `[1, 99]` by default. Due dates and weights, when asked for,
   follow the weighted-tardiness benchmark of Singer and Pinedo (1998).
+  `taillard-job-shop-seeded` draws job shops by Taillard's generator from
+  seeds that he did not publish.
 - **Parallel machines**: `parallel-machines`, unrelated machines with optional
   sequence-dependent setups, release dates, and due dates, after Vallada and
   Ruiz (2011).

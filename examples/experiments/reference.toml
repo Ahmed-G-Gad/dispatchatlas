@@ -1,4 +1,4 @@
-# An experiment file that uses every key of the format, each one explained.
+# An experiment file that explains every key of the format.
 # Check it without running anything:
 #
 #   dispatchatlas experiment validate examples/experiments/reference.toml --check-compatibility
@@ -14,6 +14,11 @@ id = "reference"          # required: results go to <output>/reference/. Letters
 seed = 20240601           # required: root of every run seed
 replicates = 10           # runs per stochastic solver, problem, and protocol
                           # (default 30). Deterministic solvers run once
+replicate_timed = false   # true gives a solver declared deterministic every
+                          # replicate under a protocol that sets a time limit
+                          # (default false)
+# seed_namespace = "tuning"  # separates the run seeds from those of other
+                          # experiments with the same seed (default none)
 objectives = ["makespan"]  # optional: replaces the objectives every problem
                           # declares, primary first, here those of the trial
                           # catalog's continuum problems, which declare three
@@ -66,6 +71,11 @@ parameters = { cooling = 0.99 }
 [[solvers]]
 id = "tabu-search"
 parameters = { tenure = 10, candidates = 30 }
+# replicates = 5          # runs of this solver per problem and protocol, in
+                          # place of the count the experiment gives it
+# time_caps = { evaluations-5000 = { tai4x4-1 = 20.0 } }
+                          # most seconds a run of this solver may take, by
+                          # protocol name and problem id (default no cap)
 
 [[solvers]]
 id = "min-min"            # does not model permutation problems, so the plan
@@ -89,7 +99,9 @@ name = "time-1s"
 stop = { time_limit = 1.0, patience = 500 }
                           # equal wall-clock seconds, and a stop after 500
                           # iterations without improvement. Also available:
-                          # max_iterations, and target (stop once the primary
+                          # max_iterations, schedule (which limits a solver's
+                          # parameter schedule counts: "deterministic", the
+                          # default, or "binding"), and target (stop once the primary
                           # objective reaches this value)
 
 # ---------------------------------------------------------------- execution
