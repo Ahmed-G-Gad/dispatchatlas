@@ -206,7 +206,7 @@ the permutation constraint. Comparisons allow an absolute tolerance of
 `1e-6`. `is_feasible` returns whether the list is empty.
 
 The checker shares no code with the schedule builder the solvers use. Tests
-use it as an oracle for every solver, and experiments check every recorded
+check every solver against it, and experiments check every recorded
 schedule with it rather than trusting the solver's status.
 
 ## How solvers compare schedules

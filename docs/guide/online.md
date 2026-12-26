@@ -225,7 +225,7 @@ run on the same trace plans just after each event, so that several planners
 share one level, and `restricted_mean_recovery` averages the times up to a
 horizon. `over_budget_passes` lists the passes that exceeded their budget,
 `answered_starts` counts the starts that the dispatcher's answers decided, and
-`pass_costs` summarizes the fields of the pass records.
+`pass_costs` summarises the fields of the pass records.
 
 ## Bounds and measures of a trace
 

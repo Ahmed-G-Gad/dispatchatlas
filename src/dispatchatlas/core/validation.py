@@ -2,7 +2,7 @@
 
 :func:`check_schedule` reports every constraint a schedule breaks. It is
 independent of the schedule builders in :mod:`dispatchatlas.solvers`, so tests
-use it as an oracle for them.
+check them against it.
 """
 
 from __future__ import annotations
