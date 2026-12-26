@@ -261,7 +261,7 @@ on a run: its wall time passes the limit by more than the tolerance, 5 % of
 the limit by default, and by more than 0.05 seconds. A divergence qualifies a
 comparison and does not refuse it, since a reached target or a proof of
 optimality is a legitimate end. The analysis reports these as limitations
-(see [Analyzing experiments](analyzing.md)).
+(see [Analysis](analyzing.md)).
 
 ## Estimating
 

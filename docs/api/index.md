@@ -8,12 +8,13 @@ each depending only on packages above it in this list:
 | --- | --- |
 | [`dispatchatlas.core`](core.md) | the data model, objectives, feasibility checking, seeds, serialization, and the solver contract. It has no third-party dependency |
 | [`dispatchatlas.references`](references.md) | the bibliography of the implemented methods |
-| [`dispatchatlas.benchmarks`](benchmarks.md) | benchmark families, published suites, file readers, catalogs, and instance features |
 | [`dispatchatlas.solvers`](solvers.md) | the solver registry, the search run-time, the schedule builder, and every solver |
+| [`dispatchatlas.benchmarks`](benchmarks.md) | benchmark families, published suites, file readers, catalogs, and instance features |
 | [`dispatchatlas.online`](online.md) | the online loop: traces of arrivals and failures, planners charged in simulated time, the runner, recovery measures, and record files |
 | [`dispatchatlas.processes`](processes.md) | pinned child processes for caller-defined calls, the rows file, process groups, a snapshot of the machine's processes, detached launch, and watching a run |
 | [`dispatchatlas.experiments`](experiments.md) | experiment files, planning, execution, records, the check of an experiment directory, and replay |
 | [`dispatchatlas.analysis`](analysis.md) | datasets, statistics, tables, figures, and bundles |
+| [`dispatchatlas.tuning`](tuning.md) | parameter spaces, racing, and iterated racing, which configure a solver's parameters on a set of instances |
 | [`dispatchatlas.cli`](references.md#dispatchatlas.cli) | the command line, a thin layer over the others |
 
 Each package re-exports its main names, so `from dispatchatlas.core import

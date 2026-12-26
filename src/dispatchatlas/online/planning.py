@@ -407,7 +407,7 @@ class PlanningContext:
 
     @property
     def seed_cost(self) -> int:
-        """Placements :meth:`seed` makes: one per allowed mode of every task to plan."""
+        """Placements :meth:`seed_plan` makes: one per allowed mode of every task to plan."""
         return sum(len(modes) for modes in self._allowed.values())
 
     def seed_plan(self) -> tuple[Plan, Estimate]:
