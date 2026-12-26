@@ -29,7 +29,8 @@ class Brkga(EncodedSolver):
        individuals: every key comes from the elite parent with probability
        ``inheritance`` and from the other parent otherwise.
 
-    Each part keeps at least one individual. The published recommendations are a
+    The elite and the offspring keep at least one individual each.
+    The published recommendations are a
     population of ``a n`` individuals for a chromosome of ``n`` keys and some
     ``a >= 1``, an elite of 10 to 25 %, mutants of 10 to 30 %, and an
     inheritance probability above 0.5, up to 0.8. With ``seeded`` the initial

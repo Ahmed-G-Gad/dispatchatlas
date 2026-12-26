@@ -89,7 +89,7 @@ class AnalysisConfig:
         timeout_score: How a run that never completed and was killed at its
             hard limit is scored. ``"worst"`` scores it as the worst value,
             like any other failure. ``"incumbent"`` scores it by the
-            incumbent its search held when the time limit of its protocol
+            incumbent its search held when the time limit of the run
             passed, the last one it had reported by then, when that
             incumbent is feasible. An incumbent found after the time limit
             is never a score, so a run that overran is compared on the same

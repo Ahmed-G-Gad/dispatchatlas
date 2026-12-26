@@ -801,7 +801,7 @@ class SqueakyWheel:
     2. **analyse**: blame every item for its excess cost in that schedule (see
        :func:`task_blame`). An item's blame is its highest task blame.
     3. **prioritise**: move every blamed item forward by ``step`` times the
-       number of items times its blame over the highest blame, less a random
+       number of items times its blame over the highest blame, plus a random
        jitter of up to ``jitter`` positions, and repair precedence.
 
     An item thus needs high blame over several cycles to travel from the back

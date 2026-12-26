@@ -849,7 +849,7 @@ class FailureRecord:
             nothing, and for every other failure. A solver that searches past
             its time limit may have found it after the limit.
         limit_incumbent: For a run killed at its hard limit, the candidate
-            its search held when the time limit of its protocol passed: the
+            its search held when the time limit of the run passed: the
             last one it reported within that many seconds of the start of the
             solve. Equal to ``last_incumbent`` when the search did not improve
             after the limit, and ``None`` when it had reported none by then.

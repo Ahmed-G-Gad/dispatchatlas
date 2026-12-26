@@ -156,7 +156,7 @@ class Run:
         """The feasible incumbent a killed run held when its time limit passed, or ``None``.
 
         The last candidate the run's search had reported within the time
-        limit of its protocol, if the search found it feasible. A candidate
+        limit of the run, if the search found it feasible. A candidate
         found after the limit is never returned: a solver that stopped on
         time had no such seconds to search in. The values are the solver's
         own: no schedule exists to check them against.

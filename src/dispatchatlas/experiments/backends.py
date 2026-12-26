@@ -628,7 +628,7 @@ class _Reporter:
         run_id: Run id of the task.
         attempt_number: Attempt number of the task.
         begun: When the solve began, on the clock of ``time.perf_counter``.
-        time_limit: The time limit of the task's protocol, if it has one.
+        time_limit: The time limit the task runs under, if it has one.
         interval: Fewest seconds between two reports.
     """
 

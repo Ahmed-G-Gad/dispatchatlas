@@ -197,7 +197,8 @@ def register(commands: Commands) -> None:
         "Run completed runs again and check that they reproduce.",
         description="Run the completed runs of an experiment directory again from their "
         "recorded seeds and compare the results with the records. Runs stopped by their "
-        "wall-clock limit are skipped. Nothing is written. The exit code is 1 when a run "
+        "wall-clock limit are skipped, and so are runs of iterative solvers whose parameter "
+        "schedule reads the elapsed time. Nothing is written. The exit code is 1 when a run "
         "does not reproduce.",
         epilog=f"example:\n  {PROG} experiment replay results/shop-baselines --backend sequential",
     )

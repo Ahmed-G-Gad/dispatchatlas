@@ -179,7 +179,7 @@ class LongestRemainingPath:
 
 @dataclass(frozen=True)
 class LeastSlack:
-    """Schedule tasks with the latest start before their due date first."""
+    """Schedule tasks by increasing slack, the smallest latest start time first."""
 
     info: ClassVar[SolverInfo] = _rule_info(
         "least-slack",
@@ -240,7 +240,7 @@ class RandomSearch:
         id="random-search",
         name="Random search",
         family="random-sampling",
-        summary="Decodes uniformly random precedence-feasible orders until the "
+        summary="Decodes random precedence-feasible orders until the "
         "budget runs out and returns the best, the baseline any search must beat.",
         references=("kolisch1996serial",),
     )
