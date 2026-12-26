@@ -158,10 +158,8 @@ class Evolution:
     def progress(self) -> float:
         """Return the fraction of the budget used, in ``[0, 1]``.
 
-        The search's deterministic progress: the larger of the used fractions
-        of the evaluation and iteration limits, or, when neither is set, of
-        the time limit, so that runs with a deterministic budget progress
-        deterministically.
+        The progress of the search: the largest fraction of a limit that the
+        ``schedule`` of the stop criteria counts.
         """
         return self.search.progress()
 

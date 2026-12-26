@@ -61,7 +61,7 @@ class CpSat:
     candidate nodes, and a node of capacity above one is a cumulative
     resource. A dependency that carries data waits for the transfer time of
     the pair of chosen nodes, zero when both tasks run on one node. The model
-    states each distinct transfer time above the smallest as a conditional
+    states the transfer time of each pair of modes above the smallest as a conditional
     precedence enforced when both mode literals hold, so co-location needs no
     extra variable. The network has no contention: links carry any number of
     transfers at once, as the schedule checker assumes. A mode without a

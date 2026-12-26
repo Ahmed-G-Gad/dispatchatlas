@@ -106,7 +106,7 @@ class ScheduleRun:
 
     @property
     def progress(self) -> float:
-        """Fraction of the tightest limit spent, in [0, 1]: the search's progress."""
+        """Fraction of the budget spent, in [0, 1]: the search's progress."""
         return self.search.progress()
 
     def evaluate(self, vector: Sequence[float]) -> Score:

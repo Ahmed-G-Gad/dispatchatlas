@@ -305,7 +305,7 @@ def wilcoxon_signed_rank(
 
     Raises:
         ConfigError: If there are no differences, one is NaN, or the
-            alternative or the zero method is not one of the two documented.
+            alternative or the zero method is not one of those documented.
     """
     alternative = _check_alternative(alternative)
     zero_method = _check_zero_method(zero_method)

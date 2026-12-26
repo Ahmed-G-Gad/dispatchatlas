@@ -2,7 +2,7 @@
 
 A :class:`Table` holds typed columns and raw values, and the renderers format
 them. Markdown and LaTeX show six significant digits (three for p-values),
-an em dash for a missing value, and intervals as ``[low, high]``. CSV keeps
+a dash for a missing value, and intervals as ``[low, high]``. CSV keeps
 full precision, writes an interval as two columns ``<key>_low`` and
 ``<key>_high``, and names columns by their keys, one row per record.
 

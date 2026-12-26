@@ -20,8 +20,9 @@ that weighs *how much* a candidate improved, L-SHADE, asks
 
 Methods that adapt a parameter over the run, such as a decreasing inertia
 weight or a shrinking population, follow :attr:`Run.progress`: the fraction of
-the tightest time, evaluation, or iteration limit spent so far. A schedule
-therefore reaches its end whichever limit stops the run.
+the budget spent so far, by the limits that the ``schedule`` of the stop
+criteria counts. With ``"binding"`` a schedule reaches its end at whichever
+limit stops the run.
 """
 
 from __future__ import annotations
@@ -146,7 +147,7 @@ class Run[F: Ordered](Protocol):
 
     @property
     def progress(self) -> float:
-        """Fraction of the tightest time, evaluation, or iteration limit spent, in [0, 1]."""
+        """Fraction of the budget spent, in [0, 1], by the limits that ``schedule`` counts."""
         ...
 
     def evaluate(self, vector: Sequence[float]) -> F:
@@ -278,7 +279,7 @@ class FunctionRun:
 
     @property
     def progress(self) -> float:
-        """Fraction of the tightest limit spent, in [0, 1], by ``StopCriteria.progress``.
+        """Fraction of the budget spent, in [0, 1], by ``StopCriteria.progress``.
 
         A run that reads it records in the extras of its result which clock
         its schedule followed, see :meth:`result`.

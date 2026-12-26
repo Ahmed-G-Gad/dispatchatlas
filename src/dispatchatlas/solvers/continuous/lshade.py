@@ -38,7 +38,7 @@ def planned_population(initial: int, minimum: int, progress: float) -> int:
     ``round(initial + (minimum - initial) * progress)``: the size falls on a
     straight line from ``initial`` to ``minimum`` as the budget is spent.
     Tanabe and Fukunaga (2014) key the line to the evaluations spent.
-    ``progress`` follows whichever limit binds.
+    ``progress`` follows the limits that the ``schedule`` of the stop criteria counts.
     """
     return max(minimum, round(initial + (minimum - initial) * progress))
 
@@ -147,8 +147,8 @@ class LShade(EncodedSolver):
     After the generation the memory absorbs the successes, the population
     shrinks to :func:`planned_population` by dropping its worst individuals, and
     random archive entries are dropped until at most ``round(archive_rate N)``
-    remain. The population thus reaches ``min_population`` at the end of the
-    run, whichever limit binds.
+    remain. The population thus reaches ``min_population`` once the budget is
+    spent, by the limits that the ``schedule`` of the stop criteria counts.
 
     The defaults are the published settings: ``N_init = 18 D``, ``N_min = 4``,
     ``H = 6``, ``p = 0.11``, and an archive rate of 2.6. The final population

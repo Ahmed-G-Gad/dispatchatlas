@@ -1,6 +1,6 @@
 """Seeded generators of traces: arrivals and node availability.
 
-Every generator draws from a stream derived from the caller's seed with
+Poisson arrivals and outages draw from streams derived from the caller's seed with
 :func:`~dispatchatlas.core.seeds.derive_seed`, one stream per purpose:
 ``online-arrivals`` for arrival times, and ``online-availability:<node>`` for
 each node's outages. The same seed therefore gives the same arrivals whatever

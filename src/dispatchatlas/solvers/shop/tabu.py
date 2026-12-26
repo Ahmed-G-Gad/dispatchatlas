@@ -186,8 +186,8 @@ def n7_moves(
     The moves are not checked for cycles here, which needs the heads of the new
     orders. The search keeps only the moves that leave the graph acyclic.
 
-    Certainty: moderate, about 60 percent. The set is rebuilt from the published
-    description of N6 and N7 without the papers at hand. The two insertion kinds and
+    The set is the library's reading of published descriptions of N6 and N7, and it
+    is not checked against the papers themselves. The two insertion kinds and
     the end-of-path rule, which is the library's carry-over from N5, are the
     uncertain parts: the paper may restrict the destinations of an insertion further,
     or admit interior insertions that this set leaves out.

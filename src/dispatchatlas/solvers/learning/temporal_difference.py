@@ -10,8 +10,8 @@ temporal-difference control:
   shared :class:`~dispatchatlas.solvers.scheduling.Builder`. At each step the
   agent observes a state and chooses a rule, the rule picks the next task among
   the eligible ones, whose predecessors are all placed, and the builder places
-  it at its earliest start in its earliest-finishing mode. The placement order
-  and modes are then evaluated, which rebuilds the same schedule.
+  it at its earliest start in its earliest-finishing mode. The finished
+  schedule is then evaluated as the builder placed it.
 - **Rules** (:data:`RULES`, in action order): shortest processing time,
   longest processing time, earliest due date, and minimum slack. Durations are
   the shortest over a task's modes and due dates come from

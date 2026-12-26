@@ -698,7 +698,7 @@ def _try_lock(stream: IO[bytes]) -> _Lock:
       lacks the call answers with one of them, as Lustre mounted without flock does. No
       lock can be taken there, so the failure says nothing about other holders.
     - **Any other errno**, such as ``EINVAL`` or ``ENOLCK``, or none, is taken as a
-      holder too, as every failure was: a runner never starts without a lock because of
+      holder too: a runner never starts without a lock because of
       an error it does not understand.
 
     Returns:

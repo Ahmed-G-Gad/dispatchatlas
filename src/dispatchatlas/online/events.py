@@ -217,7 +217,7 @@ class Trace:
     alternates between failure and repair, starting up. Times are stored as
     floats rounded to microseconds (:data:`TIME_DECIMALS`), so ``Arrival(0, w)``
     and ``Arrival(0.0, w)`` are the same event with the same digest, and two
-    times closer than half a microsecond are one instant.
+    times that round to the same microsecond are one instant.
 
     Attributes:
         events: The events, sorted.

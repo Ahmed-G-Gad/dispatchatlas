@@ -349,7 +349,7 @@ def paired_experiment_power(
 
     Each simulated experiment runs three exact tests per family, so the time
     grows with ``replicates * families`` and, through the exact null, with the
-    square of the number of instances.
+    cube of the number of instances.
 
     Args:
         references: One positive integer reference per instance, such as the
